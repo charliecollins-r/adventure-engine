@@ -47,75 +47,6 @@
         "capped": false
       }
     },
-    "a6a9b0ba6f2b4c2c": {
-      "label": "0: Over the Bridge → 1: The Witch Is Counting",
-      "goal": "skip:1",
-      "proved": "2026-12-28T18:22:33.117Z",
-      "parts": {
-        "logic": "bf60a9df2619d379",
-        "engine": "01d5fd49194d6e6c",
-        "tool": "d66f74730b3ffc58",
-        "options": "93561d057a936df8",
-        "start": "ff711e42929cc887",
-        "goal": "skip:ada08f253f139b78"
-      },
-      "result": {
-        "states": 1344000,
-        "shortest": 8,
-        "seconds": 737.674,
-        "locked": 0,
-        "deaths": 2,
-        "transitions": 4016640,
-        "canWin": true,
-        "capped": false
-      }
-    },
-    "ac051c6d5ece32b8": {
-      "label": "the start → 0: Over the Bridge",
-      "goal": "skip:0",
-      "proved": "2026-12-28T18:44:46.994Z",
-      "parts": {
-        "logic": "bf60a9df2619d379",
-        "engine": "01d5fd49194d6e6c",
-        "tool": "d66f74730b3ffc58",
-        "options": "93561d057a936df8",
-        "start": "start",
-        "goal": "skip:ff711e42929cc887"
-      },
-      "result": {
-        "states": 3474048,
-        "shortest": 9,
-        "seconds": 2070.184,
-        "locked": 0,
-        "deaths": 5,
-        "transitions": 9656152,
-        "canWin": true,
-        "capped": false
-      }
-    },
-    "f747d7610ba1b336": {
-      "label": "2: The Way Home → win",
-      "goal": "win",
-      "proved": "2026-12-28T18:44:53.563Z",
-      "parts": {
-        "logic": "bf60a9df2619d379",
-        "engine": "01d5fd49194d6e6c",
-        "tool": "d66f74730b3ffc58",
-        "options": "93561d057a936df8",
-        "start": "968034cf81b0cd83",
-        "goal": "win"
-      },
-      "result": {
-        "states": 5773,
-        "shortest": 6,
-        "seconds": 5.232,
-        "locked": 0,
-        "deaths": 1,
-        "transitions": 13691,
-        "canWin": true,
-        "capped": false
-      }
-    },
     "b6a4704d03f70c49": {
       "label": "1: The Witch Is Counting → 2: The Way Home",
       "goal": "skip:2",
@@ -135,6 +66,75 @@
         "locked": 0,
         "deaths": 11,
         "transitions": 13499904,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "8a0ea2ec47a2fbb2": {
+      "label": "0: Over the Bridge → 1: The Witch Is Counting",
+      "goal": "skip:1",
+      "proved": "2026-12-28T20:25:33.416Z",
+      "parts": {
+        "logic": "4825813d79c96d75",
+        "engine": "01d5fd49194d6e6c",
+        "tool": "d66f74730b3ffc58",
+        "options": "93561d057a936df8",
+        "start": "ff711e42929cc887",
+        "goal": "skip:ada08f253f139b78"
+      },
+      "result": {
+        "states": 2112000,
+        "shortest": 8,
+        "seconds": 984.241,
+        "locked": 0,
+        "deaths": 2,
+        "transitions": 6443520,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "f1c2ae04a394fcd4": {
+      "label": "the start → 0: Over the Bridge",
+      "goal": "skip:0",
+      "proved": "2026-12-28T20:59:48.468Z",
+      "parts": {
+        "logic": "4825813d79c96d75",
+        "engine": "01d5fd49194d6e6c",
+        "tool": "d66f74730b3ffc58",
+        "options": "93561d057a936df8",
+        "start": "start",
+        "goal": "skip:ff711e42929cc887"
+      },
+      "result": {
+        "states": 5311488,
+        "shortest": 9,
+        "seconds": 3037.001,
+        "locked": 0,
+        "deaths": 5,
+        "transitions": 15166296,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "5d04994d9a3f1b30": {
+      "label": "2: The Way Home → win",
+      "goal": "win",
+      "proved": "2026-12-28T20:59:53.612Z",
+      "parts": {
+        "logic": "4825813d79c96d75",
+        "engine": "01d5fd49194d6e6c",
+        "tool": "d66f74730b3ffc58",
+        "options": "93561d057a936df8",
+        "start": "968034cf81b0cd83",
+        "goal": "win"
+      },
+      "result": {
+        "states": 5773,
+        "shortest": 6,
+        "seconds": 3.833,
+        "locked": 0,
+        "deaths": 1,
+        "transitions": 13691,
         "canWin": true,
         "capped": false
       }

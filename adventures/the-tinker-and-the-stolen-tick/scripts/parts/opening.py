@@ -80,10 +80,10 @@ def crowd(goose=True, jar=True, ball=True, seeds=True):
     if jar:
         L.append(fig('jar_stall', (328.5, 158)))  # where the room has it, to the unit
     L += [
-        fig('goose' if goose else 'goose_free', (174, 210), filter='brightness(0.9)'),
+        fig('goose' if goose else 'goose_free', (164, 210), filter='brightness(0.9)'),
         placed('ribbon_lead' if goose else 'ribbon_cut'),
         fig('mayor', (84, 212)),
-        fig('sparrow', (172, 260), flip=True),
+        fig('sparrow', (132, 262), flip=True),
         fig('dandelion_girl', (316, 236)),
         fig('sparrow', (158, 256)),
         fig('juggler', (237, 243)),
@@ -227,9 +227,10 @@ INTRO = [
 
 WAKE = ([STEP('asleep', 0.9)] if 'asleep' in J else []) + [
     STEP('rub_eyes', 1.3, sound='yawn'),
-    STEP('sit_up', 1.1),
-    STEP('rise', 0.5, sound='rustle'),
-    STEP('scour', 0.4),  # the pan up off the grass, and away
+    STEP('sit_up', 0.9),
+    STEP('sit_packed', 0.5, sound='rustle'),  # his arms through the straps
+    STEP('rise', 0.6, sound='rustle'),  # a knee, and the bedding in a bundle
+    STEP('stoop', 0.35),  # up, with the pan
     STEP('idle_side', 0.3),
 ]
 OPENING = SEQ(

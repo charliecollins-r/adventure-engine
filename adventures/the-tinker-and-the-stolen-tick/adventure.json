@@ -116,7 +116,7 @@
           "why": "frames of one sheet, his arm up, his arm down and the flick, or leaning and amazed; the check reads only the first"
         },
         "sprite-not-lit-like-its-room": {
-          "count": 14,
+          "count": 15,
           "why": "fresh splintered wood, a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms"
         }
       },
@@ -969,7 +969,7 @@
           {
             "file": "sprites/jamseller.png",
             "frame_width": 86,
-            "frame_height": 50,
+            "frame_height": 40,
             "columns": 4,
             "frame_rate": 0,
             "scale": 2.0,
@@ -1039,7 +1039,7 @@
             "columns": 2,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [348, 560],
+            "at": [328, 560],
             "fade": 0,
             "frames": [
               0
@@ -1048,12 +1048,12 @@
           },
           {
             "file": "sprites/ribbon_lead.png",
-            "frame_width": 44,
+            "frame_width": 54,
             "frame_height": 18,
             "columns": 1,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [384, 507],
+            "at": [374, 507],
             "fade": 0,
             "frames": [
               0
@@ -1079,7 +1079,7 @@
             "columns": 2,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [344, 693],
+            "at": [264, 699],
             "fade": 0,
             "frames": [
               0
@@ -1642,7 +1642,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 0,
               "scale": 2.0,
@@ -1988,7 +1988,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 0,
               "scale": 2.0,
@@ -2285,7 +2285,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 0,
               "scale": 2.0,
@@ -2633,7 +2633,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 0,
               "scale": 2.0,
@@ -2950,7 +2950,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 0,
               "scale": 2.0,
@@ -2964,7 +2964,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 0,
               "scale": 2.0,
@@ -3275,7 +3275,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 2,
               "scale": 2.0,
@@ -3647,7 +3647,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 2,
               "scale": 2.0,
@@ -4008,7 +4008,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 2,
               "scale": 2.0,
@@ -4536,7 +4536,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 0,
               "scale": 2.0,
@@ -4895,7 +4895,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 0,
               "scale": 2.0,
@@ -5205,7 +5205,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 0,
               "scale": 2.0,
@@ -5566,7 +5566,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 0,
               "scale": 2.0,
@@ -5896,7 +5896,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 0,
               "scale": 2.0,
@@ -5910,7 +5910,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 0,
               "scale": 2.0,
@@ -6234,7 +6234,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 2,
               "scale": 2.0,
@@ -6619,7 +6619,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 2,
               "scale": 2.0,
@@ -7013,7 +7013,7 @@
             {
               "file": "sprites/jamseller.png",
               "frame_width": 86,
-              "frame_height": 50,
+              "frame_height": 40,
               "columns": 4,
               "frame_rate": 2,
               "scale": 2.0,
@@ -14054,9 +14054,9 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [536, 667]
+                        [248, 667]
                       ],
-                      "seconds": 1.0,
+                      "seconds": 0.9,
                       "sprite_set": "walk",
                       "facing": "down",
                       "from_here": true,
@@ -14387,7 +14387,7 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [552, 571]
+                    [586, 571]
                   ],
                   "seconds": 0.5,
                   "sprite_set": "walk",
@@ -14657,7 +14657,7 @@
       "sprite": {
         "file": "sprites/jamseller_still.png",
         "frame_width": 84,
-        "frame_height": 49,
+        "frame_height": 39,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -16219,10 +16219,22 @@
                   "seconds": 0.5
                 },
                 {
-                  "sprite_set": "gather",
+                  "sprite_set": "gather_in",
                   "seconds": 0.9,
                   "sound": "audio/sfx/scoop.mp3",
                   "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "seed_clock",
+                      "frames": [
+                        3,
+                        4,
+                        4,
+                        3,
+                        0
+                      ],
+                      "fps": 5
+                    },
                     {
                       "type": "transform_item",
                       "item": "jar",
@@ -16276,10 +16288,22 @@
                   "seconds": 0.5
                 },
                 {
-                  "sprite_set": "gather",
+                  "sprite_set": "gather_in",
                   "seconds": 0.9,
                   "sound": "audio/sfx/scoop.mp3",
                   "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "seed_clock",
+                      "frames": [
+                        3,
+                        4,
+                        4,
+                        3,
+                        0
+                      ],
+                      "fps": 5
+                    },
                     {
                       "type": "transform_item",
                       "item": "jar",
@@ -16425,7 +16449,7 @@
       "name": "Prize Goose",
       "description": "A big white goose with a red rosette, tied to the cider stall.",
       "position": {
-        "x": 348,
+        "x": 328,
         "y": 560
       },
       "size": {
@@ -16458,7 +16482,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "offer",
+                  "sprite_set": "offer_open",
                   "seconds": 4.92
                 }
               ],
@@ -16503,7 +16527,8 @@
             {
               "type": "message",
               "text": "Snips first, boy. Then the kingdom.",
-              "speaker": "Honoria"
+              "speaker": "Honoria",
+              "position": "top"
             }
           ]
         },
@@ -16524,7 +16549,8 @@
             {
               "type": "message",
               "text": "Snips, boy. Apron. Left-hand side.",
-              "speaker": "Honoria"
+              "speaker": "Honoria",
+              "position": "top"
             }
           ]
         },
@@ -16545,6 +16571,7 @@
                       "type": "message",
                       "text": "You. Boy with the saucepans. You're moving. Nobody else has the courtesy to. Untie me.",
                       "speaker": "Honoria",
+                      "position": "top",
                       "voice": "audio/voice/goose_003.mp3"
                     }
                   ]
@@ -16556,6 +16583,7 @@
                     {
                       "type": "message",
                       "text": "You can talk.",
+                      "position": "top",
                       "voice": "audio/voice/jory_848.mp3"
                     }
                   ]
@@ -16572,6 +16600,7 @@
                       "type": "message",
                       "text": "I can always talk. It's generally the listening that lets people down.",
                       "speaker": "Honoria",
+                      "position": "top",
                       "voice": "audio/voice/goose_004.mp3"
                     }
                   ]
@@ -16589,6 +16618,7 @@
                       "type": "message",
                       "text": "Dame Honoria. First prize, nine years running, and they tie me up like a common duck. You've snips in your apron, boy.",
                       "speaker": "Honoria",
+                      "position": "top",
                       "voice": "audio/voice/goose_005.mp3"
                     }
                   ]
@@ -16605,495 +16635,505 @@
           "when": [],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "path": [
+                [436, 603]
+              ],
+              "from_here": true,
+              "facing": "left",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "play_pose",
-                      "steps": [
+                      "effects": [
                         {
-                          "sprite_set": "snip",
-                          "seconds": 0.6
-                        },
-                        {
-                          "sprite_set": "snip",
-                          "seconds": 0.15,
-                          "sound": "audio/sfx/snip.mp3",
-                          "effects": [
+                          "type": "play_pose",
+                          "steps": [
                             {
-                              "type": "hide_object",
-                              "object": "goose"
+                              "sprite_set": "snip",
+                              "seconds": 0.6
                             },
                             {
-                              "type": "move_object",
-                              "object": "rosette",
-                              "path": [
-                                [340, 544]
-                              ],
-                              "seconds": 0
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "rosette"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "rosette",
-                              "path": [
-                                [368, 547],
-                                [388, 573]
-                              ],
-                              "seconds": 0.4
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "ribbon"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "goose_free",
-                              "value": "true"
-                            },
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_not",
-                                  "flag": "seeds_down",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "set_flag",
-                                  "flag": "goose_roams",
-                                  "value": "true"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "heard_wolf",
-                              "value": "true"
-                            },
-                            {
-                              "type": "add_score",
-                              "id": "goose",
-                              "points": 2
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "goose_free",
-                              "path": [
-                                [348, 560]
-                              ],
-                              "seconds": 0
-                            }
-                          ]
-                        },
-                        {
-                          "sprite_set": "idle_side",
-                          "seconds": 0.55
-                        }
-                      ],
-                      "facing": "right",
-                      "then": [
-                        {
-                          "type": "sequence",
-                          "beats": [
-                            {
-                              "effects": [
-                                {
-                                  "type": "play_animation",
-                                  "object": "goose_free",
-                                  "frames": [
-                                    1,
-                                    0,
-                                    1,
-                                    0,
-                                    1,
-                                    0
-                                  ],
-                                  "fps": 8
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/goose.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 0.8,
-                              "effects": [
-                                {
-                                  "type": "move_object",
-                                  "object": "goose_free",
-                                  "path": [
-                                    [346, 603],
-                                    [340, 643]
-                                  ],
-                                  "seconds": 2.2
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 2.1,
-                              "effects": [
-                                {
-                                  "type": "show_object",
-                                  "object": "goose_there"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 0.3,
+                              "sprite_set": "snip",
+                              "seconds": 0.15,
+                              "sound": "audio/sfx/snip.mp3",
                               "effects": [
                                 {
                                   "type": "hide_object",
-                                  "object": "goose_there"
+                                  "object": "goose"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "rosette",
+                                  "path": [
+                                    [332, 544]
+                                  ],
+                                  "seconds": 0
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "rosette"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "rosette",
+                                  "path": [
+                                    [360, 547],
+                                    [380, 576]
+                                  ],
+                                  "seconds": 0.4
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "ribbon"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "goose_free",
+                                  "value": "true"
                                 },
                                 {
                                   "type": "conditional_effect",
                                   "when": [
                                     {
                                       "type": "flag_not",
-                                      "flag": "met_goose",
+                                      "flag": "seeds_down",
                                       "value": "true"
                                     }
                                   ],
                                   "then": [
                                     {
                                       "type": "set_flag",
-                                      "flag": "met_goose",
+                                      "flag": "goose_roams",
                                       "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "heard_wolf",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "add_score",
+                                  "id": "goose",
+                                  "points": 2
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "goose_free",
+                                  "path": [
+                                    [328, 560]
+                                  ],
+                                  "seconds": 0
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "idle_side",
+                              "seconds": 0.55
+                            }
+                          ],
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "play_animation",
+                                      "object": "goose_free",
+                                      "frames": [
+                                        1,
+                                        0,
+                                        1,
+                                        0,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 8
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/goose.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.8,
+                                  "effects": [
+                                    {
+                                      "type": "move_object",
+                                      "object": "goose_free",
+                                      "path": [
+                                        [328, 603],
+                                        [340, 643]
+                                      ],
+                                      "seconds": 2.2
+                                    },
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [418, 669]
+                                      ],
+                                      "seconds": 0.6,
+                                      "sprite_set": "walk",
+                                      "facing": "left",
+                                      "from_here": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 2.1,
+                                  "effects": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "goose_there"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.3,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "goose_there"
                                     },
                                     {
                                       "type": "conditional_effect",
                                       "when": [
                                         {
-                                          "type": "flag_is",
-                                          "flag": "wolf_fetched",
+                                          "type": "flag_not",
+                                          "flag": "met_goose",
                                           "value": "true"
                                         }
                                       ],
                                       "then": [
                                         {
-                                          "type": "sequence",
-                                          "beats": [
-                                            {
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "You can talk.",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/jory_848.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "I can always talk. It's generally the listening that lets people down.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_004.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "Dame Honoria. First prize, nine years running, and they tie me up like a common duck.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_005_cut.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_001.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_002.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "So I've found. He's asked me not to mention it.",
-                                                  "lock_input": true
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "Then I shall have to.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true
-                                                }
-                                              ]
-                                            }
-                                          ],
-                                          "lock_input": true,
-                                          "in_view": false
-                                        }
-                                      ],
-                                      "else": [
-                                        {
-                                          "type": "sequence",
-                                          "beats": [
-                                            {
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "You can talk.",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/jory_848.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "I can always talk. It's generally the listening that lets people down.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_004.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "Dame Honoria. First prize, nine years running, and they tie me up like a common duck.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_005_cut.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_001.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_002.mp3"
-                                                }
-                                              ]
-                                            }
-                                          ],
-                                          "lock_input": true,
-                                          "in_view": false
-                                        }
-                                      ]
-                                    }
-                                  ],
-                                  "else": [
-                                    {
-                                      "type": "conditional_effect",
-                                      "when": [
-                                        {
-                                          "type": "flag_is",
-                                          "flag": "wolf_fetched",
+                                          "type": "set_flag",
+                                          "flag": "met_goose",
                                           "value": "true"
-                                        }
-                                      ],
-                                      "then": [
+                                        },
                                         {
-                                          "type": "sequence",
-                                          "beats": [
+                                          "type": "conditional_effect",
+                                          "when": [
                                             {
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_001.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_002.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "So I've found. He's asked me not to mention it.",
-                                                  "lock_input": true
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "Then I shall have to.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true
-                                                }
-                                              ]
+                                              "type": "flag_is",
+                                              "flag": "wolf_fetched",
+                                              "value": "true"
                                             }
                                           ],
-                                          "lock_input": true,
-                                          "in_view": false
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "You can talk.",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/jory_848.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I can always talk. It's generally the listening that lets people down.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_004.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "Dame Honoria. First prize, nine years running, and they tie me up like a common duck.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_005_cut.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_001.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_002.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "So I've found. He's asked me not to mention it.",
+                                                      "lock_input": true
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "Then I shall have to.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "lock_input": true,
+                                              "in_view": false
+                                            }
+                                          ],
+                                          "else": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "You can talk.",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/jory_848.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I can always talk. It's generally the listening that lets people down.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_004.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "Dame Honoria. First prize, nine years running, and they tie me up like a common duck.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_005_cut.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_001.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_002.mp3"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "lock_input": true,
+                                              "in_view": false
+                                            }
+                                          ]
                                         }
                                       ],
                                       "else": [
                                         {
-                                          "type": "sequence",
-                                          "beats": [
+                                          "type": "conditional_effect",
+                                          "when": [
                                             {
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_001.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_002.mp3"
-                                                }
-                                              ]
+                                              "type": "flag_is",
+                                              "flag": "wolf_fetched",
+                                              "value": "true"
                                             }
                                           ],
-                                          "lock_input": true,
-                                          "in_view": false
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_001.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_002.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "So I've found. He's asked me not to mention it.",
+                                                      "lock_input": true
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "Then I shall have to.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "lock_input": true,
+                                              "in_view": false
+                                            }
+                                          ],
+                                          "else": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_001.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_002.mp3"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "lock_input": true,
+                                              "in_view": false
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
                                   ]
                                 }
-                              ]
+                              ],
+                              "lock_input": true,
+                              "in_view": false
                             }
-                          ],
-                          "lock_input": true,
-                          "in_view": false
+                          ]
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "lock_input": true,
+                  "in_view": false
                 }
-              ],
-              "lock_input": true,
-              "in_view": false
+              ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
           "item": "pliers",
           "when": [],
           "then": [
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "offer",
-                  "seconds": 5.34
-                }
-              ],
-              "facing": "right",
-              "ends_with_line": true
-            },
             {
               "type": "play_animation",
               "object": "goose",
@@ -17111,7 +17151,7 @@
             },
             {
               "type": "message",
-              "text": "I get a grip on the bow, and all it does is pull tighter. She says a word I didn't know geese had. It wants a blade."
+              "text": "She gives the pliers a look. They'd only pull it tighter, and so would she. It wants a blade."
             }
           ]
         },
@@ -17127,8 +17167,8 @@
         }
       ],
       "walk_to": {
-        "x": 240,
-        "y": 619,
+        "x": 252,
+        "y": 621,
         "facing": "right"
       },
       "sprite": {
@@ -17212,7 +17252,7 @@
       "name": "Ribbon",
       "description": "The ribbon that ties the goose to the cider stall.",
       "position": {
-        "x": 384,
+        "x": 374,
         "y": 507
       },
       "size": {
@@ -17265,495 +17305,505 @@
           "when": [],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "path": [
+                [436, 603]
+              ],
+              "from_here": true,
+              "facing": "left",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "play_pose",
-                      "steps": [
+                      "effects": [
                         {
-                          "sprite_set": "snip",
-                          "seconds": 0.6
-                        },
-                        {
-                          "sprite_set": "snip",
-                          "seconds": 0.15,
-                          "sound": "audio/sfx/snip.mp3",
-                          "effects": [
+                          "type": "play_pose",
+                          "steps": [
                             {
-                              "type": "hide_object",
-                              "object": "goose"
+                              "sprite_set": "snip",
+                              "seconds": 0.6
                             },
                             {
-                              "type": "move_object",
-                              "object": "rosette",
-                              "path": [
-                                [340, 544]
-                              ],
-                              "seconds": 0
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "rosette"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "rosette",
-                              "path": [
-                                [368, 547],
-                                [388, 573]
-                              ],
-                              "seconds": 0.4
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "ribbon"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "goose_free",
-                              "value": "true"
-                            },
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_not",
-                                  "flag": "seeds_down",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "set_flag",
-                                  "flag": "goose_roams",
-                                  "value": "true"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "heard_wolf",
-                              "value": "true"
-                            },
-                            {
-                              "type": "add_score",
-                              "id": "goose",
-                              "points": 2
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "goose_free",
-                              "path": [
-                                [348, 560]
-                              ],
-                              "seconds": 0
-                            }
-                          ]
-                        },
-                        {
-                          "sprite_set": "idle_side",
-                          "seconds": 0.55
-                        }
-                      ],
-                      "facing": "right",
-                      "then": [
-                        {
-                          "type": "sequence",
-                          "beats": [
-                            {
-                              "effects": [
-                                {
-                                  "type": "play_animation",
-                                  "object": "goose_free",
-                                  "frames": [
-                                    1,
-                                    0,
-                                    1,
-                                    0,
-                                    1,
-                                    0
-                                  ],
-                                  "fps": 8
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/goose.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 0.8,
-                              "effects": [
-                                {
-                                  "type": "move_object",
-                                  "object": "goose_free",
-                                  "path": [
-                                    [346, 603],
-                                    [340, 643]
-                                  ],
-                                  "seconds": 2.2
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 2.1,
-                              "effects": [
-                                {
-                                  "type": "show_object",
-                                  "object": "goose_there"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 0.3,
+                              "sprite_set": "snip",
+                              "seconds": 0.15,
+                              "sound": "audio/sfx/snip.mp3",
                               "effects": [
                                 {
                                   "type": "hide_object",
-                                  "object": "goose_there"
+                                  "object": "goose"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "rosette",
+                                  "path": [
+                                    [332, 544]
+                                  ],
+                                  "seconds": 0
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "rosette"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "rosette",
+                                  "path": [
+                                    [360, 547],
+                                    [380, 576]
+                                  ],
+                                  "seconds": 0.4
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "ribbon"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "goose_free",
+                                  "value": "true"
                                 },
                                 {
                                   "type": "conditional_effect",
                                   "when": [
                                     {
                                       "type": "flag_not",
-                                      "flag": "met_goose",
+                                      "flag": "seeds_down",
                                       "value": "true"
                                     }
                                   ],
                                   "then": [
                                     {
                                       "type": "set_flag",
-                                      "flag": "met_goose",
+                                      "flag": "goose_roams",
                                       "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "heard_wolf",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "add_score",
+                                  "id": "goose",
+                                  "points": 2
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "goose_free",
+                                  "path": [
+                                    [328, 560]
+                                  ],
+                                  "seconds": 0
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "idle_side",
+                              "seconds": 0.55
+                            }
+                          ],
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "play_animation",
+                                      "object": "goose_free",
+                                      "frames": [
+                                        1,
+                                        0,
+                                        1,
+                                        0,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 8
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/goose.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.8,
+                                  "effects": [
+                                    {
+                                      "type": "move_object",
+                                      "object": "goose_free",
+                                      "path": [
+                                        [328, 603],
+                                        [340, 643]
+                                      ],
+                                      "seconds": 2.2
+                                    },
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [418, 669]
+                                      ],
+                                      "seconds": 0.6,
+                                      "sprite_set": "walk",
+                                      "facing": "left",
+                                      "from_here": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 2.1,
+                                  "effects": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "goose_there"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.3,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "goose_there"
                                     },
                                     {
                                       "type": "conditional_effect",
                                       "when": [
                                         {
-                                          "type": "flag_is",
-                                          "flag": "wolf_fetched",
+                                          "type": "flag_not",
+                                          "flag": "met_goose",
                                           "value": "true"
                                         }
                                       ],
                                       "then": [
                                         {
-                                          "type": "sequence",
-                                          "beats": [
-                                            {
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "You can talk.",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/jory_848.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "I can always talk. It's generally the listening that lets people down.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_004.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "Dame Honoria. First prize, nine years running, and they tie me up like a common duck.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_005_cut.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_001.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_002.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "So I've found. He's asked me not to mention it.",
-                                                  "lock_input": true
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "Then I shall have to.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true
-                                                }
-                                              ]
-                                            }
-                                          ],
-                                          "lock_input": true,
-                                          "in_view": false
-                                        }
-                                      ],
-                                      "else": [
-                                        {
-                                          "type": "sequence",
-                                          "beats": [
-                                            {
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "You can talk.",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/jory_848.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "I can always talk. It's generally the listening that lets people down.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_004.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "Dame Honoria. First prize, nine years running, and they tie me up like a common duck.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_005_cut.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_001.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_002.mp3"
-                                                }
-                                              ]
-                                            }
-                                          ],
-                                          "lock_input": true,
-                                          "in_view": false
-                                        }
-                                      ]
-                                    }
-                                  ],
-                                  "else": [
-                                    {
-                                      "type": "conditional_effect",
-                                      "when": [
-                                        {
-                                          "type": "flag_is",
-                                          "flag": "wolf_fetched",
+                                          "type": "set_flag",
+                                          "flag": "met_goose",
                                           "value": "true"
-                                        }
-                                      ],
-                                      "then": [
+                                        },
                                         {
-                                          "type": "sequence",
-                                          "beats": [
+                                          "type": "conditional_effect",
+                                          "when": [
                                             {
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_001.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_002.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "So I've found. He's asked me not to mention it.",
-                                                  "lock_input": true
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "Then I shall have to.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true
-                                                }
-                                              ]
+                                              "type": "flag_is",
+                                              "flag": "wolf_fetched",
+                                              "value": "true"
                                             }
                                           ],
-                                          "lock_input": true,
-                                          "in_view": false
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "You can talk.",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/jory_848.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I can always talk. It's generally the listening that lets people down.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_004.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "Dame Honoria. First prize, nine years running, and they tie me up like a common duck.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_005_cut.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_001.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_002.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "So I've found. He's asked me not to mention it.",
+                                                      "lock_input": true
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "Then I shall have to.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "lock_input": true,
+                                              "in_view": false
+                                            }
+                                          ],
+                                          "else": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "You can talk.",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/jory_848.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I can always talk. It's generally the listening that lets people down.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_004.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "Dame Honoria. First prize, nine years running, and they tie me up like a common duck.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_005_cut.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_001.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_002.mp3"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "lock_input": true,
+                                              "in_view": false
+                                            }
+                                          ]
                                         }
                                       ],
                                       "else": [
                                         {
-                                          "type": "sequence",
-                                          "beats": [
+                                          "type": "conditional_effect",
+                                          "when": [
                                             {
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_001.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.35,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
-                                                  "speaker": "Honoria",
-                                                  "position": "top",
-                                                  "lock_input": true,
-                                                  "voice": "audio/voice/goose_002.mp3"
-                                                }
-                                              ]
+                                              "type": "flag_is",
+                                              "flag": "wolf_fetched",
+                                              "value": "true"
                                             }
                                           ],
-                                          "lock_input": true,
-                                          "in_view": false
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_001.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_002.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "So I've found. He's asked me not to mention it.",
+                                                      "lock_input": true
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "Then I shall have to.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "lock_input": true,
+                                              "in_view": false
+                                            }
+                                          ],
+                                          "else": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_001.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.35,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
+                                                      "speaker": "Honoria",
+                                                      "position": "top",
+                                                      "lock_input": true,
+                                                      "voice": "audio/voice/goose_002.mp3"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "lock_input": true,
+                                              "in_view": false
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
                                   ]
                                 }
-                              ]
+                              ],
+                              "lock_input": true,
+                              "in_view": false
                             }
-                          ],
-                          "lock_input": true,
-                          "in_view": false
+                          ]
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "lock_input": true,
+                  "in_view": false
                 }
-              ],
-              "lock_input": true,
-              "in_view": false
+              ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
           "item": "pliers",
           "when": [],
           "then": [
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "offer",
-                  "seconds": 5.34
-                }
-              ],
-              "facing": "right",
-              "ends_with_line": true
-            },
             {
               "type": "play_animation",
               "object": "goose",
@@ -17771,19 +17821,19 @@
             },
             {
               "type": "message",
-              "text": "I get a grip on the bow, and all it does is pull tighter. She says a word I didn't know geese had. It wants a blade."
+              "text": "She gives the pliers a look. They'd only pull it tighter, and so would she. It wants a blade."
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 240,
-        "y": 619,
+        "x": 252,
+        "y": 621,
         "facing": "right"
       },
       "sprite": {
         "file": "sprites/ribbon_lead.png",
-        "frame_width": 44,
+        "frame_width": 54,
         "frame_height": 18,
         "columns": 1,
         "rows": 1,
@@ -17799,7 +17849,7 @@
       "name": "Cut Ribbon",
       "description": "Cut Ribbon.",
       "position": {
-        "x": 384,
+        "x": 374,
         "y": 507
       },
       "size": {
@@ -17812,7 +17862,7 @@
       },
       "sprite": {
         "file": "sprites/ribbon_cut.png",
-        "frame_width": 44,
+        "frame_width": 54,
         "frame_height": 18,
         "columns": 1,
         "rows": 1,
@@ -17841,7 +17891,7 @@
       "name": "Cut Ribbon",
       "description": "Cut Ribbon.",
       "position": {
-        "x": 384,
+        "x": 374,
         "y": 507
       },
       "size": {
@@ -17854,7 +17904,7 @@
       },
       "sprite": {
         "file": "sprites/ribbon_cut.png",
-        "frame_width": 44,
+        "frame_width": 54,
         "frame_height": 18,
         "columns": 1,
         "rows": 1,
@@ -17933,7 +17983,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "offer",
+                  "sprite_set": "offer_open",
                   "seconds": 1.87
                 }
               ],
@@ -18214,8 +18264,8 @@
         }
       ],
       "walk_to": {
-        "x": 264,
-        "y": 685,
+        "x": 260,
+        "y": 688,
         "facing": "right"
       },
       "sprite": {
@@ -18319,8 +18369,8 @@
       "name": "First-Prize Rosette",
       "description": "The prize goose's rosette, on the grass.",
       "position": {
-        "x": 388,
-        "y": 573
+        "x": 380,
+        "y": 576
       },
       "size": {
         "width": 44,
@@ -18397,8 +18447,8 @@
       "name": "Rosette",
       "description": "Rosette.",
       "position": {
-        "x": 388,
-        "y": 573
+        "x": 380,
+        "y": 576
       },
       "size": {
         "width": 10,
@@ -18782,8 +18832,8 @@
         }
       ],
       "walk_to": {
-        "x": 240,
-        "y": 619,
+        "x": 252,
+        "y": 621,
         "facing": "right"
       },
       "sprite": {
@@ -19616,7 +19666,51 @@
               "steps": [
                 {
                   "sprite_set": "lift",
-                  "seconds": 2.83
+                  "seconds": 0.22
+                },
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.22
+                },
+                {
+                  "sprite_set": "lift",
+                  "seconds": 0.22
+                },
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.22
+                },
+                {
+                  "sprite_set": "lift",
+                  "seconds": 0.22
+                },
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.22
+                },
+                {
+                  "sprite_set": "lift",
+                  "seconds": 0.22
+                },
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.22
+                },
+                {
+                  "sprite_set": "lift",
+                  "seconds": 0.22
+                },
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.22
+                },
+                {
+                  "sprite_set": "lift",
+                  "seconds": 0.22
+                },
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.22
                 }
               ],
               "facing": "right",
@@ -19708,8 +19802,8 @@
         }
       ],
       "walk_to": {
-        "x": 812,
-        "y": 701,
+        "x": 816,
+        "y": 697,
         "facing": "right"
       },
       "sprite": {
@@ -19872,8 +19966,8 @@
         }
       ],
       "walk_to": {
-        "x": 812,
-        "y": 701,
+        "x": 816,
+        "y": 697,
         "facing": "right"
       },
       "sprite": {
@@ -20020,8 +20114,8 @@
         }
       ],
       "walk_to": {
-        "x": 812,
-        "y": 701,
+        "x": 816,
+        "y": 697,
         "facing": "right"
       },
       "sprite": {
@@ -20281,11 +20375,21 @@
       "look_range": false,
       "leave": {
         "path": [
-          [340, 400],
-          [460, -27]
+          [412, 507],
+          [524, 160],
+          [600, -37]
         ],
-        "seconds": 1.5,
-        "facing": "right"
+        "seconds": 1.7,
+        "facing": "right",
+        "sprite": {
+          "file": "sprites/sparrow_fly.png",
+          "frame_width": 24,
+          "frame_height": 22,
+          "columns": 2,
+          "rows": 1,
+          "frame_rate": 12,
+          "scale": 2.0
+        }
       },
       "fallbacks": {
         "use_item": [
@@ -20299,8 +20403,8 @@
       "name": "Sparrow",
       "description": "A second sparrow, after crumbs.",
       "position": {
-        "x": 344,
-        "y": 693
+        "x": 264,
+        "y": 699
       },
       "size": {
         "width": 24,
@@ -20331,8 +20435,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It hops exactly as far as my arm, and one hop more.",
-              "voice": "audio/voice/jory_871.mp3"
+              "text": "It's off before I've finished having the idea."
             }
           ],
           "in_place": true
@@ -20394,17 +20497,18 @@
         "scale": 2.0,
         "sequence": [
           0,
+          1,
           0,
           0,
           0,
           0,
           0,
           1,
-          0,
           1,
           0,
           0,
-          1
+          0,
+          0
         ],
         "pass_through": false,
         "hit_min": 30,
@@ -20413,11 +20517,21 @@
       "look_range": false,
       "leave": {
         "path": [
-          [220, 427],
-          [120, -27]
+          [208, 533],
+          [80, 160],
+          [20, -37]
         ],
-        "seconds": 1.5,
-        "facing": "left"
+        "seconds": 1.7,
+        "facing": "left",
+        "sprite": {
+          "file": "sprites/sparrow_fly.png",
+          "frame_width": 24,
+          "frame_height": 22,
+          "columns": 2,
+          "rows": 1,
+          "frame_rate": 12,
+          "scale": 2.0
+        }
       },
       "fallbacks": {
         "use_item": [
@@ -20656,7 +20770,7 @@
       "sprite": {
         "file": "sprites/jamseller.png",
         "frame_width": 86,
-        "frame_height": 50,
+        "frame_height": 40,
         "columns": 4,
         "rows": 1,
         "frame_rate": 2,
@@ -62057,7 +62171,7 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "frame_width": 74,
+        "frame_width": 102,
         "frame_height": 66,
         "directions": [
           "right"
@@ -62070,6 +62184,62 @@
           "columns": 1,
           "anchor": [
             [60, 21]
+          ]
+        },
+        "scale": 2.0
+      },
+      "sit_packed": {
+        "file": "sprites/jory_sit_packed.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 70,
+        "frame_height": 61,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_sit_up_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [28, 15]
+          ]
+        },
+        "scale": 2.0
+      },
+      "stoop": {
+        "file": "sprites/jory_stoop.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 98,
+        "frame_height": 76,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0
+      },
+      "gather_in": {
+        "file": "sprites/jory_gather_in.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 82,
+        "frame_height": 89,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_gather_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [45, 16]
           ]
         },
         "scale": 2.0
@@ -62732,7 +62902,8 @@
                     {
                       "type": "message",
                       "text": "Whatever I pick up goes in my pack. Choose a thing, then choose what to try it on.",
-                      "position": "bottom"
+                      "position": "bottom",
+                      "voice": "audio/voice/jory_751_cut.mp3"
                     }
                   ]
                 },
@@ -62743,7 +62914,8 @@
                     {
                       "type": "message",
                       "text": "Or try two things on each other: that's how you get soup.",
-                      "position": "bottom"
+                      "position": "bottom",
+                      "voice": "audio/voice/jory_751_b.mp3"
                     }
                   ]
                 }
@@ -62917,16 +63089,21 @@
                     },
                     {
                       "sprite_set": "sit_up",
-                      "seconds": 1.1
+                      "seconds": 0.9
                     },
                     {
-                      "sprite_set": "rise",
+                      "sprite_set": "sit_packed",
                       "seconds": 0.5,
                       "sound": "audio/sfx/rustle.mp3"
                     },
                     {
-                      "sprite_set": "scour",
-                      "seconds": 0.4
+                      "sprite_set": "rise",
+                      "seconds": 0.6,
+                      "sound": "audio/sfx/rustle.mp3"
+                    },
+                    {
+                      "sprite_set": "stoop",
+                      "seconds": 0.35
                     },
                     {
                       "sprite_set": "idle_side",

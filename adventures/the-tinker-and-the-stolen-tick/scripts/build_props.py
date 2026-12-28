@@ -138,22 +138,22 @@ def bow(f, x0, y0):
             c != '.' and dot(f, x0 + x, y0 + y, RED_[c])
 
 
-LX, LY = 170, 172
-lead = blank(44, 18)
-for x in range(0, 29):
-    y = 11 + round(1.6 * math.sin(math.pi * x / 28)) - round(6 * x / 28)
+LX, LY = 160, 172
+lead = blank(54, 18)
+for x in range(0, 39):
+    y = 11 + round(1.8 * math.sin(math.pi * x / 38)) - round(6 * x / 38)
     for d_, c in ((-1, 'o'), (0, 'l' if x % 7 < 3 else 'r'), (1, 'd'), (2, 'o')):
         dot(lead, x, y + d_, RED_[c])
-bow(lead, 25, 1)
+bow(lead, 35, 1)
 put('ribbon_lead', lead, LX, LY)
-cut = blank(44, 18)  # and after the snips: the bow still on its nail, a hand's length hanging off it
+cut = blank(54, 18)  # and after the snips: the bow still on its nail, a hand's length hanging off it
 for y in range(5, 16):
-    x = 27 - (y > 8) - (y > 12)
+    x = 37 - (y > 8) - (y > 12)
     for d_, c in ((-1, 'o'), (0, 'r'), (1, 'd'), (2, 'o')):
         dot(cut, x + d_, y, RED_[c])
 for d_ in range(-1, 3):
-    dot(cut, 25 + d_, 16 - (d_ > 0), RED_['o'])
-bow(cut, 25, 1)
+    dot(cut, 35 + d_, 16 - (d_ > 0), RED_['o'])
+bow(cut, 35, 1)
 put('ribbon_cut', cut, LX, LY)
 wx = patch('green', 272, 145, 292, 158)
 q = wx.astype(int)
@@ -1324,9 +1324,10 @@ for k in range(2):
     for x, y in ((38, 27), (24, 20)):
         d = np.hypot(xx - x, yy - y)
         ring = (abs(d - 4.2 - k) < 0.8) & ((xx + yy) % 2 == 0) & (yy >= y - 1)  # on the wall under the thatch, not a ball round it
-        f[ring] = (84, 176, 92, 255)
-        f[(abs(xx - x) <= 2) & (abs(yy - y) <= 2)] = (206, 255, 156, 255)
-        f[(abs(xx - x) <= 1) & (abs(yy - y) <= 1)] = (250, 255, 226, 255)
+        f[ring] = (60, 128, 78, 255)
+        pane = (abs(xx - x) <= 1) & (abs(yy - y) <= 1)
+        f[pane] = (150, 232, 118, 255) if k else (132, 214, 108, 255)
+        f[(xx == x) & (abs(yy - y) <= 1)] = (56, 92, 62, 255)  # its bar
     _glow.append(f)
 put('hut_glow', _glow, 400, 125, 3)
 _gl = []  # her thread gone in at the far-off dial: one green glint on the glass, and out

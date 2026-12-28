@@ -3113,7 +3113,7 @@
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
-  "frame_width": 74,
+  "frame_width": 102,
   "frame_height": 66,
   "directions": [
    "right"
@@ -3134,6 +3134,83 @@
     [
      60,
      21
+    ]
+   ]
+  }
+ },
+ "sit_packed": {
+  "file": "sprites/jory_sit_packed.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 70,
+  "frame_height": 61,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    -3,
+    29
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_sit_up_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     28,
+     15
+    ]
+   ]
+  }
+ },
+ "stoop": {
+  "file": "sprites/jory_stoop.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 98,
+  "frame_height": 76,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    34,
+    63
+   ]
+  ]
+ },
+ "gather_in": {
+  "file": "sprites/jory_gather_in.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 82,
+  "frame_height": 89,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    26,
+    63
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_gather_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     45,
+     16
     ]
    ]
   }

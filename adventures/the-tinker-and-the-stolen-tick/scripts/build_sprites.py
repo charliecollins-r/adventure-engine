@@ -2156,12 +2156,6 @@ for _y, _x in zip(*np.nonzero(_p[..., 3])):
         _k[53 + _y, 13 + _x] = _p[_y, _x]
 _m = (_h[..., 3] > 0) & (_h[..., 0] > 140)
 _k[48:58, 42:53][_m] = _h[_m]  # his fingers over the handle
-for _y, (_x0, _x1) in enumerate(((49, 60), (47, 62), (46, 63), (46, 63), (47, 62), (48, 61))):  # his blanket, folded at his knee
-    for _x in range(_x0, _x1):
-        _yy = _k.shape[0] - 6 + _y
-        if _k[_yy, _x, 3] == 0:
-            _edge = _y in (0, 5) or _x in (_x0, _x1 - 1)
-            _k[_yy, _x] = (*(OUT if _edge else (196, 148, 104) if _y == 1 else (92, 56, 56) if _y == 3 else (142, 94, 60)), 255)
 S.save(_k, JORY['rise']['file'])
 
 # his pack stands on the grass behind him until he is up and it is on his back
@@ -2193,6 +2187,50 @@ for n in ('asleep', 'rub_eyes', 'sit_up'):
     m = json.load(open(f'sprites/jory_{n}.json'))
     m['frame_height'] = h + up
     json.dump(m, open(f'sprites/jory_{n}.json', 'w'), indent=1)
+# then his pack is on, the blanket and the pan still by him; then a knee and the bedding in a bundle; then up, with the pan
+_su = np.array(Image.open(JORY['sit_up']['file']).convert('RGBA'))
+_sd = np.array(Image.open(JORY['sit_down']['file']).convert('RGBA'))
+_su = _su[-_sd.shape[0] :]
+_pan_only = _su.copy()
+_pan_only[:44] = 0
+_pan_only[:, 38:] = 0
+_sk = np.where(_sd[..., 3:] > 0, _sd, _pan_only)
+JORY['sit_packed'] = {**json.loads(json.dumps(JORY['sit_down'])), 'file': 'sprites/jory_sit_packed.png'}
+S.save(_sk, JORY['sit_packed']['file'])
+blanketed('sit_packed', 35, 31)
+_b = _hv0 = np.array(Image.open(JORY['heave']['file']).convert('RGBA'))[:, : JORY['heave']['frame_width']].copy()
+_r, _gr, _bl = rgb_(_b)
+_leaf = (_gr >= _r - 4) & (np.mgrid[0 : _b.shape[0], 0 : _b.shape[1]][0] >= 50) & (np.mgrid[0 : _b.shape[0], 0 : _b.shape[1]][1] >= 38)
+_b[_leaf] = 0
+_hy, _hx = np.nonzero((_b[..., 3] > 0) & (_r > 190) & (np.mgrid[0 : _b.shape[0], 0 : _b.shape[1]][0] > 44))
+_px, _py = int(_hx.mean()) - 6, int(_hy.max()) - 3
+_keep = _b.copy()
+_kpan = np.array(Image.open(JORY['rise']['file']).convert('RGBA'))
+_kw = _kpan[52:66, 11:36].copy()
+_kr, _kg, _kb = rgb_(_kw)
+_kw[(np.maximum(np.maximum(_kr, _kg), _kb) - np.minimum(np.minimum(_kr, _kg), _kb)) > 30] = 0
+_b = np.pad(_b, ((0, 6), (0, 12), (0, 0)))[: _b.shape[0]]
+for y, x in zip(*np.nonzero(_kw[..., 3])):
+    if 0 <= _py + y < _b.shape[0] and 0 <= _px + x < _b.shape[1] and (_b[_py + y, _px + x, 0] < 190):
+        _b[_py + y, _px + x] = _kw[y, x]
+_b = np.pad(_b, ((0, 0), (12, 0), (0, 0)))
+hero('stoop', [_b], at=[_b.shape[1] / 2])
+_k = np.pad(np.array(Image.open(JORY['rise']['file']).convert('RGBA')), ((0, 0), (14, 14), (0, 0)))
+for _y, (_x0, _x1) in enumerate(((84, 95), (81, 98), (79, 100), (78, 101), (78, 101), (79, 100), (80, 99))):
+    for _x in range(_x0, _x1):
+        _yy = _k.shape[0] - 7 + _y
+        if _k[_yy, _x, 3] == 0:
+            _edge = _y in (0, 6) or _x in (_x0, _x1 - 1)
+            _k[_yy, _x] = (*(OUT if _edge else (196, 148, 104) if _y == 1 else (92, 56, 56) if _y == 4 or _x % 9 == 0 else (142, 94, 60)), 255)
+S.save(_k, JORY['rise']['file'])
+JORY['rise']['frame_width'] = _k.shape[1]
+JORY['gather_in'] = {**json.loads(json.dumps(JORY['gather'])), 'file': 'sprites/jory_gather_in.png'}  # the scoop, full
+_gi = np.array(Image.open(JORY['gather']['file']).convert('RGBA'))
+_gh = _gi[16:34, 60:70].copy()
+tipped(_gi, with_seeds(small_jar()), 71, 24, 62)
+_gm = (_gh[..., 3] > 0) & (_gh[..., 0] > 150) & (_gh[..., 0] > _gh[..., 2].astype(int) + 30)
+_gi[16:34, 60:70][_gm] = _gh[_gm]
+S.save(_gi, JORY['gather_in']['file'])
 contact('asleep')
 contact('rub_eyes')
 json.dump(JORY, open('sprites/jory.json', 'w'), indent=1)
@@ -2711,18 +2749,25 @@ for y, row in enumerate(_RIBBON):
         if c != '.':
             _f[y, x] = (*{'o': (92, 18, 38), 'r': (184, 34, 48), 'l': (226, 72, 70), 'd': (138, 24, 44), 's': (58, 78, 46)}[c], 255)
 # and the rosette itself on the end of it, lying on its side as it fell, its tails to the left
+_ROSETTE = (  # as on her chest: a red button, pleats round it, two tails
+    '......ooooo........',
+    '....oolrdrloo......',
+    '...olrdrrrdrlo.....',
+    '..ordrrdddrrdro....',
+    '..olrrdhhrdrrlo....',
+    '..ordrdhrrdrdro....',
+    '..olrrdrrddrrlo....',
+    '...ordrdddrdro.....',
+    '..oroolrdrloo......',
+    '.orlo.ooooo........',
+    'orro.orlo..........',
+    '.oo...orro.........',
+)
 _ro = np.zeros((12, 19, 4), np.uint8)
-for y, x in np.ndindex(12, 19):
-    u, v = (x - 10) / 7.6, (y - 5) / 5.2
-    q = math.hypot(u, v)
-    if y >= 7 and x <= 6 and 9 - x <= y + 2 and y - 6 >= (6 - x) // 3 and (x + y) % 7 != 0:
-        _ro[y, x] = (*((226, 72, 70) if (x + y) % 7 < 3 else (150, 28, 46)), 255)  # its tails
-    if q <= 1:
-        pleat = int((math.atan2(v, u) + math.pi) / (2 * math.pi) * 14) % 2
-        _ro[y, x] = (*((92, 18, 38) if q > 0.88 else (232, 84, 78) if pleat else (176, 32, 48)), 255)
-    if q <= 0.5:
-        _ro[y, x] = (*((150, 104, 44) if q > 0.4 else (255, 236, 176)), 255)
-_ro[4:7, 10] = (92, 18, 38, 255)  # a 1, face up
+for y, row in enumerate(_ROSETTE):
+    for x, c in enumerate(row):
+        if c != '.':
+            _ro[y, x] = (*{'o': (74, 16, 36), 'r': (196, 38, 52), 'l': (238, 92, 84), 'd': (128, 22, 42), 'h': (255, 170, 150)}[c], 255)
 _g = np.zeros((12, 34, 4), np.uint8)
 _g[-6:, -22:][_f[..., 3] > 0] = _f[_f[..., 3] > 0]
 _g[:, :19][_ro[..., 3] > 0] = _ro[_ro[..., 3] > 0]
@@ -2972,18 +3017,38 @@ retouch(  # stopped with the grin he had on him in the film
     },
 )
 _cw = np.array(Image.open('sprites/ciderwife.png').convert('RGBA'))
-_drop = _cw[32:36, 18:24].copy()
-_drop[1, 0:2] = _drop[0, 0:2] = 0
-retouch(  # the cider stops just short of the mug
-    'ciderwife',
-    {
-        **{(20 + x, y): tuple(int(v) for v in _cw[30, 20 + x, :3]) for x in range(2) for y in range(32, 38)},
-        **{(18 + x, 37 + y): tuple(int(v) for v in _drop[y, x, :3]) for y, x in np.ndindex(4, 6) if _drop[y, x, 3]},
-    },
-)
-_cw = np.array(Image.open('sprites/ciderwife.png').convert('RGBA'))
-_cw[32:37, 22] = 0
+_cw[31:43, 17:24][_cw[31:43, 17:24, 0] > 180] = 0  # the drip it ended in, up against the barrel
+for y in range(30, 39):  # the cider stops just short of the mug
+    _cw[y, 20], _cw[y, 21] = _cw[28, 20], _cw[28, 21]
+for y, row in enumerate(('.ll.', 'lllm', 'lhlm', '.mm.')):
+    for x, c in enumerate(row):
+        if c != '.':
+            _cw[38 + y, 19 + x] = (*{'l': (255, 200, 98), 'h': (255, 238, 180), 'm': (226, 148, 50)}[c], 255)
+for y in range(45, 56):  # her sleeve rolled to the elbow, over the end of her forearm
+    for x in range(46, 53):
+        edge = y in (45, 55) or x == 46
+        _cw[y, x] = (*(OUT if edge else (232, 176, 54) if y < 48 or x == 47 else (150, 96, 34) if y > 52 else (206, 150, 42)), 255)
 Image.fromarray(_cw).save('sprites/ciderwife.png')
+# the jam-seller stands lower behind his counter, his head under the awning and the hand he holds out just over the wood
+_js = np.array(Image.open('sprites/jamseller.png').convert('RGBA'))[:-10]
+Image.fromarray(_js).save('sprites/jamseller.png')
+_m = json.load(open('sprites/jamseller.json'))
+_m['frame_height'] -= 10
+json.dump(_m, open('sprites/jamseller.json', 'w'), indent=2)
+# a sparrow going: wings up, wings down
+_sp = np.array(Image.open('sprites/sparrow.png').convert('RGBA'))[:, : json.load(open('sprites/sparrow.json'))['frame_width']]
+_ys, _xs = np.nonzero(_sp[..., 3])
+_body = _sp[_ys.min() : _ys.max() - 1, _xs.min() : _xs.max() + 1]  # its feet tucked up
+_fl = []
+for up in (True, False):
+    f = np.zeros((_body.shape[0] + 14, 24, 4), np.uint8)
+    f[7 : 7 + _body.shape[0], 2 : 2 + _body.shape[1]] = _body
+    for k in range(7):
+        for x in range(8 - k // 2 - (2 if up else 1), 13 - k):
+            y = 10 - k if up else 10 + k
+            f[y, x] = (*((46, 30, 30) if k == 6 or x == 12 - k else (150, 104, 70) if (x + k) % 3 == 0 else (104, 70, 52)), 255)
+    _fl.append(f)
+S.save_sheet(_fl, 'sprites/sparrow_fly.png', frame_rate=12, scale=SCALE)
 for n_ in ('juggler', 'mayor', 'dandelion_girl', 'farmer', 'farmwife', 'ciderwife', 'chandler', 'jamseller'):
     alone(f'{n_}_still', n_, 0)
 alone('ghost_sulk', 'ghost', 0)

@@ -77,13 +77,15 @@ def person(id_, name, look, at, frame, acts, size, stand, sheet_=None, **kw):
 
 GLASS_LINE = "Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it."
 FREED = (170, 241)  # where she takes herself, once she can: out from under the stall
-GOOSE_AT = SPOT('snip', 151, 0, 'right', floor_y=232)  # on her left, on the open grass: the blades' tips at her bow, and no further
+GOOSE_XY, LEAD_XY = (164, 210), (187, 190)
+GOOSE_AT = SPOT('offer_open', 154, 0, 'right', floor_y=233)  # on her left, on the open grass: his hand at her neck
+SNIP_AT = SPOT('snip', 187, 0, 'left', floor_y=226)  # on her other side, where the lead is: the blades on it
 CHAIN_AT = SPOT('pluck', 81, 0, 'left', floor_y=243)  # his medal, up from the grass before the crate
 CLOVES_AT = SPOT('lift', 205, 0, 'right', floor_y=205)  # the bowl's near rim, from its left
 WAVE_AT = SPOT('pluck', 195, 0, 'left', floor_y=201)  # her face, from the bowl's end of the counter
 SHAKE_AT = SPOT('lift', 320, 0, 'right', floor_y=197)  # the jam-seller's hand, in his
 BALL_AT = (260.5, 163)
-EAR_AT = SPOT('lift', 438, 212, 'right')  # Parsnip's bent ear, with her head up
+EAR_AT = SPOT('lift', 446, 212, 'right')  # Parsnip's bent ear, with her head up
 PLUCK = SPOT('pluck', 260, 162, 'left')
 ball_deed = lambda *d: POSE(  # and it stays in his hand while he says sorry for it
     STEP('pluck', 0.35), STEP('pluck_ball', 1.5, HIDE('low_ball'), ADD('ball'), *d, sound='pluck'), facing='left', holds=True
@@ -103,7 +105,7 @@ GOOSE_IS = {
 # counter he is behind the juggler, or in front of her.
 OUT_FRONT = G(199, 248, 'up')  # between the goose, tied or loose, and the juggler, and a step nearer us than either
 AND_BACK = lambda *then: [TRAVERSE([OUT_FRONT[:2]], 0.5, 'walk', facing='down', from_here=True, then=list(then))]
-AND_SHOW = lambda *then: [TRAVERSE([G(268, 250)[:2]], 1.0, 'walk', facing='down', from_here=True, then=list(then))]  # clear of the juggler
+AND_SHOW = lambda *then: [TRAVERSE([G(124, 250)[:2]], 0.9, 'walk', facing='down', from_here=True, then=list(then))]  # on open grass, clear of the juggler
 UP_TO = lambda spot, *then: TRAVERSE([spot[:2]], 0.55, 'walk', facing=spot[2], from_here=True, then=list(then))
 AT_STALL = dict(walk_to=OUT_FRONT)
 
@@ -251,18 +253,21 @@ THANKED = [
 ]
 GRIP = I(
     'use_item',
-    REACH(
-        'right',
-        PLAY_ANIM('goose', [1, 0, 1, 0], 4),
-        *SFX('goose'),
-        SAY("I get a grip on the bow, and all it does is pull tighter. She says a word I didn't know geese had. It wants a blade."),
-        set_='offer',
-    ),
+    [PLAY_ANIM('goose', [1, 0, 1, 0], 4), *SFX('goose'), SAY("She gives the pliers a look. They'd only pull it tighter, and so would she. It wants a blade.")],
     item='pliers',
 )
+
+
+def ROUND_TO(spot, *then):
+    """He walks there from wherever he is, by the floor, at his own pace."""
+    return [{'type': 'traverse', 'path': [list(spot[:2])], 'from_here': True, 'facing': spot[2], 'then': list(then)}]
+
+
 SNIP = I(
     'use_item',
-    SEQ(
+    ROUND_TO(
+        SNIP_AT,
+        SEQ(
         BEAT(
             POSE(
                 STEP('snip', 0.6),
@@ -270,27 +275,29 @@ SNIP = I(
                     'snip',
                     0.15,
                     HIDE('goose'),
-                    *RUN('rosette', (170, 204), [(184, 205), (194, 215)], 0.4),
+                    *RUN('rosette', (166, 204), [(180, 205), (190, 216)], 0.4),
                     HIDE('ribbon'),
                     SF('goose_free'),
                     IF([NF('seeds_down')], [SF('goose_roams')]),
                     SF('heard_wolf'),
                     SCORE('goose', 2),
-                    MOVE_OBJ('goose_free', [G(174, 210)[:2]], 0),
+                    MOVE_OBJ('goose_free', [G(*GOOSE_XY)[:2]], 0),
                     sound='snip',
                 ),
                 STEP('idle_side', 0.55),  # the blades are away as the bow drops
-                facing='right',
+                facing='left',
             )
         ),
         # she shakes herself out, and walks off as far as she cares to
         BEAT(PLAY_ANIM('goose_free', [1, 0, 1, 0, 1, 0], 8), *SFX('goose'), wait=1.3),
-        BEAT(MOVE_OBJ('goose_free', [G(173, 226)[:2], G(*FREED)[:2]], 2.2), wait=0.8),
+        BEAT(MOVE_OBJ('goose_free', [G(164, 226)[:2], G(*FREED)[:2]], 2.2), TRAVERSE([G(209, 251)[:2]], 0.6, 'walk', facing='left', from_here=True), wait=0.8),  # and he comes out from behind the juggler
         BEAT(SHOW('goose_there'), wait=2.1),  # under her as she stops, so no frame between the walk and the standing goose is empty
         BEAT(HIDE('goose_there'), *THANKED, wait=0.3),
         locked=True,
-    ),  # nobody asks her anything with the snips at her neck
+        ),  # nobody asks her anything with the snips at her neck
+    ),
     item='snips',
+    in_place=True,
 )
 
 green = [
@@ -622,7 +629,7 @@ green = [
                         sound='squish',
                         then=[
                             TRAVERSE(  # out from between the stalls, so it isn't held up in front of the jar
-                                [G(276, 214)[:2]],
+                                [G(293, 214)[:2]],
                                 0.5,
                                 'walk',
                                 facing='down',
@@ -897,7 +904,7 @@ green = [
                 [
                     POSE(
                         STEP(GATHER, 0.5),
-                        STEP(GATHER, 0.9, {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'),
+                        STEP('gather_in', 0.9, PLAY_ANIM('seed_clock', [3, 4, 4, 3, 0], 5), {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'),
                         facing='left',
                         then=SHOWS('show_seeds', "One jar of o'clock, corked. There must be ten thousand in there, and I've hardly dented it."),
                     ),
@@ -911,7 +918,7 @@ green = [
                 [
                     POSE(
                         STEP(GATHER, 0.5),
-                        STEP(GATHER, 0.9, {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'),
+                        STEP('gather_in', 0.9, PLAY_ANIM('seed_clock', [3, 4, 4, 3, 0], 5), {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'),
                         facing='left',
                         then=SHOWS('show_seeds', "A jar full of dandelion seed. No earthly use to me. Pretty, though."),
                     ),
@@ -931,7 +938,7 @@ green = [
         'goose',
         'Prize Goose',
         "A big white goose with a red rosette, tied to the cider stall.",
-        (174, 210),
+        GOOSE_XY,
         'goose',
         [
             I(
@@ -947,11 +954,11 @@ green = [
                     PLAY_ANIM('goose', [1, 0, 1, 0], 4),
                     *SFX('goose'),
                     SAY("I put out a hand. She looks at it the way the chandler's looking at that wick."),
-                    set_='offer',
+                    set_='offer_open',
                     whole=True,
                 ),
             ),
-            I('talk', [SET_CHAR(facing='right'), BY(GOOSE, "Snips first, boy. Then the kingdom.")], [HAS('jar_tick')]),
+            I('talk', [SET_CHAR(facing='right'), BY(GOOSE, "Snips first, boy. Then the kingdom.", position='top')], [HAS('jar_tick')]),
             I(
                 'talk',
                 [
@@ -959,6 +966,7 @@ green = [
                     BY(
                         GOOSE,
                         "Snips, boy. Apron. Left-hand side.",
+                        position='top',
                     ),
                 ],
                 [F('met_goose')],
@@ -968,12 +976,12 @@ green = [
                 SEQ(  # who she is comes last, and her name goes up with it
                     BEAT(
                         SET_CHAR(facing='right'),
-                        BY(GOOSE, "You. Boy with the saucepans. You're moving. Nobody else has the courtesy to. Untie me."),
+                        BY(GOOSE, "You. Boy with the saucepans. You're moving. Nobody else has the courtesy to. Untie me.", position='top'),
                     ),
-                    BEAT(SAY("You can talk."), after_voice=True, wait=0.3),
+                    BEAT(SAY("You can talk.", position='top'), after_voice=True, wait=0.3),
                     BEAT(
                         SET_CHAR(facing='right'),
-                        BY(GOOSE, "I can always talk. It's generally the listening that lets people down."),
+                        BY(GOOSE, "I can always talk. It's generally the listening that lets people down.", position='top'),
                         after_voice=True,
                         wait=0.3,
                     ),
@@ -982,6 +990,7 @@ green = [
                         BY(
                             GOOSE,
                             "Dame Honoria. First prize, nine years running, and they tie me up like a common duck. You've snips in your apron, boy.",
+                            position='top',
                         ),
                         after_voice=True,
                         wait=0.3,
@@ -1015,7 +1024,7 @@ green = [
         'ribbon',
         'Ribbon',
         "The ribbon that ties the goose to the cider stall.",
-        (192, 190),
+        LEAD_XY,
         'ribbon_lead',
         [
             I('look', SAY("Red satin, tied to the stall in a double bow. Whoever did that had been pecked and was hurrying.")),
@@ -1028,12 +1037,12 @@ green = [
         sprite_kw={'hit_min': 30},
         walk_to=GOOSE_AT,
     ),
-    still('ribbon_cut', 'Cut Ribbon', 'ribbon_cut', at=(192, 190), layer='floor', visible_when=[F('goose_free'), NF('seven')]),
+    still('ribbon_cut', 'Cut Ribbon', 'ribbon_cut', at=LEAD_XY, layer='floor', visible_when=[F('goose_free'), NF('seven')]),
     still(
         'ribbon_cut_dusk',
         'Cut Ribbon',
         'ribbon_cut',
-        at=(192, 190),
+        at=LEAD_XY,
         layer='floor',
         visible_when=[F('goose_free'), F('seven')],
         filter='brightness(0.5) saturate(0.7)',
@@ -1047,7 +1056,7 @@ green = [
         [
             I('look', SAY("Dame Honoria, at large. She's had a turn round the green and found it all much as she expected."), [F('toll_paid')]),
             I('look', SAY("Dame Honoria, at large. One long neck from where she was tied, and she's gone it on principle.")),
-            I('hand', REACH('right', PLAY_ANIM('goose_free', [1, 0], 3), SAY("She allows it. Once."), set_='offer', seconds=1.0)),
+            I('hand', REACH('right', PLAY_ANIM('goose_free', [1, 0], 3), SAY("She allows it. Once."), set_='offer_open', seconds=1.0)),
             I('talk', [SET_CHAR(facing='right'), from_above(goose_talk)]),
             I('use_item', SAY("I've done my snipping. She'll keep the feathers."), item='snips'),
         ],
@@ -1060,7 +1069,7 @@ green = [
             'sequence': [0, 0, 0, 1, 0, 0, 0, 0, 1, 1],
             'frame_rate': 2,
         },
-        walk_to=SPOT('offer', 158, 0, 'right', floor_y=257),  # his hand at her neck, a step nearer us than she is
+        walk_to=SPOT('offer_open', 158, 0, 'right', floor_y=258),  # his hand at her neck, a step nearer us than she is
         talk_range=150,
         shadow=SHADOW(48),
         fallbacks={
@@ -1075,7 +1084,7 @@ green = [
         'rosette',
         'First-Prize Rosette',
         "The prize goose's rosette, on the grass.",
-        (194, 215),
+        (190, 216),
         'rosette',
         [
             I('look', SAY("First prize, face up in the grass. She hasn't looked down at it once.")),
@@ -1094,7 +1103,7 @@ green = [
         'rosette_dusk',
         'Rosette',
         'rosette',
-        at=(194, 215),
+        at=(190, 216),
         visible_when=[F('seven'), F('goose_free')],
         layer='floor',
         filter='brightness(0.5) saturate(0.7)',
@@ -1144,7 +1153,8 @@ green = [
             I(
                 'hand',
                 [
-                    REACH('right', SAY("I scratch her behind the bent ear. All present, all correct, all chewing."), set_='lift', seconds=1.6),
+                    POSE(*[STEP(s, 0.22) for s in ('lift', 'offer') * 6], facing='right', holds=True),
+                    SAY("I scratch her behind the bent ear. All present, all correct, all chewing."),
                     PLAY_ANIM('donkey', [0] * 11 + [1, 2, 1, 2], 3),
                     *SFX('donkey'),
                 ],
@@ -1214,20 +1224,22 @@ green = [
         "You've the place to yourself. Make the most of it.",
         sheet('sprites/sparrow.png', root=SCN, sequence=IDLE_SEQ['sparrow'], pass_through=False, hit_min=30),
         stateless=True,
-        flee=([G(170, 150), G(230, -10)], 1.5, 'right'),
+        flee=([G(206, 190), G(262, 60), G(300, -14)], 1.7, 'right'),
+        fly=sheet('sprites/sparrow_fly.png', root=SCN),
         size=(24, 24),
     ),
     *creature(
         'green_sparrow2',
         'Sparrow',
         "A second sparrow, after crumbs.",
-        G(172, 260),
+        G(132, 262),
         "Another one. It's found a crumb of something with currants in.",
-        "It hops exactly as far as my arm, and one hop more.",
+        "It's off before I've finished having the idea.",
         "Leave some for the wasps.",
-        sheet('sprites/sparrow.png', root=SCN, sequence=IDLE_SEQ['sparrow'], pass_through=False, hit_min=30, flip=True),
+        sheet('sprites/sparrow.png', root=SCN, sequence=[0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0], pass_through=False, hit_min=30, flip=True),
         stateless=True,
-        flee=([G(110, 160), G(60, -10)], 1.5, 'left'),
+        flee=([G(104, 200), G(40, 60), G(10, -14)], 1.7, 'left'),
+        fly=sheet('sprites/sparrow_fly.png', root=SCN),
         size=(24, 24),
     ),
 ]
