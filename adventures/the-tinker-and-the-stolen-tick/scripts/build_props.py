@@ -1311,6 +1311,21 @@ def cap(f):
 
 
 scene('root_cause', 'garden', 120, 102, [('source/stiff_bare', 0, 236, 227, True)], 1.05, cap)
+
+
+def hopped(f):
+    """His boots where he stood, and what hopped out of them on the ground beside them, clear of the card's buttons."""
+    m = json.load(open('sprites/jory.json'))['cuckooed']
+    w, h = m['frame_width'], m['frame_height']
+    g = np.array(Image.open(m['file']).convert('RGBA'))[:h, 2 * w : 3 * w]
+    bird = g[:65, 31:66].copy()
+    boots = g.copy()
+    boots[:65, 36:] = 0
+    boots[63:67, 38:52] = g[63:67, 22:36]  # the other boot's own top, where he was standing on it
+    stamp(f, boots, 268 - w // 2, 244 - h)
+    stamp(f, bird, 291, 247 - bird.shape[0])
+
+
 scene(
     'cuckoo',
     'garden',
@@ -1320,9 +1335,9 @@ scene(
         ('door_open', 0, None, None, False),
         ('seeds_spilled', 0, None, None, False),
         ('witch_cast', 0, 196, 232, False),
-        ('jory_cuckooed', 2, 304, 244, False),
     ],
     1.05,
+    hopped,
 )
 
 
