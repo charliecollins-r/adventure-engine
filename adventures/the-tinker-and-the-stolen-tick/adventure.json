@@ -57,6 +57,7 @@
         "talk:donkey_ears": "the girl he would stop on is only there after seven, when nobody walks",
         "look:grisle_dim": "there for under half a second, on his way into the tunnel",
         "look:grisle_dark": "there for under half a second, on his way into the tunnel",
+        "arrive:green:284,549": "out of the tower door: the rosette lies a pace to his right on the grass, filmed",
         "look:sign_wag": "drawn things with no clicks of their own",
         "look:cuckoo_post": "drawn things with no clicks of their own",
         "talk:goose_proud": "the goose he would stop on is that goose: she is only ever in one of the two places",
@@ -459,7 +460,8 @@
             ],
             "portrait": {
               "image": "portraits/honoria_free.png",
-              "name": "Dame Honoria"
+              "name": "Dame Honoria",
+              "side": "right"
             }
           },
           {
@@ -16667,7 +16669,7 @@
                                   "type": "move_object",
                                   "object": "rosette",
                                   "path": [
-                                    [332, 544]
+                                    [320, 544]
                                   ],
                                   "seconds": 0
                                 },
@@ -16679,8 +16681,8 @@
                                   "type": "move_object",
                                   "object": "rosette",
                                   "path": [
-                                    [360, 547],
-                                    [380, 576]
+                                    [336, 547],
+                                    [360, 579]
                                   ],
                                   "seconds": 0.4
                                 },
@@ -16768,17 +16770,17 @@
                                       "type": "move_object",
                                       "object": "goose_free",
                                       "path": [
-                                        [328, 603],
-                                        [340, 643]
+                                        [316, 603],
+                                        [306, 643]
                                       ],
                                       "seconds": 2.2
                                     },
                                     {
                                       "type": "traverse",
                                       "path": [
-                                        [418, 669]
+                                        [390, 675]
                                       ],
-                                      "seconds": 0.6,
+                                      "seconds": 0.7,
                                       "sprite_set": "walk",
                                       "facing": "left",
                                       "from_here": true
@@ -17337,7 +17339,7 @@
                                   "type": "move_object",
                                   "object": "rosette",
                                   "path": [
-                                    [332, 544]
+                                    [320, 544]
                                   ],
                                   "seconds": 0
                                 },
@@ -17349,8 +17351,8 @@
                                   "type": "move_object",
                                   "object": "rosette",
                                   "path": [
-                                    [360, 547],
-                                    [380, 576]
+                                    [336, 547],
+                                    [360, 579]
                                   ],
                                   "seconds": 0.4
                                 },
@@ -17438,17 +17440,17 @@
                                       "type": "move_object",
                                       "object": "goose_free",
                                       "path": [
-                                        [328, 603],
-                                        [340, 643]
+                                        [316, 603],
+                                        [306, 643]
                                       ],
                                       "seconds": 2.2
                                     },
                                     {
                                       "type": "traverse",
                                       "path": [
-                                        [418, 669]
+                                        [390, 675]
                                       ],
-                                      "seconds": 0.6,
+                                      "seconds": 0.7,
                                       "sprite_set": "walk",
                                       "facing": "left",
                                       "from_here": true
@@ -17934,7 +17936,7 @@
       "name": "Dame Honoria",
       "description": "The prize goose, at liberty.",
       "position": {
-        "x": 340,
+        "x": 306,
         "y": 643
       },
       "size": {
@@ -18264,7 +18266,7 @@
         }
       ],
       "walk_to": {
-        "x": 260,
+        "x": 228,
         "y": 688,
         "facing": "right"
       },
@@ -18369,8 +18371,8 @@
       "name": "First-Prize Rosette",
       "description": "The prize goose's rosette, on the grass.",
       "position": {
-        "x": 380,
-        "y": 576
+        "x": 360,
+        "y": 579
       },
       "size": {
         "width": 44,
@@ -18447,8 +18449,8 @@
       "name": "Rosette",
       "description": "Rosette.",
       "position": {
-        "x": 380,
-        "y": 576
+        "x": 360,
+        "y": 579
       },
       "size": {
         "width": 10,
@@ -18490,7 +18492,7 @@
       "name": "Dame Honoria",
       "description": "Dame Honoria.",
       "position": {
-        "x": 340,
+        "x": 306,
         "y": 643
       },
       "size": {
@@ -18533,8 +18535,8 @@
       "name": "Dame Honoria",
       "description": "The prize goose, with her beak at the counter.",
       "position": {
-        "x": 340,
-        "y": 557
+        "x": 402,
+        "y": 552
       },
       "size": {
         "width": 80,
@@ -63051,11 +63053,6 @@
                   "text": "Well? Wind it, boy. Some of us have a prize to collect.",
                   "speaker": "Honoria",
                   "position": "top",
-                  "portrait": {
-                    "image": "portraits/honoria_free.png",
-                    "name": "Dame Honoria",
-                    "side": "right"
-                  },
                   "voice": "audio/voice/goose_011.mp3"
                 }
               ]

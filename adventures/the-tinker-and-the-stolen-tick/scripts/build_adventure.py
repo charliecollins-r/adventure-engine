@@ -640,7 +640,7 @@ SPEAKERS[GHOST]['variants'] = [{'when': [NF('stone_read')], 'portrait': {'image'
 # faces that follow the story: numb, then without his tooth; without her rosette; when somebody has her Tick
 SPEAKERS[TROLL]['variants'][0]['portrait']['image'] = face('mossback_gap', 'mossback')
 SPEAKERS[TROLL]['variants'].append({'when': [F('troll_numb')], 'portrait': {'image': face('mossback_numb', 'mossback'), 'name': 'The troll'}})
-SPEAKERS[GOOSE]['variants'][0]['portrait']['image'] = face('honoria_free', 'honoria')
+SPEAKERS[GOOSE]['variants'][0]['portrait'].update(image=face('honoria_free', 'honoria'), side='right')  # not over the clock she talks about
 SPEAKERS[GOOSE]['variants'].append(
     {'when': [F('met_goose'), NF('goose_free')], 'portrait': {'image': 'portraits/honoria.png', 'name': 'Dame Honoria'}}
 )
@@ -925,6 +925,7 @@ adventure = {
                     (('great_bell', 'nest', 'glint', 'beam'), 'out over the shaft: he cannot get nearer, and says so'),
                     (('talk:donkey_bunting', 'talk:donkey_ears'), 'the girl he would stop on is only there after seven, when nobody walks'),
                     (('look:grisle_dim', 'look:grisle_dark'), 'there for under half a second, on his way into the tunnel'),
+                    (('arrive:green:284,549',), 'out of the tower door: the rosette lies a pace to his right on the grass, filmed'),
                     (('look:sign_wag', 'look:cuckoo_post'), 'drawn things with no clicks of their own'),
                     (('talk:goose_proud', 'goose_free', 'talk:goose_free'), 'the goose he would stop on is that goose: she is only ever in one of the two places'),
                     (('mayor', 'mayor_robe', 'talk:mayor'), 'he keeps back from the crate while Honoria has it (walk_to_variants)'),

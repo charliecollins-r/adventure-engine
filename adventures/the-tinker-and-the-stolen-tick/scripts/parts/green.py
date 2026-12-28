@@ -76,7 +76,7 @@ def person(id_, name, look, at, frame, acts, size, stand, sheet_=None, **kw):
 
 
 GLASS_LINE = "Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it."
-FREED = (170, 241)  # where she takes herself, once she can: out from under the stall
+FREED = (153, 241)  # where she takes herself, once she can: out from under the stall
 GOOSE_XY, LEAD_XY = (164, 210), (187, 190)
 GOOSE_AT = SPOT('offer_open', 154, 0, 'right', floor_y=233)  # on her left, on the open grass: his hand at her neck
 SNIP_AT = SPOT('snip', 187, 0, 'left', floor_y=226)  # on her other side, where the lead is: the blades on it
@@ -275,7 +275,7 @@ SNIP = I(
                     'snip',
                     0.15,
                     HIDE('goose'),
-                    *RUN('rosette', (166, 204), [(180, 205), (190, 216)], 0.4),
+                    *RUN('rosette', (160, 204), [(168, 205), (180, 217)], 0.4),
                     HIDE('ribbon'),
                     SF('goose_free'),
                     IF([NF('seeds_down')], [SF('goose_roams')]),
@@ -290,7 +290,7 @@ SNIP = I(
         ),
         # she shakes herself out, and walks off as far as she cares to
         BEAT(PLAY_ANIM('goose_free', [1, 0, 1, 0, 1, 0], 8), *SFX('goose'), wait=1.3),
-        BEAT(MOVE_OBJ('goose_free', [G(164, 226)[:2], G(*FREED)[:2]], 2.2), TRAVERSE([G(209, 251)[:2]], 0.6, 'walk', facing='left', from_here=True), wait=0.8),  # and he comes out from behind the juggler
+        BEAT(MOVE_OBJ('goose_free', [G(158, 226)[:2], G(*FREED)[:2]], 2.2), TRAVERSE([G(195, 253)[:2]], 0.7, 'walk', facing='left', from_here=True), wait=0.8),  # and he comes out from behind the juggler
         BEAT(SHOW('goose_there'), wait=2.1),  # under her as she stops, so no frame between the walk and the standing goose is empty
         BEAT(HIDE('goose_there'), *THANKED, wait=0.3),
         locked=True,
@@ -1069,7 +1069,7 @@ green = [
             'sequence': [0, 0, 0, 1, 0, 0, 0, 0, 1, 1],
             'frame_rate': 2,
         },
-        walk_to=SPOT('offer_open', 158, 0, 'right', floor_y=258),  # his hand at her neck, a step nearer us than she is
+        walk_to=SPOT('offer_open', 142, 0, 'right', floor_y=258),  # his hand at her neck, a step nearer us than she is
         talk_range=150,
         shadow=SHADOW(48),
         fallbacks={
@@ -1084,7 +1084,7 @@ green = [
         'rosette',
         'First-Prize Rosette',
         "The prize goose's rosette, on the grass.",
-        (190, 216),
+        (180, 217),
         'rosette',
         [
             I('look', SAY("First prize, face up in the grass. She hasn't looked down at it once.")),
@@ -1103,7 +1103,7 @@ green = [
         'rosette_dusk',
         'Rosette',
         'rosette',
-        at=(190, 216),
+        at=(180, 217),
         visible_when=[F('seven'), F('goose_free')],
         layer='floor',
         filter='brightness(0.5) saturate(0.7)',
@@ -1113,7 +1113,7 @@ green = [
     loose_goose(
         'goose_nibble',
         "The prize goose, with her beak at the counter.",
-        (170, 209),
+        (201, 207),
         "She's found where the cider's hanging, and she's waiting underneath. She's prepared to wait longer than it is.",
         [SAY("She doesn't stop. She moves the other foot."), *SFX('goose')],
         GOOSE_AT,
@@ -1303,7 +1303,6 @@ HOME_GREEN = {
                     GOOSE,
                     "Well? Wind it, boy. Some of us have a prize to collect.",
                     position='top',
-                    portrait={'image': 'portraits/honoria_free.png', 'name': 'Dame Honoria', 'side': 'right'},  # not over the clock
                 ),  # off her: she is at the foot of the picture
             ],
         )
