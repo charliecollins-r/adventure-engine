@@ -410,10 +410,15 @@ export function GameView({
     const subs = typeof document !== 'undefined' ? Array.from(document.querySelectorAll('[data-subtitle-style]'), (n) => n.getBoundingClientRect()) : [];
     const own = el.getAttribute('data-hover-name');
     const room = viewRef.current;
+    const bounds = room?.getBoundingClientRect();
     const sprites = room ? Array.from(room.querySelectorAll('[data-frame][data-object-id]'))
       .filter((n) => n.getAttribute('data-object-id') !== own).map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0) : [];
+    // a view's hover_clear boxes (960x720), painted details the name keeps off as it keeps off sprites
+    if (bounds) for (const [bx, by, bw, bh] of engine.getCurrentView().hover_clear ?? []) {
+      const sx = bounds.width / 960, sy = bounds.height / 720;
+      sprites.push({ left: bounds.left + bx * sx, top: bounds.top + by * sy, right: bounds.left + (bx + bw) * sx, bottom: bounds.top + (by + bh) * sy } as DOMRect);
+    }
     if (!subs.length && !sprites.length) { el.style.visibility = 'visible'; return; }
-    const bounds = room?.getBoundingClientRect();
     const tries: { up: boolean; left: boolean }[] = [{ up, left }, { up: !up, left }];
     // the other side of the cursor too, where the label still fits in the room (for a sprite only; a line flips up/down)
     if (sprites.length && x > 160 && x < 800) tries.push({ up, left: !left }, { up: !up, left: !left });

@@ -833,6 +833,10 @@ export interface View {
    *  on the way out if it was pinned (as a staged moment does, trayFold.ts): a room whose right edge holds what must
    *  be seen (the Marguerite's stern: the moray's hole and the hawksbill). Presentation only. */
   items_tray?: 'folded';
+  /** Boxes [x, y, w, h] (960x720) the mouse's hover name keeps off where it can, as it keeps off sprites: a painted
+   *  detail that is part of a bigger thing's hotspot and is what the player reads (Tilly's colour buttons beside the
+   *  round door: "Round Door" sat on the bottom row). Presentation only. */
+  hover_clear?: [number, number, number, number][];
   /** Seconds this view takes to fade up from black when you arrive (default 0.9); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
