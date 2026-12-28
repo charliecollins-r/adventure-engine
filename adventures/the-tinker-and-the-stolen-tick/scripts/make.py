@@ -66,8 +66,8 @@ def readme_lists_every_script():
     """scripts/README.md must name every script here (playthrough/ too) and every ART step, so a new script can't
     slip in undocumented."""
     readme = open(os.path.join(SCRIPTS, 'README.md'), encoding='utf-8').read()
-    names = {f for d, ds, fs in os.walk(SCRIPTS) for f in fs if f.endswith(('.py', '.cjs', '.mjs'))
-             and '__pycache__' not in d} | set(ART)
+    names = {os.path.relpath(os.path.join(d, f), SCRIPTS) for d, ds, fs in os.walk(SCRIPTS) for f in fs
+             if f.endswith(('.py', '.cjs', '.mjs')) and f != '__init__.py' and '__pycache__' not in d} | set(ART)
     missing = sorted(n for n in names if f'`{n}`' not in readme)
     if missing:
         sys.exit(f'scripts/README.md does not mention: {", ".join(missing)} (add a row: what it reads and writes)')

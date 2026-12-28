@@ -4,7 +4,7 @@
 
 | Script | Reads | Writes |
 | --- | --- | --- |
-| `build_adventure.py` | `parts/`, `sprites/*.json`, `backgrounds/floor_masks/`, `audio/`, `audio/voice/voices.json`, `playthrough/route.json` | `adventure.json`: views, items, hints, passwords (states replayed from the route), secrets. `--no-passwords` builds without the route |
+| `build_adventure.py` | `parts/`, `sprites/*.json`, `backgrounds/floor_masks/`, `audio/`, `audio/voice/voices.json`, `playthrough/route.json` | `adventure.json`: views, items, hints, passwords (states replayed from the route), secrets. `--no-passwords` builds without the route, `--help` says the rest |
 | `parts/shared.py` | `sprites/jory.json` | what every room uses: the game grid (`G`, `BOX`), Jory's sets and poses, staged moments, sounds |
 | `parts/green.py`, `parts/tower.py`, `parts/loft.py`, `parts/church.py`, `parts/cross.py`, `parts/bridge.py`, `parts/garden.py`, `parts/parlour.py` | | one room each: its things, people, dangers and hints |
 | `parts/opening.py` | the sheets' sidecars | the narrated opening, the wake, seven o'clock, the win card |
@@ -20,4 +20,5 @@
 | `build_cover.py` | `adventure.json` and its pictures | `covers/cover.webp`; `--spec` for `tools/cover-video.mjs` |
 | `status.py` | the spend logs | `progress/status.json` |
 | `make.py` | | runs them in order, checks, proves, plays, captures and packs |
-| `playthrough/make_route.py` | | `playthrough/route.json`, the winning route (its `PASSWORD` notes mark where each code's state is taken); `playthrough/tour.json` is written by hand |
+| `playthrough/make_route.py` | | `playthrough/route.json`, the winning route (its `PASSWORD` notes mark where each code's state is taken) |
+| `playthrough/make_tour.py` | `adventure.json` (the passwords' states) | `playthrough/tour.json`: a shot of every room, deed, death and the win |

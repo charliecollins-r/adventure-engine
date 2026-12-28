@@ -1,0 +1,13 @@
+Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game, drawn with exactly the same large, hard square pixels, palette and outlines as the attached picture: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: villagers of the same fair, in four figures.
+Figure 1 and figure 2 are the JUGGLER of the second attached picture, drawn identically: a slim young man in a red and yellow parti-coloured tunic and a jester's hood with two horns, green hose, brown pointed shoes, full body, seen from the front.
+Figure 3 and figure 4 are the CIDER-WIFE of the first attached picture, drawn identically: a stout merry woman in a mustard dress, white apron, white headscarf and neckerchief, drawn from the hips up.
+
+Layout: one row of four figures, evenly spaced, all at the same scale, heads level:
+figure 1, the juggler standing proudly with his arms held out in front, holding EXACTLY FIVE red balls and no more, each ball separate and easy to count: three balls sitting in a row along his left forearm held across his chest, and two balls in his right hand held out to the side; his eyes look down at the ground to one side, searching, eyebrows up;
+figure 2, the juggler taking a happy bow of the head with a big grin, EXACTLY SIX red balls and no more, each separate and easy to count: three in his left hand held out to the left, three in his right hand held out to the right, each three stacked as a small pyramid;
+figure 3, the cider-wife pouring, laughing, her right arm raised high holding a brown jug tipped over, and one single smooth unbroken golden-amber stream of cider falling STRAIGHT DOWN from its lip like a rope, directly over the wooden mug she holds out below it in her other hand, the stream stopping dead in the air a finger's width above the mug's rim, no splashes, no drops, no loops;
+figure 4, the cider-wife in the same pose with the jug lowered, holding the full wooden mug up in front of her with a head of white foam brimming over it, delighted.
+
+Lit like the attached picture: warm golden sunset light from the low left, long blue-violet shadows on the shaded side. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on them, wide clear blue space between all figures, no figure touching another or the edge, no shadow on the ground, no floor, no scenery. No text, no letters, numbers, captions or labels.

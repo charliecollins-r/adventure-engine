@@ -1,9 +1,9 @@
 {
   "file": "sprites/jory_pull.png",
-  "frame_width": 74,
-  "frame_height": 88,
+  "frame_width": 72,
+  "frame_height": 90,
   "columns": 4,
   "rows": 1,
-  "frame_rate": 5,
+  "frame_rate": 3,
   "scale": 2.0
 }

@@ -1,9 +1,9 @@
 {
   "file": "sprites/jory_scrub.png",
-  "frame_width": 80,
-  "frame_height": 85,
+  "frame_width": 90,
+  "frame_height": 90,
   "columns": 4,
   "rows": 1,
-  "frame_rate": 6,
+  "frame_rate": 5,
   "scale": 2.0
 }

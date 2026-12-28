@@ -1,13 +1,13 @@
 {
   "file": "sprites/boot_tossed.png",
-  "frame_width": 22,
-  "frame_height": 16,
+  "frame_width": 12,
+  "frame_height": 12,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
   "scale": 2.0,
   "anchor": [
-    22.0,
-    42.7
+    12.0,
+    32.0
   ]
 }

@@ -3,7 +3,7 @@
 Approved concept: `concepts/the-tinker-and-the-stolen-tick/concept.md` (Dec 27 2026, "go for it"). This page is that concept turned into build decisions; where the two differ, the concept wins and this page is wrong.
 
 - **Audience:** all (King's Quest V danger, no adult themes). **Art:** 480x270 VGA pixel art, the house style. **Spelling:** en-GB. **Hero:** Jory Kettle, he/him.
-- **Size:** 8 screens, 35-50 minutes for a first play. **Difficulty** 6 of 10.
+- **Size:** 8 screens, 35-50 minutes for a first play. **Difficulty** 5 of 10.
 - **Caps:** pictures $6.00 (the owner raised it from $3-4 on Dec 27 2026: "dont skimp on the polish and visuals"): every deed and death has its own drawn pose, and a weak picture is redrawn, not patched; ElevenLabs 26,100 credits (voices, music, sound). The agent casts.
 
 ## Story
@@ -15,10 +15,10 @@ Brindlemarch, Midsummer evening, one minute to seven. Mother Nettlebone, out on 
 About 27 s, 3 scenes, 5 narrator lines (David).
 
 1. The kingdom at Midsummer: a new picture (`intro_kingdom`), the valley at sunset, green smoke on the fen; swallows cross, the camera drifts toward the smoke. "Brindlemarch, Midsummer evening. The Great Clock was a minute from striking seven." / "Out on the fen, Mother Nettlebone turned three hundred, and decided that was quite enough birthdays."
-2. The theft: the back of the Great Clock's glass face (the Bell Loft painting). A green thread slips in, hooks a bright spark out and whips it away; the minute hand shudders and stops one notch short of seven on the word "stopped", as the music winds down. "So she took the Tick out of the clock." / "And everything that knew what time it was stopped."
-3. The landing: a dissolve to the Fair Green exactly as play finds it, the camera pushing in on the cart. "Except one tinker, asleep with his head in an iron skillet. Iron turns aside a witch's work." Cut to play.
+2. The theft: the back of the Great Clock's glass face (the Bell Loft painting). A green thread slips in, hooks a bright spark out and whips it away; the minute hand shudders and stops one notch short of seven on the word "stopped", as the music winds down. "So she took the Tick out of the clock." / "And everything that kept the hours stopped.", over a cut down to the fair as it stopped: the juggler laughing up at six balls under the clock (`stopped_fair`, the card's cover).
+3. The landing: a dissolve to the Fair Green exactly as play finds it, close on Jory asleep with the skillet round his head, easing back to the whole fair; one last green wisp comes down on him and pings off the iron. No music here: the stopped fair's thin tune comes in with the room. "Except one tinker, asleep with his head in an iron skillet. Iron turns aside a witch's work." Cut to play.
 
-Then Jory sits up from under the cart (his wake pose) and turns to us: "Is it me, or has the fair gone very polite?" One locked line, then free hands. The rest waits for a Look.
+Then Jory sits up from under the cart (his wake pose) and turns to us: "Is it me, or has the fair gone very polite?" Then the goal line. Both are locked, so an early click is answered after them and never costs the goal.
 
 ## The first ten minutes
 
@@ -141,7 +141,7 @@ The direct route finds none of them.
 - At the parlour door Jory turns to us: "She'd not look up for me. She'll look up for that ticking." Then the concept's line about the pan.
 - The climax is two locked moments with one free beat between them, and no clock on it. **Locked:** she looks up ("Nine thousand and... THAT'S MINE."), rises, draws a needle and holds it on him: "Hold still, dear." **Free, for as long as the player likes:** no way out answers ("Not with my back to her."), and the player must use the bright skillet, on her or on Jory. Free, however often: Look, Talk, looking at items, clicks on the floor and the ways out. A Hand on her, or a wrong item on her or on Jory, warns once ("That's not going to stop a curse."); a second is death 8, with Undo to the standoff (the warning cleared). After three free acts Jory mutters "Something with a shine to it, Jory." **Locked:** he raises the pan (his own pose); the green bolt strikes it and turns; she sees herself ("Oh. Oh, I've let myself go."); a puff of green feathers; a cuckoo flaps off over the fen, shouting. Without a bright skillet there is no standoff: death 8 plays as she casts.
 - The walk home is alive, one unlocked beat a screen, never in the way: the cuckoo shouts somewhere overhead at the bridge and Mossback lifts one finger in salute; at the crossroads Grisle eyes the round jar and makes himself look away; on the green Honoria: "Well? Wind it, boy."
-- The jar set down (a pose), Tick and Tock spin up together. The key turned (a pose, a ratchet). The Great Clock strikes. A cutscene on the green: every frozen person finishes what they were doing, the light warms, the crowd applauds the wrong thing.
+- The jar set down (a pose), Tick and Tock side by side. The key turned (a pose from the far side of the lock, so the works, Tock and the Tick stay in sight), "Ready? After you.", and the wheels turn. Then the film: the stopped fair, a clock heard to tick, and the seven strokes of the bell, one to a shot and one joke to a stroke: the cuckoo out of her door, the mayor, the cider-wife, the chandler and the jam-seller, the girl, the juggler, and everyone, as the light goes down to dusk and the lanterns come up. It lands back on the living green, Jory at the tower door, and the card opens over the fair.
 - The win card is the clock's face with the cuckoo out of her door. Jory: "Seven o'clock. Right on time." The narrator closes.
 
 ### The frozen fair: each joke planted, then finished
@@ -169,6 +169,15 @@ The direct route finds none of them.
 - Scene 2 of the opening shows the back of the clock face, as the concept says, though play visits that room later.
 - Not in `adventures/manifest.json`. No engine changes.
 
+## How it is staged (decided in round 1's fixes)
+
+- **The bridge** runs behind its near parapet (`bridge.WALL`, a `view.foreground` cut), so the wall hides him to the shins. Mossback's own arm does the grabbing (`troll_reach`), and he shuffles up to the bank to have the tooth out.
+- **The loft ladder** is climbed on screen both ways, behind the hatch's front rim (`loft.RIM`, only while the flag `climbing` holds).
+- **The mantel** is higher than Jory: he stands on a three-legged stool drawn into the `mantel`, `jar_up_stool` and `jar_on_stool` sets.
+- **The standoff** keeps him to a few inches of path by the step (a `walk_area_variants` floor), and every way out, prop and wrong item is answered in place, so the pan always comes up facing her.
+- **The green at seven** is a second painting (`green_dusk`) and second figures, shown by one flag (`seven`) that nothing else reads.
+- **Hints** follow the evening: the last one whose conditions hold is said, so each list runs in the order of play.
+
 ## Engine requests
 
 None so far.
@@ -180,3 +189,5 @@ None so far.
 - Script pass (an independent script editor, before any batch was recorded): 8.0 as written; all of its roughly 80 fixes taken (lines that contradicted the picture or the state, numb-mouth spellings a voice can't read, "not X, it's Y", repeats).
 - First self-pass in the running game (no score): every death, the grab, the standoff, the lure and the ending filmed and restaged; the troll's arm drawn for the grab; Jory wakes on open grass clear of the captions; a password start lacked his pliers and snips (found by route-check, fixed); the numb troll stayed under the happy one (fixed).
 - Soft-lock proof (Dec 27 2026): `make.py prove`, four segments, 2,269,729 states, every one exhaustive, 0 soft-locked, about 16 minutes with two at a time. An earlier run flagged one segment: its milestone forbade beating the witch before fetching the clock key, which is a fair order of play; the milestone was corrected, not the game.
+- Round 1 (six independent reviewers, commit a99e36ef): whole game 8.64 (Critic 8.7, Designer 8.7, Player 8.6, Director 8.6, Builder 8.6), the Polish Lead's own pass 8.1; nobody ready. What they agreed on: the ending told seven o'clock with one stroke and cut back to an empty tower; running from the standoff broke its staging; hints and the walk home went quiet after the bridge; deeds whose hand and thing don't meet (the bell jar, the key, the tooth, the Tick into his jar); the troll's arm; portraits that don't follow the story; one joke rhythm in Jory's looks. 341 unrecorded lines were listed as pending, not marked down.
+- Round 1's fixes: the ending rebuilt as eight shots on the bell's seven strokes, landing on the living green; the standoff staged from one spot with the camera in, a bolt that travels from her needle to his pan and home, and one click from the parlour door; the lift, the catch, the key, the tooth, the grab, the mandrake and the ladder redrawn and restaged so the hand meets the thing; hints for every stage of the middle and the walk home, and a beat a screen on that walk; faces that follow the story; a contact shadow under everybody who stands on the ground; a picture on every death card; a new cover; new ground in three rooms; the unrecorded lines rewritten for rhythm; thinner music for the stopped kingdom, a slow piece for the churchyard and the tune with the Tick in it on the way home. 21 more pictures, $1.41; no ElevenLabs credits.

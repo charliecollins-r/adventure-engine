@@ -62,8 +62,7 @@ CODE = {
     'pluck': (lambda: mix(sweep(500, 1150, .16, .07), puff(.16, 1500, 6000, .03) * .3), -20), 'rustle': (lambda: mix(*[np.concatenate([np.zeros(int(t * SR)), puff(.3, 1500, 7000, .08) * g]) for t, g in ((0, .7), (.17, 1), (.36, .5))]), -20),
     'scatter': (lambda: mix(*[np.concatenate([np.zeros(int(t * SR)), puff(.05, 3000, 9000, .012) * g]) for t, g in zip(np.sort(rng.uniform(0, .8, 34)), rng.uniform(.3, 1, 34))]), -21),
     'squish': (lambda: mix(sweep(260, 110, .3, .09), puff(.3, 300, 1500, .06) * .7), -19), 'throw': (lambda: puff(.42, 500, 3200, .13, attack=.12), -20),
-    'tick_swell': (lambda: mix(*[np.concatenate([np.zeros(int(t * SR)), sfx.knock(1, pitch=2.8) * g]) for t, g in zip(np.linspace(0, 1.3, 40) ** .8, np.linspace(.15, 1, 40))]), -18), 'tick_zip': (lambda: mix(sweep(900, 2600, .5, .2) * .4, *[np.concatenate([np.zeros(int(t * SR)), sfx.knock(1, pitch=3.2) * .8]) for t in (0, .07, .14, .21, .28, .35, .42)]), -19),
-    'tree_creak': (lambda: sfx.rasp(strokes=1, rate=1.4), -23)}
+    'tick_swell': (lambda: mix(*[np.concatenate([np.zeros(int(t * SR)), sfx.knock(1, pitch=2.8) * g]) for t, g in zip(np.linspace(0, 1.3, 40) ** .8, np.linspace(.15, 1, 40))]), -18), 'tick_zip': (lambda: mix(sweep(900, 2600, .5, .2) * .4, *[np.concatenate([np.zeros(int(t * SR)), sfx.knock(1, pitch=3.2) * .8]) for t in (0, .07, .14, .21, .28, .35, .42)]), -19)}
 
 
 def code(n): make, lufs = CODE[n]; x = np.asarray(make()); (sfx.save_short if len(x) < 1.2 * SR else sfx.save)(sfx.norm(x), f'audio/sfx/{n}.mp3', lufs=lufs); return n
@@ -77,6 +76,29 @@ def air(secs, lo, hi, hum_f, hum_amt, seed):
 BEDS = {'village': (150, 2600, 196, .035), 'tower': (70, 700, 98, .07), 'loft': (110, 1500, 147, .05), 'church': (130, 2100, 165, .03), 'wood': (120, 1700, 123.5, .05), 'bridge': (180, 3200, 220, .06), 'fen': (80, 1100, 82.4, .10)}
 
 
+def hearth(secs=46):
+    """The one living bed: the take's own steady burn re-cut in short pieces with its crackles left out, and new crackles
+    laid over it in code, no two alike, so the fire never comes round to the same pop."""
+    x, sr = audio._load_stereo('audio/source/sfx/hearth.mp3')
+    x = audio.steady(x, sr, 3)
+    loud = audio.calls(x, sr, over_db=3.0)
+    burn = audio.joined([audio.regrained(x, sr, grain=.9, crossfade=.2, jitter=.5, seed=k, avoid=loud) for k in (3, 9, 14, 21)], sr, 1.0)
+    burn = burn[:int((secs + 2) * sr)]
+    r = np.random.default_rng(11)
+    level = np.sqrt((burn ** 2).mean())
+    at = 0.4
+    while at < len(burn) / sr - .5:
+        lo = r.uniform(900, 2600)
+        pop = puff(r.uniform(.03, .09), lo, lo * r.uniform(2, 4), r.uniform(.006, .02), attack=.001)
+        pop = np.interp(np.arange(int(len(pop) * sr / SR)) * SR / sr, np.arange(len(pop)), pop) * level * r.uniform(1.0, 3.2)
+        i, side = int(at * sr), r.uniform(.35, .65)
+        burn[i:i + len(pop)] += np.stack([pop * (1 - side), pop * side], 1) * 2
+        at += r.exponential(.42) + .05
+    y = audio.make_loop(burn, sr, len(burn) - 2 * sr, 2.0)
+    audio.master_array(y, sr, 'audio/beds/parlour.mp3', -28.0, channels=2)
+    return f'hearth: {len(y) / sr:.0f} s, self-correlation {audio.self_correlation(y, sr)[0]:.2f}'
+
+
 def step(a):
     kind, i = a; surf = {'grass': 'leaf', 'leaf': 'leaf', 'earth': 'sand', 'gravel': 'gravel', 'boards': 'wood'}[kind]; x = sfx.footstep(surf, variant=i + (20 if kind == 'leaf' else 0))
     if kind == 'grass': x = sfx.band(np.asarray(x), 60, 3200)
@@ -84,9 +106,10 @@ def step(a):
 
 
 MUSIC = {'village': (96, 60), 'wood': (92, 60), 'fen': (100, 66), 'curse': (120, 44)}
+OUT = {'village': 'audio/source/music/village_loop.mp3'}                      # only ever heard thinned, slowed or with the Tick in it
 def piece(n):
-    bpm, beats = MUSIC[n]; s, l = audio.seamless_loop(f'audio/source/music/{n}.mp3', f'audio/music/{n}.mp3', bpm, beats, crossfade=1.5, lufs_target=-22.0, bitrate='112k')
-    return f"{n}: {s:.1f} s loop, {l:.1f} LUFS, {audio.small_speaker(f'audio/music/{n}.mp3'):.1f} through a small speaker"
+    bpm, beats = MUSIC[n]; s, l = audio.seamless_loop(f'audio/source/music/{n}.mp3', OUT.get(n, f'audio/music/{n}.mp3'), bpm, beats, crossfade=1.5, lufs_target=-22.0, bitrate='112k')
+    return f"{n}: {s:.1f} s loop, {l:.1f} LUFS, {audio.small_speaker(OUT.get(n, f'audio/music/{n}.mp3')):.1f} through a small speaker"
 
 
 def wound_down():
@@ -97,17 +120,110 @@ def wound_down():
     audio.master_array(y, sr, 'audio/music/winding_down.mp3', -22.5, channels=2)
 
 
+def strings_only(x, sr):
+    """A take without its drum and its plucks' snap: what is steady along time kept, what is sudden taken out (median masks)."""
+    from scipy.ndimage import median_filter
+    from scipy.signal import istft, stft
+    out = []
+    for ch in x.T:
+        _, _, z = stft(ch, sr, nperseg=4096, noverlap=3072)
+        m = np.abs(z)
+        held, struck = median_filter(m, (1, 25)), median_filter(m, (25, 1))
+        _, y = istft(z * held ** 2 / (held ** 2 + 2.5 * struck ** 2 + 1e-12), sr, nperseg=4096, noverlap=3072)
+        out.append(y[:len(ch)])
+    return np.stack(out, 1)
+
+
+def slower(x, k):
+    """Played slower and so lower: k 0.89 is two semitones down."""
+    at = np.arange(int(len(x) / k)) * k
+    i = np.clip(at.astype(int), 0, len(x) - 2)
+    f = (at - i)[:, None]
+    return x[i] * (1 - f) + x[i + 1] * f
+
+
+def hall(x, sr, secs=1.6, wet=.3, seed=5):
+    """A stone room round it."""
+    from scipy.signal import fftconvolve
+    r = np.random.default_rng(seed)
+    n = int(secs * sr)
+    ir = r.standard_normal((n, 2)) * np.exp(-np.arange(n) / sr / (secs / 5))[:, None]
+    ir /= np.sqrt((ir ** 2).sum(0))
+    tail = np.stack([fftconvolve(x[:, c], ir[:, c])[:len(x)] for c in (0, 1)], 1)
+    return x * (1 - wet) + tail * wet
+
+
+def village_take():
+    x, sr = audio._load_stereo(OUT['village'])                  # already cut to its loop: 60 beats at 96
+    return x, sr
+
+
+def save_loop(y, sr, name, lufs):
+    """Written as a loop: the last second laid under the first, so it comes round without a step."""
+    y = audio.make_loop(y, sr, len(y) - 2 * sr, 2.0)
+    audio.master_array(y, sr, f'audio/music/{name}.mp3', lufs, channels=2, bitrate='112k')
+    return f"{name}: {len(y) / sr:.1f} s, {audio.small_speaker(f'audio/music/{name}.mp3'):.1f} through a small speaker"
+
+
+def stopped_fair():
+    """The village tune with its drum and its snap gone: what is left hanging in the air when the beat is taken out."""
+    x, sr = village_take()
+    return save_loop(hall(strings_only(x, sr), sr, 2.2, .35), sr, 'village_stopped', -24)
+
+
+def churchyard():
+    """The same tune a tone down and slower, in a stone room: a hymn nobody has got round to finishing."""
+    x, sr = village_take()
+    return save_loop(hall(strings_only(slower(x, .89), sr), sr, 2.6, .4), sr, 'churchyard', -24)
+
+
+def homeward():
+    """The whole village tune with the Tick back in it: a clock's beat laid on every beat of the bar."""
+    x, sr = village_take()
+    y = x * .8
+    top = np.abs(x).max()
+    for i in range(int(len(x) / sr * 96 / 60)):
+        t = tock(1.5 if i % 2 == 0 else 1.18)
+        t = np.interp(np.arange(int(len(t) * sr / SR)) * SR / sr, np.arange(len(t)), t)[:int(.22 * sr)]
+        t = t / (np.abs(t).max() + 1e-9) * np.linspace(1, 0, len(t)) ** 1.5 * top * (.34 if i % 2 == 0 else .26)
+        a = int(i * 60 / 96 * sr)
+        n = min(len(t), len(y) - a)
+        y[a:a + n] += t[:n, None]
+    audio.master_array(y, sr, 'audio/music/homeward.mp3', -22.5, channels=2, bitrate='112k')
+    return f"homeward: {len(y) / sr:.1f} s"
+
+
+STROKES = (2.3, 4.7, 7.3, 9.5, 11.7, 13.9, 16.5)                           # parts/opening.py cuts its shots on these
+def seven_film():
+    """The great bell seven times over, each stroke across the last one's tail, and the band in after the mayor has had his say."""
+    band, sr = audio._load_stereo('audio/source/music/seven.mp3')
+    bell, bsr = audio._load_stereo('audio/source/sfx/strike_seven.mp3')
+    start = int(np.argmax(np.abs(bell).max(1) > .2 * np.abs(bell).max()))
+    bell = bell[max(0, start - int(.01 * bsr)):]
+    n = int((STROKES[2] + .15) * sr) + len(band)
+    y = np.zeros((n, 2))
+    a = n - len(band)
+    y[a:] += band / np.abs(band).max() * .62
+    for t in STROKES:
+        a = int(t * sr)
+        m = min(len(bell), n - a)
+        y[a:a + m] += bell[:m] / np.abs(bell).max() * .6
+    audio.master_array(y, sr, 'audio/music/seven_film.mp3', -21.5, channels=2)
+    return f"seven_film: {n / sr:.1f} s"
+
+
 if __name__ == '__main__':
     with ThreadPoolExecutor(4) as ex:
         if on('sfx'):
-            print('recorded:', ', '.join(ex.map(one, [s for s in SPEC.values() if s['name'] not in ('hearth', *CODE)]))); print('code:', ', '.join(ex.map(code, CODE)))
+            print('recorded:', ', '.join(ex.map(one, [s for s in SPEC.values() if s['name'] not in ('hearth', 'strike_seven', *CODE)]))); print('code:', ', '.join(ex.map(code, CODE)))
             sfx.save(sfx.chime((1174.7, 1568.0)), 'audio/item_pickup.mp3', lufs=-19); sfx.save(sfx.chime((987.8, 1318.5, 1568.0), gap=.07), 'audio/combine.mp3', lufs=-19)
             sfx.save(sfx.chime((784.0, 987.8, 1174.7, 1568.0), gap=.08), 'audio/score.mp3', lufs=-20); sfx.save(sfx.chime((1568.0, 1975.5, 2349.3, 3136.0), gap=.11), 'audio/secret.mp3', lufs=-19); sfx.save(sfx.chime((784.0, 987.8, 1174.7, 1568.0, 1975.5), gap=.12), 'audio/win.mp3', lufs=-20); sfx.save(sfx.death_sting(), 'audio/death.mp3', lufs=-18)
         if on('steps'): list(ex.map(step, [(k, i) for k in ('grass', 'leaf', 'earth', 'gravel', 'boards') for i in range(1, 7)]))
         if on('beds'):
             for i, (k, a) in enumerate(BEDS.items()): sfx.save(air(44, *a, i), f'audio/beds/{k}.mp3', lufs=-28.5, loop=True)
-            x, sr = audio._load_stereo('audio/source/sfx/hearth.mp3'); x = audio.steady(x, sr, 4); y = audio.joined([x, audio.regrained(x, sr, jitter=.4, seed=3), audio.regrained(x, sr, jitter=.4, seed=9)], sr, 1.0)
-            y = audio.make_loop(y, sr, len(y) - 2 * sr, 2.0); audio.master_array(y, sr, 'audio/beds/parlour.mp3', -28.0, channels=2)
+            print(hearth())
         if on('music'):
-            print('\n'.join(ex.map(piece, MUSIC))); wound_down()
-            for n, l in (('fair', -22.5), ('seven', -23.5)): audio.master(f'audio/source/music/{n}.mp3', f'audio/music/{n}.mp3', l, channels=2)
+            print('\n'.join(ex.map(piece, MUSIC)))
+            wound_down()
+            print('\n'.join(f() for f in (stopped_fair, churchyard, homeward, seven_film)))
+            audio.master('audio/source/music/fair.mp3', 'audio/music/fair.mp3', -22.5, channels=2)

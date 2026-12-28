@@ -1,7 +1,7 @@
 {
   "file": "sprites/tick.png",
-  "frame_width": 20,
-  "frame_height": 18,
+  "frame_width": 30,
+  "frame_height": 27,
   "columns": 2,
   "rows": 1,
   "frame_rate": 8,

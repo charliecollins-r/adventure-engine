@@ -1,15 +1,36 @@
 {
- "phase": "Phase 6: first review round",
- "updated": "2026-12-27T23:26:17Z",
+ "phase": "round 1 fixes",
+ "updated": "2026-12-28T00:23:49Z",
  "spend": {
   "gemini_usd": 2.412,
   "elevenlabs_credits": 21059
  },
- "panels": [],
- "next": "capture round 1 (running), then the whole-game, polish and first-room panels",
- "blockers": [
-  "Voices paused: no ElevenLabs credits until the owner's account resets on Dec 29 2026; the 341 lines in voice_waiting are recorded then"
+ "panels": [
+  {
+   "kind": "whole",
+   "round": 1,
+   "commit": "a99e36ef",
+   "average": 8.64,
+   "scores": {
+    "critic": 8.7,
+    "player": 8.6,
+    "designer": 8.7,
+    "director": 8.6,
+    "builder": 8.6
+   }
+  },
+  {
+   "kind": "polish",
+   "round": 1,
+   "commit": "a99e36ef",
+   "average": 8.1,
+   "scores": {
+    "polish": 8.1
+   }
+  }
  ],
+ "next": "finish the fixes, recapture, a fresh panel and the first-room panel",
+ "blockers": [],
  "caps": {
   "pictures_usd": 6.0,
   "elevenlabs_credits": 26100,

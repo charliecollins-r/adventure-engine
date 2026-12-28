@@ -27,8 +27,9 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 from advkit import pixgrid
+from advkit.edits import patch_fill
 
-ROOMS = ['green', 'tower', 'loft', 'church', 'cross', 'bridge', 'garden', 'parlour', 'intro_kingdom', 'win_card']   # the anchor room first
+ROOMS = ['green', 'tower', 'loft', 'church', 'cross', 'bridge', 'garden', 'parlour', 'intro_kingdom', 'win_card', 'stopped_fair']   # the anchor room first
 RAW = os.path.join(SCN, 'backgrounds', 'raw')
 anchor = os.path.join(RAW, 'green.png')
 INK = (62, 36, 44)          # the clock hands' own dark brown, as Gemini drew them from behind
@@ -121,7 +122,63 @@ def kingdom(low):
     return low
 
 
-FIX = {'intro_kingdom': kingdom, 'green': green, 'loft': loft, 'garden': garden}
+def ground(low, room, keep=None):
+    """A room's own ground: the lower part of its ground edit (backgrounds/raw/<room>_ground.png, the same grid and the
+    same place to the pixel). keep: a mask of what stays as it was first painted."""
+    ed = np.array(pixgrid.fit(pixgrid.read(pixgrid.load(os.path.join(RAW, f'{room}_ground.png')))[0], (480, 270)))
+    out = low.copy(); y0 = {'garden': 150, 'cross': 150, 'bridge': 120}[room]; out[y0:, :, :3] = ed[y0:, :, :3]
+    if keep is not None: out[keep] = low[keep]
+    return out
+
+
+def cross(low): return ground(low, 'cross')
+
+
+def bridge(low):
+    # the driftwood and the sedge stand where he walks and where the troll is: out, whole pixels of the bank round them in
+    yy, xx = np.mgrid[0:270, 0:480]; bank = 186 + (xx - 226) * 0.32                      # the bank's upper edge there
+    sedge = (xx >= 246) & (xx < 290) & (yy >= 150) & (yy < 214)
+    out = ground(low, 'bridge', keep=sedge & (yy < bank)).copy(); rgb = out[..., :3].copy()
+    sand = (rgb[..., 0] > 205) & (rgb[..., 1] > 165) & (rgb[..., 2] < 190); log = (xx >= 208) & (xx < 276) & (yy >= 206) & (yy < 236)
+    edge = 214 - np.abs(xx - 240) * 0.10 + 2.2 * np.sin(xx * 0.31) + 1.4 * np.sin(xx * 0.83 + 1) + ((xx + yy) % 2) * 1.6      # where the turf frays out over the sand
+    both = log | (sedge & (yy >= bank)); log = both & (yy > edge); grass = both & ~log
+    rgb = patch_fill(rgb, log, (xx > 196) & (xx < 262) & (yy > 234) & (yy < 256) & ndimage.binary_opening(ndimage.binary_closing(sand, iterations=2), iterations=2))
+    turf = (xx > 166) & (xx < 246) & (yy > 176) & (yy < 206) & (yy > 178 + (xx - 200) * 0.32)
+    out[..., :3] = patch_fill(rgb, grass, turf & ~grass); return out
+
+
+_garden = garden
+def garden(low):
+    yy, xx = np.mgrid[0:270, 0:480]; a = np.radians(17); u = (xx - 448.4) * np.cos(a) + (yy - 222.6) * np.sin(a); v = -(xx - 448.4) * np.sin(a) + (yy - 222.6) * np.cos(a)
+    return _garden(ground(low, 'garden', keep=(u / 14) ** 2 + (v / 20) ** 2 <= 1))
+
+
+def parlour(low):
+    """The cauldron's light on the wall: a third smaller, and it dies away in dithered steps instead of a hard round edge."""
+    low = low.copy(); c = (292, 152); yy, xx = np.mgrid[0:low.shape[0], 0:low.shape[1]]; r = np.hypot(xx - c[0], yy - c[1]); q = low[..., :3].astype(int)
+    wall = np.median(q[100:118, 330:400].reshape(-1, 3), 0); box = (xx >= 245) & (xx < 400) & (yy > 93) & (yy < 187)
+    bay = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])[yy % 4, xx % 4] / 16
+    # what each ring adds to the wall is read half a pixel at a time from the clear wall over the pot, then taken off again
+    clear = box & (yy < 132) & (np.abs(q - q[100:118, 252:330].reshape(-1, 3).mean(0)).sum(2) < 170) & (q.sum(2) > 130)
+    for k in np.arange(30, 66, .5):
+        ring = box & (r >= k) & (r < k + .5); up = ring & clear
+        if up.sum() < 3: continue
+        near = clear & (np.abs(r - k) < 1.2); m = np.median(q[near], 0); like = ring & (np.abs(q - m).sum(2) < 84)
+        hit = like & (bay < np.clip((k - 32) / 14, 0, 1) * 1.05); low[hit, :3] = np.clip(wall + (q[hit] - m), 0, 255)
+    return low
+
+
+def stopped_fair(low):
+    """One minute to seven over the juggler: the hands set, and
+    his sixth ball hung over his other hand."""
+    low = low.copy()
+    ray(low, (240.1, 41.9), 209.5, -5, 20, 3.4, (52, 34, 44), tip=4); ray(low, (240.1, 41.9), 354, -7, 28, 2.6, (52, 34, 44), tip=2.6)
+    yy, xx = np.mgrid[0:270, 0:480]; m = np.hypot(xx - 180.2, yy - 129.8) <= 9; q = low[..., :3].copy(); src = np.argwhere(m)
+    for y, x in src: low[y + 28, x - 14, :3] = q[y, x]
+    return low
+
+
+FIX = {'stopped_fair': stopped_fair, 'cross': cross, 'bridge': bridge, 'parlour': parlour, 'intro_kingdom': kingdom, 'green': green, 'loft': loft, 'garden': garden}
 done = []
 for v in ROOMS:
     raw = os.path.join(RAW, f'{v}.png')
@@ -136,7 +193,16 @@ for v in ROOMS:
     os.makedirs(os.path.join(SCN, 'backgrounds', 'source'), exist_ok=True)
     if v in FIX:
         low = FIX[v](low)
+    # 768 rows hold 268 game rows: the last two are the two above, turned and moved along, never one row three times
+    low[268] = np.roll(low[266], 3, axis=0); low[269] = np.roll(low[265], -4, axis=0)
     pixgrid.save(low, os.path.join(SCN, 'backgrounds', 'source', f'{v}_low.png'))
     Image.fromarray(pixgrid.upscale(low, 4)).save(os.path.join(SCN, 'backgrounds', f'{v}.webp'), lossless=True)
     done.append(v)
+# the green an hour on, for the end: the same place to the pixel, its clock striking seven
+dusk = np.array(pixgrid.fit(pixgrid.read(pixgrid.load(os.path.join(RAW, 'green_dusk.png')))[0], (480, 270))); yy, xx = np.mgrid[0:270, 0:480]
+face = np.hypot(xx - 112, yy - 38); q = dusk[..., :3].astype(int); inner = face < 20; pale = np.median(q[(face > 12) & (face < 17) & (q.sum(2) > 400)], 0)
+dusk[inner & (q.sum(2) < pale.sum() - 40), :3] = pale; dusk[inner & (q[..., 0] > q[..., 2] + 6), :3] = pale
+ray(dusk, (112.0, 38.0), 210, -3, 12, 2.4, (40, 28, 40), tip=2.6); ray(dusk, (112.0, 38.0), 0, -4, 18, 1.8, (40, 28, 40)); dusk[37:40, 111:114, :3] = (214, 160, 58)
+dusk[268] = np.roll(dusk[266], 3, axis=0); dusk[269] = np.roll(dusk[265], -4, axis=0)
+pixgrid.save(dusk, os.path.join(SCN, 'backgrounds', 'source', 'green_dusk_low.png')); Image.fromarray(pixgrid.upscale(dusk, 4)).save(os.path.join(SCN, 'backgrounds', 'green_dusk.webp'), lossless=True); done.append('green_dusk')
 print(f'rooms on the game grid: {", ".join(done) or "none yet"}')

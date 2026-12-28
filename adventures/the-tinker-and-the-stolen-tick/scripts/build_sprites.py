@@ -140,10 +140,16 @@ def hand(c):
     return [int(x - W // 2), int(H - y)]
 
 
+def defringe(f):
+    """The key's blue left on an outline goes to the outline's own dark violet."""
+    f = f.copy(); a = f[..., 3] > 0; edge = a & ndimage.binary_dilation(~a, np.ones((3, 3))); q = f[..., :3].astype(int)
+    f[edge & (q[..., 2] - q[..., :2].max(2) > 34), :3] = (58, 46, 76); return f
+
+
 JORY = {}
 def hero(name, cells, fps=0, directions=('right',), loop=None, at=None, rows=1, **kw):
     """One of Jory's own sprite sets."""
-    fr = boxed(cells, at); n = len(fr) // rows
+    fr = [defringe(f) for f in boxed(cells, at)]; n = len(fr) // rows
     grid = [fr[i * n:(i + 1) * n] for i in range(rows)]
     extra = {} if loop is None else {'loop': loop}
     S.save_sheet(grid if rows > 1 else grid[0], f'sprites/jory_{name}.png', frame_rate=fps, scale=SCALE, **extra)
@@ -164,6 +170,7 @@ def shift(c, rows, dx=0, dy=0):
     moved = np.zeros_like(c); H, W = c.shape[:2]; ys, xs = np.nonzero(band[..., 3]); y2, x2 = ys + dy, xs + dx
     ok = (y2 >= 0) & (y2 < H) & (x2 >= 0) & (x2 < W); moved[y2[ok], x2[ok]] = band[ys[ok], xs[ok]]    # never wraps round
     out[a:b] = 0; m = moved[..., 3] > 0; out[m] = moved[m]
+    if dy > 0: out[a:a + dy] = np.where(out[a:a + dy, :, 3:] > 0, out[a:a + dy], c[a:a + dy])
     if dy < 0: out[b + dy:b] = np.where(out[b + dy:b, :, 3:] > 0, out[b + dy:b], c[b + dy:b])         # no gap left at the seam
     return out
 
@@ -253,14 +260,42 @@ def no_ball(c):
     return clean(c)
 thrown = no_ball(thrown)
 hero('pluck', [pluck]); hero('kneel', [kneel]); hero('throw', [wind, thrown], fps=2.2, loop=False)
-hero('pull', [pull, shift(pull, (0, 52), dx=-1), shift(pull, (0, 52), dx=-2), shift(pull, (0, 52), dx=-1)], fps=5)
-hero('scrub', [scrub, reach_out(scrub, 44, dy=-2), scrub, reach_out(scrub, 44, dy=2)], fps=6)
-hero('scatter', [scatter]); hero('hide', [hide]); hero('raise', [raise_])
+hero('hide', [hide])
+def below(c, y):
+    """Only what shows over the logs: everything from row y down is gone, the box and the ground point unchanged."""
+    c = c.copy(); c[y:] = 0; return c
+low_ = np.zeros_like(hide); low_[15:] = hide[:-15]; low_ = below(low_, 26)
+hero('hide_low', [np.concatenate([low_[:-1], hide[-1:]])]); _h = np.array(Image.open('sprites/jory_hide_low.png')); _h[-1] = 0; S.save(_h, 'sprites/jory_hide_low.png')
+# the second and third sheets of poses: real arms at work, the pan, the key, the jar, the mantel
+KP, KQ, KR = 521 / HERO_H, 460 / HERO_H, 319 / HERO_H
+pd_ = lambda *b, **k: grab('jory_poses_d', b, KP, **k); pe = lambda *b, **k: grab('jory_poses_e', b, KQ, **k); pf = lambda *b, **k: grab('jory_poses_f', b, KR, **k)
+mid1, up_, rec = pd_(42, 57, 372, 580), pd_(385, 57, 636, 587), pd_(660, 70, 988, 588)
+hero('raise_mid', [mid1]); hero('raise', [up_]); hero('recoil', [rec])
+sc = [pf(66, 16, 305, 341), pf(418, 16, 616, 343), pf(720, 40, 950, 340)]; hero('scrub', [sc[0], sc[1], sc[2], sc[1]], fps=5)
+pl = [pf(70, 355, 298, 684), pf(390, 357, 642, 683)]; hero('pull', [pl[0], pl[1], shift(pl[1], (0, 56), dx=-2), pl[1]], fps=3)
+hero('gather', [pe(40, 545, 362, 1012)]); hero('pour', [np.pad(pe(388, 568, 712, 1012), ((0, 0), (0, 16), (0, 0)))], at=[feet_mid(pe(388, 568, 712, 1012))])
+STOOL = ((52, 30, 32), (112, 72, 48), (158, 106, 66), (198, 146, 92))
+def on_stool(c, h=18):
+    """Him up on the three-legged stool from beside her chair: the frame's foot is the stool's, so the floor he stands on
+    doesn't change and his hands are `h` pixels nearer the mantel."""
+    m_ = feet_mid(c); W = max(c.shape[1], int(m_) + 18); f = np.zeros((c.shape[0] + h, W, 4), np.uint8); f[:c.shape[0], :c.shape[1]] = c; y0, x0 = c.shape[0] - 3, int(round(m_)) - 14
+    def leg(xa, xb):
+        for y in range(y0 + 4, f.shape[0]):
+            x = round(xa + (xb - xa) * (y - y0 - 4) / (f.shape[0] - y0 - 5))
+            for d, k in ((0, 0), (1, 2), (2, 1), (3, 0)): f[y, min(W - 1, max(0, x + d))] = (*STOOL[k], 255)
+    leg(x0 + 12, x0 + 12); leg(x0 + 4, x0 + 1); leg(x0 + 21, x0 + 24)
+    for y in range(y0 + 1, y0 + 6):
+        for x in range(28):
+            if (y in (y0 + 1, y0 + 5) and x in (0, 1, 26, 27)): continue
+            k = 0 if y in (y0 + 1, y0 + 5) or x in (0, 27) else 3 if y == y0 + 2 else 2 if y == y0 + 3 else 1
+            if f[y, min(W - 1, max(0, x0 + x)), 3] == 0 or y > y0 + 2: f[y, min(W - 1, max(0, x0 + x))] = (*STOOL[k], 255)
+    return f
+_mt = [on_stool(pe(58, 36, 297, 503)), on_stool(pe(405, 20, 614, 503))]; hero('mantel', _mt, at=[feet_mid(pe(58, 36, 297, 503)), feet_mid(pe(405, 20, 614, 503))])
 c1, c2 = pb((85, 30, 250, 345)), pb((430, 20, 590, 345)); turn = pb((755, 25, 955, 345)); lift_ = pb((65, 360, 255, 680)); rub = pb((355, 445, 655, 672)); sat = pb((720, 455, 972, 680))
-ears = pb((70, 690, 266, 1022)); snip = pb((440, 690, 606, 1022)); scour = pb((752, 776, 950, 1014))
-hero('climb', [c1, c2], fps=3, directions=('up',), at=[c1.shape[1] / 2, c2.shape[1] / 2]); hero('turn_key', [turn, reach_out(turn, 40, dy=1)], fps=3); hero('lift', [lift_])
-hero('rub_eyes', [rub], at=[rub.shape[1] / 2]); hero('sit_up', [sat], at=[sat.shape[1] / 2]); hero('ears', [ears], directions=('down',)); hero('snip', [snip])
-hero('scour', [scour, reach_out(scour, 30, dy=-1), scour, reach_out(scour, 30, dy=1)], fps=6, at=[scour.shape[1] / 2] * 4)
+ears = pb((70, 690, 266, 1022)); snip = pb((440, 690, 606, 1022)); scour = [grab('jory_poses_g', b, 495 / HERO_H) for b in ((15, 55, 325, 446), (360, 55, 657, 446), (680, 55, 1022, 446))]
+hero('climb', [c1, c2], fps=3, directions=('up',), at=[c1.shape[1] / 2, c2.shape[1] / 2]); hero('turn_key', [pe(717, 45, 1000, 503)]); hero('lift', [lift_])
+hero('sit_up', [sat], at=[sat.shape[1] / 2]); hero('ears', [ears], directions=('down',)); hero('snip', [snip])
+cap_ = lambda c: float(np.nonzero(c[1:6, :, 3].any(0))[0].mean()); hero('scour', [scour[k] for k in (0, 1, 2, 1)], fps=6, at=[cap_(scour[k]) + 8 for k in (0, 1, 2, 1)])
 da = lambda box, **k: grab('jory_deaths_a', box, KD, **k); de = lambda box, k=KE, **kw: grab('jory_deaths_b', box, k, **kw)
 grey = da((80, 15, 260, 345)); old = da((425, 45, 618, 345)); dust = da((735, 215, 990, 330))
 tip = da((45, 375, 305, 690), fix=brown_hair(84, 400, 150, 462)); fall = da((330, 385, 665, 625), fix=brown_hair(392, 440, 456, 520)); flat = da((655, 515, 1020, 668), fix=brown_hair(876, 556, 946, 626))
@@ -276,7 +311,7 @@ def glass(*box):
     return f
 asleep = pc((15, 85, 465, 240), loose=False); jar_up = pc((540, 20, 725, 345), fix=glass(664, 20, 722, 96), fill=(664, 20, 722, 96)); jar_on = pc((795, 20, 966, 345), fix=glass(918, 100, 966, 178), fill=(918, 100, 966, 178))
 heave = pc((80, 380, 285, 680)); sip = pc((435, 350, 585, 682)); offer = pc((70, 685, 275, 1020)); dangle = pc((440, 694, 585, 1005)); startle = pc((780, 685, 935, 1012))
-hero('asleep', [asleep, breath(asleep)], fps=0.8, at=[asleep.shape[1] / 2] * 2); hero('jar_up', [jar_up]); hero('jar_on', [jar_on]); hero('heave', [heave, shift(heave, (0, 50), dx=-1), shift(heave, (0, 50), dx=-2), shift(heave, (0, 50), dx=-1)], fps=5)
+asleep = pd_(30, 705, 566, 975); wake_ = pd_(570, 626, 992, 1002); hero('rub_eyes', [wake_], at=[wake_.shape[1] / 2]); hero('asleep', [asleep, breath(asleep)], fps=0.8, at=[asleep.shape[1] / 2] * 2); hero('jar_up', [jar_up]); hero('jar_on', [jar_on]); hv = grab('jory_poses_f', (80, 722, 298, 1010), KR * 1.08); hv = np.pad(hv, ((3, 0), (0, 0), (0, 0))); hero('heave', [hv, shift(hv, (0, 43), dy=-1), shift(hv, (0, 43), dx=-1, dy=-2), shift(hv, (0, 43), dy=-1)], fps=5); hero('heave_up', [pe(714, 586, 998, 1012)])
 hero('sip', [sip], directions=('down',)); hero('offer', [offer]); hero('dangle', [dangle, shift(dangle, (44, dangle.shape[0]), dx=1), dangle, shift(dangle, (44, dangle.shape[0]), dx=-1)], fps=3, at=[dangle.shape[1] / 2] * 4); hero('startle', [startle])
 hero('grey', [grey]); hero('aging', [grey, old, dust], fps=0.8, loop=False); hero('tip', [tip]); hero('fall', [fall], at=[fall.shape[1] / 2]); hero('flat', [flat], at=[flat.shape[1] / 2])
 hero('stiff', [stiff], at=[stiff.shape[1] / 2]); hero('stone', [stone], directions=('down',)); hero('thorns', [thorn], directions=('up',), at=[thorn.shape[1] / 2])
@@ -285,6 +320,88 @@ hero('gnomed', [fright, glaze, gn[0], gn[1]], fps=2.2, directions=('down',), loo
 burst = de((44, 385, 336, 757)); clothes = de((398, 396, 676, 757)); boots = de((722, 512, 1020, 752)); boots2 = de((1046, 512, 1344, 752))
 body_mid = lambda c, f: c.shape[1] * f
 hero('cuckooed', [burst, clothes, boots, boots2, boots, boots2], fps=2, loop=False, at=[body_mid(burst, .55), None, body_mid(boots, .48), body_mid(boots2, .48), body_mid(boots, .48), body_mid(boots2, .48)])
+# ── things in his hands, drawn over the frames in whole cells ─────────────────────────────────────────────────────────
+GLASS = {'out': (52, 74, 90), 'g': (160, 196, 198), 'sh': (118, 154, 166), 'hi': (244, 253, 250)}
+def jar_at(f, cx, cy, deg=0, inside=None, lid=False, k=1.0):
+    """The jam jar at (cx, cy), its mouth `deg` clockwise from straight up. inside: 'seeds' or 'tick'."""
+    a = np.radians(deg); H, W = f.shape[:2]
+    for y in range(H):
+        for x in range(W):
+            u = ((x - cx) * np.cos(a) + (y - cy) * np.sin(a)) / k; v = (-(x - cx) * np.sin(a) + (y - cy) * np.cos(a)) / k
+            half = 4.6 if -2.6 <= v <= 5.6 else 3.6 if -4.4 <= v < -2.6 else 4.2 if -6.4 <= v < -4.4 else 0
+            if 4.6 < v <= 5.6: half = 3.8
+            if not half or abs(u) > half: continue
+            if lid and v < -4.4: c = (176, 124, 78) if u < 1 else (128, 82, 58)
+            elif abs(u) > half - 1 or v > 4.8: c = GLASS['out']
+            elif v < -4.4: c = GLASS['hi']
+            elif u < -1.6: c = GLASS['hi'] if v < 2 else GLASS['g']
+            elif inside == 'seeds' and v > -1.5: c = (255, 248, 222) if (x * 3 + y * 5) % 4 else (244, 204, 116)
+            elif inside == 'tick': c = (255, 240, 178) if (x + y) % 2 and u * u + v * v < 14 else GLASS['g']
+            else: c = GLASS['sh'] if u > 1.6 else GLASS['g']
+            f[y, x] = (*c, 255)
+def redraw(name, fn):
+    j = JORY[name]; im = np.array(Image.open(j['file']).convert('RGBA')); W, H = j['frame_width'], j['frame_height']
+    for i in range(j['columns'] * j['rows']): r_, c_ = divmod(i, j['columns']); fn(im[r_ * H:(r_ + 1) * H, c_ * W:(c_ + 1) * W], i)
+    S.save(im, j['file'])
+def bluish(f, x0, y0, x1, y1, d=6):
+    q = f[y0:y1, x0:x1].astype(int); m = (q[..., 3] > 0) & ((q[..., 2] > q[..., 0] + d) | (q[..., :3].min(2) > 205)); f[y0:y1, x0:x1][m] = 0
+SKIN, SKIN_D = (250, 168, 122), (178, 100, 88)
+def fingers(f, pts):
+    for x, y in pts: f[y, x] = (*SKIN, 255); f[y + 1, x] = (*SKIN_D, 255)
+def e_up(f, i): f[:16, 36:] = 0; jar_at(f, 45, 10, 14); fingers(f, ((42, 13), (43, 13), (47, 14), (46, 14)))
+redraw('jar_up', e_up)
+def small_tick(f, x, y):
+    for dy, row in enumerate(('.bbb.', 'biiib', 'bkikb', 'biiib', '.bbb.')):
+        for dx, c in enumerate(row):
+            if c != '.': f[y + dy - 2, x + dx - 2] = (*{'b': (196, 132, 44), 'i': (255, 248, 226), 'k': (56, 30, 34)}[c], 255)
+def e_on(f, i):
+    q = f[..., :3].astype(int); m = np.zeros(f.shape[:2], bool); m[27:40, 25:35] = True; m &= (q[..., 0] > 190) & (q[..., 1] > 130) & (q[..., 2] < 150)
+    for y, x in zip(*np.nonzero(m)): f[y, x, :3] = (214, 146, 74) if x > 30 and (x > 32 or (x + y) % 2) else (190, 116, 58)
+    keep = f.copy(); f[28:40, 36:48] = 0; jar_at(f, 42, 33.4, 0, 'tick', lid=True); small_tick(f, 42, 34)
+    h = keep[38:42, 34:46]; w_ = (h[..., 3] > 0) & (h[..., 0] > h[..., 2].astype(int) + 30); f[38:42, 34:46][w_] = h[w_]
+redraw('jar_on', e_on)
+def e_gather(f, i): bluish(f, 66, 12, f.shape[1], 36); jar_at(f, 72, 25, 62); fingers(f, ((68, 22), (69, 22), (69, 25), (70, 25), (68, 27), (69, 27)))
+redraw('gather', e_gather)
+def e_pour(f, i):
+    bluish(f, 59, 34, f.shape[1], 52); f[34:52, 66:] = 0; jar_at(f, 65, 45, 128, 'seeds'); fingers(f, ((61, 41), (62, 41), (62, 44), (63, 44), (61, 46), (62, 46)))
+    r_ = np.random.default_rng(4)
+    for _ in range(64):
+        t = r_.random() ** .8; x = int(70 + t * 14 + r_.normal(0, 1 + t * 5)); y = int(50 + t * 33)
+        if 0 < x < f.shape[1] - 1 and y < f.shape[0] - 1: f[y, x] = (255, 248, 222, 255); (r_.random() < .5) and f.__setitem__((y + 1, x), (226, 184, 104, 255))
+redraw('pour', e_pour)
+KEYC = ((92, 56, 34), (196, 140, 46), (250, 214, 110))
+def key_turns():
+    """The brass key turned about its own shaft: its clover wide, half-turned, edge on, half-turned."""
+    j = JORY['turn_key']; base = np.array(Image.open(j['file']).convert('RGBA')); out = []
+    for t in (1.0, .55, .16, .55):
+        f = base.copy(); f[0:13, 41:51] = 0
+        for y in range(0, 14):
+            for x in range(41, 51):
+                v = (y - 6) / t; sy = int(round(6 + v))
+                if 0 <= sy < 13 and base[sy, x, 3]: f[y, x] = base[sy, x]
+        if t < .3: f[0:13, 41:51] = 0; f[6, 43:51] = (*KEYC[2], 255); f[7, 43:51] = (*KEYC[0], 255); f[5, 45:49] = (*KEYC[1], 255)
+        out.append(f)
+    S.save_sheet(out, j['file'], frame_rate=4, scale=SCALE); j.update(columns=4, frame_rate=4, hand=[[32, 81]] * 4)
+key_turns()
+def line(f, x0, y0, x1, y1, c):
+    n_ = max(abs(x1 - x0), abs(y1 - y0))
+    for i in range(n_ + 1): f[round(y0 + (y1 - y0) * i / n_), round(x0 + (x1 - x0) * i / n_)] = (*c, 255)
+def e_ladle(iron):
+    def g(f, i):
+        f[:14, :6 if iron[0] < 90 else 7] = 0; q = f[:24, :17]; m = (q[..., 3] > 0) & (q[..., 2].astype(int) > q[..., 0].astype(int) + 14); q[m] = 0
+        line(f, 4, 8, 9, 12, iron); line(f, 12, 15, 19, 18, iron); q = f[..., :3].astype(int); m = (f[..., 3] > 0) & (q[..., 2] > q[..., 0] + 16) & (q[..., 2] > q[..., 1] + 5); f[m, :3] = iron
+    return g
+redraw('sip', e_ladle((74, 72, 88))); redraw('stone', e_ladle((92, 116, 110)))
+def e_pan(f, i):
+    """The pan he slept in, still under his hand as he sits up."""
+    p = np.array(Image.open('sprites/jory_rub_eyes.png').convert('RGBA')); q = p[..., :3].astype(int); m = (p[..., 3] > 0) & (abs(q[..., 0] - q[..., 1]) < 26) & (q[..., 2] >= q[..., 0] - 6); m[:p.shape[0] - 14] = False; m[:, 38:] = False
+    H, h = f.shape[0], p.shape[0]
+    for y, x in zip(*np.nonzero(m)):
+        X, Y = x - (p.shape[1] - f.shape[1]) // 2 - 1, H - h + y
+        if 0 <= X < f.shape[1] and (f[Y, X, 3] == 0): f[Y, X] = p[y, x]
+redraw('sit_up', e_pan)
+for _n in ('jar_up', 'jar_on'):                                            # the same two up on the stool, for the top of the mantel clock
+    _f = np.array(Image.open(f'sprites/jory_{_n}.png').convert('RGBA')); _g = on_stool(S.crop_to_content(_f)); hero(_n + '_stool', [_g], at=[feet_mid(S.crop_to_content(_f))])
 # his mouth, drawn by code in the sheet's own colours (Ground Rule 27): the front of idle and walk, and each pose he may speak from
 ox = (JORY['idle']['frame_width'] // 2) - int(round(feet_mid(front))); IDLE_M = (face.at[0] + ox, JORY['idle']['frame_height'] - front.shape[0] + face.at[1])
 def mouth(name, pts, width=3, row='down'):
@@ -304,20 +421,26 @@ def side_mouth(c):
         for x in range(xs.max() - 6, xs.max()):
             if a[y, x] and r[y, x] < 190 and r[y, x] > b[y, x] and (best is None or r[y, x] - 25 * y < best[0]): best = (r[y, x] - 25 * y, x, y)
     return (best[1], best[2]) if best else (int(xs.max()) - 2, int(y1) - 3)
-for nm in ('lift', 'pull', 'scrub', 'hide', 'raise', 'turn_key', 'sit_up', 'scour', 'snip', 'kneel', 'grey', 'pluck', 'throw', 'scatter', 'jar_up', 'jar_on', 'offer', 'startle'):
+for nm in ('lift', 'pull', 'scrub', 'hide', 'raise', 'raise_mid', 'gather', 'pour', 'mantel', 'heave_up', 'jar_up_stool', 'jar_on_stool', 'turn_key', 'sit_up', 'scour', 'snip', 'kneel', 'grey', 'pluck', 'throw', 'jar_up', 'jar_on', 'offer', 'startle'):
     j = JORY[nm]; sh = np.asarray(Image.open(j['file']).convert('RGBA')); W = j['frame_width']; mouth(nm, [side_mouth(sh[:, i * W:(i + 1) * W]) for i in range(j['columns'])], width=2, row=j['directions'][0])
+# where the hand is when the face is the furthest skin ahead: read off the frames (fists low on the leaves, the root's neck, the pan's face, the jar's mouth)
+for _n, _h in {'heave': [[17, 15]] * 4, 'heave_up': [[27, 42]], 'pour': [[23, 40]], 'raise': [[15, 66]], 'raise_mid': [[27, 70]], 'recoil': [[7, 66]], 'jar_up': [[17, 85]], 'jar_up_stool': [[17, 101]], 'jar_on': [[14, 58]], 'jar_on_stool': [[14, 75]]}.items(): JORY[_n]['hand'] = _h
 json.dump(JORY, open('sprites/jory.json', 'w'), indent=1)
 
 # ── the witch, the troll, the wolf ───────────────────────────────────────────────────────────────────────────────────
 KW2 = 352 / 94
 wi = lambda *b: grab('witch', b, KW2)
-w1, w2, peer = wi(40, 10, 230, 374), wi(284, 10, 470, 374), wi(540, 18, 726, 380); cnt1, cnt2 = wi(815, 116, 1035, 358), wi(1110, 104, 1302, 358)
-glare, hold, cast, horror, puff = wi(66, 440, 262, 752), wi(338, 380, 518, 764), wi(536, 416, 916, 758), wi(930, 396, 1066, 764), wi(1112, 484, 1342, 720)
+peer = wi(540, 18, 726, 380); cnt1, cnt2 = wi(815, 116, 1035, 358), wi(1110, 104, 1302, 358)
+glare, horror, puff = wi(66, 440, 262, 752), wi(930, 396, 1066, 764), wi(1112, 484, 1342, 720)
 M = S.mirror
-other('witch_walk_l', [M(w1), M(w2)], fps=3); other('witch_peer_l', [M(peer)])
+KW3 = 330 / 94; wc = lambda *b: grab('witch_c', b, KW3); wb = lambda *b, k=700 / 96: grab('witch_b', b, k, loose=False)
+gait = [wc(50, 20, 290, 378), wc(470, 10, 620, 380), wc(780, 18, 1000, 378), wc(1120, 12, 1320, 378)]
+hold = wb(35, 40, 424, 750); wind_ = wb(460, 38, 912, 725); cast = wb(842, 150, 1350, 720)
+wal = [M(c) for c in gait]; bun = lambda c: float(np.nonzero(c[2:8, :, 3].any(0))[0].mean()); other('witch_walk_l', wal, fps=5, at=[bun(c) + 8 for c in wal]); other('witch_peer_l', [M(peer)])
 a1 = [cnt1.shape[1] - feet_mid(cnt1, 12), cnt2.shape[1] - feet_mid(cnt2, 12)]
 other('witch_count_l', [M(cnt1), shift(M(cnt1), (0, 40), dx=1), M(cnt2), shift(M(cnt2), (0, 40), dx=1)], fps=1.2, at=[a1[0], a1[0], a1[1], a1[1]])
-other('witch_glare', [glare]); other('witch_hold', [hold, breath(hold)], fps=1.4); other('witch_cast', [cast]); other('witch_horror', [horror, shift(horror, (0, 30), dx=1)], fps=4); other('witch_puff', [puff], at=[puff.shape[1] / 2])
+other('witch_glare', [glare]); tip2 = hold.copy(); q_ = tip2.astype(int); lit_ = (q_[..., 3] > 0) & (q_[..., 1] > q_[..., 0] + 40) & (np.arange(tip2.shape[1])[None] > tip2.shape[1] * .6); tip2[lit_, :3] = np.minimum(255, tip2[lit_, :3].astype(int) + 60)
+other('witch_hold', [hold, tip2], fps=3); other('witch_wind', [wind_, shift(wind_, (0, 30), dx=-1)], fps=8); other('witch_cast', [cast]); other('witch_wind_l', [M(wind_), shift(M(wind_), (0, 30), dx=1)], fps=8); other('witch_cast_l', [M(cast)]); other('witch_horror', [horror, shift(horror, (0, 30), dx=1)], fps=4); other('witch_puff', [puff], at=[puff.shape[1] / 2])
 KT = 341 / 76
 tr = [grab('troll', b, KT) for b in ((4, 28, 340, 382), (348, 28, 684, 382), (690, 28, 1026, 382), (1033, 28, 1370, 382), (6, 415, 340, 768), (350, 415, 682, 768), (693, 415, 1030, 768))]
 mid_t = [c.shape[1] - 38 for c in tr]
@@ -326,16 +449,24 @@ def tr_(i, dy=None): return shift(tr[i], (14, 30), dy=dy) if dy else tr[i]
 order, opened = [0, 1, 3, 3, 4, 6, 5], [2, 1, 3, 3, 4, 5, 5]      # ache, wince, chew, chew, numb, calm, bliss
 tf = boxed([tr_(i, 1 if k == 3 else None) for k, i in enumerate(order)] + [tr_(i) for i in opened], [TA[i] for i in order + opened]); n = len(order)
 S.save_sheet(tf[:n], 'sprites/troll.png', frame_rate=0, scale=SCALE); S.save(np.vstack([np.hstack(tf[:n]), np.hstack(tf[n:]), np.hstack(tf[n:])]), 'sprites/troll_talk.png')
-arm = grab('troll_arm', (70, 30, 950, 896), 7.7)
-for k_ in range(34):                                                        # its foot sinks into the arch's dark, in dithered steps
-    y_ = arm.shape[0] - 1 - k_; t_ = 1 - k_ / 34
-    for x_ in range(arm.shape[1]):
-        if arm[y_, x_, 3] and [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]][y_ % 4][x_ % 4] / 16 < t_ * 1.25: arm[y_, x_, :3] = (16, 14, 42)
-other('troll_hand', [arm], at=[arm.shape[1] / 2])   # cut above the drawn end: it comes out of the arch's dark
+def troll_reach(deg):
+    """Mossback sitting as ever with one enormous arm out: the drawn arm turned `deg` further up about his shoulder on the
+    raw sheet (whole raw pixels), his own body over its root. Drawn facing the other way, read back mirrored."""
+    rgb, mask = sheet_of('troll_c'); x0, y0, x1, y1 = 690, 150, 1376, 768; rgb = rgb[y0:y1, x0:x1].copy(); m = mask[y0:y1, x0:x1].copy()
+    lab, n_ = ndimage.label(m, np.ones((3, 3))); z = ndimage.sum(m, lab, range(1, n_ + 1)); keep = lab[620 - y0, 800 - x0]; m = lab == keep
+    m[502 - y0:, 1283 - x0:1353 - x0] = False                              # what he pinches is Jory, not a string
+    yy, xx = np.mgrid[y0:y1, x0:x1]; arm = m & (xx > 938) & (yy < 575); body = m & ~((xx > 962) & (yy < 575))
+    px, py = 940, 532; a = np.radians(deg); H, W = m.shape; dx, dy = xx - px, yy - py
+    sx = np.round(px + dx * np.cos(a) - dy * np.sin(a)).astype(int) - x0; sy = np.round(py + dx * np.sin(a) + dy * np.cos(a)).astype(int) - y0
+    ok = (sx >= 0) & (sx < W) & (sy >= 0) & (sy < H); out = np.zeros((H, W, 4), np.uint8); hit = np.zeros((H, W), bool); hit[ok] = arm[sy[ok], sx[ok]]
+    out[hit, :3] = rgb[sy[hit], sx[hit]]; out[hit, 3] = 255; out[body, :3] = rgb[body]; out[body, 3] = 255
+    return M(clean(S.crop_to_content(P.cells(out, P.grid_of(sheet_of('troll_c')[0], KT), off=(y0, x0)))))
+tc = [troll_reach(32), troll_reach(13)]
+other('troll_reach', tc, at=[c.shape[1] - 38 for c in tc])                 # 0 snatching, 1 holding him by the ankles
 KG = 380 / 84
 wo = lambda *b, fix=None: M(grab('wolf', b, KG, fix=fix))
 sit, talk, prick = wo(22, 40, 246, 338), wo(258, 40, 508, 338), wo(510, 34, 712, 338); r1, r2 = grab('wolf', (728, 112, 1050, 334), KG), grab('wolf', (1050, 82, 1366, 334), KG)
-trot, shame, sulk, nap1, nap2 = wo(22, 484, 344, 738), wo(352, 418, 530, 752), wo(596, 478, 840, 756), wo(845, 358, 1070, 752), wo(1092, 366, 1338, 752)
+trot, shame, sulk, nap1, nap2 = wo(22, 484, 344, 738), wo(352, 418, 570, 752), wo(596, 478, 840, 756), wo(845, 358, 1070, 752), wo(1092, 366, 1338, 752)
 wmid = lambda c: c.shape[1] * 0.42
 wf = boxed([sit, breath(sit), prick, talk], [wmid(sit), wmid(sit), wmid(prick), wmid(talk)]); S.save_sheet(wf[:3], 'sprites/wolf.png', frame_rate=0, scale=SCALE); S.save(np.vstack([np.hstack(wf[:3]), np.hstack([wf[3], wf[3], wf[2]]), np.hstack([wf[3], wf[3], wf[2]])]), 'sprites/wolf_talk.png'); other('wolf_run', [r1, r2], fps=7, at=[r1.shape[1] / 2, r2.shape[1] / 2]); other('wolf_trot', [trot, shift(trot, (0, 34), dy=-1)], fps=6, at=[trot.shape[1] / 2] * 2)
 other('wolf_shame', [shame]); other('wolf_sulk', [sulk, breath(sulk)], fps=0.9); other('wolf_napkin', [nap1]); other('wolf_stroll', [nap2, shift(nap2, (0, 60), dy=-1)], fps=4)
@@ -343,7 +474,8 @@ other('wolf_shame', [shame]); other('wolf_sulk', [sulk, breath(sulk)], fps=0.9);
 # ── the frozen fair ──────────────────────────────────────────────────────────────────────────────────────────────────
 KF = 330 / 86
 fo = lambda b, k=KF: grab('folk_a', b, k)
-other('juggler', [fo((20, 28, 272, 374)), fo((334, 42, 460, 374)), fo((520, 70, 782, 374))]); other('mayor', [fo((852, 30, 1050, 372)), fo((1080, 30, 1364, 372))])
+fc = lambda b, k=640 / 86: grab('folk_c', b, k, loose=False)
+other('juggler', [fo((20, 28, 272, 374)), fc((50, 40, 372, 712)), fc((350, 104, 712, 702))]); other('mayor', [fo((852, 30, 1050, 372)), fo((1080, 30, 1364, 372))])
 g1, g2 = fo((34, 438, 274, 744), 5.1), fo((303, 438, 476, 744), 5.1); other('dandelion_girl', [g1, g2], at=[feet_mid(g1), feet_mid(g2)])
 other('farmer', [M(fo((527, 410, 712, 744))), fo((958, 400, 1180, 744))]); other('farmwife', [M(fo((728, 428, 910, 744))), fo((1178, 422, 1354, 744))])
 KS = 335 / 50
@@ -352,7 +484,19 @@ def stall(b):
     c = grab('folk_b', b, KS); a = c[..., 3] > 0; wide = a.sum(1); k = c.shape[0]
     while k > 5 and wide[k - 1] > wide[k - 4] + 4: k -= 1
     return S.crop_to_content(c[:k])
-other('ciderwife', [stall((85, 8, 470, 380)), stall((70, 424, 440, 758))]); other('chandler', [stall((590, 62, 815, 380)), stall((580, 442, 822, 758))]); other('jamseller', [stall((915, 46, 1332, 380)), stall((964, 424, 1332, 758))])
+KC2 = 342 / 58; cw = [grab('folk_c', (710, 36, 1056, 378), KC2), grab('folk_c', (1060, 82, 1356, 378), KC2)]; cw[0][37:42, 44:51] = 0; cw[0][37, 46] = cw[0][38, 46] = (250, 206, 110, 255)      # her pour hangs a hand short of the mug: stopped
+cw = [S.crop_to_content(M(c)) for c in cw]; other('ciderwife', cw, at=[c.shape[1] * f for c, f in zip(cw, (.34, .30))]); other('chandler', [stall((590, 62, 815, 380)), stall((580, 442, 822, 758))]); other('jamseller', [stall((915, 46, 1332, 380)), stall((964, 424, 1332, 758))])
+
+def red_ball(f, cx, cy, d=7):
+    """One of the juggler's balls, as the ring has them, so an armful can be counted."""
+    for y in range(d):
+        for x in range(d):
+            q = np.hypot(x - (d - 1) / 2, y - (d - 1) / 2); t = x + y - (d - 1)
+            if q <= d / 2: f[cy - d // 2 + y, cx - d // 2 + x] = (*((58, 20, 34) if q > d / 2 - .9 else (246, 150, 130) if t < -1.6 else (128, 24, 44) if t > 2 else (204, 44, 50)), 255)
+_m = json.load(open('sprites/juggler.json')); _j = np.array(Image.open('sprites/juggler.png').convert('RGBA')); _w = _m['frame_width']
+for cx, cy in ((87, 31), (94, 30), (101, 30), (114, 23), (120, 20)): red_ball(_j, cx - 64 + _w, cy)                  # five
+for cx, cy in ((143, 36), (149, 36), (146, 30), (179, 36), (185, 36), (182, 30)): red_ball(_j, cx - 128 + 2 * _w, cy)  # six
+S.save(_j, 'sprites/juggler.png')
 
 # ── animals and wonders ──────────────────────────────────────────────────────────────────────────────────────────────
 an = lambda b, h, tall: grab('animals', b, tall / h)
@@ -385,27 +529,50 @@ free = no_rosette(goose_m); talking('goose_free', [free, shift(free, (0, 14), dx
 plain = honk.copy()
 don1, don2 = an((590, 22, 890, 378), 62, 345), an((905, 130, 1190, 378), 62, 345); other('donkey', [M(don1), M(don2), shift(M(don2), (0, 26), dy=1)], at=[c.shape[1] * .5 for c in (don1, don2, don2)])
 mag = [an(b, 26, 165) for b in ((6, 445, 199, 620), (198, 414, 384, 608), (346, 450, 546, 626))]; mag = [biggest(c) for c in mag]; talking('magpie', [M(mag[0]), shift(M(mag[0]), (0, 10), dx=-1), M(mag[2])], [M(mag[1]), M(mag[1]), M(mag[2])], at=[mag[0].shape[1] * .42, mag[0].shape[1] * .42, mag[2].shape[1] * .46])
-other('pigeon', [an((556, 472, 704, 620), 17, 138)]); other('crow', [M(an((702, 472, 858, 620), 18, 138))]); cu = [an(b, 27, 189) for b in ((858, 410, 1022, 608), (1008, 496, 1188, 624))]; other('cuckoo', [M(c) for c in cu], fps=7, at=[c.shape[1] / 2 for c in cu])
+other('pigeon', [an((556, 472, 704, 620), 17, 138)]); crow_ = M(an((702, 472, 858, 620), 18, 138)); _a = crow_[..., 3] > 0; _a = ndimage.binary_fill_holes(ndimage.binary_closing(np.pad(_a, 2), iterations=2))[2:-2, 2:-2]; _l = crow_[..., :3].astype(int).sum(2)
+_hole = _a & (crow_[..., 3] == 0); crow_[_hole] = (34, 36, 58, 255); _l[_hole] = 100; _b = _a & ~ndimage.binary_erosion(_a); crow_[_a & ~_b & (_l > 150), :3] = (86, 98, 138); crow_[_a & ~_b & (_l <= 150), :3] = (40, 42, 66); crow_[_b, :3] = (16, 14, 26)
+other('crow', [crow_]); cu = [an(b, 27, 189) for b in ((858, 410, 1022, 608), (1008, 496, 1188, 624))]; other('cuckoo', [M(c) for c in cu], fps=7, at=[c.shape[1] / 2 for c in cu])
 other('sparrow', [an((10, 766, 160, 868), 10, 93)]); other('rabbit', [M(an((165, 668, 288, 868), 20, 192))]); other('rabbit_run', [M(an((296, 712, 478, 868), 20, 192))]); other('squirrel', [an((484, 712, 628, 868), 17, 147)])
-other('hedgehog', [an((632, 760, 775, 868), 12, 99)]); other('mouse', [an((778, 770, 906, 868), 10, 90)]); fr1, fr2 = an((918, 778, 1022, 868), 11, 81), an((1028, 752, 1184, 872), 11, 81); other('frog', [fr1]); other('frog_leap', [fr2])
+other('hedgehog', [an((632, 760, 775, 868), 12, 99)]); mouse_ = an((778, 770, 906, 868), 12, 90); _q = mouse_[..., :3].astype(int).sum(2); _i = (mouse_[..., 3] > 0) & (_q > 200); _y = np.arange(mouse_.shape[0])[:, None] / mouse_.shape[0]; mouse_[_i, :3] = np.where((_y > .62)[..., None] & np.ones(mouse_.shape[:2], bool)[..., None], (250, 232, 204), (206, 176, 146))[_i]; other('mouse', [mouse_]); fr1, fr2 = an((918, 778, 1022, 868), 11, 81), an((1028, 752, 1184, 872), 11, 81); other('frog', [fr1]); other('frog_leap', [fr2])
 wd = lambda b, h, tall, **k: grab('wonders', b, tall / h, **k)
 tk = [wd(b, 34, 226) for b in ((26, 20, 200, 256), (255, 20, 484, 256), (502, 18, 702, 256), (728, 16, 984, 246))]
 def seat(c): r = c[int(c.shape[0] * .25):int(c.shape[0] * .6), :, 3] > 0; return None
+def bright(c):
+    """Tock read against the wheels: her brass a step lighter, the dial near white, her outline whole and dark."""
+    c = c.copy(); q = c[..., :3].astype(int); a = c[..., 3] > 0; iv = a & (q.min(2) > 150); e = a & ndimage.binary_dilation(~a); c[a, :3] = np.clip(q[a] * 1.22 + 10, 0, 255); c[iv, :3] = np.clip(q[iv] + 12, 0, 255); c[e & (q.sum(2) < 330), :3] = (34, 20, 28); return c
+tk = [bright(c) for c in tk]
 body = [87, 87, 87, 142]; tk_at = [(b - 4) * 34 / 226 for b in (94, 93, 95, 128)]; tfr = boxed(tk, tk_at); S.save_sheet([tfr[0], tfr[3]], 'sprites/tock.png', frame_rate=0, scale=SCALE); S.save(np.vstack([np.hstack([tfr[0], tfr[3]]), np.hstack([tfr[1], tfr[3]]), np.hstack([tfr[2], tfr[3]])]), 'sprites/tock_talk.png')
-tick = wd((1080, 50, 1284, 220), 16, 164)
-def tick_frame(k):
-    """Sixteen cells is too few for his drawn face and legs: the brass ball is Gemini's, the rest set by hand. Two strides."""
-    f = np.zeros((17, 18, 4), np.uint8); ball = tick[:11].copy(); xs = np.nonzero((ball[5, :, 3] > 0))[0]; ball = ball[:, xs.min() - 0:xs.max() + 1]; w = ball.shape[1]; x0 = 9 - w // 2; f[1 + k:12 + k, x0:x0 + w] = ball
-    yel, dk, leg = (255, 214, 92), (56, 30, 30), (92, 56, 34); cy = 6 + k
-    for y in range(cy - 3, cy + 5):
-        for x in range(9 - 3, 9 + 4):
-            if f[y, x, 3]: f[y, x, :3] = yel
-    for x in (7, 11): f[cy - 1:cy + 1, x, :3] = dk
-    for x, y in ((8, cy + 2), (9, cy + 3), (10, cy + 2)): f[y, x, :3] = dk
-    for pts in ((((7, 12), (6, 13), (5, 14), (4, 15), (3, 15)), ((11, 12), (12, 13), (12, 14), (13, 15), (14, 15))) if k == 0 else (((8, 13), (8, 14), (7, 15), (6, 15)), ((10, 13), (11, 14), (12, 14), (13, 13)))):
-        for i, (x, y) in enumerate(pts): f[y, x] = (*(leg if i < len(pts) - 1 else dk), 255)
+BR = {'o': (62, 34, 34), 'd': (142, 84, 38), 'b': (206, 144, 48), 'l': (250, 212, 112), 'i': (252, 243, 218), 's': (218, 196, 164), 'k': (44, 26, 36), 'r': (184, 62, 58), 'w': (92, 56, 40)}
+def tick_draw(pose, dy=0, W=30, H=27):
+    """The Tick, Tock's small quick brother: a polished brass case with a flame-shaped tip, an ivory dial for a face, wire
+    limbs and brown shoes (sprites/raw/tick_b.png is the drawing of him). At this size every cell is set by hand."""
+    f = np.zeros((H, W, 4), np.uint8); cx, cy = W // 2, 12 + dy
+    def p(x, y, c):
+        if 0 <= x < W and 0 <= y < H: f[y, x] = (*BR[c], 255)
+    def limb(pts, c='b'):
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            n = max(abs(x1 - x0), abs(y1 - y0), 1)
+            for i in range(n + 1): p(cx + round(x0 + (x1 - x0) * i / n), cy + round(y0 + (y1 - y0) * i / n), c)
+    def shoe(x, y, d): [p(cx + x + d * i, cy + y, 'w') for i in range(3)]; p(cx + x, cy + y - 1, 'w')
+    legs = {'run1': ([(-3, 6), (-6, 8), (-9, 8)], [(3, 6), (5, 9), (8, 11)]), 'run2': ([(-2, 6), (-1, 9), (-3, 11)], [(2, 6), (3, 9), (1, 11)]), 'press': ([(-3, 6), (-3, 12)], [(3, 6), (3, 12)]), 'leap': ([(-4, 6), (-7, 9)], [(4, 6), (7, 9)]), 'squash': ([(-3, 6), (-5, 9), (-3, 11)], [(3, 6), (5, 9), (4, 11)])}[pose]
+    arms = {'run1': ([(-6, 1), (-9, 3), (-11, 1)], [(6, 1), (9, 3), (10, 0)]), 'run2': ([(-6, 1), (-9, 4), (-9, 5)], [(6, 1), (9, 3), (11, 2)]), 'press': ([(-6, 2), (-9, 1), (-9, -2)], [(6, 2), (9, 1), (9, -2)]), 'leap': ([(-6, -1), (-9, -5)], [(6, -1), (9, -5)]), 'squash': ([(-6, 1), (-8, 4)], [(6, 1), (8, -3)])}[pose]
+    for a in (*legs, *arms): limb(a)
+    for a in arms: x, y = a[-1]; p(cx + x, cy + y, 'l'); p(cx + x, cy + y - 1, 'l')
+    for a in legs: x, y = a[-1]; shoe(x, y, -1 if x < 0 else 1)
+    rx = 6.4 if pose != 'squash' else 5.6
+    for y in range(-7, 8):
+        for x in range(-7, 8):
+            q = (x / rx) ** 2 + (y / 6.4) ** 2; e = (x / (rx - 1.9)) ** 2 + (y / 4.6) ** 2
+            if q <= 1.05: p(cx + x, cy + y, 'o' if q > .82 else 'i' if e <= 1.0 else ('l' if x + y < -2 else 'b' if x + y < 4 else 'd'))
+            if q <= .82 and e <= 1.0 and x + y > 5: p(cx + x, cy + y, 's')
+    for x, y, c in ((0, -10, 'l'), (0, -9, 'l'), (-1, -8, 'l'), (0, -8, 'b'), (1, -8, 'd'), (-1, -7, 'l'), (0, -7, 'b'), (1, -7, 'd'), (-2, -7, 'o'), (2, -7, 'o'), (0, -11, 'o')): p(cx + x, cy + y, c)
+    for x in (-2, 2):
+        if pose == 'squash': p(cx + x, cy - 1, 'k'); p(cx + x // 2, cy - 1, 'k')
+        else: p(cx + x, cy - 2, 'k'); p(cx + x, cy - 1, 'k')
+    for x, y, c in ((-2, 1, 'k'), (-1, 2, 'k'), (0, 2, 'r'), (1, 2, 'r'), (2, 2, 'k'), (3, 1, 'k'), (0, 3, 'k'), (1, 3, 'k')): p(cx + x, cy + y, c)
     return f
-other('tick', [tick_frame(0), tick_frame(1)], fps=8, at=[9, 9])
+other('tick', [tick_draw('run1', 1), tick_draw('run2')], fps=8, box=False)
+other('source/tick_poses', [tick_draw('press'), tick_draw('leap', -1), tick_draw('squash', 1), tick_draw('leap', 1)], box=False)   # build_props.py puts these under glass
 def ghost(c):
     """The old sexton fades out below the knee in dithered steps, with no feet, and is lilac all through."""
     c = np.array(c, copy=True); H, W = c.shape[:2]
@@ -434,7 +601,7 @@ for n_ in ('juggler', 'mayor', 'dandelion_girl', 'farmer', 'farmwife', 'ciderwif
 alone('ghost_sulk', 'ghost', 0); alone('ghost_kind', 'ghost', 1, True); alone('ghost_joy', 'ghost', 2); alone('wolf_prick', 'wolf', 2); alone('magpie_key', 'magpie', 2)
 
 # ── mouths drawn by code on the poses whose sheet had none: a frame's lips, in cells from its top left ───────────────
-MOUTHS = {'witch_walk_l': [(15, 20), (14, 22)], 'witch_peer_l': [(14, 23)], 'witch_count_l': [(19, 26), (20, 26), (20, 22), (21, 22)], 'witch_glare': [(34, 23)], 'witch_hold': [(32, 20), (33, 20)], 'witch_cast': [(82, 20)], 'witch_horror': [(25, 21)] * 2,
+MOUTHS = {'witch_walk_l': [(22, 21), (23, 18), (24, 21), (24, 21)], 'witch_peer_l': [(14, 23)], 'witch_count_l': [(19, 26), (20, 26), (20, 22), (21, 22)], 'witch_glare': [(34, 23)], 'witch_hold': [(38, 17)] * 2, 'witch_wind': [(47, 28), (46, 28)], 'witch_cast': [(59, 17)], 'witch_cast_l': [(34, 17)], 'witch_wind_l': [(30, 28), (31, 28)], 'witch_horror': [(25, 21)] * 2,
           'ghost_sulk': [(26, 20)], 'wolf_sulk': [(8, 16)] * 2, 'wolf_napkin': [(25, 18)]}
 SPECS = {}
 for n_, pts in MOUTHS.items():
@@ -447,17 +614,39 @@ for f_ in ('ghost.png', 'ghost.json', 'ghost_talk.png'): os.remove(f'sprites/{f_
 
 # ── portraits ────────────────────────────────────────────────────────────────────────────────────────────────────────
 BACK = {'nettlebone': (58, 34, 66), 'mossback': (30, 52, 52), 'grisle': (44, 52, 44), 'absalom': (52, 48, 86), 'glint': (120, 92, 62), 'honoria': (86, 116, 76), 'tock': (52, 44, 62)}
+def shoulders(c, W):
+    """A bust Gemini cut straight down the side carries on to the frame's edge: its own last columns turned back over, each
+    a little lower than the last, as a shoulder falls."""
+    for side_ in (0, 1):
+        if side_: c = c[:, ::-1]
+        c = c[:, 2:]; a = c[..., 3] > 0; H = c.shape[0]; run = 0         # its last column carries the key's fringe
+        while run < H and a[H - 1 - run, 0]: run += 1
+        pad = (W - c.shape[1]) // 2 + 8
+        if run > 8 and pad > 0:
+            e = np.zeros((H, pad, 4), np.uint8)
+            for k in range(1, pad + 1):
+                src = c[:, min(k + 1, c.shape[1] - 1)]; d = int(k * k / 22 + k * .35); top = H - run + d
+                if top >= H: break
+                src = src.copy(); q = src[:, :3].astype(int); src[(q[:, 0] > q[:, 1] + 90) & (q[:, 0] > q[:, 2] + 80) & (q[:, 0] > 170), :3] = (250, 246, 236)   # not a second rosette
+                e[top:, pad - k] = src[H - run:H - run + (H - top)]; e[top:, pad - k, 3] = 255; e[top, pad - k, :3] = OUT
+                z = e[top:, pad - k]; z[src[H - run:H - run + (H - top), 3] == 0] = (*OUT, 255)
+            c = np.concatenate([e, c], 1); 
+        if side_: c = c[:, ::-1]
+    return c
 def portrait(who, cell):
     """A head and shoulders on its own two-tone, dithered backdrop, 96x90 game pixels."""
-    W, H = 96, 90; top = np.array(BACK[who]); f = np.zeros((H, W, 4), np.uint8); f[..., 3] = 255
+    W, H = 96, 90; top = np.array(BACK[who.split('_')[0]]); f = np.zeros((H, W, 4), np.uint8); f[..., 3] = 255
     for y in range(H):
         for x in range(W):
             t = y / H * 3; k = int(t) + ((x + y) % 2 == 0 and t % 1 > .5); f[y, x, :3] = np.clip(top * (1.18 - .16 * k), 0, 255)
-    c = cell[-min(cell.shape[0], H - 3):] if cell.shape[0] > H - 3 else cell; c = c[:, max(0, (c.shape[1] - W) // 2):][:, :W]
+    c = shoulders(cell, W)[:H - 3]; c = c[:, max(0, (c.shape[1] - W) // 2):][:, :W]
     y0, x0 = H - c.shape[0], (W - c.shape[1]) // 2; m = c[..., 3] > 0; f[y0:, x0:x0 + c.shape[1]][m] = c[m]
     P.save(f, f'portraits/{who}.png')
 po = lambda b, tall, h=84: grab('portraits', b, tall / h)
 portrait('nettlebone', po((360, 8, 656, 364), 350)); portrait('mossback', po((692, 38, 1026, 364), 320)); portrait('grisle', po((1044, 18, 1346, 364), 339)); portrait('absalom', po((104, 410, 370, 714), 298)); portrait('glint', po((534, 455, 832, 714), 253, 78)); portrait('honoria', po((1028, 421, 1238, 714), 287))
+pb2 = lambda b, tall, h=84: grab('portraits_b', b, tall / h)
+portrait('mossback_numb', pb2((8, 36, 340, 360), 320)); portrait('mossback_gap', pb2((348, 36, 684, 360), 320)); portrait('honoria_free', M(pb2((746, 38, 972, 360), 315)))
+portrait('nettlebone_fury', pb2((100, 398, 405, 716), 350)); portrait('nettlebone_appalled', pb2((536, 398, 822, 716), 350)); portrait('absalom_sulk', pb2((998, 410, 1268, 716), 298))
 t = grab('wonders', (26, 20, 200, 186), 160 / 80); portrait('tock', t[:int(t.shape[0])])
 
 # ── icons ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -467,6 +656,24 @@ for k, b in ICON.items():
     n = max(b[2] - b[0], b[3] - b[1]); c = grab('items', b, n / 40)
     if k.startswith('jar'):                                                # glass: what the key took out of the jar is pale glass again
         a = c[..., 3] > 0; hole = ndimage.binary_fill_holes(a) & ~a; c[hole] = (150, 178, 190, 255); s = hole & ndimage.binary_dilation(a, iterations=1); c[s] = (178, 204, 210, 255)
+    if k == 'jar_tick':                                                    # who is in it: the Tick himself, over the old glow
+        yy, xx = np.nonzero(c[..., 3]); cx, cy = int(round((xx.min() + xx.max()) / 2)), int(yy.min() + (yy.max() - yy.min()) * .60); T = tick_draw('press'); zone = np.hypot(np.arange(c.shape[1])[None] - cx, np.arange(c.shape[0])[:, None] - cy)
+        g_ = zone < 11; c[g_ & (c[..., 3] > 0), :3] = np.where(((np.arange(c.shape[1])[None] + np.arange(c.shape[0])[:, None]) % 2 == 0)[..., None], (190, 214, 206), (214, 222, 186))[g_ & (c[..., 3] > 0)]
+        for y_, x_ in zip(*np.nonzero(T[..., 3])):
+            Y, X = cy - 12 + y_, cx - 15 + x_
+            if xx.min() + 2 < X < xx.max() - 2 and Y < yy.max() - 1: c[Y, X] = T[y_, x_]
     q = int(200 // max(c.shape[:2])); big = np.repeat(np.repeat(c, q, 0), q, 1); f = np.zeros((224, 224, 4), np.uint8); y, x = (224 - big.shape[0]) // 2 // q * q, (224 - big.shape[1]) // 2 // q * q; f[y:y + big.shape[0], x:x + big.shape[1]] = big
     P.save(f, f'items/{k}.png')
 print(f'wrote {len(JORY)} sets of Jory (walk stride {JORY["walk"]["stride_px"]} px), the cast, 7 portraits, {len(ICON)} icons')
+
+# ── no figure is ever torn: an empty row with the figure above and below it is a slip in a shift, not a drawing ───────
+import glob
+for f_ in sorted(glob.glob('sprites/*.json')):
+    m = json.load(open(f_))
+    if not isinstance(m, dict) or 'frame_width' not in m or 'ghost' in f_: continue   # the ghost fades out in rows
+    im = np.array(Image.open(m['file']).convert('RGBA')); w_, h_ = m['frame_width'], m['frame_height']
+    for r_ in range(im.shape[0] // h_):
+        for c_ in range(im.shape[1] // w_):
+            full = (im[r_ * h_:(r_ + 1) * h_, c_ * w_:(c_ + 1) * w_, 3] > 0).sum(1); ys = np.nonzero(full)[0]
+            torn = [y for y in range(ys.min() + 1, ys.max()) if full[y] == 0 and full[y - 1] > 6 and full[y + 1] > 6] if len(ys) else []
+            assert not torn, f'{f_} frame {c_}: rows {torn} are empty across the figure'

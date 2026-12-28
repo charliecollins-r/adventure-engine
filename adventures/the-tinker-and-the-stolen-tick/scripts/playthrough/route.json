@@ -362,17 +362,8 @@
   "item": "jar"
  },
  {
-  "do": "interact",
-  "obj": "parlour_out",
-  "verb": "move"
- },
- {
   "do": "note",
   "text": "The standoff"
- },
- {
-  "do": "wait",
-  "ms": 6000
  },
  {
   "do": "interact",

@@ -39,6 +39,26 @@ PICTURES = {   # id: (output, [references in order], model, aspect)
     **{k: (f'{S}{k}.png', [A], P, '16:9') for k in ('witch', 'troll', 'wolf', 'folk_a', 'folk_b', 'wonders')},
     'animals': (f'{S}animals.png', [A], P, '4:3'),
     'portraits': (f'{S}portraits.png', [A], P, '16:9'),
+    # round 1's fixes
+    'tick_b': (f'{S}tick_b.png', [f'{S}wonders.png'], P, '16:9'),
+    'portraits_b': (f'{S}portraits_b.png', [f'{S}portraits.png'], P, '16:9'),
+    'folk_c': (f'{S}folk_c.png', [f'{S}folk_b.png', f'{S}folk_a.png'], P, '16:9'),
+    'witch_b': (f'{S}witch_b.png', [f'{S}witch.png'], P, '16:9'),
+    'troll_b': (f'{S}source/troll_b.png', [f'{S}troll.png'], P, '16:9'),
+    **{f'{r}_ground': (f'{B}{r}_ground.png', [f'{B}{r}.png'], P, '16:9') for r in ('garden', 'cross', 'bridge')},   # only the ground is taken (build_rooms.py)
+    'loft_beam': (f'{B}loft_beam.png', [f'{B}loft.png'], P, '16:9'),   # only where the beam was is taken (build_props.py)
+    'church_clean': (f'{B}church_clean.png', [f'{B}church.png'], P, '16:9'),   # only the stone is taken (build_props.py)
+    'green_dusk': (f'{B}green_dusk.png', [A], P, '16:9'),
+    'stopped_fair': (f'{B}source/stopped_fair_v1.png', [A, f'{S}folk_a.png'], P, '16:9'),   # the card's cover, and a shot for the opening
+    'stopped_fair_join': (f'{B}stopped_fair.png', [f'{B}source/stopped_fair_v1.png'], P, '16:9'),
+    'window_knitting': ('closeups/raw/window_knitting.png', [f'{B}parlour.png', f'{S}witch.png'], P, '16:9'),
+    'window_empty': ('closeups/raw/window_empty.png', ['closeups/raw/window_knitting.png'], P, '16:9'),
+    'troll_c': (f'{S}troll_c.png', [f'{S}ref_troll_mirrored.png'], P, '16:9'),   # drawn mirrored (the arm he gives is the one on that side), read back mirrored
+    'jory_poses_e': (f'{S}jory_poses_e.png', [J], P, '1:1'),
+    'jory_poses_f': (f'{S}jory_poses_f.png', [J], P, '1:1'),
+    'jory_poses_g': (f'{S}jory_poses_g.png', [J], P, '1:1'),
+    'witch_c': (f'{S}witch_c.png', [f'{S}witch.png'], P, '16:9'),
+    'jory_poses_d': (f'{S}jory_poses_d.png', [J], P, '1:1'),
     'items': ('items/raw/items.png', [A], P, '4:3'),
 }
 if __name__ == '__main__':

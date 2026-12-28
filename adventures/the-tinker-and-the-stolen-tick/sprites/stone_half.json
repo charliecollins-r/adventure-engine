@@ -1,13 +1,13 @@
 {
   "file": "sprites/stone_half.png",
-  "frame_width": 64,
-  "frame_height": 86,
+  "frame_width": 84,
+  "frame_height": 94,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
   "scale": 2.0,
   "anchor": [
     492.0,
-    538.7
+    549.3
   ]
 }

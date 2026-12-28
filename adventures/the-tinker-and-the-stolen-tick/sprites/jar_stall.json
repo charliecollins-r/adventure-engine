@@ -1,13 +1,13 @@
 {
   "file": "sprites/jar_stall.png",
-  "frame_width": 12,
-  "frame_height": 13,
+  "frame_width": 20,
+  "frame_height": 16,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
   "scale": 2.0,
   "anchor": [
-    656.0,
-    421.3
+    658.0,
+    424.0
   ]
 }

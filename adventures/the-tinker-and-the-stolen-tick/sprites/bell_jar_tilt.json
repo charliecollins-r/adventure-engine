@@ -1,0 +1,13 @@
+{
+  "file": "sprites/bell_jar_tilt.png",
+  "frame_width": 50,
+  "frame_height": 46,
+  "columns": 3,
+  "rows": 1,
+  "frame_rate": 10,
+  "scale": 2.0,
+  "anchor": [
+    372.0,
+    290.7
+  ]
+}

@@ -4,15 +4,23 @@
   "frame_width": 3,
   "frame_height": 3,
   "shapes": 4,
-  "columns": 2,
+  "columns": 4,
   "anchor": [
    [
-    14,
-    20
+    21,
+    21
    ],
    [
-    13,
-    22
+    22,
+    18
+   ],
+   [
+    23,
+    21
+   ],
+   [
+    23,
+    21
    ]
   ]
  },
@@ -72,15 +80,32 @@
   "frame_width": 3,
   "frame_height": 3,
   "shapes": 4,
-  "columns": 2,
+  "columns": 1,
   "anchor": [
    [
-    31,
-    20
+    37,
+    17
    ],
    [
-    32,
-    20
+    37,
+    17
+   ]
+  ]
+ },
+ "witch_wind": {
+  "file": "sprites/witch_wind_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    46,
+    28
+   ],
+   [
+    45,
+    28
    ]
   ]
  },
@@ -92,8 +117,38 @@
   "columns": 1,
   "anchor": [
    [
-    81,
-    20
+    58,
+    17
+   ]
+  ]
+ },
+ "witch_cast_l": {
+  "file": "sprites/witch_cast_l_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    33,
+    17
+   ]
+  ]
+ },
+ "witch_wind_l": {
+  "file": "sprites/witch_wind_l_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    29,
+    28
+   ],
+   [
+    30,
+    28
    ]
   ]
  },

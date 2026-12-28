@@ -1,13 +1,13 @@
 {
   "file": "sprites/beam_gone.png",
-  "frame_width": 152,
-  "frame_height": 30,
+  "frame_width": 180,
+  "frame_height": 46,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
   "scale": 2.0,
   "anchor": [
-    684.0,
-    602.7
+    700.0,
+    618.7
   ]
 }

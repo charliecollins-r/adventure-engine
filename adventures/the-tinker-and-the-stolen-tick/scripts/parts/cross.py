@@ -1,82 +1,451 @@
 """The Crossroads: Gentleman Grisle, the shortcut, and what he cannot help."""
+
 from .shared import *
 
 WOLF_AT, BALL_LAND = (330, 160), (412, 212)
 SPOT_THROW = G(204, 226, 'right')
+
+
 def FETCH(first):
     """The ball goes past him; he argues with himself, and loses."""
     after = [TALK(BY(WOLF, "I am not a dog."), BY(WOLF, "You will tell no one."), SAY("Tell them what? ...Good boy."), deeds=[])] if first else []
     return SEQ(
         BEAT(POSE(STEP('throw', 1.1, sound='throw'), facing='right'), REM('ball')),
-        BEAT(*RUN('ball_fly', (262, 150), [(300, 118), (372, 150), BALL_LAND], 0.9), *([HIDE('grisle'), SHOW('grisle_prick'), BY(WOLF, "I am not a dog. I am NOT a...")] if first else [BY(WOLF, "Oh, for pity's sake.")]), wait=0.5),
-        BEAT(*([HIDE('grisle_prick')] if first else [HIDE('grisle_sulk')]), *RUN('grisle_run', (330, 176) if first else (300, 206), [(372, 190), BALL_LAND], 0.9, facing='right', then=[HIDE('grisle_run'), HIDE('ball_fly'), *RUN('grisle_trot', BALL_LAND, [(340, 222), (262, 226)], 1.3, facing='right', then=[HIDE('grisle_trot'), SHOW('grisle_shame')])]), *SFX('scrabble'), after_voice=True, wait=0.1),
+        BEAT(
+            *RUN('ball_fly', (262, 150), [(300, 118), (372, 150), BALL_LAND], 0.9),
+            *([HIDE('grisle'), SHOW('grisle_prick'), BY(WOLF, "I am not a dog. I am NOT a...")] if first else [BY(WOLF, "Oh, for pity's sake.")]),
+            wait=0.5
+        ),
+        BEAT(
+            *([HIDE('grisle_prick')] if first else [HIDE('grisle_sulk')]),
+            *RUN(
+                'grisle_run',
+                (330, 176) if first else (300, 206),
+                [(372, 190), BALL_LAND],
+                0.9,
+                facing='right',
+                then=[
+                    HIDE('grisle_run'),
+                    HIDE('ball_fly'),
+                    *RUN('grisle_trot', BALL_LAND, [(350, 224), (304, 226)], 1.1, facing='right', then=[HIDE('grisle_trot'), SHOW('grisle_shame')]),
+                ],
+            ),
+            *SFX('scrabble'),
+            after_voice=True,
+            wait=0.1
+        ),
         BEAT(*SFX('whine'), ADD('ball'), *([SF('wolf_fetched'), SCORE('wolf', 3)] if first else []), wait=2.6),
-        BEAT(HIDE('grisle_shame'), SHOW('grisle_sulk'), *after, wait=1.9), locked=True)
+        BEAT(HIDE('grisle_shame'), SHOW('grisle_sulk'), *after, wait=1.9),
+        locked=True,
+    )
+
+
 LARDER = SEQ(
     BEAT(TRAVERSE([G(168, 214), G(154, 196), G(153, 180)], 1.6, 'thorns', facing='up', fade_out=0.5, hide_at_end=True), *SFX('brambles')),
     BEAT(HIDE('grisle'), SHOW('grisle_napkin'), BY(WOLF, "One does so hate to eat alone."), wait=1.5),
-    BEAT(HIDE('grisle_napkin'), SHOW('grisle_stroll'), MOVE_OBJ('grisle_stroll', [G(230, 204), G(166, 194)], 2.2, facing='right', hide_at_end=True, fade_out=0.4), after_voice=True, wait=0.2),
-    BEAT(*SFX('gulp'), CUE('shake', shake=2), wait=3.0), BEAT(SHOW('boot'), MOVE_OBJ('boot', [G(176, 150), G(196, 214)], 0.7), *SFX('boot_drop'), wait=0.7),
-    BEAT(DIE('A Shortcut, He Said', "It was certainly short. A wolf in a waistcoat is still a wolf, and those were a great many boots. Keep to the road, and find out what he likes better than travellers.")
-         , wait=1.3), locked=True)
-PEEK = SEQ(BEAT(TRAVERSE([G(168, 214), G(156, 200)], 0.8, 'walk', facing='up')), BEAT(*SFX('brambles'), wait=0.9), BEAT(TRAVERSE([G(156, 200), G(176, 218)], 0.8, 'walk', facing='left')), BEAT(FACE_US, SAY("That's a lot of boots. All sizes. All left behind."), wait=0.9), locked=True)
+    BEAT(
+        HIDE('grisle_napkin'),
+        SHOW('grisle_stroll'),
+        MOVE_OBJ('grisle_stroll', [G(230, 204), G(166, 194)], 2.2, facing='right', hide_at_end=True, fade_out=0.4),
+        after_voice=True,
+        wait=0.2,
+    ),
+    BEAT(*SFX('gulp'), CUE('shake', shake=2), wait=3.0),
+    BEAT(SHOW('boot'), MOVE_OBJ('boot', [G(176, 150), G(196, 214)], 0.7), *SFX('boot_drop'), wait=0.7),
+    BEAT(
+        DIE(
+            'A Shortcut, He Said',
+            "It was certainly short. A wolf in a waistcoat is still a wolf, and those were a great many boots. Keep to the road, and find out what he likes better than travellers.",
+        ),
+        wait=1.3,
+    ),
+    locked=True,
+)
+PEEK = SEQ(
+    BEAT(TRAVERSE([G(168, 214), G(156, 200)], 0.8, 'walk', facing='up')),
+    BEAT(*SFX('brambles'), wait=0.9),
+    BEAT(TRAVERSE([G(156, 200), G(176, 218)], 0.8, 'walk', facing='left')),
+    BEAT(FACE_US, SAY("That's a lot of boots. All sizes. All left behind."), wait=0.9),
+    locked=True,
+)
 
-WOLF_ASK = DLG('"Ask away, dear fellow. I\'ve nothing on until dinner."', [
-    CH('"Could you move, please?"', [BY(WOLF, "I could. But I'm so comfortable, and you're so... well turned out. The road's closed. The shortcut, on the other hand, is always open.")], words="Could you move, please?"),
-    CH('"What\'s down this shortcut?"', [BY(WOLF, "Oh, brambles. Seclusion. Dinner. It comes out by the bridge, eventually. In a manner of speaking.")], words="What's down this shortcut?"),
-    CH('"Nice waistcoat."', [BY(WOLF, "Thank you. It belonged to a gentleman. He was very generous. Towards the end.")], words="Nice waistcoat."),
-    CH('"I hear you chase things."', [BY(WOLF, "Who said that? Was it a goose? It was a goose. I have never, in my life, chased anything that wasn't running away.")], [F('heard_wolf')], words="I hear you chase things."),
-], return_=True, speaker=WOLF, leave_label='"I\'ll think about it."')
+WOLF_ASK = DLG(
+    '"Ask away, dear fellow. I\'ve nothing on until dinner."',
+    [
+        CH(
+            '"Could you move, please?"',
+            [
+                BY(
+                    WOLF,
+                    "I could. But I'm so comfortable, and you're so... well turned out. The road's closed. The shortcut, on the other hand, is always open.",
+                )
+            ],
+            words="Could you move, please?",
+        ),
+        CH(
+            '"What\'s down this shortcut?"',
+            [BY(WOLF, "Oh, brambles. Seclusion. Dinner. It comes out by the bridge, eventually. In a manner of speaking.")],
+            words="What's down this shortcut?",
+        ),
+        CH('"Nice waistcoat."', [BY(WOLF, "Thank you. It belonged to a gentleman. He was very generous. Towards the end.")], words="Nice waistcoat."),
+        CH(
+            '"I hear you chase things."',
+            [BY(WOLF, "Who said that? Was it a goose? It was a goose. I have never, in my life, chased anything that wasn't running away.")],
+            [F('heard_wolf')],
+            words="I hear you chase things.",
+        ),
+    ],
+    return_=True,
+    speaker=WOLF,
+    leave_label='"I\'ll think about it."',
+)
 
 wolf_kw = dict(size=(80, 150), talk_range=170, look_range=False, walk_to=G(252, 220, 'right'))
 cross = [
-    obj('west_fields', 'Cornfields', "The corn, off to the west, gold to the edge of the world.", *BOX(0, 60, 48, 148), [
-        I('look', SAY("Barley, waiting to be told it can ripen.")), I('hand', SAY("It isn't mine, and it isn't ready, and it isn't moving.")), I('talk', SAY("Don't all wave at once."))], walk_to=False, look_range=False),
-    way_out('cross_west', 'Road to the Green', "The road back to Brindlemarch, and the bunting.", (0, 148, 34, 214), (26, 192, 'left'), [(26, 192), (6, 188), (-20, 186)], 'green', (432, 224), arrow='left', talk="I'll be along."),
-    way_out('cross_east', 'Road to the Bridge', "The road on to the river. There's mist down there, and a smell of wet troll.", (446, 120, 480, 204), (444, 196, 'right'), [(444, 196), (468, 188), (500, 182)], 'bridge', (24, 176), arrow='right', talk="On we go, then.",
-            shut=[I(v, SEQ(BEAT(TRAVERSE([G(400, 204), G(396, 206)], 0.3, 'walk')), BEAT(BY(WOLF, "Ah, ah. That way's closed. For your own safety. I'm so very fond of tinkers."))), [NF('wolf_fetched')]) for v in ('move', 'hand')], exit_known=True),
-    obj('shafts', 'Bars of Light', "Low gold light between the trunks.", *BOX(88, 10, 200, 76), [
-        I('look', SAY("The sun's coming in sideways, like someone who's late and hopes nobody's looking.")), I('hand', SAY("Warm. It's been warm on that one bit of moss for hours.")), I('talk', SAY("Lovely. Thank you."))], walk_to=False, look_range=False),
-    obj('brambles', 'Bramble Path', "A dark tunnel through the thorns.", *BOX(112, 88, 188, 184), [
-        I('look', SAY("A nice dark hole in a lot of thorns, with a little trodden path going in. I can't see one coming out."), [NF('wolf_fetched')]), I('look', SAY("Grisle's larder. The boots go back a long way.")),
-        *[I(v, BY(WOLF, "I shouldn't. There's nothing down there but my larder, and I find I've lost my appetite."), [F('wolf_fetched')]) for v in ('move', 'hand')],
-        *WARNED('bramble_warned', [PEEK], [LARDER], verb='move'), *WARNED('bramble_warned', [PEEK], [LARDER], verb='hand'),
-        I('talk', SAY("Hello in there? ...It's a very well-fed sort of quiet.")), I('use_item', SAY("I'd be snipping till Michaelmas. There isn't going to be a Michaelmas, at this rate."), item='snips')], walk_to=G(168, 214, 'up'), look_range=False),
-    obj('signpost', 'Signpost', "A crooked signpost with nothing written on it.", *BOX(206, 60, 264, 184), [
-        I('look', SAY("Three arms, all blank. Somebody's painted them out, and it's somebody who'd rather you asked him the way.")), I('hand', SAY("It turns. All of them turn. I've put it back, I think.")), I('talk', SAY("Which way to the fen? It points at everything.")),
-        I('use_item', SAY("I could pull its nails and it'd be no less use."), item='pliers')], walk_to=G(236, 210, 'up'), look_range=False),
-    obj('toadstools', 'Toadstools', "Red-capped toadstools.", *BOX(238, 154, 266, 178), [
-        I('look', SAY("Red with white spots. That's nature's way of writing DO NOT.")), I('hand', SAY("I've made some poor choices at supper, but never one that was dressed for it.")), I('talk', SAY("No thank you."))], walk_to=G(250, 210, 'up')),
-    obj('stump', 'Hollow Stump', "A hollow stump.", *BOX(404, 202, 478, 268), [
-        I('look', SAY("A hollow stump, full of acorns. Somebody small's expecting a hard winter, if winter's still on.")), I('hand', SAY("Not mine. And there's an eye in there.")), I('talk', SAY("I was just looking."))], walk_to=G(384, 230, 'right')),
-    who('grisle', 'Wolf', "A lean grey wolf in a red waistcoat, sitting across the road.", WOLF_AT, 'wolf', [
-        I('look', SAY("A wolf. In a waistcoat. He's sat up on a rock by the bridge road, looking at me the way I look at a pie."), [NF('met_wolf')]),
-        I('look', ADVANCE('wolf_look', [PLAY_ANIM('grisle', [2, 2, 2, 0], 2), *SFX('acorn'), SAY("An acorn rolls off the stump and across the road. His eyes go after it. All of him very nearly does.")], SAY("Moth in the velvet, one button gone, and his tail's up behind him, twitching. He's pretending it's somebody else's."))),
-        I('hand', [REACH('right', BY(WOLF, "Ah. No. I do the reaching.")), PLAY_ANIM('grisle', [2, 2, 0], 2)]),
-        I('talk', WOLF_ASK, [F('met_wolf')]), I('talk', [SF('met_wolf'), TALK(BY(WOLF, "Good evening. A traveller! On his own! How perfectly delightful. Gentleman Grisle. No T in it, if you're writing home."), SAY("I'm after the bridge."), BY(WOLF, "The road's closed, I fear. But there's a shortcut, just through the brambles there. Very quiet. Everyone who takes it says so. Or would."))]),
-        I('use_item', [SF('met_wolf'), FETCH(True)], item='ball'),
-        I('use_item', BY(WOLF, "Catmint? I beg your pardon. Do I look like a cat?"), item='catmint'), I('use_item', BY(WOLF, "Do put that away. One thinks of blacksmiths."), item='pliers'), I('use_item', BY(WOLF, "I see somebody very handsome in there. Do go on."), item='skillet_bright')],
-        sprite_kw={'speaker': WOLF, 'talk': talk_sheet('wolf'), 'sequence': [0, 0, 1, 1, 0, 0, 1, 1], 'frame_rate': 1.6}, fallbacks={'use_item': [{'text': "He considers it, politely, as a side dish.", 'react': {'frames': [2, 0], 'fps': 2}}, "\"Too kind,\" he says, looking at my wrist.", "He sniffs it. It doesn't roll. He loses interest, and I see him lose it."]}, **wolf_kw),
-    who('grisle_prick', 'Gentleman Grisle', "Grisle, ears up.", WOLF_AT, 'wolf_prick', [I('look', SAY("Oh, his ears."))], visible=False, sprite_kw={'speaker': WOLF}, **wolf_kw),
-    still('grisle_run', 'Grisle', 'wolf_run', at=(330, 176), visible=False), still('grisle_trot', 'Grisle', 'wolf_trot', at=BALL_LAND, visible=False),
-    still('grisle_shame', 'Grisle', 'wolf_shame', at=(262, 226), visible=False), still('grisle_napkin', 'Grisle', 'wolf_napkin', at=(318, 200), visible=False, speaker=WOLF), still('grisle_stroll', 'Grisle', 'wolf_stroll', at=(318, 200), visible=False),
-    still('ball_fly', 'Red Ball', 'ball', at=(262, 150), visible=False, layer='front'), still('boot', 'Boot', 'boot_tossed', at=(152, 190), visible=False),
-    who('grisle_sulk', 'Gentleman Grisle', "Grisle at the verge, looking at nothing.", (300, 204), 'wolf_sulk', [
-        I('look', SAY("He's sat down at the verge, and he won't look at me. His tail's still going.")), I('hand', [REACH('right', BY(WOLF, "If you pat me, I shall eat your arm. I shall be sorry, but I'll eat it.")), PLAY_ANIM('grisle_sulk', [1, 0, 1], 3)]),
-        I('talk', BY(WOLF, "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away."), [HAS('jar_tick')]),
-        I('talk', ADVANCE('grisle_after', BY(WOLF, "We needn't mention it."), BY(WOLF, "That troll's tooth. I did offer to see to it once. But he's seen how I eat."), BY(WOLF, "Go on. The road's open. Some of us are thinking."))),
-        I('use_item', [IF([NF('thrown_twice')], [SF('thrown_twice'), FETCH(False)], [IF([NF('good_boy')], [FETCH(False), SF('good_boy'), DELAY(5.0, [BY(WOLF, "Tinker? ...Tell no one. Please.")])], [TALK(BY(WOLF, "No. No more. I've a reputation. I've a waistcoat."), SAY("Tomorrow, then."))])])], item='ball'),
-        I('use_item', BY(WOLF, "It's ticking. It's round, and it's ticking. You're a cruel young man."), item='jar_tick')],
-        visible=False, sprite_kw={'speaker': WOLF, 'fade_in': 0.25}, size=(80, 130), talk_range=150, look_range=False, walk_to=G(250, 222, 'right'), fallbacks={'use_item': ["He won't look at it. It might be round.", "\"Unless you intend to throw that,\" he says, \"and I beg you not to.\"", "He's not in the mood for presents."]}),
-    *creature('cross_rabbit', 'Rabbit', "A rabbit at the verge.", G(88, 206), "A rabbit, watching a wolf be a gentleman. It isn't fooled for a minute.", "Gone. That's the fastest thing I've seen all evening. That's the only fast thing I've seen all evening.", "I'd keep on this side of the road.",
-              sheet('sprites/rabbit.png', root=SCN, sequence=IDLE_SEQ['rabbit'], pass_through=False, hit_min=36), stateless=True, flee=([G(40, 196), G(-24, 190)], 1.0, 'right'), fly=sheet('sprites/rabbit_run.png', root=SCN), size=(30, 40)),
-    *creature('cross_squirrel', 'Squirrel', "A squirrel on the stump.", G(436, 207), "A squirrel with an acorn. It drops one every so often, and watches the wolf not chase it.", "Up the birch it goes, acorn and all.", "Keep dropping them.",
-              sheet('sprites/squirrel.png', root=SCN, sequence=IDLE_SEQ['squirrel'], pass_through=False, hit_min=34, flip=True), stateless=True, flee=([G(448, 160), G(452, 40)], 1.3, 'right'), size=(28, 34)),
+    obj(
+        'west_fields',
+        'Cornfields',
+        "The corn, off to the west, gold to the edge of the world.",
+        *BOX(0, 60, 48, 148),
+        [
+            I('look', SAY("Barley, waiting to be told it can ripen.")),
+            I('hand', SAY("Not mine. I've been chased out of riper.")),
+            I('talk', SAY("Don't all wave at once.")),
+        ],
+        walk_to=False,
+        look_range=False
+    ),
+    way_out(
+        'cross_west',
+        'Road to the Green',
+        "The road back to Brindlemarch, and the bunting.",
+        (0, 148, 34, 214),
+        (26, 192, 'left'),
+        [(26, 192), (6, 188), (-20, 186)],
+        'green',
+        (392, 256),
+        arrow='left',
+        talk="I'll be along.",
+    ),
+    way_out(
+        'cross_east',
+        'Road to the Bridge',
+        "The road on to the river. There's mist down there, and a smell of wet troll.",
+        (446, 120, 480, 204),
+        (444, 196, 'right'),
+        [(444, 196), (468, 188), (500, 182)],
+        'bridge',
+        (26, 153),
+        arrow='right',
+        talk="On we go, then.",
+        shut=[
+            I(
+                v,
+                SEQ(
+                    BEAT(TRAVERSE([G(400, 204), G(396, 206)], 0.3, 'walk')),
+                    BEAT(BY(WOLF, "Ah, ah. That way's closed. For your own safety. I'm so very fond of tinkers.")),
+                ),
+                [NF('wolf_fetched')],
+            )
+            for v in ('move', 'hand')
+        ],
+        exit_known=True,
+    ),
+    obj(
+        'shafts',
+        'Bars of Light',
+        "Low gold light between the trunks.",
+        *BOX(88, 10, 200, 76),
+        [
+            I('look', SAY("The sun's coming in sideways, like someone who's late and hopes nobody's looking.")),
+            I('hand', SAY("Warm. It's been warm on that one bit of moss for hours.")),
+            I('talk', SAY("Lovely. Thank you.")),
+        ],
+        walk_to=False,
+        look_range=False
+    ),
+    obj(
+        'brambles',
+        'Bramble Path',
+        "A dark tunnel through the thorns.",
+        *BOX(112, 88, 188, 184),
+        [
+            I(
+                'look',
+                SAY("A nice dark hole in a lot of thorns, with a little trodden path going in, and somebody's left his boots."),
+                [NF('wolf_fetched')],
+            ),
+            I('look', SAY("Grisle's larder. The boots go back a long way.")),
+            *[
+                I(v, BY(WOLF, "I shouldn't. There's nothing down there but my larder, and I find I've lost my appetite."), [F('wolf_fetched')])
+                for v in ('move', 'hand')
+            ],
+            *WARNED('bramble_warned', [PEEK], [LARDER], verb='move'),
+            *WARNED('bramble_warned', [PEEK], [LARDER], verb='hand'),
+            I('talk', SAY("Hello in there? ...It's a very well-fed sort of quiet.")),
+            I('use_item', SAY("I'd be snipping till Michaelmas. There isn't going to be a Michaelmas, at this rate."), item='snips'),
+        ],
+        walk_to=G(168, 214, 'up'),
+        look_range=False
+    ),
+    obj(
+        'signpost',
+        'Signpost',
+        "A crooked signpost with nothing written on it.",
+        *BOX(206, 60, 264, 184),
+        [
+            I('look', SAY("Three arms, all blank. Somebody's painted them out, and it's somebody who'd rather you asked him the way.")),
+            I('hand', SAY("It turns. All of them turn. I've put it back, I think.")),
+            I('talk', SAY("Which way to the fen? It points at everything.")),
+            I('use_item', SAY("I could pull its nails and it'd be no less use."), item='pliers'),
+        ],
+        walk_to=G(236, 210, 'up'),
+        look_range=False
+    ),
+    obj(
+        'toadstools',
+        'Toadstools',
+        "Red-capped toadstools.",
+        *BOX(238, 154, 266, 178),
+        [
+            I('look', SAY("Red with white spots. That's nature's way of writing DO NOT.")),
+            I('hand', SAY("I've made some poor choices at supper, but never one that was dressed for it.")),
+            I('talk', SAY("No thank you.")),
+        ],
+        walk_to=G(250, 210, 'up')
+    ),
+    obj(
+        'stump',
+        'Hollow Stump',
+        "A hollow stump.",
+        *BOX(404, 202, 478, 268),
+        [
+            I('look', SAY("A hollow stump, full of acorns. Somebody small's expecting a hard winter, if winter's still on.")),
+            I('hand', SAY("Not mine. And there's an eye in there.")),
+            I('talk', SAY("I was just looking.")),
+        ],
+        walk_to=G(384, 230, 'right')
+    ),
+    who(
+        'grisle',
+        'Wolf',
+        "A lean grey wolf in a red waistcoat, sitting across the road.",
+        WOLF_AT,
+        'wolf',
+        [
+            I(
+                'look',
+                SAY("A wolf. In a waistcoat. He's sat up on a rock by the bridge road, looking at me the way I look at a pie."),
+                [NF('met_wolf')],
+            ),
+            I(
+                'look',
+                ADVANCE(
+                    'wolf_look',
+                    [
+                        PLAY_ANIM('grisle', [2, 2, 2, 0], 2),
+                        *SFX('acorn'),
+                        SF('heard_wolf'),
+                        SAY("An acorn rolls off the stump and across the road. His eyes go after it. All of him very nearly does."),
+                    ],
+                    SAY("Moth in the velvet, one button gone, and his tail's up behind him, twitching. He's pretending it's somebody else's."),
+                ),
+            ),
+            I('hand', [REACH('right', BY(WOLF, "Ah. No. I do the reaching.")), PLAY_ANIM('grisle', [2, 2, 0], 2)]),
+            I('talk', WOLF_ASK, [F('met_wolf')]),
+            I(
+                'talk',
+                [
+                    SF('met_wolf'),
+                    TALK(
+                        BY(
+                            WOLF,
+                            "Good evening. A traveller! On his own! How perfectly delightful. Gentleman Grisle. No T in it, if you're writing home.",
+                        ),
+                        SAY("I'm after the bridge."),
+                        BY(
+                            WOLF,
+                            "The road's closed, I fear. But there's a shortcut, just through the brambles there. Very quiet. Everyone who takes it says so. Or would.",
+                        ),
+                    ),
+                ],
+            ),
+            I('use_item', [SF('met_wolf'), FETCH(True)], item='ball'),
+            I('use_item', BY(WOLF, "Catmint? I beg your pardon. Do I look like a cat?"), item='catmint'),
+            I('use_item', BY(WOLF, "Do put that away. One thinks of blacksmiths."), item='pliers'),
+            I('use_item', BY(WOLF, "I see somebody very handsome in there. Do go on."), item='skillet_bright'),
+        ],
+        sprite_kw={'speaker': WOLF, 'talk': talk_sheet('wolf'), 'sequence': [0, 0, 1, 1, 0, 0, 1, 1], 'frame_rate': 1.6},
+        fallbacks={
+            'use_item': [
+                {'text': "He considers it, politely, as a side dish.", 'react': {'frames': [2, 0], 'fps': 2}},
+                RE("\"Too kind,\" he says, looking at my wrist.", (2, 0), 1.5),
+                "He gives it one sniff to see if it rolls, and is very brave about it when it doesn't.",
+            ]
+        },
+        **wolf_kw
+    ),
+    who(
+        'grisle_prick',
+        'Gentleman Grisle',
+        "Grisle, ears up.",
+        WOLF_AT,
+        'wolf_prick',
+        [I('look', SAY("Oh, his ears."))],
+        visible=False,
+        sprite_kw={'speaker': WOLF},
+        **wolf_kw
+    ),
+    still('grisle_run', 'Grisle', 'wolf_run', at=(330, 176), visible=False),
+    still('grisle_trot', 'Grisle', 'wolf_trot', at=BALL_LAND, visible=False),
+    still('grisle_shame', 'Grisle', 'wolf_shame', at=(304, 226), visible=False),
+    still('grisle_napkin', 'Grisle', 'wolf_napkin', at=(318, 200), visible=False, speaker=WOLF),
+    still('grisle_stroll', 'Grisle', 'wolf_stroll', at=(318, 200), visible=False),
+    *([still('boots', 'Boots', 'boots_tunnel', layer='floor')] if drawn('boots_tunnel') else []),
+    still('ball_fly', 'Red Ball', 'ball', at=(262, 150), visible=False, layer='front'),
+    still('boot', 'Boot', 'boot_tossed', at=(152, 190), visible=False),
+    who(
+        'grisle_sulk',
+        'Gentleman Grisle',
+        "Grisle at the verge, looking at nothing.",
+        (300, 204),
+        'wolf_sulk',
+        [
+            I('look', SAY("He's sat down at the verge, and he won't look at me. His tail's still going.")),
+            I(
+                'hand',
+                [
+                    REACH('right', BY(WOLF, "If you pat me, I shall eat your arm. I shall be sorry, but I'll eat it.")),
+                    PLAY_ANIM('grisle_sulk', [1, 0, 1], 3),
+                ],
+            ),
+            I(
+                'talk',
+                BY(WOLF, "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away."),
+                [HAS('jar_tick'), NF('grisle_heard')],
+            ),
+            I(
+                'talk',
+                ADVANCE(
+                    'grisle_after',
+                    BY(WOLF, "We needn't mention it."),
+                    BY(WOLF, "That troll's tooth. I did offer to see to it once. But he's seen how I eat."),
+                    BY(WOLF, "Go on. The road's open. Some of us are thinking."),
+                ),
+            ),
+            I(
+                'use_item',
+                [
+                    IF(
+                        [NF('thrown_twice')],
+                        [SF('thrown_twice'), FETCH(False)],
+                        [
+                            IF(
+                                [NF('good_boy')],
+                                [FETCH(False), SF('good_boy'), DELAY(5.0, [BY(WOLF, "Tinker? ...Tell no one. Please.")])],
+                                [TALK(BY(WOLF, "No. No more. I've a reputation. I've a waistcoat."), SAY("Tomorrow, then."))],
+                            )
+                        ],
+                    )
+                ],
+                item='ball',
+            ),
+            I('use_item', BY(WOLF, "It's ticking. It's round, and it's ticking. You're a cruel young man."), item='jar_tick'),
+        ],
+        visible=False,
+        sprite_kw={'speaker': WOLF, 'fade_in': 0.25},
+        size=(80, 130),
+        talk_range=150,
+        look_range=False,
+        walk_to=G(250, 222, 'right'),
+        fallbacks={
+            'use_item': [
+                RE("He keeps his eyes on the verge in case it's round.", (1, 0, 1), 3),
+                "\"Unless you intend to throw that,\" he says, \"and I beg you not to.\"",
+                "He's not in the mood for presents.",
+            ]
+        },
+    ),
+    *creature(
+        'cross_rabbit',
+        'Rabbit',
+        "A rabbit at the verge.",
+        G(88, 206),
+        "A rabbit, watching a wolf be a gentleman. It isn't fooled for a minute.",
+        "Gone. That's the fastest thing I've seen all evening. That's the only fast thing I've seen all evening.",
+        "I'd keep on this side of the road.",
+        sheet('sprites/rabbit.png', root=SCN, sequence=IDLE_SEQ['rabbit'], pass_through=False, hit_min=36),
+        stateless=True,
+        flee=([G(40, 196), G(-24, 190)], 1.0, 'right'),
+        fly=sheet('sprites/rabbit_run.png', root=SCN),
+        size=(30, 40),
+    ),
+    *creature(
+        'cross_squirrel',
+        'Squirrel',
+        "A squirrel on the stump.",
+        G(436, 207),
+        "A squirrel with an acorn. It drops one every so often, and watches the wolf not chase it.",
+        "Up the birch it goes, acorn and all.",
+        "Keep dropping them.",
+        sheet('sprites/squirrel.png', root=SCN, sequence=IDLE_SEQ['squirrel'], pass_through=False, hit_min=34, flip=True),
+        stateless=True,
+        flee=([G(448, 160), G(452, 40)], 1.3, 'right'),
+        size=(28, 34),
+    ),
+]
+HOME_CROSS = [
+    {
+        'id': 'grisle_hushed',
+        'trigger': ALL(INV('cross'), F('toll_paid'), NF('have_tick'), NF('grisle_after_1')),
+        'one_shot': True,
+        'effects': [SF('grisle_after_1'), DELAY(1.6, [PLAY_ANIM('grisle_sulk', [1, 0, 1], 3), BY(WOLF, "We needn't mention it.")])],
+    },
+    {
+        'id': 'grisle_ticking',
+        'trigger': ALL(INV('cross'), HAS('jar_tick')),
+        'one_shot': True,
+        'effects': [
+            SF('grisle_heard'),
+            DELAY(
+                1.4,
+                [
+                    PLAY_ANIM('grisle_sulk', [1, 0, 1, 0, 1], 3),
+                    BY(WOLF, "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away."),
+                ],
+            ),
+        ],
+    },
 ]
 cross_hints = [
-    H("That wolf's watching the only road I want. I'd better find out what moves him.", nudge="He'd like me to take the shortcut. That's the best reason I've heard not to."),
-    H("That goose on the green has an opinion about everybody. She might have one about this wolf.", [F('met_wolf'), NF('heard_wolf')], nudge="Somebody back on the green talks about everybody."),
-    H("He chases anything round. I should throw the juggler's ball, and stand well back.", [F('heard_wolf'), HAS('ball'), NF('wolf_fetched')], nudge="Round. Rolls. Can't help himself."),
-    H("He chases round things, and I left the juggler's ball hanging on the green.", [F('heard_wolf'), NHAS('ball'), NF('wolf_fetched')], nudge="Something round. I saw something round, at about the height of my hat."),
-    H("The bridge road's clear. East, and don't look back at him. He's shy.", [F('wolf_fetched')], nudge="He's moved. I'd go before he remembers himself."),
+    H(
+        "That wolf's watching the only road I want. I'd better find out what moves him.",
+        nudge="He'd like me to take the shortcut. That's the best reason I've heard not to.",
+    ),
+    H(
+        "That goose on the green has an opinion about everybody. She might have one about this wolf.",
+        [F('met_wolf'), NF('heard_wolf')],
+        nudge="Somebody back on the green talks about everybody.",
+    ),
+    H(
+        "He chases anything round. I should throw the juggler's ball, and stand well back.",
+        [F('met_wolf'), F('heard_wolf'), HAS('ball'), NF('wolf_fetched')],
+        nudge="Round. Rolls. Can't help himself.",
+    ),
+    H(
+        "He chases round things, and I left the juggler's ball hanging on the green.",
+        [F('met_wolf'), F('heard_wolf'), NHAS('ball'), NF('wolf_fetched')],
+        nudge="Something round. I saw something round, at about the height of my hat.",
+    ),
+    H(
+        "The bridge road's clear. East, and don't look back at him. He's shy.",
+        [F('wolf_fetched')],
+        nudge="He's moved. I'd go before he remembers himself.",
+    ),
+    H(
+        "West, to the green. There's a magpie in the tower who'd like that tooth.",
+        [HAS('gold_tooth')],
+        nudge="Gold goes one way from here, and it isn't east.",
+    ),
+    H("West, and home. He's going round that jar like a boy with a secret.", [HAS('jar_tick')], nudge="His sister's waiting, one road over."),
 ]
