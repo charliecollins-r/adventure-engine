@@ -1952,6 +1952,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       overlay: !!(e.getDialogue() || e.getActiveWidget()), coop: !!coopRef.current,
       walking: !w ? 'none' : w.locked ? 'scripted' : 'player', ms: performance.now(),
       staged: e.isLockedMoment() || e.isStaging(),
+      talking: e.isTalking() || e.getQueuedLines().length > 0,
     });
     if (held.staged && turn !== 'wait') stagedHeldRef.current = null;
     if (turn === 'run') objectClickRef.current(held.objectId, { verb: held.verb, item: held.item });
@@ -1977,7 +1978,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       opening: !playerActedRef.current || prologueRef.current.active })) return;
     const verb = activeVerb === 'auto' ? e.smartVerb(objectId!) : activeVerb;
     const held: HeldClick = { objectId: objectId!, verb, item: selectedItem ?? undefined, viewId: e.getCurrentView().id,
-      at: performance.now(), staged: true };
+      at: performance.now(), staged: true, opening: true };
     stagedHeldRef.current = held;
     playHeld(held);
   };
@@ -2293,7 +2294,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       if (!stamp && !coopRef.current && engine.isLockedMoment()) {
         // a click on a thing mid-moment only skips the line: never answered after it, with a line gone stale (round 19).
         // A way out is still held; so is anything in the opening, before the player's first action (heldClick.ts)
-        if (!as && thingClickIsEmpty({ locked: true, coop: false, opening: !playerActedRef.current || prologueRef.current.active,
+        const opening = !playerActedRef.current || prologueRef.current.active;
+        if (!as && thingClickIsEmpty({ locked: true, coop: false, opening,
           exit: engine.isExit(objectId) && verb !== 'look' && verb !== 'talk' && !itemId })) {
           skipTalk(true);
           return;
@@ -2303,7 +2305,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           && (verb === 'look' ? !!engine.getLookApproach(objectId, from) : verb === 'talk' ? !!engine.getTalkApproach(objectId, from) : true);
         if (holdsForMoment({ locked: true, coop: false, verb, movesHero })) {
           const held: HeldClick = { objectId, verb: as ? as.verb : verb === 'use_item' ? activeVerb : verb, item: itemId,
-            viewId: engine.getCurrentView().id, at: performance.now(), staged: true };
+            viewId: engine.getCurrentView().id, at: performance.now(), staged: true, opening };
           stagedHeldRef.current = held;
           playHeld(held);
           return;

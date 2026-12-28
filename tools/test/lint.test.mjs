@@ -2821,6 +2821,15 @@ test('pose mouth: a voiced hero line over a pose set with no mouth art (advisory
   sc.objects.find((o) => o.id === 'lamp').interactions[2].then[1] = { type: 'message', text: 'Hm.' };
   sc.objects.find((o) => o.id === 'lamp').interactions[1].then[0].steps[0].sprite_set = 'reach';
   assert.equal(check(sc).length, 1);   // still only the ends_with_line pose on 'hand'
+  // a line in a later step's own effects is said from that step on: a climb with no mouth before it is no finding,
+  // a mouthless step after it is (Tilly's reach, said on the hold step, Dec 28 2026)
+  const s2 = clone(BASE);
+  s2.character = { name: 'Amos', sprite_sets: { reach: {}, hold: { talk_overlay: { file: 'm.png' } } } };
+  const pose = { type: 'play_pose', steps: [{ sprite_set: 'reach', seconds: 1 }, { sprite_set: 'hold', seconds: 2, effects: [line] }] };
+  s2.objects.find((o) => o.id === 'lamp').interactions.push({ verb: 'hand', when: [], then: [pose] });
+  assert.deepEqual(check(s2), []);
+  pose.steps.push({ sprite_set: 'reach', seconds: 1 });
+  assert.equal(check(s2).length, 1);
 });
 
 test('climax hold: a win after staging no locked sequence holds (advisory unless opted in)', async () => {

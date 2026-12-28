@@ -868,9 +868,9 @@
     "verb": "hand"
    }
   ],
-  "wait": 1500,
+  "wait": 3000,
   "expect": {
-   "line": "Even on my tiptoes",
+   "sprite_set": "tiptoe",
    "frames": {
     "lantern_sway": [
      2,
@@ -881,6 +881,24 @@
      7
     ]
    }
+  },
+  "capture": "on_expect",
+  "clicks": true
+ },
+ {
+  "name": "24c-lantern-said",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "lantern",
+    "verb": "hand"
+   }
+  ],
+  "wait": 5000,
+  "expect": {
+   "line": "Even on my tiptoes",
+   "heroes": 1
   },
   "capture": "on_expect",
   "clicks": true
@@ -915,9 +933,9 @@
     "verb": "hand"
    }
   ],
-  "wait": 3000,
+  "wait": 5000,
   "expect": {
-   "pose": "tilly_reach_shelf",
+   "pose": "tilly_reach_hold",
    "hidden": [
     "magnet_on_shelf"
    ],

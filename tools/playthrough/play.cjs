@@ -30,7 +30,10 @@
 // (the view's character.object_id) is empty in a moment (heldClick.ts heroClickIsEmpty): it passes when it is skipped and
 // never answered (Follow the Water's round 29). A walk the moment plays itself (a traverse in its locked sequence:
 // Blackmarsh's Gus up off the bunk and over to the room's middle) is not the click slipping through: the held click
-// starts from where that walk ends (Blackmarsh's round 27). Frames in <out-dir>/shots.
+// starts from where that walk ends (Blackmarsh's round 27). A locked moment the held click itself starts once the
+// opening is over (Tilly's chest says "Locked!" with lock_input) is not the opening still playing. The hero is counted
+// as the page draws him (his element and the poses in the page), not as the engine has him a render ahead.
+// Frames in <out-dir>/shots.
 // --early-click <obj>:<verb>:line clicks while one of the opening's `lock_input` lines is being said (the picture's
 // input lock takes the click) instead of in a pause: the click skips that line and must still be held and played once
 // the moment is over (heldClick.ts lockedLineHoldsClick; Tilly's round 3 lost it). Verb `auto` presses no verb key
@@ -216,7 +219,10 @@ async function earlyClick(page, out, spec) {
     const e = window.__engine; const p = e.getCharacterPlacement() || {};
     return { locked: e.isLockedMoment(), staging: e.isStaging(), inputLocked: !!(window.__inputLocked && window.__inputLocked()),
       wake: !!document.querySelector('[data-wake-hold], [data-skip-intro], [data-skip-prologue]'),
-      heroes: document.querySelectorAll('[data-character]').length + e.getHeroPosesShown().length,
+      // what is drawn: the hero's own element and each pose standing in for him that is in the page (an engine read
+      // alone counted a pose the page hadn't drawn yet beside the hero it was about to replace: Tilly's round 4)
+      heroes: document.querySelectorAll('[data-character]').length
+        + e.getHeroPosesShown().filter((id) => document.querySelector(`[data-object-id="${id}"]`)).length,
       set: p.sprite_set || '-', x: Math.round(p.x || 0), y: Math.round(p.y || 0), line: (e.getMessages()[0] || '').slice(0, 50),
       items: e.getInventoryIds(), rest: e.isAtRest() && !(window.__uiBusy && window.__uiBusy()), view: e.getCurrentView().id,
       walk: (window.__momentWalks || []).slice(-1)[0] || null };
@@ -283,6 +289,9 @@ async function earlyClick(page, out, spec) {
   await page.mouse.click(pt.x, pt.y);
   const log = [`clicked \`${obj}\` with ${verb} at ${Math.round(pt.x)},${Math.round(pt.y)} ${duringLine ? `while the opening's locked line "${at.line}" was said` : 'in a pause of the opening'}; the hero sat as \`${seat}\` at (${home})`];
   let moved = false, k = 0, restFor = 0, answeredEarly = false, answered = false;
+  // once the opening's moment is over, a locked moment after it is the held click's own (Tilly's chest: "Locked!"
+  // said with lock_input), not the opening still playing
+  let openingOver = false;
   const said = (s) => answer?.text && s.line && answer.text.startsWith(s.line.slice(0, 40));
   for (let t = 0; t < 600; t++) {
     const s = await sample();
@@ -292,19 +301,21 @@ async function earlyClick(page, out, spec) {
       log.push(`${f}: ${s.set} at (${s.x}, ${s.y})${s.locked ? ' [moment]' : ''}${s.staging ? ' [staging]' : ''} | ${s.line}`);
     }
     if (s.heroes > 1) fails.push(`the hero is drawn ${s.heroes} times (${s.set} at ${s.x},${s.y})`);
+    if (!s.locked) openingOver = true;
+    const openingLocked = s.locked && !openingOver;
     let away = Math.hypot(s.x - home[0], s.y - home[1]) > 4;
-    if (s.locked && away && !moved && s.walk) {
+    if (openingLocked && away && !moved && s.walk) {
       // the moment's own walk: on its way he is not away; at its end, that is where the held click starts from
       if (Math.hypot(s.x - s.walk.x, s.y - s.walk.y) <= 4) home = [s.walk.x, s.walk.y];
       away = false;
     }
-    if (s.locked && away && !moved) fails.push(`the hero moved to (${s.x}, ${s.y}) while the opening was still playing: the click was not held`);
+    if (openingLocked && away && !moved) fails.push(`the hero moved to (${s.x}, ${s.y}) while the opening was still playing: the click was not held`);
     if (away) moved = true;
     if (s.view !== startView && targets.includes(s.view)) moved = true;
     // a pose the opening put him in (Follow the Water's seated `sit`), never his own standing set: a hero who opens
     // standing (the Marguerite's `idle`) is back in it at rest wherever he walked
     if (moved && s.set === seat && !STANDING.has(seat)) fails.push(`the opening's pose \`${seat}\` came back at (${s.x}, ${s.y}) after the hero had moved`);
-    if (said(s)) { if (s.locked) answeredEarly = true; else answered = true; }
+    if (said(s)) { if (openingLocked) answeredEarly = true; else answered = true; }
     if (answer?.inRange && answered && !s.locked && restFor > 10) break;
     if (answer?.hero && !s.locked && restFor > 20) break;   // the hero's own: wait a little past the moment for nothing
     restFor = s.rest && !s.locked ? restFor + 1 : 0;

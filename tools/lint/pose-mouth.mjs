@@ -25,9 +25,11 @@ export function find(s) {
     && e.style !== 'radio' && e.style !== 'telepathic' && e.lip_sync !== false
     && (!e.speaker || norm(e.speaker) === hero) && !(e.portrait && typeof e.portrait === 'object' && e.portrait.name && norm(e.portrait.name) !== hero);
   const bad = new Map();   // set or object id -> [where]
-  const note = (pose, where) => {
+  // from: the first step on screen while the line is said (a line in a later step's own effects is said from there on:
+  // Tilly's reach, said on the hold step that has her mouth, not over the climb before it)
+  const note = (pose, where, from = 0) => {
     if (pose.hide_player === false) return;
-    for (const st of pose.steps || []) {
+    for (const st of (pose.steps || []).slice(from)) {
       if (!st || typeof st !== 'object') continue;
       let id = null, ok = true;
       if (st.sprite_set) { id = st.sprite_set; ok = hasMouth(sets[st.sprite_set]); }
@@ -41,8 +43,10 @@ export function find(s) {
     for (const e of es) {
       if (!e || typeof e !== 'object') continue;
       if (e.type === 'play_pose') {
-        const own = (e.steps || []).some((st) => (st?.effects || []).some(heroLine));
-        if (said || own || e.ends_with_line === true) note(e, where);
+        const own = (e.steps || []).findIndex((st) => (st?.effects || []).some(heroLine));
+        if (said) note(e, where);
+        else if (own >= 0) note(e, where, own);
+        else if (e.ends_with_line === true) note(e, where);
       }
       for (const k of ['then', 'else', 'effects', 'chain']) if (Array.isArray(e[k])) walk(e[k], where);
       for (const b of e.beats || []) walk(b?.effects, where);

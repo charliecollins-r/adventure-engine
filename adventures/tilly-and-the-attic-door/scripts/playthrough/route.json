@@ -242,7 +242,7 @@
  },
  {
   "do": "interact",
-  "obj": "balloon_drawing",
+  "obj": "bare_lid",
   "verb": "talk"
  },
  {

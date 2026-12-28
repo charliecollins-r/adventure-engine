@@ -32,6 +32,14 @@ describe('a click held through a staged moment (an opening said sitting down)', 
     expect(heldClickTurn(staged, { ...now, staged: true })).toBe('wait');
     expect(heldClickTurn(staged, now)).toBe('run');
   });
+  it("an opening's click also waits for the opening's unlocked closing line (Tilly's round 4: \"Think!\" was cut off)", () => {
+    const opening = { ...staged, opening: true };
+    expect(heldClickTurn(opening, { ...now, talking: true })).toBe('wait');
+    expect(heldClickTurn(opening, now)).toBe('run');
+    // a staged click mid-game (a climax) doesn't wait for a line said after its moment
+    expect(heldClickTurn(staged, { ...now, talking: true })).toBe('run');
+    expect(heldClickTurn(opening, { ...now, talking: true, ms: held.at + STAGED_CLICK_MS + 1 })).toBe('drop');
+  });
   it('a walk\'s held click does not wait for staging, a staged one waits longer', () => {
     expect(heldClickTurn(held, { ...now, staged: true })).toBe('run');
     expect(heldClickTurn(staged, { ...now, staged: true, ms: held.at + HELD_CLICK_MS + 1 })).toBe('wait');

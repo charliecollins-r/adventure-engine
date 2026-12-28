@@ -18,6 +18,23 @@ The Tinker's build (its own fix at 901d1664 on claude/tinker-factory) found that
 
 ---
 
+## Tilly and the Attic Door: fixes for the independent panel's round 4 (Dec 28 2026)
+
+An independent review-only panel at e401192a scored the whole game 8.92, the first room 9.00 (the Director 8.9, the Polish Lead 8.8) and the polish pass 8.7. Its fixes, no Gemini and no ElevenLabs, no line's words changed:
+
+- **Grandpa's lock in the opening is the room's lock, and his finger is on red**: the raw picture already had the room's layout (red and orange, yellow and pink, green and blue, teal and purple); round 3's swap of two dots broke it. Now `build_intro_picture.py` moves the whole plate 40 right and 42 down so the top-left red button is under his fingertip, rebuilds the pink button his finger hid from the panel's own cells, fills the old place from the wall around it and lays his hand back on top.
+- **The ear scratch doesn't pop**: Biscuit's Hand walks her to (733, 697), steps her right to the kneel's own feet (765, 697) and back after it, so the kneel shows where she stands (`PET_AT`, `PET_SPOT`).
+- **A click held in the opening waits out its last line** (shared player code, every game): a click on a thing during the opening's locked lines was played as soon as the lock lifted and cut off the third, unlocked line ("He hid clues all over the attic. Okay, Tilly. Think!"). An opening's held click (`HeldClick.opening`) now also waits while a line is said or queued (`heldClickTurn`, a test in `heldClick.test.ts`). Follow the Water's early click still passes. `play.cjs --early-click` counts the hero as the page draws him (a pose the engine had shown a render ahead of the page read as a second hero) and reads a locked moment the held click itself starts after the opening (the chest's "Locked!") as the click's own, so `toy_chest:auto` passes too. Blackmarsh's `--early-click toilet` fails the same way with or without this change (the flush pose steps him back off the stand spot): left for its own fixer.
+- **The shelf reach dissolves instead of popping, and its line is said up there**: a pose sprite's `fade_in` cross-fades him out as it fades in, and its `fade_out` back (shared player code, `GameView`, presentation only). The reach plays its first six frames, then the grin frames with the magnet held to her chest (`tilly_reach_hold`, cut by `build_pose_talk.py` with her mouth opening under the teeth), held for "I take the magnet…" (`ends_with_line`). The `pose mouth` lint reads a line in a later step's own effects as said from that step on (a test).
+- **Biscuit yawns on "She yawns a big pink yawn"**: her eyes-shut loaf frame with the mouth, tongue and fangs painted by code (`build_yawn.py`), played in the loaf's place at the word (`at_voice`, a new mark in `audio/voice/marks.json` measured from the take's pauses).
+- **She goes up on her tiptoes under the lantern**: the reach's first four frames as her `tiptoe` sprite set, played where she stands facing us, the lantern swaying as her arms go up, then "Even on my tiptoes…".
+- **The open door has its thickness and hinges**: a band of the leaf's own wood in shade along its right outline (an ellipse fitted to its ink) closes the wedges to the ring, with two brass knuckles on the hinge line (`build_paint_edits.py` `leaf_edge`, whole pixels).
+- **The bare lid is a lid**: once the drawing is unpinned its hotspot is hidden and a "Starry Lid" takes its place with the lines that answered there after the pickup.
+- **The phone card holds Biscuit**: `cover_focus` 80 (was 62, which put her at the foot of a short card's band).
+- **Docs**: the card's credits name David, the narrator, and say the pictures were drawn with Google Gemini, in the house wording; design.md's opening length (about 25 s), the walk-out (the rim occluder retired), the yo-yo on Pepper's nose strap and the play time (10-20 min) set right, and its poses listed.
+
+---
+
 ## Tilly and the Attic Door: fixes for independent panel round 25 (Dec 28 2026)
 
 An independent review-only panel at f310a273 scored the whole game 9.00 (the Designer, the Director and the Polish Lead under 9), the first room 9.05 and the polish pass 8.8. Its fixes, no Gemini and no ElevenLabs, no line changed or added:

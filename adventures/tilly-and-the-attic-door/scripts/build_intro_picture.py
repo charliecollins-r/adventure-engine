@@ -19,17 +19,83 @@ src = os.path.join(SCN, 'backgrounds', 'raw', 'intro_grandpa_lock.png')
 out = os.path.join(SCN, 'backgrounds', 'intro_grandpa_lock.webp')
 GRADE = 0.85                      # how far toward the attic's colour (1 = all the way)
 src_bgr = cv2.imread(src)
-# Dec 28 2026 (the independent panel's round 3): he pressed the PINK button, a colour the code doesn't have, and a sharp
-# child copies what Grandpa presses. The two dots swap colours in whole painted regions (advkit.edits.recolour_dot):
-# the one under his finger is red, the code's first colour, and the top-left one pink, so the panel keeps one button
-# per colour (in the attic's painting the two sit the other way round; they swap within the 1.8 s dissolve)
+# The lock panel (Dec 28 2026, the independent panel's round 4). The picture came in with the attic's own layout
+# (red, orange / yellow, pink / green, blue / teal, purple: build_adventure.py color_lock) but his finger on the PINK
+# button, a colour the code doesn't have; round 3 swapped two dots, which broke the layout instead. Now the layout stays
+# the room's and the plate moves under his finger: the whole plate and its shadow slide one column right and one row
+# down (DX, DY: button centres are 40 and 42 apart), so his fingertip rests on the top-left button, red, the code's
+# first colour. The button his finger hid is rebuilt from the cell below (the purple, recoloured to the pink's own hue,
+# saturation and value), the plate's old place is filled with wall (a smooth fill from its rim plus the grain of the
+# plain wall above), and his hand is laid back on top from the raw picture (HAND, traced on it).
 sys.path.insert(0, os.path.join(SCN, '..', '..', 'tools'))
 from advkit.edits import recolour_dot
-_rgb = cv2.cvtColor(src_bgr, cv2.COLOR_BGR2RGB)
-_rgb, _f = recolour_dot(_rgb, (758, 404), (225, 252), 1, radius=14, min_sat=90, sat=1.45, val=1.15)    # pink -> red
-_rgb, _g = recolour_dot(_rgb, (718, 362), (0, 10), 238, radius=14, sat=0.7, val=0.97)                 # red -> pink
-print('pressed dot', _f, '-> red; top-left dot', _g, '-> pink')
-src_bgr = cv2.cvtColor(_rgb, cv2.COLOR_RGB2BGR)
+DX, DY = 40, 42
+HAND = [(757, 401), (762, 394), (770, 388), (780, 382), (790, 378), (800, 376), (810, 375), (820, 374), (826, 373),
+        (830, 368), (846, 364), (851, 364), (851, 409), (840, 408), (830, 405), (822, 410), (817, 415), (810, 420),
+        (800, 422), (792, 420), (785, 418), (781, 412), (779, 406), (766, 405), (759, 405)]
+
+
+def harmonic(img, hole, iters):
+    """`hole` filled smoothly from the pixels round it (Jacobi steps of the Laplace equation)."""
+    f = img.astype(np.float32).copy()
+    ring = cv2.dilate(hole.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~hole
+    f[hole] = f[ring].mean(0)
+    ys, xs = np.nonzero(hole)
+    y0, y1, x0, x1 = ys.min() - 1, ys.max() + 2, xs.min() - 1, xs.max() + 2
+    sub, hm = f[y0:y1, x0:x1], hole[y0:y1, x0:x1]
+    for _ in range(iters):
+        avg = (np.roll(sub, 1, 0) + np.roll(sub, -1, 0) + np.roll(sub, 1, 1) + np.roll(sub, -1, 1)) / 4
+        sub[hm] = avg[hm]
+    return f
+
+
+def move_panel(raw):
+    H, W = raw.shape[:2]
+    plate = np.zeros((H, W), np.uint8)                          # the plate and its shadow, a few wall pixels round
+    cv2.rectangle(plate, (682, 324), (789, 540), 1, -1)
+    cv2.rectangle(plate, (674, 332), (797, 532), 1, -1)
+    for c in [(682, 332), (789, 332), (682, 532), (789, 532)]:
+        cv2.circle(plate, c, 8, 1, -1)
+    plate = cv2.dilate(plate, np.ones((9, 9), np.uint8)).astype(bool)
+    img = raw.copy()                                            # the pink button his finger hid, rebuilt
+    cw = np.ones((56, 1, 1), np.float32)
+    for i in range(3):
+        cw[i] = cw[-1 - i] = (i + 0.5) / 3
+    img[372:428, 736:776] = (raw[372:428, 736:776] * (1 - cw) + raw[456:512, 736:776] * cw).astype(np.uint8)
+    img[372:428, 776:808] = (raw[372:428, 776:808] * (1 - cw) + raw[435:491, 776:808] * cw).astype(np.uint8)
+    img, found = recolour_dot(img, (759, 406), (180, 220), 241, radius=19, min_sat=80, sat=1.1, val=1.34)
+    new = np.zeros_like(plate)
+    new[DY:, DX:] = plate[:-DY, :-DX]
+    both = plate | new
+    base = harmonic(raw, both, 6000)                             # the wall, smooth, plus the plain wall's grain
+    wall = raw[205:312, 664:812].astype(np.float32)
+    hp = wall - cv2.GaussianBlur(wall, (0, 0), 5)
+    tile = np.concatenate([hp, hp[::-1]], 0)
+    tile = np.concatenate([tile, tile[:, ::-1]], 1)
+    ys, xs = np.nonzero(both)
+    y0, x0, th, tw = ys.min(), xs.min(), ys.max() - ys.min() + 1, xs.max() - xs.min() + 1
+    tex = np.zeros_like(base)
+    tex[y0:y0 + th, x0:x0 + tw] = np.tile(tile, (th // tile.shape[0] + 1, tw // tile.shape[1] + 1, 1))[:th, :tw]
+    fill = np.clip(base + 0.7 * tex, 0, 255)
+    w = cv2.GaussianBlur(both.astype(np.float32), (0, 0), 2.0)
+    w[both] = 1
+    out = raw.astype(np.float32) * (1 - w[..., None]) + fill * w[..., None]
+    pw = cv2.GaussianBlur(cv2.erode(new.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1.5)
+    moved = np.zeros_like(out)
+    moved[DY:, DX:] = img[:-DY, :-DX]
+    out = out * (1 - pw[..., None]) + moved * pw[..., None]
+    hand = np.zeros((H, W), np.uint8)                           # his hand back on top (not the pink under its tip)
+    cv2.fillPoly(hand, [np.array(HAND, np.int32)], 1)
+    hsv = cv2.cvtColor(raw, cv2.COLOR_RGB2HSV_FULL)
+    pink = (hsv[..., 0] >= 200) & (hsv[..., 1] > 70)
+    pink[:, 772:] = False
+    hand = hand.astype(bool) & ~pink
+    out[hand] = raw[hand]
+    print('panel moved', (DX, DY), '; rebuilt pink at', found[:2], '; red now under his finger at', (719 + DX, 364 + DY))
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+src_bgr = cv2.cvtColor(move_panel(cv2.cvtColor(src_bgr, cv2.COLOR_BGR2RGB)), cv2.COLOR_RGB2BGR)
 ref_bgr = cv2.imread(os.path.join(SCN, 'backgrounds', 'attic.webp'))
 lab = cv2.cvtColor(src_bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
 ref = cv2.cvtColor(ref_bgr, cv2.COLOR_BGR2LAB).astype(np.float32)

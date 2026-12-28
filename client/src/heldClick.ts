@@ -23,6 +23,9 @@ export interface HeldClick {
   at: number;
   /** Held through a staged moment, not a walk: waits up to STAGED_CLICK_MS. */
   staged?: boolean;
+  /** Made in the opening (no action of the player's yet, or a playable prologue still playing): a staged click also
+   *  waits for the opening's own lines said after its locked ones (`heldClickTurn`'s `talking`). */
+  opening?: boolean;
 }
 
 /** A click held through a staged moment waits at most this long (an opening's lines run to about 20 s). */
@@ -87,9 +90,15 @@ export function heldClickTurn(held: HeldClick | null | undefined, now: {
   walking: 'none' | 'scripted' | 'player'; ms: number;
   /** A staged moment still playing: its beats, a pose or a scripted walk (engine isLockedMoment() or isStaging()). */
   staged?: boolean;
+  /** A line being said or waiting its turn (engine isTalking() or its line queue). An opening's click waits for it
+   *  too: the moment ends with its last locked line, and the opening's closing line after it ("He hid clues all over
+   *  the attic. Okay, Tilly. Think!", unlocked so play can start under it) was cut off by the held click's own answer
+   *  and never heard (Tilly's independent panel, round 4, Dec 28 2026). */
+  talking?: boolean;
 }): 'run' | 'wait' | 'drop' {
   if (!held || held.viewId !== now.viewId || now.gameOver || now.overlay || now.coop || now.walking === 'player') return 'drop';
   if (now.ms - held.at > (held.staged ? STAGED_CLICK_MS : HELD_CLICK_MS)) return 'drop';
   if (now.inputLocked || now.walking === 'scripted' || (held.staged && now.staged)) return 'wait';
+  if (held.staged && held.opening && now.talking) return 'wait';
   return 'run';
 }
