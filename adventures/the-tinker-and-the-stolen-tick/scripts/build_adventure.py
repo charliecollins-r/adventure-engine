@@ -905,6 +905,7 @@ adventure = {
             },
             'vanish': {'tick': 'gone into the jar, which Jory holds up lit on the next step'},
             'pop_in': {
+                **{k: 'sat where he was a moment before with his arm up (troll_down, troll_flick)' for k in ('troll', 'troll_numb')},
                 'glint_near': 'lands there at the end of glint_key flying in',
                 'jar_on_works': 'set down there by his own hands (set_jar)',
                 'witch_count': 'swaps with witch_peer on the same spot',
@@ -928,7 +929,7 @@ adventure = {
                     'why': 'frames of one sheet, his arm up, his arm down and the flick, or leaning and amazed; the check reads only the first',
                 },
                 'sprite-not-lit-like-its-room': {
-                    'count': 14,
+                    'count': 13,
                     'why': 'fresh splintered wood, a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms',
                 },
             },

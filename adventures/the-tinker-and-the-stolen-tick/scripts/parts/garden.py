@@ -15,25 +15,31 @@ def stand(*verbs):
     return [I(v, NOT_NOW, [F('standoff')], in_place=True) for v in verbs]
 
 
-RING = [  # the knot in his fist, two good pulls, and he lets go
-    POSE(
+def RING(at):
+    """The knot in his fist, two good pulls, he lets go, and he is over the woodpile with no pause between."""
+    down = {**START_HIDING, 'object': 'hide_pose', 'at': {'x': G(*at)[0], 'y': G(*at)[1], 'facing': 'left'}}
+    return POSE(
         STEP('pluck', 0.4),
         STEP('pluck', 0.85, HIDE('bell_still'), SHOW('bell_pull'), sound='gate_bell'),
         facing='left',
         then=[
             HIDE('bell_pull'),
             SHOW('bell_swing'),
-            TRAVERSE([G(150, 214), G(148, 207)], 0.4, 'walk', facing='left', then=[POSE(STEP('over_pile', 0.45), facing='down')]),
+            TRAVERSE(
+                [G(150, 214), G(148, 207)],
+                0.4,
+                'walk',
+                facing='left',
+                then=[POSE(STEP('over_pile', 0.45), facing='down', then=[down, *SFX('rustle')])],
+            ),
         ],
     )
-]
 
 
 def OUT_SHE_COMES(lines_first, at=(148, 207)):
     """She comes to the door and down the path; he is behind the woodpile by then."""
     return [
-        BEAT(*RING),
-        BEAT({**START_HIDING, 'object': 'hide_pose', 'at': {'x': G(*at)[0], 'y': G(*at)[1], 'facing': 'left'}}, *SFX('rustle'), wait=2.5),
+        BEAT(RING(at)),
         BEAT(
             HIDE('bell_swing'),
             SHOW('bell_still'),
@@ -42,7 +48,7 @@ def OUT_SHE_COMES(lines_first, at=(148, 207)):
             *RUN(
                 'witch_walk', DOOR, [(330, 222), (246, 232)], 3.2, facing='right', then=[SHOW('witch_peer'), HIDE('witch_walk')]
             ),  # and stops, looking
-            wait=0.7,
+            wait=3.0,
         ),
         BEAT(lines_first, {**START_HIDING, 'object': 'hide_low'}, wait=2.4),
     ]  # down to his hat as she comes past the beds
@@ -78,10 +84,10 @@ LURE = SEQ(
         dict(STOP_HIDING),
         SCORE('lure', 3),  # out from behind the logs first: the game saves itself on the points
         OUT_AGAIN,
-        SAY("She'll not take another step till she's counted the lot. And she's left the door open."),
         after_voice=True,
         wait=0.4,
     ),
+    BEAT(FACE_US, SAY("She'll not take another step till she's counted the lot. And she's left the door open."), wait=0.9),
     locked=True,
 )
 EMPTY = SEQ(
@@ -94,7 +100,8 @@ EMPTY = SEQ(
         after_voice=True,
         wait=0.8,
     ),
-    BEAT(dict(STOP_HIDING), OUT_AGAIN, SAY("She came out, she looked, she went in. She wants something to keep her."), wait=3.0),
+    BEAT(dict(STOP_HIDING), OUT_AGAIN, wait=3.0),
+    BEAT(FACE_US, SAY("She came out, she looked, she went in. She wants something to keep her."), wait=0.9),
     locked=True,
 )
 GNOMED = SEQ(

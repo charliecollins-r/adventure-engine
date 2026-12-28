@@ -67,6 +67,8 @@
         "tick": "gone into the jar, which Jory holds up lit on the next step"
       },
       "pop_in": {
+        "troll": "sat where he was a moment before with his arm up (troll_down, troll_flick)",
+        "troll_numb": "sat where he was a moment before with his arm up (troll_down, troll_flick)",
         "glint_near": "lands there at the end of glint_key flying in",
         "jar_on_works": "set down there by his own hands (set_jar)",
         "witch_count": "swaps with witch_peer on the same spot",
@@ -111,7 +113,7 @@
           "why": "frames of one sheet, his arm up, his arm down and the flick, or leaning and amazed; the check reads only the first"
         },
         "sprite-not-lit-like-its-room": {
-          "count": 14,
+          "count": 13,
           "why": "fresh splintered wood, a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms"
         }
       },
@@ -34920,7 +34922,7 @@
                 },
                 {
                   "type": "message",
-                  "text": "It's gone quiet, over there. I can hear my own river.",
+                  "text": "Nobody's humming, over there. I can hear my own river.",
                   "speaker": "Mossback"
                 }
               ],
@@ -36161,7 +36163,22 @@
                                   "seconds": 0.45
                                 }
                               ],
-                              "facing": "down"
+                              "facing": "down",
+                              "then": [
+                                {
+                                  "type": "start_hiding",
+                                  "object": "hide_pose",
+                                  "at": {
+                                    "x": 296,
+                                    "y": 552,
+                                    "facing": "left"
+                                  }
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/rustle.mp3"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -36170,25 +36187,7 @@
                   ]
                 },
                 {
-                  "wait": 2.5,
-                  "effects": [
-                    {
-                      "type": "start_hiding",
-                      "object": "hide_pose",
-                      "at": {
-                        "x": 296,
-                        "y": 552,
-                        "facing": "left"
-                      }
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/rustle.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.7,
+                  "wait": 3.0,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -36375,6 +36374,15 @@
                           ]
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.9,
+                  "effects": [
+                    {
+                      "type": "set_character",
+                      "facing": "down"
                     },
                     {
                       "type": "message",
@@ -36455,7 +36463,22 @@
                                   "seconds": 0.45
                                 }
                               ],
-                              "facing": "down"
+                              "facing": "down",
+                              "then": [
+                                {
+                                  "type": "start_hiding",
+                                  "object": "hide_pose",
+                                  "at": {
+                                    "x": 292,
+                                    "y": 603,
+                                    "facing": "left"
+                                  }
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/rustle.mp3"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -36464,25 +36487,7 @@
                   ]
                 },
                 {
-                  "wait": 2.5,
-                  "effects": [
-                    {
-                      "type": "start_hiding",
-                      "object": "hide_pose",
-                      "at": {
-                        "x": 292,
-                        "y": 603,
-                        "facing": "left"
-                      }
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/rustle.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.7,
+                  "wait": 3.0,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -36741,7 +36746,22 @@
                                   "seconds": 0.45
                                 }
                               ],
-                              "facing": "down"
+                              "facing": "down",
+                              "then": [
+                                {
+                                  "type": "start_hiding",
+                                  "object": "hide_pose",
+                                  "at": {
+                                    "x": 296,
+                                    "y": 552,
+                                    "facing": "left"
+                                  }
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/rustle.mp3"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -36750,25 +36770,7 @@
                   ]
                 },
                 {
-                  "wait": 2.5,
-                  "effects": [
-                    {
-                      "type": "start_hiding",
-                      "object": "hide_pose",
-                      "at": {
-                        "x": 296,
-                        "y": 552,
-                        "facing": "left"
-                      }
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/rustle.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.7,
+                  "wait": 3.0,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -36938,6 +36940,15 @@
                           ]
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.9,
+                  "effects": [
+                    {
+                      "type": "set_character",
+                      "facing": "down"
                     },
                     {
                       "type": "message",

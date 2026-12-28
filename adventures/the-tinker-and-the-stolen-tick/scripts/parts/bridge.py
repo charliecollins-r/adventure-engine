@@ -476,7 +476,7 @@ bridge = [
                 'talk',
                 ADVANCE(
                     'troll_quiet',
-                    BY(TROLL, "It's gone quiet, over there. I can hear my own river."),
+                    BY(TROLL, "Nobody's humming, over there. I can hear my own river."),
                     BY(TROLL, "I ate a pear. I ate a pear on BOTH sides."),
                 ),
                 [F('witch_gone')],
