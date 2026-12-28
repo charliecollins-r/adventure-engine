@@ -18876,6 +18876,21 @@
                 {
                   "effects": [
                     {
+                      "type": "traverse",
+                      "path": [
+                        [628, 568]
+                      ],
+                      "seconds": 1.7,
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "from_here": true
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.7,
+                  "effects": [
+                    {
                       "type": "play_pose",
                       "steps": [
                         {
@@ -20719,6 +20734,21 @@
                 {
                   "effects": [
                     {
+                      "type": "traverse",
+                      "path": [
+                        [628, 568]
+                      ],
+                      "seconds": 1.7,
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "from_here": true
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.7,
+                  "effects": [
+                    {
                       "type": "play_pose",
                       "steps": [
                         {
@@ -21933,6 +21963,21 @@
                 {
                   "effects": [
                     {
+                      "type": "traverse",
+                      "path": [
+                        [628, 568]
+                      ],
+                      "seconds": 1.7,
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "from_here": true
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.7,
+                  "effects": [
+                    {
                       "type": "play_pose",
                       "steps": [
                         {
@@ -22547,25 +22592,6 @@
         {
           "verb": "use_item",
           "item": "winding_key",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "tick_home",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Not yet. There is nothing in there to run. You'd only strip the teeth. First, my brother.",
-              "speaker": "Tock",
-              "voice": "audio/voice/tock_009.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "winding_key",
           "when": [],
           "then": [
             {
@@ -22577,6 +22603,21 @@
               "type": "sequence",
               "beats": [
                 {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [628, 568]
+                      ],
+                      "seconds": 1.7,
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "from_here": true
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.7,
                   "effects": [
                     {
                       "type": "play_pose",

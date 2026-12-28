@@ -63,22 +63,33 @@ from .loft import UP
 from .opening import FINALE
 
 WORKS = G(248, 128)[:2]
-WIND = SEQ(
-    BEAT(POSE(STEP('wind_key', 0.7, sound='key_in'), STEP('wind_key', 2.67, sound='ratchet'), facing='left', then=[SHOW('key_in_works')])),
-    BEAT(BY('Tock, winding', "Ready? After you.", lock=True, position='bottom'), ZOOM(WORKS, 1.4, 1.6), wait=3.5),
-    BEAT(
-        SF('works_going'),
-        PLAY_ANIM('jar_on_works', [0, 1] * 8, 5),
-        PLAY_ANIM('tock', [1, 1, 1, 1, 1, 1], 1.4),
-        *SFX('tick_tock'),
-        after_voice=True,
-        wait=0.25
-    ),
-    BEAT(*SFX('tick_tock'), wait=2.7),
-    BEAT(CUE('fade_to_black', seconds=0.45, hold=0.35, fade_back=0.2), wait=1.5),  # the film opens out of the dark
-    BEAT(*FINALE(), wait=0.5),
-    locked=True,
-)
+
+
+def winds(walk=None):
+    """The key in the hole and round. walk: the seconds it takes him to the hole from where the click has him standing."""
+    return SEQ(
+        *([BEAT(TRAVERSE([G(314, 213)], walk, 'walk', facing='right', from_here=True))] if walk else []),
+        BEAT(
+            POSE(STEP('wind_key', 0.7, sound='key_in'), STEP('wind_key', 2.67, sound='ratchet'), facing='left', then=[SHOW('key_in_works')]),
+            wait=walk or 0,
+        ),
+        BEAT(BY('Tock, winding', "Ready? After you.", lock=True, position='bottom'), ZOOM(WORKS, 1.4, 1.6), wait=3.5),
+        BEAT(
+            SF('works_going'),
+            PLAY_ANIM('jar_on_works', [0, 1] * 8, 5),
+            PLAY_ANIM('tock', [1, 1, 1, 1, 1, 1], 1.4),
+            *SFX('tick_tock'),
+            after_voice=True,
+            wait=0.25,
+        ),
+        BEAT(*SFX('tick_tock'), wait=2.7),
+        BEAT(CUE('fade_to_black', seconds=0.45, hold=0.35, fade_back=0.2), wait=1.5),  # the film opens out of the dark
+        BEAT(*FINALE(), wait=0.5),
+        locked=True,
+    )
+
+
+WIND, OVER_AND_WIND = winds(), winds(1.7)
 SET_HIM_DOWN = [
     TRAVERSE(
         [G(183, 214)],
@@ -108,7 +119,7 @@ NOT_YET = BY(TOCK, "Not yet. There is nothing in there to run. You'd only strip 
 GIVEN = [
     I('use_item', SET_HIM_DOWN, item='jar_tick'),
     I('use_item', NOT_YET, [NF('tick_home')], item='winding_key'),
-    I('use_item', [SCORE('home', 1), WIND], item='winding_key'),
+    I('use_item', [SCORE('home', 1), OVER_AND_WIND], item='winding_key'),
 ]
 
 tower = [
@@ -137,7 +148,7 @@ tower = [
         color=NAV_COLOR,
         walk_to=G(389, 212, 'up'),
         look_range=False,
-        exit_arrow='up'
+        exit_arrow='up',
     ),
     obj(
         'sunbeam',
@@ -150,7 +161,7 @@ tower = [
             I('talk', SAY("As you were.")),
         ],
         walk_to=G(176, 218, 'up'),
-        look_range=False
+        look_range=False,
     ),
     still('dust', 'Hanging Dust', 'hanging_dust', layer='floor'),
     obj(
@@ -172,7 +183,7 @@ tower = [
             I('use_item', SAY("Wax won't make it go. It'd only go quietly."), item='wax'),
         ],
         walk_to=G(212, 216, 'up'),
-        look_range=False
+        look_range=False,
     ),
     obj(
         'keyhole',
@@ -189,10 +200,11 @@ tower = [
             I('hand', SAY("I've a key for that now."), [HAS('winding_key')]),
             I('hand', SAY("My finger's the wrong shape, and I'm fond of it.")),
             I('talk', SAY("Anybody in there? Just the dark.")),
-            *GIVEN,
+            *GIVEN[:2],
+            I('use_item', [SCORE('home', 1), WIND], item='winding_key'),
         ],
         walk_to=G(314, 213, 'left'),
-        look_range=200
+        look_range=200,
     ),
     who(
         'tock',
@@ -235,7 +247,7 @@ tower = [
             ),
             I('use_item', BY(TOCK, "A lid. Good. Now put my brother in it."), item='jar'),
             I('use_item', BY(TOCK, "A dandelion clock. No relation."), item='jar_seeds'),
-            I('use_item', [SCORE('home', 1), WIND], [F('tick_home')], item='winding_key'),  # she asked for it: his hand does the rest
+            I('use_item', [SCORE('home', 1), OVER_AND_WIND], [F('tick_home')], item='winding_key'),  # she asked for it: his hand does the rest
             I('use_item', BY(TOCK, "That is the one. Keep it safe. He first, then the key. It has always been that order."), item='winding_key'),
             I('use_item', BY(TOCK, "In your ears. Not mine. I like to hear myself coming."), item='wax'),
         ],
@@ -267,7 +279,7 @@ tower = [
             I('look', SAY("Nose to the glass, looking at her. He's hardly blurred at all.")),
             I('hand', SAY("He's put where he belongs. I'll not be the second one to shift him.")),
             I('talk', SAY("Nearly there, I tell him. He knows. He always knows to the second.")),
-            *[i for i in GIVEN if i['item'] == 'winding_key'],
+            I('use_item', [SCORE('home', 1), OVER_AND_WIND], item='winding_key'),
         ],
         size=(44, 60),
         visible=False,
@@ -285,7 +297,7 @@ tower = [
             I('hand', SAY("Another man's tools. You don't. You just don't.")),
             I('talk', SAY("Evening, all.")),
         ],
-        walk_to=G(418, 218, 'right')
+        walk_to=G(418, 218, 'right'),
     ),
     obj(
         'barrel',
@@ -297,7 +309,7 @@ tower = [
             I('hand', SAY("I'd have to go through the spider, and she's only just got it how she likes it.")),
             I('talk', SAY("No, you stay there.")),
         ],
-        walk_to=G(418, 226, 'right')
+        walk_to=G(418, 226, 'right'),
     ),
     *creature(
         'tower_mouse',
