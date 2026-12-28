@@ -8,6 +8,23 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Tilly and the Attic Door: fixes for independent panel round 24 (Dec 28 2026)
+
+An independent review-only panel at 7d94fd1a scored the whole game 8.93, the first room 9.00 (the Director 8.9, the Polish Lead 8.8) and the polish pass 8.8. Its fixes, no Gemini and no ElevenLabs, no voiced line changed:
+
+- **The magnet goes down the crack.** Gemini's wiggle frame swung the string 65 px right and set the magnet on the right plank's broken lip, off the gap and the key, under "I lower the magnet down the crack". The wiggle is drawn from frame 0 now (`build_sprites.py` `sway()`): the magnet slid 7 px left and right, the string re-ruled from her fingers, so it sways in the dark gap over the key glint; the kneel spot is unchanged (moving her left put her knees over the gap).
+- **One door in the opening's dissolve.** Scene 3's starting camera is solved from the two doors' brass rims (measured with `cv2.HoughCircles`: Grandpa's (455.4, 429.0) r 209.5, the attic's (558.6, 391.8) r 104.8, cover-fit as the intro draws them) so the attic's door lands exactly where, and as big as, Grandpa's ends scene 2 (zoom about 2.3, `_door_match()` in `build_adventure.py`); the panels line up too. Grandpa's picture is graded toward the attic in code (`build_intro_picture.py`: each LAB channel's mean and spread 85% of the way to the attic's). `intro.cjs`: all passed, 26.9 s.
+- **No AI maker line on the card.** `metadata.made_by` ("an AI agent, plus some human love") made the About open "Made by an AI agent, …"; it is gone and the card reads "Made with Adventure Engine". `tools/check-docs.mjs` gains `makerBoast()`: a shipped adventure whose `made_by` builds a maker line matching `AI_BOAST_OPENING` fails (`tools/test/check-docs.test.mjs`).
+- **Seen cues for the secrets.** After the first "Night night" Mr. Buttons's button eye glints in the chest close-up (a one-star `twinkle` emitter with `when`, until the whisper is heard), and three very old raisins are drawn in the emptied crack (`sprites/old_raisins.png`, drawn in code; `visible_when` the crack is empty), so the second try is invited without a word or a puzzle step. route-check: 0 of 2 on the route.
+- **No stray twinkles.** The shelf, Pepper and the crack lost their hotspot glimmer: it flashed a white star at a fixed point of each box (a soldier, Pepper's neck, the empty crack) and the crack's ran on after the key came up. The key keeps its own gold glint, out on the CLINK.
+- **Pepper holds still as the ride swaps in.** The painting is drawn height-fitted (0.703125), so `pepper_gone` and `tilly_ride`, both cut from it, are drawn at that scale and at x = painting x × 0.703125 − 3.75 (at `art()`'s 0.6977 they sat about 2 px small and 1 px left); the ride is drawn as painted (`grain: False`), the room's warm filter baked into Tilly alone.
+- **The walk-out steps up first.** She walks to the wall at full strength, steps up onto the sill and only then fades (the last 24 of 96 units, 0.55 s of 2.2 s); the fade used to start before her feet reached the rim.
+- **Docs.** CLAUDE.md's Tilly notes name the two secrets as they are; design.md and `scripts/README.md` in step.
+
+Left: the climb onto the chest (a picture, the owner's), the half-empty About at 1920 (shared card layout), captions on a phone (at 844x390 the line font is the player's 16 px floor, `fsLine` in `AdventurePlayer.tsx`; `subtitle_scale` cannot lift it there without growing desktop captions: shared player code), a third puzzle step (the owner's call), and the opening's timers running after it ends (tour's 25 s warning).
+
+---
+
 ## The Light at Halfmoon Ledge: fixes for first-room panel round 5 (Dec 28 2026)
 
 First-room panel round 5 (at 9c8f7a9) scored the keeper's room 9.13, all five ready. Its small fixes, all in
