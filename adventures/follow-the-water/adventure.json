@@ -5473,8 +5473,8 @@
         }
       ],
       "walk_to": {
-        "x": 340,
-        "y": 546,
+        "x": 440,
+        "y": 566,
         "facing": "left"
       }
     },
@@ -6965,7 +6965,7 @@
             {
               "type": "traverse",
               "path": [
-                [548, 636]
+                [548, 608]
               ],
               "from_here": true,
               "facing": "right",

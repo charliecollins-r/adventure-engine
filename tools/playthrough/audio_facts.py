@@ -188,6 +188,7 @@ def heard(lufs_values, volume):
 def main(argv):
     if len(argv) != 2:
         sys.exit(__doc__)
+    _scn.out_path(argv[1])
     S, scn, title = _scn.load(argv[0])
     st = scn.get('setting', {})
     where, voices, unvoiced = collect(scn)

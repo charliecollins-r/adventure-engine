@@ -158,3 +158,12 @@ export function stripNamePx(name: string, px: number, widthPx: number, min = 0.6
   while (size > floor && linesAt(size) > lines) size--;
   return size;
 }
+
+/**
+ * One font size for every name in the tray: the size the name that needs the most room gets from stripNamePx, so the
+ * names read as one set (Tilly's phone tray, panel Dec 27 2026: "Yo-Yo" full size beside a shrunken "Horseshoe
+ * Magnet"). A name still wraps to its two lines at spaces first; only a word too long for the button sets it smaller.
+ */
+export function trayNamePx(names: string[], px: number, widthPx: number, min = 0.6, lines = 2): number {
+  return names.reduce((size, n) => Math.min(size, stripNamePx(n, px, widthPx, min, lines)), px);
+}

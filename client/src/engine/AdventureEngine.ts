@@ -94,6 +94,8 @@ export interface RhythmSetup { phrases: string[]; beatMs: number; longMs: number
   reference?: string }
 
 /** Timed lines that may wait at once (the oldest drops out), and the breath between one line and the next. */
+/** How often a delay_then marked `at_rest` looks again for the game at rest once it is due. */
+const AT_REST_POLL_MS = 250;
 const MAX_QUEUED_LINES = 4;
 const LINE_GAP_MS = 350;
 /** A voice that never reports its end stops counting as being said after this long. */
@@ -126,6 +128,24 @@ export const TRAVERSE_MIN_LENGTH = 4;
 /** Does this `then` go straight on into another pose (a play_pose, or one at the end of a traverse)? */
 function chainsHeroPose(effects: Effect[] | undefined): boolean {
   return (effects ?? []).some((e) => e.type === 'play_pose' || (e.type === 'traverse' && chainsHeroPose(e.then)));
+}
+
+/** A `then` left over from an action the player has walked away from (a pose or scripted walk cut short by a walk):
+ *  its deeds stay (state, sounds, lines), but nothing that moves the hero or puts a pose in his place, so the old
+ *  action can't pull him back from the walk the player started (Tilly's polish round 5: pet Biscuit, click the shelf
+ *  while she purrs, and the pet pose's walk back to the pouf overrode the walk to the shelf and lost the click).
+ *  A traverse gives way to its own `then`; a pose on him to its steps' effects and its `then`. */
+export function dropHeroMoves(effects: Effect[] | undefined): Effect[] {
+  const out: Effect[] = [];
+  for (const e of effects ?? []) {
+    if (e.type === 'traverse') { out.push(...dropHeroMoves(e.then)); continue; }
+    if (e.type === 'play_pose' && (e.hide_player !== false || (e.steps ?? []).some((st) => st.sprite_set))) {
+      out.push(...dropHeroMoves([...(e.steps ?? []).flatMap((st) => st.effects ?? []), ...(e.then ?? [])]));
+      continue;
+    }
+    out.push(e);
+  }
+  return out;
 }
 
 export class AdventureEngine {
@@ -371,6 +391,8 @@ export class AdventureEngine {
   /** Lines given `position: "bottom"` in so many words: held at the foot even while setting.subtitle_avoid would lift
    *  them for the hero (a line about something high in the room, Halfmoon's window). */
   private bottomLines = new Set<string>();
+  /** message.about: the objects each line is about (its subtitle keeps off them). */
+  private lineAbout = new Map<string, string[]>();
   /** Headless runs (tests, the soft-lock search): play_cutscene applies its `then` effects at once. */
   autoCutscenes = false;
 
@@ -1230,6 +1252,11 @@ export class AdventureEngine {
     return this.bottomLines.has(text);
   }
 
+  /** The objects a line is about (message.about), by id: the full-screen subtitle keeps off them. */
+  getLineAbout(text: string): string[] {
+    return this.lineAbout.get(text) ?? [];
+  }
+
   getLineStyle(textOrVoice: string): { style: 'radio' | 'comms' | 'telepathic'; static?: number } | null {
     return this.lineStyles.get(textOrVoice) ?? null;
   }
@@ -1455,6 +1482,8 @@ export class AdventureEngine {
     if (turn) this.turnToTalk(e);
     if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
     if (e.position === 'bottom') this.bottomLines.add(e.text); else this.bottomLines.delete(e.text);
+    const about = e.about === undefined ? [] : ([] as string[]).concat(e.about).filter((id) => typeof id === 'string' && id);
+    if (about.length) this.lineAbout.set(e.text, about); else this.lineAbout.delete(e.text);
     if (e.style) {
       this.lineStyles.set(e.text, { style: e.style, static: e.static });
       if (e.voice) this.lineStyles.set(e.voice, { style: e.style, static: e.static });
@@ -2145,6 +2174,12 @@ export class AdventureEngine {
   }
 
   /** The open rhythm widget's phrases and timing. */
+  /** A keypad's prompt as it reads now: the first of `prompt_variants` whose conditions hold, else `prompt`. */
+  widgetPrompt(w: PuzzleWidget): string | undefined {
+    const cfg = w.config;
+    return (cfg.prompt_variants ?? []).find((v) => this.evaluateConditions(v.when ?? []))?.prompt ?? cfg.prompt;
+  }
+
   getRhythmSetup(): RhythmSetup | null {
     const w = this.getActiveWidget();
     if (!w || w.widget_type !== 'rhythm') return null;
@@ -2193,6 +2228,13 @@ export class AdventureEngine {
 
   /** Come out of hiding (the player starts walking). */
   stopHiding(): void { this.endHiding(); }
+
+  /** Walks the player has started (noteWalk): a pose or scripted walk begun before one finds, when it ends, that
+   *  the player walked off, and its `then` keeps its deeds without walking him back (dropHeroMoves). */
+  private walkSeq = 0;
+  /** The player starts a walk of his own (a click on the floor or on a thing he walks to): the player calls it,
+   *  in every co-op screen alike, since each replays the same command. Presentation and timing only, never state. */
+  noteWalk(): void { this.walkSeq++; }
 
   /** The hiding pose's way out (object.exit_steps) for the player to show before a walk: its steps whose sprite
    *  objects are in this room, or null (not hiding, no pose, no steps). Read it before stopHiding(); it changes
@@ -2282,12 +2324,13 @@ export class AdventureEngine {
     this.lockedTexts.clear();
     return false;
   }
-  /** setTimeout that isBusy() knows about. */
-  private timer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
-    this.pendingWork++;
+  /** setTimeout that isBusy() knows about (unless `ambient`: a delay_then marked ambient, a nudge that may come
+   *  later, which keeps nothing busy: saves, the code banner and automated tests don't wait for it). */
+  private timer(fn: () => void, ms: number, ambient = false): ReturnType<typeof setTimeout> {
+    if (!ambient) this.pendingWork++;
     const act = this.currentAction();
     const g = this.gate('later', () => {
-      this.pendingWork--;
+      if (!ambient) this.pendingWork--;
       const was = this.timerAction;
       this.timerAction = act;
       try { fn(); } finally { this.timerAction = was; }
@@ -2320,6 +2363,20 @@ export class AdventureEngine {
     for (const h of this.held.values()) if (h.due) return false;   // follow: its time has come here, not the host's word yet
     if (this._pendingCutscene || this._traverse || this._walkIn || this._lineRider !== null || this.getObjectMoves().length > 0) return false;
     return !this._dialoguePrompt && !this._activeWidgetId && !this._gameOver;
+  }
+
+  /**
+   * May a saved game be taken now (setting.saves: the autosave and ☰ Save game)? A snapshot holds the state, never the
+   * timed work still to come: a delay's effects, a sequence's next beats, a pose's or walk's `then`, a cutscene's.
+   * restore() drops that work, so a save taken mid-moment comes back with the moment half played and nothing left to
+   * finish it (a climax with nothing to click, an item that was to land a beat later lost for good; the Tinker's
+   * build, Dec 28 2026). So a save waits until the game is at rest (isAtRest), no staged moment holds clicks
+   * (isLockedMoment), no pose plays and no timer the engine set is still to run (isBusy: delays, beats, walk ends,
+   * object runs), no conversation is waiting to come back (show_dialogue.return), and the game isn't over.
+   */
+  canSave(): boolean {
+    if (this._posing.size > 0 || (this._heroPose && this._heroPose.frame === undefined)) return false;   // a held last frame is state
+    return !this._gameOver && !this._dialogueReturn && this.isAtRest() && !this.isLockedMoment() && !this.isBusy();
   }
 
   /** Is something staged being shown now: a pose in someone's place, one of the hero's own sets played on him, a
@@ -2589,6 +2646,7 @@ export class AdventureEngine {
     const releaseMoment = () => { if (holdsMoment && this.lockedPoses.epoch === holdEpoch) this.lockedPoses.n = Math.max(0, this.lockedPoses.n - 1); };
     const full = run.steps.reduce((n, st) => n + st.seconds, 0);
     const death = this.stageDeath(run.then);
+    const walkAt = this.walkSeq;   // a walk of the player's since: `then` keeps its deeds, never walks him back
     for (const o of run.also) this.objectVisibility[o] = true;
     // what the pose stands in for (the sleeping cat while her peek plays): put away now, back when it ends
     const stoodIn = (run.insteadOf ?? []).filter((o) => this.objectVisibility[o]);
@@ -2645,11 +2703,16 @@ export class AdventureEngine {
     };
     let ended = false;
     let cutEntry: { chain: number; run: () => void } | null = null;
+    let actionCut: { chain: number; run: () => void } | null = null;
     let cutGate: { drop: () => void } | null = null;
+    // cut short by a new action (cutTalk), not a skip: the player has just clicked somewhere else, so its `then` keeps
+    // its deeds without walking him back (Tilly's round 7: the kneel at Biscuit, cut by a click on the shelf, walked
+    // her back to the pouf over the walk to the shelf)
+    let cutByAction = false;
     const finish = (last: PoseStep, skipped = false) => {
       if (ended) return;
       ended = true;
-      if (cutEntry) { const e = cutEntry; this.hurries = this.hurries.filter((h) => h !== e); this.poseCuts = this.poseCuts.filter((h) => h !== e); }
+      if (cutEntry) { const e = cutEntry, a = actionCut; this.hurries = this.hurries.filter((h) => h !== e); this.poseCuts = this.poseCuts.filter((h) => h !== a); }
       if (!skipped) cutGate?.drop();
       // watched to the end (not cut short by a walk, a room change or a skipped line): next time it may play faster
       if (still(last) && !skipped) this.seenPoses.add(key);
@@ -2677,7 +2740,7 @@ export class AdventureEngine {
       // a line after the pose waits for the line being said (a voiced one then replaces the lines on screen)
       out.push(...this.asTimed(null, () => {
         const before = this._gameOver;
-        const msgs = this.applyEffects(run.then);
+        const msgs = this.applyEffects(this.walkSeq !== walkAt || cutByAction ? dropHeroMoves(run.then) : run.then);
         // `then` ended the game in the same room: the death card shows him on the set's last frame
         if (held && !before && this._gameOver && this._currentViewId === room && !this._isHiding) hold(held);
         this.unstageDeath(death);
@@ -2707,7 +2770,8 @@ export class AdventureEngine {
       cutGate = g;
       cutEntry = { chain, run: () => g.trigger() };
       this.hurries.push(cutEntry);
-      this.poseCuts.push(cutEntry);
+      actionCut = { chain, run: () => { cutByAction = true; g.trigger(); } };
+      this.poseCuts.push(actionCut);
     }
     show(run.steps[0]);
     cueStep(0, false);
@@ -3727,11 +3791,19 @@ export class AdventureEngine {
             if (e.hide_at_end || e.then?.length) {
               const then = e.then ?? [], hide = !!e.hide_at_end, room = this._currentViewId;
               const death = this.stageDeath(then);
+              const walkAt = this.walkSeq;
+              // `then` is still the action's own (its chain): a pose there held for the line (ends_with_line) is put
+              // away by a skip or a new action, as one played at once is (Tilly's kneel at Biscuit after her step
+              // up to the pouf, the panel's round 7), and its words go with the action's when a new one cuts them
+              const talk = this.talkChain;
               this.later(secs, () => {
                 // gone out through the door: hidden as a pose hides him (the next room shows him again), never by
                 // the hiding mechanic, and not at all if the room has already changed under the route
                 if (hide && this._currentViewId === room && !this._isHiding) { this._isHiding = true; this._poseOnly = true; }
-                this.asTimed(null, () => { const msgs = this.applyEffects(then); this.unstageDeath(death); return msgs; });
+                // the player walked off meanwhile (a co-op guest's walk, a click the route let through): keep the
+                // deeds, never walk him back or pose him where he no longer is
+                const left = this.walkSeq !== walkAt ? dropHeroMoves(then) : then;
+                this.inChain(talk, () => this.asTimed(null, () => { const msgs = this.applyEffects(left); this.unstageDeath(death); return msgs; }));
               });
             }
           }
@@ -3896,8 +3968,7 @@ export class AdventureEngine {
             // a chained delay is talk: it belongs to the action that said it (skipping and cutting talk, cutTalk)
             const talk = e.chain ? this.talkChain : 0;
             this.addChainWork(talk, 1);
-            this.timer(() => {
-              this.addChainWork(talk, -1);
+            const due = () => {
               if (epoch !== this.epoch) return;
               if (chain !== null && chain !== this.chainEpoch) return;
               // Its lines wait for the line being said (a chained one is dropped if a newer chain or room supersedes
@@ -3905,7 +3976,19 @@ export class AdventureEngine {
               this.inChain(talk, () => this.asTimed(chain !== null ? () => chain !== this.chainEpoch : null, () => this.applyEffects(delayedEffects)));
               this.checkGameEndConditions();
               this.changeListener?.();
-            }, delayMs);
+            };
+            // `at_rest` (an ambient nudge): once due it waits until the game is at rest (no line, pose, puzzle or
+            // conversation open: isAtRest), so a hint never talks over the colour lock (Tilly, the panel's round 7).
+            // Single player only: in co-op the host's timing decides, as ever.
+            const waitRest = () => {
+              if (epoch !== this.epoch) return;
+              if (this.timing === 'none' && !this._gameOver && !this.isAtRest()) { setTimeout(waitRest, AT_REST_POLL_MS); return; }
+              due();
+            };
+            this.timer(() => {
+              this.addChainWork(talk, -1);
+              if (e.at_rest && !e.chain) waitRest(); else due();
+            }, delayMs, e.ambient === true && !e.chain);
           }
           break;
 

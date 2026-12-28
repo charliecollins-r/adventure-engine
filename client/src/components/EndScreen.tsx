@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import type { GameOverResult } from '../engine/types';
 import { resolveAsset } from '../engine/assetResolver';
 import type { SecretsTally } from '../scoreLines';
+import { wholeWordPieces } from '../wholeWords';
 
 /**
  * The end screen (game_over). A death keeps the dark curtain with a red heading. A win is a celebration: the room
@@ -123,6 +124,8 @@ export function Confetti() {
 const overlay: CSSProperties = {
   position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: 1000,
+  // no automatic hyphenation on an end card: words wrap whole (a hyphenated word is kept together too: Words)
+  hyphens: 'manual', WebkitHyphens: 'manual',
 };
 /** Full screen, the death card's buttons and score grow with the picture (first-impression panel, Dec 27 2026: at
  *  1920x1080 they read about 11-12 px tall on a full-screen black card): 18 px on a 960-wide stage, about 24 at 1080p,
@@ -232,6 +235,11 @@ const win = {
   } as CSSProperties,
 };
 
+/** End-card words with each hyphenated word kept whole (wholeWords.ts): plain text nodes, never HTML. */
+function Words({ text }: { text: string }) {
+  return <>{wholeWordPieces(text).map((p, i) => (p.whole ? <span key={i} style={{ whiteSpace: 'nowrap' }}>{p.text}</span> : p.text))}</>;
+}
+
 export interface EndScreenProps {
   result: GameOverResult;
   adventureId: string;
@@ -305,9 +313,9 @@ function WinScreen({ result, adventureId, scoreLine, bonusLine, secrets, onResta
               }} />
           </div>
         )}
-        <div style={win.title}>{result.title ?? 'You Escaped'}</div>
-        <div style={win.text}>{result.text}</div>
-        {result.closing && <div data-end-closing style={win.closing}>{result.closing}</div>}
+        <div style={win.title}><Words text={result.title ?? 'You Escaped'} /></div>
+        <div style={win.text}><Words text={result.text} /></div>
+        {result.closing && <div data-end-closing style={win.closing}><Words text={result.closing} /></div>}
         {scoreLine && (
           <div data-end-score style={{ ...win.score, ...(bonusLine ? { marginBottom: 'clamp(6px, 1vh, 12px)' } : null) }}><span style={win.star}>★</span>{scoreLine}<span style={win.star}>★</span></div>
         )}
@@ -344,8 +352,8 @@ function DeathScreen({ result, adventureId, scoreLine, fullscreen, stageScale, c
           background: 'radial-gradient(ellipse 46% 34% at 50% 50%, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0.68) 55%, rgba(0,0,0,0.25) 100%)' }} />
       </>)}
       <div data-end-title style={{ ...deathStyles.title, ...(fullscreen ? { fontSize: `${deathTitlePx(stageScale, result.title ?? 'Game Over')}px`, maxWidth: Math.round(0.88 * 960 * (stageScale || 1)) } : {}) }}>{result.title ?? 'Game Over'}</div>
-      <div style={{ ...deathStyles.text, ...(fullscreen ? { fontSize: `${Math.max(18, Math.round(540 * stageScale * 0.024))}px`, maxWidth: Math.round(600 * Math.max(1, stageScale * 0.8)) } : {}) }}>{result.text}</div>
-      {result.closing && <div data-end-closing style={{ ...deathStyles.text, fontStyle: 'italic', opacity: 0.85 }}>{result.closing}</div>}
+      <div style={{ ...deathStyles.text, ...(fullscreen ? { fontSize: `${Math.max(18, Math.round(540 * stageScale * 0.024))}px`, maxWidth: Math.round(600 * Math.max(1, stageScale * 0.8)) } : {}) }}><Words text={result.text} /></div>
+      {result.closing && <div data-end-closing style={{ ...deathStyles.text, fontStyle: 'italic', opacity: 0.85 }}><Words text={result.closing} /></div>}
       {scoreLine && <div data-end-score style={{ ...deathStyles.score, ...(fullscreen ? { fontSize: `${deathScorePx(stageScale)}px` } : {}) }}>{scoreLine}</div>}
       <div data-end-buttons style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center',
         ...(fullscreen ? { fontSize: `${deathButtonPx(stageScale)}px` } : {}) }}>

@@ -16,7 +16,7 @@
   },
   {
     "name": "crash-hover-nell-lighter",
-    "note": "first-room panel round 3 (the Polish Lead: with the lighter in hand the label over Nell said 'The Cub' while the click answered as her): hover and click share one rule (heroHit.ts heroClickTarget, her drawn pixels), so the label names her",
+    "note": "first-room panel round 3 (the Polish Lead: with the lighter in hand the label over Nell said 'The Cub' while the click answered as her): hover and click share one rule (heroHit.ts heroClickTarget, her drawn pixels), so the label names her; first-room rounds 4-5: at the Cub's stand spot (440, 566), clear of the cockpit and the bent prop blade",
     "effects": [
       {
         "type": "set_view",
@@ -31,8 +31,8 @@
       {
         "do": "walk",
         "to": [
-          300,
-          550
+          440,
+          566
         ]
       }
     ],
@@ -295,21 +295,37 @@
   },
   {
     "name": "crash-lane-open",
+    "note": "first-room round 4 (the Builder: the stop set lane_cut with the machete still on the tin, a state no player can reach): it takes the machete off the tin and cuts the tops, as the route does, and is shot once the lane shows",
     "effects": [
       {
-        "type": "set_flag",
-        "flag": "lane_cut",
-        "value": "true"
+        "type": "set_view",
+        "view": "crash"
       }
     ],
-    "wait": 1500,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "machete_tin",
+        "verb": "hand"
+      },
+      {
+        "do": "interact",
+        "obj": "lane_brush",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "clicks": true,
+    "capture": "on_expect",
+    "wait": 20000,
     "expect": {
       "visible": [
         "crash_path_open",
         "lane_debris"
       ],
       "hidden": [
-        "lane_brush"
+        "lane_brush",
+        "machete_tin"
       ]
     }
   },
@@ -391,23 +407,41 @@
   },
   {
     "name": "crash-lane-exit",
-    "note": "first-room panel (Dec 27 2026): after the cut the way out was still a 36-unit strip at the foot; now the whole cleared lane is the exit (crash_to_swath, shown with lane_cut; the strip, crash_lane_tops, only while the tops lie there)",
+    "note": "first-room panel (Dec 27 2026): after the cut the way out was still a 36-unit strip at the foot; now the whole cleared lane is the exit (crash_to_swath, shown with lane_cut; the strip, crash_lane_tops, only while the tops lie there); first-room round 4 (the Builder: the stop set lane_cut with the machete still on the tin, a state no player can reach): it takes the machete off the tin and cuts the tops, as the route does, and is shot once the lane shows; round 5 (the Builder: captured on_expect it was the same mid-swing frame as crash-lane-open): shot once she is at rest, the cursor on the way out, its pill shown",
     "effects": [
       {
-        "type": "set_flag",
-        "flag": "lane_cut",
-        "value": "true"
+        "type": "set_view",
+        "view": "crash"
       }
     ],
-    "wait": 1500,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "machete_tin",
+        "verb": "hand"
+      },
+      {
+        "do": "interact",
+        "obj": "lane_brush",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "clicks": true,
+    "wait_for": "idle",
+    "wait_for_ms": 20000,
+    "wait": 9000,
+    "hover": "crash_to_swath",
     "expect": {
+      "exit_hint": "The Swath",
       "visible": [
         "crash_to_swath",
         "crash_path_open"
       ],
       "hidden": [
         "crash_lane_tops",
-        "lane_brush"
+        "lane_brush",
+        "machete_tin"
       ]
     }
   },

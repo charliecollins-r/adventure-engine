@@ -22,3 +22,14 @@ export function chooseLabelSpot(spots: Rect[], lines: Rect[], sprites: Rect[]): 
   const best = spots.findIndex((r) => clearOf(r, lines) && clearOf(r, sprites));
   return best >= 0 ? best : spots.findIndex((r) => clearOf(r, lines));
 }
+
+/**
+ * The hero's head and shoulders on screen: the top part of his drawn frame, which the hover name keeps off as it keeps
+ * off a sprite (Tilly's independent panel, round 7: standing in the open doorway, "Round Door" sat on her face). The
+ * whole figure would push the name off most things he stands near; the face is what a name must never hide.
+ */
+export function heroHeadRect(frame: Rect, share = 0.45): Rect | null {
+  const h = frame.bottom - frame.top, w = frame.right - frame.left;
+  if (!(h > 0 && w > 0)) return null;
+  return { left: frame.left, top: frame.top, right: frame.right, bottom: frame.top + h * share };
+}

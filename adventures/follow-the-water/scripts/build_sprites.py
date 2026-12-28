@@ -210,6 +210,44 @@ def no_key_blue(cell):
     return c
 
 
+def navy(rgba):
+    """First-room round 4 (the Polish Lead: "a few dark navy edge pixels on Nell's kneel frames at the ring, looks like
+    keying fringe"): the key's blue blended into her dark outline, darker and less pure than `key_blue` catches, such
+    as (0, 0, 44), (0, 7, 72), (20, 0, 80), on her fingertips, the boots' soles and the spine of the kneel. Blue well
+    over both red and green with both low; her trousers' dark teal shadows (green near blue) stay."""
+    a = np.asarray(rgba).astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = (a[..., 3] > 0) & (b - np.maximum(r, g) > 28) & (np.maximum(r, g) < 45) & (b < 120)
+    # and below her shoulders (her hair's dark plum stays), the key's violet blend on her skin at the fingertips:
+    # blue at least as strong as red, well over green, dark, e.g. (74, 38, 86), (24, 0, 43), (73, 32, 66)
+    low = np.zeros_like(m)
+    low[int(a.shape[0] * 0.45):] = True
+    return m | (low & (a[..., 3] > 0) & (b > g + 20) & (b >= r - 8) & (r + g + b < 260))
+
+
+def no_navy(cell):
+    """Each `navy` pixel takes the darkest opaque neighbour that isn't navy (her own outline there), else the
+    outline, as `no_key_blue` does; repeated so a run of them fills from its ends. Alpha untouched (every hand point
+    read off the kneel stays)."""
+    c = np.array(cell, copy=True)
+    for _ in range(4):
+        bad = navy(c)
+        if not bad.any():
+            break
+        h, w = bad.shape
+        for y, x in zip(*np.nonzero(bad)):
+            best = None
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if (dy or dx) and 0 <= yy < h and 0 <= xx < w and c[yy, xx, 3] > 0 and not bad[yy, xx]:
+                        v = int(c[yy, xx, :3].astype(int).sum())
+                        if best is None or v < best[0]:
+                            best = (v, c[yy, xx, :3].copy())
+            c[y, x, :3] = best[1] if best is not None else OUTLINE
+    return c
+
+
 def no_spill(cell):
     """Polish round 1 (the panel: saturated teal cells on the khaki shirt's sides and sleeves, 37 on the walk sheet, read
     as key spill under the jungle's warm light): a teal pixel (green over red, blue near red) with two or more khaki
@@ -486,6 +524,8 @@ def hand_x(cell):
 
 for name, piece in zip(POSE_NAMES, ps):
     cell = read(ps_rgb, piece, k_ps * (KNEEL_STEP if name == 'kneel' else 1.0))
+    if name == 'kneel':                       # first-room round 4: the key's navy left on its outline (no_navy)
+        cell = no_navy(cell)
     if name == 'torch':
         cell = defringe(cell, int(cell.shape[1] * 0.78))
     POSE_CELLS[name] = cell

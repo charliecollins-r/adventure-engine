@@ -70,7 +70,6 @@
     },
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
-    "made_by": "an AI agent, plus some human love",
     "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. The music was made for this game with ElevenLabs Music, from a direction a person chose: a keeper's sea-song, kept low. Its first version, one room on a 320x180 grid, was a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
@@ -4598,8 +4597,8 @@
           "voice": "audio/voice/amos_017.mp3"
         },
         {
-          "text": "That can stay where it is.",
-          "voice": "audio/voice/amos_295.mp3"
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
         }
       ],
       "on_self": [
@@ -4637,8 +4636,8 @@
           "voice": "audio/voice/amos_299.mp3"
         },
         {
-          "text": "The oil can. It rattles: one dead moth, no oil.",
-          "voice": "audio/voice/amos_256.mp3"
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
         }
       ],
       "on_self": [
@@ -4719,8 +4718,8 @@
           "voice": "audio/voice/amos_378.mp3"
         },
         {
-          "text": "Commodore doesn't move for words. He moves for supper.",
-          "voice": "audio/voice/amos_005.mp3"
+          "text": "It's my supper, but it's Commodore who wants it.",
+          "voice": "audio/voice/amos_390.mp3"
         },
         {
           "text": "Not tonight. I've a lamp to light.",
@@ -4762,8 +4761,8 @@
           "voice": "audio/voice/amos_379.mp3"
         },
         {
-          "text": "Commodore doesn't move for words. He moves for supper.",
-          "voice": "audio/voice/amos_005.mp3"
+          "text": "Warm as it is, it's not my supper now. It's his.",
+          "voice": "audio/voice/amos_391.mp3"
         },
         {
           "text": "Not tonight. I've a lamp to light.",
@@ -4809,8 +4808,8 @@
           "voice": "audio/voice/amos_055.mp3"
         },
         {
-          "text": "That can stay where it is.",
-          "voice": "audio/voice/amos_295.mp3"
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
         }
       ],
       "on_self": [
@@ -4887,8 +4886,8 @@
           "voice": "audio/voice/amos_304.mp3"
         },
         {
-          "text": "That can stay where it is.",
-          "voice": "audio/voice/amos_295.mp3"
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
         }
       ],
       "on_self": [
@@ -4920,10 +4919,6 @@
         {
           "text": "Nothing to fish for there.",
           "voice": "audio/voice/amos_401.mp3"
-        },
-        {
-          "text": "Twine on the hook, a clinch knot. A hook and line, like a boy off the wharf.",
-          "voice": "audio/voice/amos_305.mp3"
         },
         {
           "text": "Not tonight. I've a lamp to light.",
@@ -4965,8 +4960,8 @@
           "voice": "audio/voice/amos_306.mp3"
         },
         {
-          "text": "That can stay where it is.",
-          "voice": "audio/voice/amos_295.mp3"
+          "text": "A crank, and a clock that wants winding.",
+          "voice": "audio/voice/amos_331.mp3"
         }
       ],
       "on_self": [
@@ -5094,7 +5089,7 @@
             {
               "type": "message",
               "text": "She's in the broken water now, white all round her. One more sea.",
-              "position": "bottom",
+              "position": "top",
               "voice": "audio/voice/amos_056.mp3"
             }
           ]
@@ -5112,7 +5107,7 @@
             {
               "type": "message",
               "text": "I can count her sails now. She can't see the rock under her, and she can't see me.",
-              "position": "bottom",
+              "position": "top",
               "voice": "audio/voice/amos_057.mp3"
             }
           ]
@@ -5130,7 +5125,7 @@
             {
               "type": "message",
               "text": "Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past this ledge for twenty years.",
-              "position": "bottom",
+              "position": "top",
               "voice": "audio/voice/amos_058.mp3"
             }
           ]
@@ -5148,7 +5143,7 @@
             {
               "type": "message",
               "text": "Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge.",
-              "position": "bottom",
+              "position": "top",
               "voice": "audio/voice/amos_059.mp3"
             }
           ]
@@ -5160,7 +5155,7 @@
             {
               "type": "message",
               "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge.",
-              "position": "bottom",
+              "position": "top",
               "voice": "audio/voice/amos_060.mp3"
             }
           ]
@@ -5602,23 +5597,35 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [292, 683]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "left",
+              "then": [
                 {
-                  "sprite_set": "reach_low",
-                  "seconds": 0.54
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "reach_low",
+                      "seconds": 0.45,
+                      "sound": "audio/hiss.mp3"
+                    },
+                    {
+                      "sprite_set": "idle",
+                      "seconds": 0.45
+                    }
+                  ]
                 },
                 {
-                  "sprite_set": "reach_low",
-                  "seconds": 0.66
+                  "type": "message",
+                  "text": "Hot. I knew it was hot. I touched it anyway.",
+                  "voice": "audio/voice/amos_074.mp3"
                 }
-              ],
-              "facing": "left"
-            },
-            {
-              "type": "message",
-              "text": "Hot. I knew it was hot. I touched it anyway.",
-              "voice": "audio/voice/amos_074.mp3"
+              ]
             }
           ]
         },
@@ -6254,6 +6261,12 @@
                       "seconds": 1.0,
                       "hide_at_end": true,
                       "fade_out": 0.05
+                    },
+                    {
+                      "type": "message",
+                      "text": "Eighteen pounds of cat hits the floor like a dropped sea bag.",
+                      "voice": "audio/voice/cat_jumps.mp3",
+                      "lock_input": true
                     }
                   ]
                 },
@@ -6267,12 +6280,6 @@
                     {
                       "type": "play_sound",
                       "sound": "audio/cat_thump.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Eighteen pounds of cat hits the floor like a dropped sea bag.",
-                      "voice": "audio/voice/cat_jumps.mp3",
-                      "lock_input": true
                     }
                   ]
                 }

@@ -67,15 +67,24 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   const direct = tether.rest ? directIndex([[x1, y1], ...via], [x2, y2], scaleX, scaleY, Math.max(feetY, y2, floorY)) : -1;
   // the rest's corner and its lift point; a long steep rise up to her leans into the floor run (its corner moved toward
   // the line's source by `shift`, a point partway up straight above it: engine/tetherPath.ts riseShift)
+  const besideRise = (cornerX: number, trailN: number) => behind === 0 && trailN === 0 && Math.abs(cornerX - x2) <= 0.75 * frameW;
   const restParts = (y: number, shift: number) => {
     const tr = trailAt(y);
-    // with a trail the line comes down under its farthest point; without, behind or beside the clip
-    const rx = tr.length ? tr[0][0] : restX(x2, behind, tether.rest_behind, scaleX, tether.rest_side, toward);
+    // with a trail the line comes down under its farthest point; without, behind or beside the clip (on a front or
+    // back frame never under the figure: clear of its frame's half width, so the rise up to the clip shows)
+    const rx = tr.length ? tr[0][0] : restX(x2, behind, tether.rest_behind, scaleX, tether.rest_side, toward, frameW / 2 + 4 * scaleX);
     const corner: [number, number] = [restPastTarget(restClamp(rx, lastFixed, x2), lastFixed, (tr[0] ?? [x2])[0]) + shift,
       Math.max(feetY, y, floorY)];
     const top = tr[0] ?? [x2, y];
     // a line that turns back on itself on the floor rounds the turn (a U, never a V: at least 25 units across)
     const turn = roundTurn(via.length ? via[via.length - 1] : [x1, y1], corner, top, 25 * scaleX);
+    // front or back on, come down close beside him: the line rises straight up beside him to his shoulder and tucks in
+    // behind it there, so it reads as running up his back to the clip (drawn behind him, a slant from the floor to the
+    // clip went in behind his hip and read as ending there)
+    if (besideRise(corner[0], tr.length)) {
+      const shoulder: [number, number] = [corner[0], y + 0.28 * frameH];
+      return { turn, lift: turn.length === 1 ? liftPoint(corner, shoulder, 22 * scaleX) : null, lean: shoulder };
+    }
     // an L (along the floor, then up) leaves the corner along the rise, never sagging under the floor line first
     // (polish round 11: the lean point stood straight above the corner, so a short rise still left the floor in a
     // ruled vertical with a square corner; it now sits half the shift back toward the figure, and the line leaves
@@ -88,6 +97,7 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   // decided at rest, so the bob's two paths keep the same points
   const shift = tether.rest && !fromBehind && direct < 0 ? (() => {
     const r = restParts(y2, 0);
+    if (r.lean) return 0;   // rising beside him (besideRise): the corner stays where it is
     return r.lift ? riseShift(r.lift, tr0[0] ?? [x2, y2], tether.slack, toward, RISE_MIN * scaleY) : 0;
   })() : 0;
   const raw = (y: number): [number, number][] => {

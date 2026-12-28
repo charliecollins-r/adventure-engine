@@ -42,6 +42,9 @@
 //   spot and into look/talk range first, so the shot shows him where a player would see him; with capture
 //   "on_expect" the running game is frozen and checked every 100 ms after the last click instead of stepped; a {"do": "walk", "to": [x, y]} step walks him there as a click on the floor; a stop with a Hand or
 //   item step and no "clicks" key is a warning: say true, or false where a click can't reach it),
+//   "wait_timers": false (with "clicks": between steps, don't wait out the engine's timed work: a delay meant to fire
+//   later, wherever he is by then, such as matches drying on the stove while he goes upstairs; walks, poses and the
+//   lines waiting their turn are still waited for),
 //   "score_ok": true (a win card may show a score of 0; otherwise a scored game's win card at 0 is a step error),
 //   "phase_on_enter": true (run an advance_phase in the stop's effects as the game does, its on_enter lines and all; by
 //   default a stop's phase is set first and silently, since a state's phase is where the game is, not a change seen
@@ -58,7 +61,9 @@
 //   expect "in_view": [CSS selector, …] (each matches an element drawn wholly inside the window: a phone's way out of a
 //   long conversation, "[data-choice-leave]", and its scroll cue, "[data-dialogue-more-cue]"),
 //   "hover": "hero" | object id | [x, y] (a 960x720 point: the dish beside his legs), "hold": item id (in hand first) (the mouse rests on it before the check; with expect "hover_name": "Amos" | null, the
-//   name shown beside the cursor),
+//   name shown beside the cursor; an exit shows a pill instead, checked with expect "exit_hint": "The Swath"),
+//   "hover_click": true (then a real mouse click there, so expect "line" reads what it
+//   answers; "hover_click_wait" ms after it, default 1200),
 //   "film": true | seconds | {"every": s, "max": s} (after the steps, a frame every 2 s or `every` s, written as
 //   <name>_film_01.png…, with the subtitles on screen logged in index.md, until the game comes to rest or `max` s
 //   (default 90): a climax or a finale filmed beat by beat; then the stop's own wait, expect and shot as usual) }
@@ -327,7 +332,7 @@ async function main(argv) {
     if (clickSteps) {
       let clickBefore = '';
       for (const [k, st] of stop.steps.entries()) {
-        if (k > 0) await idle(page, { maxMs: 30000, lines: 'last' });
+        if (k > 0) await idle(page, { maxMs: 30000, lines: 'last', timers: stop.wait_timers !== false });
         // a choice waits for its conversation to be on screen (a Talk walks him over and says hello first)
         if (st.do === 'choose') {
           const why = await waitDrawn(page, 'dialogue', 15000, stepped);
@@ -438,9 +443,24 @@ async function main(argv) {
         return b && b.width ? { x: b.x + b.width / 2, y: b.y + b.height * (h === 'hero' ? 0.4 : 0.5) } : null;
       }, stop.hover);
       if (!at) r.bad.push(`hover: ${stop.hover} is not drawn`);
-      else { await page.mouse.move(at.x, at.y); await page.waitForTimeout(300); }
+      else {
+        await page.mouse.move(at.x, at.y); await page.waitForTimeout(300);
+        // "hover_click": true: then a real mouse click there, so expect "line" reads what that click answers (with the
+        // item in hand: Halfmoon's first-room panel round 4, the matches on his coat answered as the table behind him)
+        if (stop.hover_click) {
+          const name = await page.evaluate(() => document.querySelector('[data-hover-name]')?.textContent?.trim() || null);
+          await page.mouse.click(at.x, at.y);
+          await page.waitForTimeout(stop.hover_click_wait ?? 1200);
+          r.said.push(...await page.evaluate(() => window.__engine.getMessages()));
+          await page.mouse.move(at.x, at.y);   // the label shows again for the hover_name check
+          await page.waitForTimeout(300);
+          // the name is checked before the click (the line said over him hides the label)
+          const want = stop.expect?.hover_name;
+          if (want !== undefined && name !== want) r.bad.push(`expect: the hover name is ${JSON.stringify(name)}, expected ${JSON.stringify(want)}`);
+        }
+      }
     }
-    const ex = stop.expect;
+    const ex = stop.hover_click && stop.expect ? { ...stop.expect, hover_name: undefined } : stop.expect;   // checked before the click
     const check = () => page.evaluate(({ x, before, said, heroMatch }) => {
       const e = window.__engine;
       const shown = new Set(e.getVisibleObjects().map((o) => o.id));
@@ -462,6 +482,12 @@ async function main(argv) {
         const n = document.querySelector('[data-hover-name]');
         const got = n ? n.textContent.trim() : null;
         if (got !== x.hover_name) miss.push(`the hover name is ${JSON.stringify(got)}, expected ${JSON.stringify(x.hover_name)}`);
+      }
+      // exit_hint: a substring of the way-out pill shown under the cursor (with "hover" on an exit: an exit shows
+      // its pill, "↓ The Swath", instead of a hover name)
+      if (x.exit_hint !== undefined) {
+        const got = [...document.querySelectorAll('[data-exit-hint]')].map((n) => n.textContent.trim()).join(' ');
+        if (!got.includes(x.exit_hint)) miss.push(`the exit hint is ${JSON.stringify(got || null)}, expected ${JSON.stringify(x.exit_hint)}`);
       }
       // facing: the way the hero faces at the shot ("down": she says her line to us, Ground Rule 27; the Marguerite's
       // first room, Dec 27 2026: catch-alls were said side-on or with her back to us)

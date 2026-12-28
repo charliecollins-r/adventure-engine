@@ -7,6 +7,215 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+
+## Tilly and the Attic Door: fixes for the independent panel's round 7 (Dec 28 2026)
+
+An independent review-only panel at 59b6ca84 scored the whole game 9.13, the first room 9.17 and the polish pass 8.9 (the Polish Lead the only reviewer not ready, 8.9 in every variant). Its fixes, no Gemini, no ElevenLabs, no proof (no condition a move reads changed: the raisin's flag moved a beat later and the nudge's delay waits for rest, both timing the search runs at once):
+
+- **One Tilly at a time** (shared player code, `client/src/poseFade.ts`, presentation only): a pose standing in for the hero used to cross-dissolve with him, so for a few frames she stood on the floor and, as a ghost, on the toy chest's lid. Now he fades out first and the pose's `fade_in` waits until he has gone (`SpriteObject` `fadeDelay`, an animation-delay read at mount); coming back, he stays gone until the pose's `fade_out` has finished. Between two steps the same: the armchair's climb fades out, then the sit fades in. A one-shot (`loop: false`) fades out on its last frame (`lastFrameOf`): the fading copy used to start over at frame 0, so the climb stood her back beside the chair as it faded. Filmed at every frame (opacity of each figure read from the page): the reach and the armchair never show two figures above 5%. The climb plays at 4 fps to fill its 1 s step, and the chair's fades are 0.25 s.
+- **The sparkle nudge waits for the lock to close**: a new `delay_then.at_rest` (engine, schema, `AdventureEngine.atrest.test.ts`): once due, the delay waits until the game is at rest (no line, pose, walk, puzzle widget or conversation) before its effects run; single player only, co-op keeps the host's beat. `sparkle_say` uses it, so on a first Look at the door the nudge no longer talks over the colour lock; filmed: the lock held open past the nudge's 40 s, nothing said, then said on Step away.
+- **The pet kneel ends with the next action** (engine, every game): `ends_with_line` on a pose in a `traverse`'s `then` never took, because the walk's end ran outside the action's talk chain. The `then` now runs in the action's chain (`inChain`), so a skip or a new action puts the kneel away and its words go with the action's (`AdventureEngine.traversechain.test.ts`). Tilly's kneel at Biscuit has `ends_with_line`. A pose cut by a new action (not a skip) keeps its `then`'s deeds without walking him back (`dropHeroMoves`): `--click-during biscuit_cat:hand,toy_shelf` caught the kneel's walk back to the pouf winning over the walk to the shelf once the kneel could be cut.
+- **The raisin's secret after the crunch**: `raisin_eaten` and its secret are set in the beat after her line, with the sad trombone, not as "Ooh, a raisin!" starts.
+- **Biscuit sleeps through the raisin**: her eyes opening and shutting again was the CLINK's beat said a third time; the line is now "Biscuit doesn't even open her eyes. She knew that raisin was a bad idea." with no peek, a caption until it is recorded (`scripts/pending_lines_dec29.json`, about 31 credits; `b5_floor_crack_hand.mp3` kept until then, accepted as unused).
+- **The hover name keeps off her face** (shared player code): the hero's head and shoulders (`heroHeadRect`, the top 45% of his frame) are one more thing the name keeps off, unless the name is his own; with the door open and her in the doorway, "Round Door" sat on her face.
+- **The cover has a subject**: Biscuit on her pouf above the title with Tilly beside her at her stand spot, zoom 1.5 (`build_cover.py`), `cover_focus` 58; the hover loop filmed again (`tools/cover-video.mjs`).
+- **The carousel's › arrow off the cards** (shared menu code): it sits over the right part of the faded fourth card, clear of the third card's edge; `menu.cjs` checks it clears every card in view.
+- **The walk's knee lift kept, said in design.md**: the passing frames' high knee is the "bouncy, happy stride" the walk prompt asked for; lowering a painted shin by whole pixels leaves a gap at the knee, so a calmer walk is a new sheet.
+- **CLAUDE.md**: the Tilly bullet already said two secrets on this branch; round 7's fixes added to it.
+- Skipped: the climb-up sheet for the chest and the armchair and the intro's door-wall re-prompt (Gemini; both stay on the runbook).
+
+## Tilly and the Attic Door: fixes for the independent panel's round 6 (Dec 28 2026)
+
+An independent review-only panel at 7ccf7f2e scored the whole game 9.12 (the director and the builder 9.0), the first room 9.18 and the polish pass 9.1. Its fixes, no Gemini, no ElevenLabs, no proof (no condition a move reads changed; the armchair line's lock and the ambient delays are presentation and timing):
+
+- **Her hand closes on the magnet**: the shelf reach is a six-frame grab (`build_pose_talk.py` "The grab"): the reach up held, then her "oh!" frame with the hold's fist and magnet grafted onto it at the shelf, then the fist coming down; the magnet leaves the shelf on that frame (`REACH_UP["grab_frame"]`). The original nine-frame sheet moved to `sprites/source/tilly_reach_shelf_full.png`, where the hold and tiptoe are cut from it too.
+- **The raisins read as raisins**: the emptied crack's three bright dots read as red eyes; now a lumpy clump of dull, wrinkled brown raisins with a contact shadow (`build_sprites.py` `raisins()`), seated on the splinter at the crack's right lip.
+- **The walk-out ends inside the doorway**: one 1.5 s `traverse` (was 2.2) fading over its last 0.6 s, so her feet stand on the skirting below the round opening for about 0.35 s instead of 0.8.
+- **Only her mouth moves as she talks**: the idle's talk sheet (a swapped head at every line's start) is gone; her standing mouths are a `talk_overlay` on the idle (`tilly_idle_mouth.png`), the drawn mouths laid on each idle frame and turned and scaled onto the lean and the tilt by a template match of her face (`face_turn`). `sprites/tilly_talk.png` moved to `sprites/source/`.
+- **"colors"**: the lock's first prompt said "Four colours" in an en-US game. The locale lint (`tools/lint/locale.mjs`) now reads puzzle widgets (title, prompt, prompt_variants, fail_text, key labels and their effects), with a test.
+- **No 49 s wait at the magnet**: `restores.mjs` found the magnet's autosave waiting 49.1 s for rest: the combine idea's 45 s delay (and the sparkle nudge's 40 s, the kettle's 60 s) counted as busy. A new `delay_then.ambient` (engine, schema, `AdventureEngine.cansave.test.ts`) keeps a nudge's wait out of `isBusy`/`canSave`; a restore drops it, so it is for words and sounds the game can do without. The longest wait is now 10.6 s.
+- **A click during the armchair's line plays**: `play.cjs --click-during` now clicks through a line's input lock, as `--early-click …:line` does, and showed `armchair:hand,toy_chest` losing the click (a thing clicked during a locked line outside the opening only skips the line, by design: heldClick.ts). The chair's joke line no longer locks input, so the chest's answer comes, as a click during the purr does.
+- **The tour's climb-down stop waits 20 s** (was 13): the polled stop runs the game only between frozen checks, so it sometimes ran out before the climb down showed (flaky with or without the line's lock; four of four pass now).
+- **design.md in step**: the opening in its own section (three scenes, five lines, about 27 s, 26.6 s measured, clips `_03c`/`_03d`), the walk-out with no rim occluder, and `metadata.lint.design_opening` on.
+- Skipped: making the key's Look stop saying it matches the chest (a voiced line; it would lose its take until a recording, which this round may not make).
+
+## Tilly and the Attic Door: fixes for the independent panel's round 5 (Dec 28 2026)
+
+An independent review-only panel at 7eef9615 scored the whole game 9.13, the first room 9.15 and the polish pass 8.9 (the Polish Lead the only reviewer under 9). Its fixes, no Gemini, no ElevenLabs, no proof (no condition a move reads changed):
+
+- **A click during a line wins over the old action's walk back** (engine, every game): pet Biscuit, click the toy shelf during the purr, and she set off, then walked back to the pouf and the shelf never answered: the pet pose's `then` carried a `traverse` back to her stand spot, which ran after the player's walk and overrode it. `startWalk()` now calls `engine.noteWalk()`; a `play_pose` or `traverse` that a walk overtook runs its `then` through `dropHeroMoves()` (every deed and line, no walk or hero pose). Tests: `AdventureEngine.walkoff.test.ts`; in the browser the new `play.cjs --click-during a,b` (Tilly `biscuit_cat:hand,toy_shelf` and Halfmoon pass; it fails with the fix taken out).
+- **The room's name keeps off Biscuit and off Tilly's legs**: the attic's name sits bottom left (`name_corner: "left"`), and either corner's name steps aside while the hero's feet are under it, not only a pose's (shared player code: a phone's crop put it over her legs).
+- **The fishing turns before it rises**: a frame between the side-on kneel and facing us (`build_sprites.py` `turn_cell`: her side-on body with her face turned to us, the magnet half way up), and the loose second string from her fist in the key-up frame cleaned away (`no_loose_string`).
+- **The armchair dissolves**: the climb, the sit and the climb down cross-fade (`fade_in`/`fade_out` 0.35 on the pose sprites; the climb a little longer), so she no longer jumps from leaning beside the chair to sitting in it.
+- **Grandpa goes as the narrator says he goes**: the opening's third line, one take, is cut in two at its pause (`intro_narr_03c` "Click! The round door is locked," and `intro_narr_03d` "and Grandpa creaks off downstairs."; no new recording); shot 2 ends on "locked," and dissolves onto the empty door as he creaks off, with his steps; shot 3 holds the door 1.8 s before pulling back (`_HOLD_DOOR`). About 26.5 s.
+- **The lock doesn't name its clue before it is found**: a keypad's `prompt_variants` (new, `[{when, prompt}]`, `engine.widgetPrompt`): "Four colours, in the right order." until the drawing is seen, then "Copy Grandpa's balloons!".
+- **Fewer repeated beats**: the yo-yo on Biscuit gets her yawn ("Dangle, dangle... Biscuit yawns right at it. Too busy napping to play."), and the drawing's item Look says what she sees up close instead of the room Look's "like the buttons on his lock"; both captions until recorded (`scripts/pending_lines_dec29.json`, 2 lines, about 70 credits; the old yo-yo take accepted as unused until then).
+- **The lantern reach stands off the door's rim**: its stand spot (408, 536), as far down as the floor goes under it (the crack's lip; 21 units, not the 40 asked).
+- **Tools**: `play.cjs` presses verb keys by name from the game's own verb order (with `simple_verbs` key 3 is Move, not Hand).
+
+## Saved games: a save is only ever taken at rest (Dec 28 2026)
+
+The Tinker's build (its own fix at 901d1664 on claude/tinker-factory) found that a restored autosave could leave its game stuck: the player autosaved on each room change and score the moment it happened, in the middle of staged moments, and a snapshot holds the state but never the timed work still to come (a `delay_then`'s effects, a `sequence`'s next beats, a `play_pose`'s or `traverse`'s `then`, a cutscene), which `restore()` drops. The five shipped games had the same dead ends: `tools/playthrough/restores.mjs --immediate` (the old timing) found 18 autosaves along their winning routes that couldn't be finished from (Follow the Water 3: the hand line on the ceiba, the snake heap, the finale; the Marguerite 3: the porthole crossing into Amidships, the oilskin in the boiler room, the sunset; Halfmoon Ledge 5: the wick scissors from the book, the oil tap and the three lamp deeds of the climax; Blackmarsh 6: the shower walk back to the cell and the forced chow walk (both mid-walk with a question still to come), the mirror and hook line in the yard, Preacher's cover (a conversation still to come back), the marsh ending; Tilly 1: the toy chest's key). Items a beat was still to give were lost for good, and the endings came back with nothing to click.
+
+- **The fix is shared, no game needed one**: `AdventureEngine.canSave()` (at rest, no locked moment, no pose, no engine timer still to run, no cutscene, no conversation waiting to come back, not over) and `saves.ts` `saveReady()` (also no walk, room fade, cinematic or voice on screen). AdventurePlayer marks an autosave due on a room change or a score and writes it the first time `saveReady()` holds (polled every 250 ms); a ☰ Save game pressed mid-moment says "Saving to slot N once this moment is over" and is written then. A restart, a restore or a death drops a save still due. The save file's format is unchanged.
+- **The check**: `tools/playthrough/restores.mjs <id>` plays the winning route through the engine on a pretend clock (timers, voices, walks and cutscenes playing out), takes every autosave as the player now does, restores each into a fresh engine and plays the rest of the route to the win. All five shipped games pass (32, 61, 20, 30 and 8 autosaves; the longest wait for rest about 47 s, the Marguerite's stern climax). CI runs it. Tests: `client/src/engine/AdventureEngine.cansave.test.ts`, `saves.test.ts`.
+- Saves made before this change in a player's browser may still hold a mid-moment state; nothing repairs them.
+
+---
+
+## Tilly and the Attic Door: fixes for the independent panel's round 4 (Dec 28 2026)
+
+An independent review-only panel at e401192a scored the whole game 8.92, the first room 9.00 (the Director 8.9, the Polish Lead 8.8) and the polish pass 8.7. Its fixes, no Gemini and no ElevenLabs, no line's words changed:
+
+- **Grandpa's lock in the opening is the room's lock, and his finger is on red**: the raw picture already had the room's layout (red and orange, yellow and pink, green and blue, teal and purple); round 3's swap of two dots broke it. Now `build_intro_picture.py` moves the whole plate 40 right and 42 down so the top-left red button is under his fingertip, rebuilds the pink button his finger hid from the panel's own cells, fills the old place from the wall around it and lays his hand back on top.
+- **The ear scratch doesn't pop**: Biscuit's Hand walks her to (733, 697), steps her right to the kneel's own feet (765, 697) and back after it, so the kneel shows where she stands (`PET_AT`, `PET_SPOT`).
+- **A click held in the opening waits out its last line** (shared player code, every game): a click on a thing during the opening's locked lines was played as soon as the lock lifted and cut off the third, unlocked line ("He hid clues all over the attic. Okay, Tilly. Think!"). An opening's held click (`HeldClick.opening`) now also waits while a line is said or queued (`heldClickTurn`, a test in `heldClick.test.ts`). Follow the Water's early click still passes. `play.cjs --early-click` counts the hero as the page draws him (a pose the engine had shown a render ahead of the page read as a second hero) and reads a locked moment the held click itself starts after the opening (the chest's "Locked!") as the click's own, so `toy_chest:auto` passes too. Blackmarsh's `--early-click toilet` fails the same way with or without this change (the flush pose steps him back off the stand spot): left for its own fixer.
+- **The shelf reach dissolves instead of popping, and its line is said up there**: a pose sprite's `fade_in` cross-fades him out as it fades in, and its `fade_out` back (shared player code, `GameView`, presentation only). The reach plays its first six frames, then the grin frames with the magnet held to her chest (`tilly_reach_hold`, cut by `build_pose_talk.py` with her mouth opening under the teeth), held for "I take the magnet…" (`ends_with_line`). The `pose mouth` lint reads a line in a later step's own effects as said from that step on (a test).
+- **Biscuit yawns on "She yawns a big pink yawn"**: her eyes-shut loaf frame with the mouth, tongue and fangs painted by code (`build_yawn.py`), played in the loaf's place at the word (`at_voice`, a new mark in `audio/voice/marks.json` measured from the take's pauses).
+- **She goes up on her tiptoes under the lantern**: the reach's first four frames as her `tiptoe` sprite set, played where she stands facing us, the lantern swaying as her arms go up, then "Even on my tiptoes…".
+- **The open door has its thickness and hinges**: a band of the leaf's own wood in shade along its right outline (an ellipse fitted to its ink) closes the wedges to the ring, with two brass knuckles on the hinge line (`build_paint_edits.py` `leaf_edge`, whole pixels).
+- **The bare lid is a lid**: once the drawing is unpinned its hotspot is hidden and a "Starry Lid" takes its place with the lines that answered there after the pickup.
+- **The phone card holds Biscuit**: `cover_focus` 80 (was 62, which put her at the foot of a short card's band).
+- **Docs**: the card's credits name David, the narrator, and say the pictures were drawn with Google Gemini, in the house wording; design.md's opening length (about 25 s), the walk-out (the rim occluder retired), the yo-yo on Pepper's nose strap and the play time (10-20 min) set right, and its poses listed.
+
+---
+
+## Tilly and the Attic Door: fixes for independent panel round 25 (Dec 28 2026)
+
+An independent review-only panel at f310a273 scored the whole game 9.00 (the Designer, the Director and the Polish Lead under 9), the first room 9.05 and the polish pass 8.8. Its fixes, no Gemini and no ElevenLabs, no line changed or added:
+
+- **A click on the shelf under the opening's locked line is held** (shared player code, every game). It landed on the line's input lock (`[data-input-locked]`), which only skipped the line, so a click on a thing during "I'm Tilly…" or "Grandpa turned the attic door into a puzzle!" was lost. The lock's click now looks through itself and, in the first room's opening, holds a click on a thing (never the hero: that only skips) as a staged held click and plays it once the moment is over (`lockedLineHoldsClick` in `client/src/heldClick.ts`, its vitest; `AdventurePlayer.tsx` `holdLockedClick`). `play.cjs --early-click obj[:verb[:line]]`: `line` clicks during a locked line, through the lock, and verb `auto` reads the verb `simple_verbs` would pick. Tilly's `toy_shelf:auto:line` and `toy_shelf:auto` pass; Follow the Water's `machete_tin` still passes; Blackmarsh's `toilet` fails with and without the change (the hero ends 55 units off its stand spot: older than this).
+- **The opening's Grandpa shot is short and he presses a colour in the code**: scene 2 is about 5.8 s (was 8.7): the line starts at once, so "Click!" lands on the bolt, the push in ends as a 1.8 s dissolve begins onto the attic's empty door while his steps go down the stairs (the far creak in the dissolve). The pink button under his finger is recoloured red and the top-left red pink (`build_intro_picture.py`, `advkit.edits.recolour_dot`), so he presses red, the code's first colour. `intro.cjs`: 24.9 s, all passed.
+- **The fishing string reads**: every frame of `tilly_fish`'s string below her hand is a darker twine with dark edges (`build_sprites.py` `dark_string`), from the yo-yo down to the magnet in the crack.
+- **Biscuit's eyes are open on "Biscuit opens her eyes, looks at me…"**: the raisin gag plays the peek at half speed (`biscuit_peek_slow`, the same frames at 2 fps, 6 s), so her eyes are open through "looks at me" and close on "closes them again". The tour's raisin stop now checks an eyes-open frame.
+- **The old raisins read as raisins**: smaller and apart, deep purple-brown with a lit rim, crease-and-ridge wrinkles and a speck of the lantern's light (`build_sprites.py` `raisins`).
+- **The ? keeps clear of the petting pose**: the hint button fades with the room's name while a pose kneels in that corner (`cornerCovers`, shared player code), back as the pose ends.
+- **The lantern sways**: a Hand under it swings it on its hook and settles, a Talk gives it a smaller swing (`build_lantern_sway.py`: cut from the painting, rotated about the hook in code, the wall inpainted, each frame only what differs from the painting; the `lantern_sway` prop, `play_animation` frames; stateless). A tour stop, `24b-lantern-sway`.
+- **Tools**: `tools/playthrough/script_dump.py` and `audio_facts.py` refuse a report path that is an `adventure.json` or a folder (`_scn.out_path`; `tools/test/script-dump.test.mjs`), so a wrapper given the shared tool's arguments can't overwrite the game.
+
+Skipped: the climb onto the chest (needs a picture); the lock change (as asked). No proof (no condition a move reads changed). One flake seen once in four `--early-click …:line` runs: one sample with the hero and her reach pose both drawn as the reach starts; three reruns clean.
+
+---
+
+## Tilly and the Attic Door: fixes for independent panel round 24 (Dec 28 2026)
+
+An independent review-only panel at 7d94fd1a scored the whole game 8.93, the first room 9.00 (the Director 8.9, the Polish Lead 8.8) and the polish pass 8.8. Its fixes, no Gemini and no ElevenLabs, no voiced line changed:
+
+- **The magnet goes down the crack.** Gemini's wiggle frame swung the string 65 px right and set the magnet on the right plank's broken lip, off the gap and the key, under "I lower the magnet down the crack". The wiggle is drawn from frame 0 now (`build_sprites.py` `sway()`): the magnet slid 7 px left and right, the string re-ruled from her fingers, so it sways in the dark gap over the key glint; the kneel spot is unchanged (moving her left put her knees over the gap).
+- **One door in the opening's dissolve.** Scene 3's starting camera is solved from the two doors' brass rims (measured with `cv2.HoughCircles`: Grandpa's (455.4, 429.0) r 209.5, the attic's (558.6, 391.8) r 104.8, cover-fit as the intro draws them) so the attic's door lands exactly where, and as big as, Grandpa's ends scene 2 (zoom about 2.3, `_door_match()` in `build_adventure.py`); the panels line up too. Grandpa's picture is graded toward the attic in code (`build_intro_picture.py`: each LAB channel's mean and spread 85% of the way to the attic's). `intro.cjs`: all passed, 26.9 s.
+- **No AI maker line on the card.** `metadata.made_by` ("an AI agent, plus some human love") made the About open "Made by an AI agent, …"; it is gone and the card reads "Made with Adventure Engine". `tools/check-docs.mjs` gains `makerBoast()`: a shipped adventure whose `made_by` builds a maker line matching `AI_BOAST_OPENING` fails (`tools/test/check-docs.test.mjs`).
+- **Seen cues for the secrets.** After the first "Night night" Mr. Buttons's button eye glints in the chest close-up (a one-star `twinkle` emitter with `when`, until the whisper is heard), and three very old raisins are drawn in the emptied crack (`sprites/old_raisins.png`, drawn in code; `visible_when` the crack is empty), so the second try is invited without a word or a puzzle step. route-check: 0 of 2 on the route.
+- **No stray twinkles.** The shelf, Pepper and the crack lost their hotspot glimmer: it flashed a white star at a fixed point of each box (a soldier, Pepper's neck, the empty crack) and the crack's ran on after the key came up. The key keeps its own gold glint, out on the CLINK.
+- **Pepper holds still as the ride swaps in.** The painting is drawn height-fitted (0.703125), so `pepper_gone` and `tilly_ride`, both cut from it, are drawn at that scale and at x = painting x × 0.703125 − 3.75 (at `art()`'s 0.6977 they sat about 2 px small and 1 px left); the ride is drawn as painted (`grain: False`), the room's warm filter baked into Tilly alone.
+- **The walk-out steps up first.** She walks to the wall at full strength, steps up onto the sill and only then fades (the last 24 of 96 units, 0.55 s of 2.2 s); the fade used to start before her feet reached the rim.
+- **Docs.** CLAUDE.md's Tilly notes name the two secrets as they are; design.md and `scripts/README.md` in step.
+
+Left: the climb onto the chest (a picture, the owner's), the half-empty About at 1920 (shared card layout), captions on a phone (at 844x390 the line font is the player's 16 px floor, `fsLine` in `AdventurePlayer.tsx`; `subtitle_scale` cannot lift it there without growing desktop captions: shared player code), a third puzzle step (the owner's call), and the opening's timers running after it ends (tour's 25 s warning).
+
+---
+
+## The Light at Halfmoon Ledge: fixes for first-room panel round 5 (Dec 28 2026)
+
+First-room panel round 5 (at 9c8f7a9) scored the keeper's room 9.13, all five ready. Its small fixes, all in
+`scripts/build_adventure.py` (no Gemini, no ElevenLabs, no new line, no proof: nothing the search reads changed):
+
+- **The cat's landing line starts on the jump.** "Eighteen pounds of cat hits the floor…" was said from the thump, so
+  its caption was still up about the landing while Commodore was already eating; it now starts with the leap
+  (`CAT_MOMENT`), so "hits the floor" falls on the landing and only "like a dropped sea bag" runs on over the dish. The
+  tour's `cat-midair` stop expects the line in the air.
+- **No knot in the hook and line's catch-alls.** `LINE_MADE` is the combine's own line, so said on the stove or the coat
+  hook he seemed to tie the knot again; the pool is "Nothing to fish for there." and the shared line.
+- **The stove touch lands on the iron.** From `MATCHES_SPOT` (where his hands meet the matchbox at the top's back right)
+  the bare Hand's fingertips stopped in the air right of the top; he takes a half step in to `STOVE_TOUCH` (292, 683)
+  first, so they land on the top's front right. New tour stop `stove-touch`.
+- **No AI-maker line on the card.** `metadata.made_by` ("an AI agent, plus some human love") is gone, so the card says
+  "Made with Adventure Engine", as the Marguerite's does; the credits carry the disclosure. Follow the Water, the
+  Marguerite and Blackmarsh had none; Tilly still has it (its own fixer's file), as do the off-menu games.
+
+## Tilly and the Attic Door: fixes for independent panel round 23 (Dec 28 2026)
+
+A fresh six-reviewer panel (review only, at 9c8f7a9) scored the whole game 8.82 and the first room 8.88, red against
+9.4 and 9.0. Its fixes, all in the generator and art scripts (no ElevenLabs, no proof re-run):
+
+- **The ride sits in the saddle.** She had perched on Pepper's neck with the saddle empty behind her: `build_sprites.py`
+  seats her back in the saddle's dip (`SEAT_SHIFT`, 14 px in the pepper_gone box) and carries the painted handle peg on
+  through her fists in its own colours (`peg_run`), so her hands still close on it; the ride's mouth patches re-measured.
+- **The sprites lit like the room.** The attic's `view.sprite_filter` (and its lighting variant's) warms the hero and the
+  drawn sprites toward the lantern (`SPRITE_WARM`), beside the paper grain; pieces cut from the painting are drawn as
+  painted (`art(grain=False)` → `filter: "none"`); her shadow a warm umber.
+- **Secrets off the route.** Both secrets (the gallop, the raisin) were on the winning route. The gallop stays as a gag,
+  uncounted; the second secret is a second "Night night" to Mr. Buttons, which brings his whisper ("Heard Mr. Buttons
+  whisper"); the raisin stays, off the route (the route no longer takes it). `metadata.lint.secrets_off_route: true`.
+- **The hover name off the lock's buttons:** a new presentation key, `view.hover_clear` (boxes the name keeps off as it
+  keeps off sprites; `GameView.placeHoverLabel`, ADVENTURE_SCHEMA, types.ts, schema-keys.json). `setting.subtitle_avoid`
+  keeps captions off her boots.
+- **Biscuit a quarter bigger** for the near pouf (`build_walkout_poses.py` `LOAF_S` 0.19 → 0.2375; the trot, peek and the
+  pet's reach follow), with a breath and an ear flick drawn in code from her own resting frame (`loaf_life()`).
+- **The cover** re-cut on Biscuit asleep under the rainy round window at zoom 1.2 (`cover_focus` 62), the hover loop
+  refilmed.
+- **The lock opens on a Look** at the locked door once her line ends ("I have to press four of them"), as on a Move
+  (`metadata.lint.widget_verb` accepts it).
+- **The theme at 0.3** (was 0.2): heard -30.5 against the rain bed's -31.4.
+- **The tour's pose stops** play through clicks (`"clicks": true`); the climb-down stop waits 13 s.
+- **A new opening picture** (the owner's go, $0.067, first try): Grandpa at the round door pressing a colour button,
+  mug of cocoa in hand (`backgrounds/intro_grandpa_lock.webp`, `build_intro_picture.py`, `scripts/prompts/pictures.json`
+  with the attic and the win card attached), the opening's second scene with a slow push in, dissolving onto the attic's
+  door shot; 26.9 s measured by `intro.cjs`, the narrator's four lines unchanged.
+- **Docs:** CLAUDE.md said eight Tilly secrets (there are two); design.md said no picture of Grandpa existed (the win card
+  and now the opening show him). The card never renders `made_note`/`made_prompt`/`made_stats` (only the Build page reads
+  a prompt); they stay in the metadata.
+
+## Follow the Water: first-room panel round 5 (Dec 28 2026)
+
+Round 5 scored the first room 9.45, all six ready. Its small finds:
+
+- **The valley shot's grey tail** right of the burnt trunks (a short flat strip along the ridge line) is gone: `blend_burn()` in `build_rooms.py` has a third pass (`BURN_TAIL`) that hands the muddy grey-browns past the last trunk back to the far ridge's blue-green and, lower, to the canopy's greens in clumps, thinning out from the trunks; a fixed hash, so a rebuild is byte-identical.
+- **The Cub's stand spot** moved from (410, 566) to (440, 566), clear of the bent prop blade.
+- **Tour:** `crash-lane-exit` was the same mid-swing frame as `crash-lane-open`; it now waits for rest, hovers the way out and expects its pill ("↓ The Swath"). An exit shows a pill rather than a hover name, so `tour.cjs` has a new expect key, `exit_hint` (`tools/playthrough/README.md`).
+- **One more line waits for voices:** the lighter's "Sparks won't do anything there." answered the creek path; its own line is in `pending_lines_dec29.json` (seven lines now), not wired until it is recorded.
+
+---
+## Dec 28 2026: Halfmoon's keeper's room, first-room panel round 4 (items on Amos are his; catch-alls that fit)
+
+Round 4 averaged 9.03 (Polish Lead 8.9, not ready). Its fixes:
+
+- **An item with `on_self` is the hero's to take (shared engine).** At his start spot in front of the table, the kipper, the warm kipper, the dry matches or the full can held over Amos's coat read "Table", and a click said the table's line (the kipper even walked him to it), so their new `on_self` takes were never heard: `heroWins` counted only a `use_item` on his own object, and `selfAnswers` gave the click to any `use_item` behind him, a words-only line included. Now an item with its own `on_self` lines counts as him taking it, and only a real puzzle use behind him (`isPuzzleUse`: a `use_item` that does more than speak, sound or react) wins over him; an item without `on_self` keeps the old rule, so no other game changes (only Halfmoon writes `on_self`). Click and hover ask the same test (`client/src/heroClick.ts`, vitest cases in `heroClick.test.ts`). Tour stops `hover-amos-dry-matches` and `hover-amos-kipper` hold the item, hover his coat, click with the real mouse (`tools/playthrough/tour.cjs` `hover_click`, new) and expect "Amos" and the item's own line.
+- **Catch-alls that answer the wrong thing, gone (recorded takes only).** "That can stay where it is." left the key's, twine's, crank's and wick's pools, and Commodore's "doesn't move for words" hint the kipper's and warm kipper's; the empty can's Look ("It rattles: one dead moth") left its pool. Each closes on the shared "Not tonight. I've a lamp to light.", the item's own recorded on-self line (the kippers) or a recorded crank line; `voice.py --report` unchanged (605 of 605). Five second lines that would widen the short pools are written for the next batch, not recorded: `adventures/halfmoon-ledge/scripts/pending_lines_dec29.json`.
+- **Hand on the stove is a touch.** "I touched it anyway" was said with his hands held out over the iron for 1.2 s; now a 0.45 s touch with the hiss and a snatch back, the pose ending on idle.
+- **The window's Looks go to the top band.** At 844x390, said from the window spot in front of the table, the low box slid beside him five lines tall over Commodore and the oil butt; at the top it is a wide band of three over the arch and the shelf, the glass's lower half and her lantern in view (`TOP` in `build_adventure.py`; tour stop `phone-window-look` now also clear of the cat).
+- **Skipped: the sky's checkerboard.** The one-pixel dither on the opening's clouds and the card is in the raw painting (`backgrounds/raw/ending_480.png`, read on its grid), not made by a build step (the code's own Bayer dither is the fog band and the beam's falloff), so it stays until a re-prompt.
+
+## Dec 28 2026: shared player fixes from the panels (end card chip, tray names, phone menu, hyphens, `message.about`, the hose at her heel, `wait_timers`)
+
+Seven small shared fixes the review panels found in the built-in games, each made at the root so every game gets it:
+
+- **The status chip under an end card.** Tilly's "Secrets: 2 of 2" chip stayed at the top left over her win card. The status line and the clock chip hide while an end card is up (`endCardUp` in `AdventurePlayer.tsx`).
+- **One name size per items tray.** At 844x390 Tilly's tray showed "Yo-Yo" at full size beside a shrunken "Horseshoe Magnet". Every name is now set at the size the name needing the most room takes (`trayNamePx` in `client/src/itemTray.ts`, tested), still wrapping at spaces to two lines first.
+- **The ☰ menu on a phone.** At 844x390 it ran off at "Save game" with no sign of more. On a window under 560 px tall it is compact, and while anything lies below its fold a sticky **More ▾** sits at its foot (a tap scrolls on), gone once scrolled to the end (`data-hud-menu-more`).
+- **No hyphen breaks on end cards.** Tilly's win card broke "puzzle-/solver" at 1280 wide. End cards set `hyphens: manual`, and a word with a hyphen between letters is kept whole (`client/src/wholeWords.ts`, tested; plain text, never HTML).
+- **`message.about`: a line keeps off what it describes.** On a phone the Marguerite's second look at the wheelhouse put its caption, with the secret's toast, over the window and the tin it described. New schema field (ADVENTURE_SCHEMA → Effect Types → `message`, types.ts, `tools/schema-keys.json`): the objects a line is about. Full screen, the subtitle keeps off them as it keeps off the hero (`keepOffThings()` in `client/src/subtitleBand.ts`): the other edge if that one hides neither the thing nor the hero, else aside of the thing; the secret toast goes to the foot while the line is at the top and it would cover the thing. The Marguerite's generator sets `about='teo_tin_sprite'` on that line (one key added to adventure.json).
+- **The hose at her heel.** On the launch's deck, with Ida facing us, the air hose (`rest_side` 4) came down under her and showed only where it met the deck at her left boot, as if plugged into it; underwater (`rest_side` 120) it rose up her side to the helmet. On a front or back frame a resting tether now comes down at least half the figure's drawn frame and 4 units to its side (`restX()`'s `minSidePx`, tested), and when it comes down that close it rises straight up beside the figure to its shoulder and tucks in behind it (`besideRise` in `TetherLine.tsx`), so it reads as running up her back to the helmet. Schema-driven views with a wider `rest_side` are unchanged.
+- **The tour's `idle()` and long timers.** Between a clicks stop's steps the tour waited out every pending timer, so Halfmoon's `matches-dry-upstairs` sat downstairs until the matches dried and said its line there. `idle(page, {timers: false})` (`tools/playthrough/common.cjs`) leaves the timers out (walks, poses, cutscenes and the lines waiting their turn are still waited for), and a tour stop's `"wait_timers": false` asks for it; that stop uses it, and its `wait` went from 24 to 40 s (the check freezes the clock between polls, so it needs more real time than game time); it passes at 1920x1080 and 844x390.
+
+Docs: ADVENTURE_SCHEMA (`message.about`, `rest_side`'s minimum and rise), ADVENTURE_BUILDER (`subtitle_avoid` row), TECHNICAL_DEEP_DIVE, CLAUDE.md.
+
+---
+## Dec 28 2026: Follow the Water's first room, round 4's fixes (the burn's edge, the Cub's spot, the kneel's navy, the chop's end, honest tour stops)
+
+The first-room panel's round 4 scored the crash and its opening 9.33, all six ready (Critic 9.3, Player 9.4, Designer 9.4, Director 9.3, Polish 9.2, Builder 9.4) against the 9.5 stretch goal. Its list, in Follow the Water's scripts, with no paid calls:
+
+- **The valley's burnt patch sits in the canopy** (Director, Polish). The charred trunks stood on a flat grey band with a ruled edge, and light-blue pixels fringed their tips. `build_rooms.py` `blend_burn()` (`BURN`), after `char_snags()`, in whole game pixels and the shot's own colours: each small blob of sky blend at a trunk tip becomes trunk (dark and upright) or that row's own sky, and a charcoal pixel left floating goes to sky; the band's border is broken in two-pixel clumps up to three pixels in, thinning inward, into the canopy's own shadow greens beside the canopy and the far ridge's own colour beside the ridge. A fixed hash, so a rebuild is byte-identical (checked). Seen at 600% and in the opening's real frame (`intro.cjs`).
+- **The Cub's stand spot** (Director, Polish): (340, 546), side-on against the cockpit with the wing at her head, is now (410, 566), a step down and right in front of the nose; the tour's `crash-hover-nell-lighter` stop walks there. Stand-spot lint: 0 flagged.
+- **The kneel's navy edge** (Polish): `build_sprites.py` `no_navy()` (`navy()`) on the kneel cell: the key's navy darker than `key_blue` catches ((0, 0, 44), (0, 7, 72), (20, 0, 80)) and, below her shoulders, its violet blend at the fingertips ((74, 38, 86)), each taking its darkest clean neighbour, alpha untouched, so every sheet built on the kneel (the worn, lighter, spark, ocote, torch and leaves kneels, `nell_kneel`, `nell_bitten`) is clean. A second art run changes nothing.
+- **No jump after the chop** (Polish): the strip at the frame's foot forwards the machete to the tops' chop behind a walk (`forward_uses()`), and the walk went to `LANE_SPOT`'s raw (548, 636), while the pose is drawn at the spot snapped onto the floor, (548, 608): she stood 28 units below the chop's feet once it ended. The walk now goes to the source's snapped `walk_to`.
+- **Honest tour stops** (Builder): `crash-lane-open` and `crash-lane-exit` set `lane_cut` with the machete still on the tin. They now take it off the tin and cut the tops, as the route does, and are shot once the lane shows (with `machete_tin` expected hidden).
+- **Lines waiting for voices**: the four scenery Talks (the fire ring, the game trail, the canopy hole, the fallen tops) and two lighter catch-alls are written in `adventures/follow-the-water/scripts/pending_lines_dec29.json` (the clip each replaces, Nell's voice id, where it plays, how to wire it), not wired: the ElevenLabs account has no credits until Dec 29 and every line in the game is voiced (955 of 955).
+
+Not touched: the opening's length and sounds (the owner's rulings stand). Checks: `make.py check --strict`, the validator `--showcase --strict`, `check-pixel-art.py`, `route-check.mjs` (wins, 22), `play.cjs --mouse` (89 steps, wins), the 17 crash tour stops (0 errors), `intro.cjs` at 1920x1080 and 844x390, `voice.py --report` (100%), `check-docs.mjs`. No soft-lock proof (art, a stand spot and a scripted walk's end point: no move reads anything new).
+
+Files: `adventures/follow-the-water/scripts/` (`build_rooms.py`, `build_sprites.py`, `build_adventure.py`, `playthrough/tour.json`, `pending_lines_dec29.json`, `README.md`), `adventure.json`, `backgrounds/valley.webp` and its source, the kneel sheets.
+
+---
 ## Dec 27 2026: Halfmoon's keeper's room, first-room panel round 3 (the hero's click on his pixels, items on Amos in his voice)
 
 Round 3 averaged 8.92 (Polish 8.7, Player 8.8). Its fixes:

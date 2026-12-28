@@ -142,9 +142,19 @@ test('card words may not open with "Made by an AI agent"', async () => {
   const { AI_BOAST_OPENING } = await import('../check-docs.mjs');
   for (const s of ['Made by an AI agent: story, puzzles, code.', 'made by AI.', 'Made entirely by an AI agent'])
     assert.ok(AI_BOAST_OPENING.test(s), s);
+  // a bare made_by such as "an AI agent, plus some human love" passes as a string; the card's maker line built from
+  // it does not (makerBoast, below)
   for (const s of ['An AI agent laid the foundation: the story, the puzzles.', 'an AI agent, plus some human love',
     'Pictures by Google Gemini. Made by a person and an AI agent.', 'Made by hand'])
     assert.ok(!AI_BOAST_OPENING.test(s), s);
+});
+
+test('a made_by whose card line reads "Made by an AI agent" is caught (Dec 28 2026)', async () => {
+  const { makerBoast } = await import('../check-docs.mjs');
+  assert.equal(makerBoast('an AI agent, plus some human love'), 'Made by an AI agent, plus some human love');
+  assert.equal(makerBoast('Made by AI'), 'Made by AI');
+  for (const s of [undefined, '', 'a person and an AI agent', 'hand, over many evenings', 'Made with Adventure Engine'])
+    assert.equal(makerBoast(s), null, String(s));
 });
 
 test("the README's and the adventures page's adventures, play times, rounds and panel averages are the data's", () => {

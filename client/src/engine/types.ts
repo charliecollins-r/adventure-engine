@@ -833,6 +833,10 @@ export interface View {
    *  on the way out if it was pinned (as a staged moment does, trayFold.ts): a room whose right edge holds what must
    *  be seen (the Marguerite's stern: the moray's hole and the hawksbill). Presentation only. */
   items_tray?: 'folded';
+  /** Boxes [x, y, w, h] (960x720) the mouse's hover name keeps off where it can, as it keeps off sprites: a painted
+   *  detail that is part of a bigger thing's hotspot and is what the player reads (Tilly's colour buttons beside the
+   *  round door: "Round Door" sat on the bottom row). Presentation only. */
+  hover_clear?: [number, number, number, number][];
   /** Seconds this view takes to fade up from black when you arrive (default 0.9); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
@@ -1151,6 +1155,15 @@ export interface Effect {
   /** delay_then: a chained line. `true` cancels this delay if the room changes (any `set_view`) before it is due, or
    *  if a newer chained delay is scheduled, so a conversation's later lines never turn up in another room. Default false. */
   chain?: boolean;
+  /** delay_then: an ambient wait (a nudge, a sound that comes along later; not part of any action): `true` keeps
+   *  nothing busy while it waits, so an autosave, ☰ Save game, a reached code's banner and automated tests
+   *  (isBusy, canSave) don't wait out its seconds. A save taken meanwhile doesn't hold it, so a restore drops it:
+   *  use it only for words or sounds the game can do without. Ignored with `chain`. Default false. */
+  ambient?: boolean;
+  /** delay_then: once its seconds are up, wait until the game is at rest (no line said or queued, no pose, walk,
+   *  cutscene, puzzle widget or conversation open) before its effects run: a nudge that never talks over a puzzle.
+   *  Single player only (in co-op the host's timing decides, as ever). Ignored with `chain`. Default false. */
+  at_rest?: boolean;
   /** play_pose: the poses played one after another (each `{object, seconds}`: a hidden pass_through sprite object shown
    *  in the hero's place, then put away as the next one shows). Instead of `object` + `seconds` for a single pose.
    *  start_hiding: the way into the hiding pose, the same shape (sit on the edge, swing the legs up): each shown in his
@@ -1329,6 +1342,11 @@ export interface Effect {
    *  "bottom" holds the line at the foot even while setting.subtitle_avoid would lift it off the hero (a line about
    *  something high in the room, which a top box would cover on a phone). */
   position?: 'top' | 'bottom';
+  /** message: the object (or objects) the line is about, by id: full screen, its subtitle keeps off what it describes
+   *  as it keeps off the hero (setting.subtitle_avoid), going to the other edge when that one is clear of both, else
+   *  sliding aside of the thing; the secret toast keeps off it too. For a small thing the line names that a box at its
+   *  usual edge would cover on a phone (the Marguerite's tobacco tin in the wheelhouse window). Presentation only. */
+  about?: string | string[];
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;
   /** add_score: `true` makes these bonus points (extras off the main path): counted apart from the score, never part of
@@ -1858,6 +1876,9 @@ export interface PuzzleWidgetConfig {
   columns?: number;
   title?: string;
   prompt?: string;
+  /** Other prompts by condition, the first whose `when` holds replacing `prompt` (Tilly's lock: "Four colours, in the
+   *  right order." until she has seen Grandpa's drawing, then "Copy Grandpa's balloons!"). Presentation only. */
+  prompt_variants?: { when: Condition[]; prompt: string }[];
   fail_text?: string[];
   /** The keypad's panel: "console" (default, dark machine) or "wood" (a warm wooden panel for storybook rooms). */
   look?: 'console' | 'wood';

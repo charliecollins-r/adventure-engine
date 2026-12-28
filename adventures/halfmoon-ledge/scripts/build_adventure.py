@@ -165,6 +165,11 @@ ASIDE_CUE = "That's one of my asides. This tower has ten, if you poke at the rig
 # boots by subtitle_avoid covered the window and the schooner the line was about, the shelf and the notice): his boots
 # under the box for one line, the thing he names in view
 LOW = {'position': 'bottom'}
+# ...except the window's Looks (first-room panel round 4, the Director): he reads them standing at the window spot in
+# front of the table, so at 844x390 the low box slid beside him, five lines tall over Commodore and the oil butt. At the
+# top it is a wide three-line band over the arch and the shelf; the glass's lower half, where her lantern rides lower
+# with each stage, stays in view (tour stop phone-window-look)
+TOP = {'position': 'top'}
 NOTICE_A = SAY("'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, "
                "Instructions to Light-Keepers.'", **LOW)
 NOTICE_B = SAY("'No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp "
@@ -798,9 +803,12 @@ CAT_MOMENT = SEQ(
          # cat): a cat's hop, just over his cap (its top about 365 here) and down past the lamp's foot to the dish
          MOVE_OBJ('cat_leap', [(590, 388), (528, 350), (468, 392), (404, 470), CAT_EATS], CAT_FLIGHT, hide_at_end=True,
                   fade_out=0.05),
+         # first-room panel round 5 (the Designer, Director and Polish Lead: said from the thump, the caption was still
+         # up about landing while he was already eating): the line starts on the jump, so "hits the floor" (about
+         # 1.5 s into the 4.5 s take) falls on the landing and only "like a dropped sea bag" runs on over the dish
+         SAY(CAT_JUMPS, 'cat_jumps', lock=True),
          wait=CAT_LEAP_AT),
-    # the line's first word on the thump (it started after the cat was already eating)
-    BEAT(SHOW('cat_eating'), *SFX('cat_thump'), SAY(CAT_JUMPS, 'cat_jumps', lock=True), wait=CAT_FLIGHT - 0.1),
+    BEAT(SHOW('cat_eating'), *SFX('cat_thump'), wait=CAT_FLIGHT - 0.1),
     in_view=False, locked=True)
 
 # Commodore answers on screen, not only in words (owner, Dec 21 2026: "what the words say, the screen shows"; Follow
@@ -1067,6 +1075,9 @@ MATCHES_WONDER = "Those matches ought to be dry by now. I'd best go down and loo
 LOW_DX, LOW_DY = CW['reach_low_dx'], CW['reach_low_dy']
 MATCHES_SPOT = (MATCHBOX_AT[0] + 8 + LOW_DX, MATCHBOX_AT[1] - 6 + LOW_DY)
 assert list(MATCHES_SPOT) == CW['stove_pour_spot'], (MATCHES_SPOT, CW['stove_pour_spot'])   # Flash Point's can
+# the bare touch (Hand with nothing on the stove): his reach_low hands (LOW_DX ahead, LOW_DY up) on the top's front right,
+# about (208, 464), from a spot 21 units down and left of MATCHES_SPOT, on the floor's foot by the stove's flank
+STOVE_TOUCH = (292, 683)
 SCISSORS_AT = U2(203.5, 159)     # lying flat on the tabletop, left of the reading lamp (the table's top: y 148-160)
 SCISSORS_SPOT = reach_spot((SCISSORS_AT[0] + 11, SCISSORS_AT[1] - 4), 'right')
 PLATE_SPOT = reach_spot((KEEPER['plate_box'][0] * 2 + 52, KEEPER['plate_box'][1] * 8 / 3 + 22), 'right')   # the kipper
@@ -1098,15 +1109,15 @@ def WARM_KIPPER():
 # ── the keeper's room ────────────────────────────────────────────────────────────────────────────────────────────
 down = [
     obj('window', 'Window', 'The window over the sea.', *U2(126, 63), 88, 213, [
-        I('look', SAY("She's in the broken water now, white all round her. One more sea.", **LOW), [F('schooner_4'), NF('lamp_lit')]),
-        I('look', SAY("I can count her sails now. She can't see the rock under her, and she can't see me.", **LOW),
+        I('look', SAY("She's in the broken water now, white all round her. One more sea.", **TOP), [F('schooner_4'), NF('lamp_lit')]),
+        I('look', SAY("I can count her sails now. She can't see the rock under her, and she can't see me.", **TOP),
           [F('schooner_3')]),
         I('look', SAY("Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past "
-                      "this ledge for twenty years.", **LOW), [F('schooner_2')]),
-        I('look', SAY("Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge.", **LOW),
+                      "this ledge for twenty years.", **TOP), [F('schooner_2')]),
+        I('look', SAY("Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge.", **TOP),
           [F('schooner_1')]),
         I('look', SAY("She's still coming. A schooner's lantern, past the ledge, holding course for my light. "
-                      "From out there this tower is a rock with no light on it, same as the ledge.", **LOW)),
+                      "From out there this tower is a rock with no light on it, same as the ledge.", **TOP)),
         *WINDOW_GALE,
         I('talk', SAY("I could shout. She'd hear the sea and nothing else.")),
     ], walk_to=(*WINDOW_SPOT, 'left'), look_range=60),
@@ -1116,7 +1127,17 @@ down = [
         I('talk', SAY("Keep it up. You and the cat are the only two in this tower who earn your keep.")),
         I('hand', SAY("Not yet. They're still steaming."), [F('matches_drying'), NF('matches_dry')]),
         I('hand', TAKE_MATCHES, [F('matches_dry'), NHAS('dry_matches'), NF('matches_taken')]),
-        I('hand', [REACH('left', (), seconds=1.2, sets=('reach_low', 'reach_low')), SAY(HOT_STOVE)]),
+        # first-room panel round 4 (the Director): "I touched it anyway" said with his hands held out over the iron, as
+        # if warming them; now a touch (the hiss of a fingertip on hot iron) and a snatch back, the pose ending on idle
+        # first-room panel round 5 (the Polish Lead: from MATCHES_SPOT, where his hands meet the matchbox at the top's
+        # back right end, the touch stopped in the air right of the iron): a half step in to STOVE_TOUCH first, so his
+        # `reach_low` fingertips land on the top's front right, a few game pixels in from its edge
+        I('hand', [TRAVERSE([STOVE_TOUCH], None, 'walk', from_here=True, facing='left', then=[
+            {'type': 'play_pose', 'facing': 'left', 'steps': [
+                {'sprite_set': 'reach_low', 'seconds': 0.45,
+                 **({'sound': 'audio/hiss.mp3'} if have('audio/hiss.mp3') else {})},
+                {'sprite_set': 'idle', 'seconds': 0.45}]},
+            SAY(HOT_STOVE)])]),
         U('wet_matches', [REACH('left', [REM('wet_matches'), SHOW('matches_wet_prop'), SHOW('matches_spot')],
                                 seconds=DEED_HOLD, sets=('reach_low_matches', 'reach_low'),
                                 # dry wherever he is; he sees it only in the room (round 21, the owner: he announced
@@ -1930,25 +1951,32 @@ ITEM_FALLBACK = {   # item: (OWN: its name-free line, waiting for a take; REUSE:
     # first-room panel round 3 (the Designer): "I'm desperate, not foolish." and "That can stay where it is." read
     # off target for the scissors on the matchbox; its two own lines lead, the shared one closes
     'wick_scissors': ("Nothing there needs trimming tonight.", [NOT_TONIGHT]),
+    # first-room panel round 4 (Critic, Designer): "That can stay where it is." read as the thing staying put, not as
+    # an answer for the key, the twine, the crank or the wick on it; the shared NOT_TONIGHT closes their pools instead
     'oil_key': ("The key's for Haskell's padlock, and nothing else on this rock.",
-                ["The padlock's on the tap, down at the front.", "A brass key, and a padlock on the tap.", STAYS]),
-    # round 3: "That can stay where it is." read as the oil can staying put; left out of its pool
+                ["The padlock's on the tap, down at the front.", "A brass key, and a padlock on the tap.", NOT_TONIGHT]),
+    # round 3: "That can stay where it is." read as the oil can staying put; left out of its pool. Round 4 (Designer):
+    # its Look, "The oil can. It rattles...", read as a description on the dish or the notice; the shared line instead
     'oil_can': ("An empty can won't help there. Nor anywhere, till it's full.",
-                ["Those two have nothing to say to each other.", "The oil can. It rattles: one dead moth, no oil."]),
+                ["Those two have nothing to say to each other.", NOT_TONIGHT]),
     'oil_can_full': ("Not a drop there. That's the lamp's oil.",
                      ["Set it down and I'll forget it's there. It comes with me.",
                       "A full can. Enough to burn till sunrise.", NOT_TONIGHT]),
+    # round 4 (Critic): "Commodore doesn't move for words..." (a Talk hint) answered the kipper on the lamp, the shelf,
+    # the scissors and the coat hook; its own recorded on-self line (who the herring is for) holds on any thing
     'kipper': ("Nothing there eats herring. Commodore does.",
-               ["Commodore doesn't move for words. He moves for supper.", NOT_TONIGHT]),
+               ["It's my supper, but it's Commodore who wants it.", NOT_TONIGHT]),
     'warm_kipper': ("Nothing there eats herring. Commodore does.",
-                    ["Commodore doesn't move for words. He moves for supper.", NOT_TONIGHT]),
+                    ["Warm as it is, it's not my supper now. It's his.", NOT_TONIGHT]),
     'iron_hook': ("A hook wants a line, and something to catch.", [HOOK_TAKE, NOT_TONIGHT]),
-    'twine': ("Twine won't help there, not without something on the end.", [TWINE_TAKE, STAYS]),
-    'hook_line': ("Nothing to fish for there.", [LINE_MADE, NOT_TONIGHT]),
-    'winding_crank': ("The crank goes on the clockwork, and nowhere else.", [CRANK_LOOK, STAYS]),
+    'twine': ("Twine won't help there, not without something on the end.", [TWINE_TAKE, NOT_TONIGHT]),
+    # first-room panel round 5 (Critic, Designer, Builder): LINE_MADE is the combine's own line, so said here he
+    # seemed to tie the knot again; the pool is his fishing line and the shared one
+    'hook_line': ("Nothing to fish for there.", [NOT_TONIGHT]),
+    'winding_crank': ("The crank goes on the clockwork, and nowhere else.", [CRANK_LOOK, "A crank, and a clock that wants winding."]),
     'lamp_wick': ("The wick goes in the lamp up top, and nowhere else.",
                   ["A new wick, still warm from the cat. Fair trade for a kipper.",
-                   "Flat cotton wick, a hand's width, and warm, because a cat slept on it.", STAYS]),
+                   "Flat cotton wick, a hand's width, and warm, because a cat slept on it.", NOT_TONIGHT]),
 }
 # A second name-free line of its own for each item the keeper's room hands him (first-room confirmation panel, Dec 27
 # 2026: a three-line pool came round within the minute), said with OWN once both have takes
@@ -2326,7 +2354,8 @@ adventure = {
                  "route_voiced": True},
         "generated_by": "scripts/build_adventure.py",
         "audience": "all",
-        "made_by": "an AI agent, plus some human love",
+        # no made_by (first-room panel round 5, the Critic): the card says "Made with Adventure Engine", as the
+        # Marguerite's does, and the credits below carry the disclosure (User Preferences: no AI-maker line on cards)
         "made_note": ("An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini "
                       "API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. "
                       "The music was made for this game with ElevenLabs Music, from a direction a person chose: a "

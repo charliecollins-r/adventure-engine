@@ -14,9 +14,10 @@
                         disgust (3 frames, facing left), placed where tilly_fish kneels (her knees and back line up).
   tilly_pet.png         Tilly kneeling against Biscuit's pouf, her fingers behind Biscuit's ear (3 frames: a smile, eyes
                         shut, a laugh), tilly_fish's kneeling size at the pouf's depth (its place under `pet`).
-  tilly_reach_shelf.png Tilly on the closed toy chest taking the magnet off the high shelf (4 frames: reaching, on
-                        tiptoe, the magnet in her hand, held to her chest), her standing size in front of the chest
-                        (under `reach_shelf`; the magnet leaves the shelf at `magnet_gone` seconds).
+  source/tilly_reach_shelf_full.png  Tilly on the closed toy chest taking the magnet off the high shelf (4 frames:
+                        reaching, on tiptoe, the magnet in her hand, held to her chest), her standing size in front of
+                        the chest (under `reach_shelf`); build_pose_talk.py cuts the played sheets from it (the grab, the
+                        hold, the tiptoes).
 Run from the adventure folder after build_sprites.py: python3 scripts/build_walkout_poses.py (Pillow, NumPy, SciPy, OpenCV)."""
 import json, os, sys
 import cv2
@@ -99,7 +100,10 @@ print('tilly_raisin', len(order), 'steps', W, 'x', H, 'scale', RS, 'size k', rou
       'position', round(pos[0], 1), round(pos[1], 1))
 
 # ── Biscuit wakes and trots to the door ──────────────────────────────────────────────────────────────────────────
-LOAF_W, LOAF_H, LOAF_S, LOAF_AT = 318, 320, 0.19, (828, 667)        # biscuit_loaf's frame, scale and place (round 12
+# Dec 28 2026 (the independent panel's designer: she read small for the near pouf, a third of Tilly's height at the
+# back wall though she lies in the foreground): a quarter bigger, 0.19 → 0.2375; the trot, the peek and the pet's
+# reach to her ear are all measured from this, so they grow with her
+LOAF_W, LOAF_H, LOAF_S, LOAF_AT = 318, 320, 0.2375, (828, 667)      # biscuit_loaf's frame, scale and place (round 12
 # re-review: 8 units left of 858, so Tilly's petting hand reaches her ear with her knees still on the boards)
 # her eyes-open loaf frame (the trot's size and centre are measured on it): biscuit_peek's 4th step (build_sprites.py)
 loaf0 = np.asarray(Image.open('sprites/biscuit_peek.png'))[:, 3 * LOAF_W:4 * LOAF_W]
@@ -257,8 +261,8 @@ sheet, W, H, pos = S.place_at(reach, [feet(f) for f in reach], [(REACH_AT[0], RE
 # 2 fps over her line (4.3 s): reaching (1 s), on tiptoe (oh!), the magnet in her hand (it leaves the shelf at 2 s),
 # then held to her chest with a grin
 REACH = [0, 0, 1, 1, 2, 2, 3, 3, 3]
-S.save(np.concatenate([sheet[:, i * W:(i + 1) * W] for i in REACH], 1), 'sprites/tilly_reach_shelf.png')
-out['reach_shelf'] = {'file': 'sprites/tilly_reach_shelf.png', 'frame_width': W, 'frame_height': H,
+S.save(np.concatenate([sheet[:, i * W:(i + 1) * W] for i in REACH], 1), 'sprites/source/tilly_reach_shelf_full.png')
+out['reach_shelf'] = {'file': 'sprites/source/tilly_reach_shelf_full.png', 'frame_width': W, 'frame_height': H,
                       'columns': len(REACH), 'fps': 2, 'scale': round(REACH_S, 4), 'magnet_gone': 2.0,
                       'position': [round(pos[0], 1), round(pos[1], 1)]}
 print('tilly_reach_shelf', len(REACH), 'steps', W, 'x', H, 'scale', round(REACH_S, 4),

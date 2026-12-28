@@ -1547,6 +1547,19 @@ test('locale: inflected forms, hyphenated compounds, doubled l, -ise in en-US; o
   assert.deepEqual(find(sc).map((h) => [h.word, h.want]).sort(), [['center', 'centre'], ['color', 'colour'], ['traveled', 'travelled']]);
 });
 
+test('locale: puzzle widgets are read (title, prompt, prompt_variants, fail_text, key labels), not key values or colours', async () => {
+  const { find } = await import('../lint/locale.mjs');
+  const sc = clone(BASE);
+  sc.metadata.lint = { locale: 'en-US' };
+  sc.puzzle_widgets = [{ id: 'lock', widget_type: 'keypad', config: {
+    title: 'The grey lock', prompt: 'Four colours, in the right order.',
+    prompt_variants: [{ when: [], prompt: 'Copy the coloured balloons!' }],
+    fail_text: ['Wrong colour!'], keys: [{ value: 'Grey', label: 'Grey', color: '#888' }] } }];
+  assert.deepEqual(find(sc).map((h) => [h.word, h.want, h.count, h.where[0]]).sort(),
+    [['colour', 'color', 3, 'widget lock'], ['grey', 'gray', 2, 'widget lock']]);   // "coloured" counts under its stem
+  assert.deepEqual(find(sc, { prefix: 'room' }), []);                // a --views scope leaves widgets out, like items
+});
+
 test('item blurbs: a description that repeats its name or is a tag; item_blurbs accepts one', async () => {
   const { check, problem } = await import('../lint/item-blurbs.mjs');
   assert.match(problem({ name: 'Steel Mirror', description: 'Steel mirror: a steel mirror the size of a paperback.' }), /opens with its own name/);
@@ -2821,6 +2834,15 @@ test('pose mouth: a voiced hero line over a pose set with no mouth art (advisory
   sc.objects.find((o) => o.id === 'lamp').interactions[2].then[1] = { type: 'message', text: 'Hm.' };
   sc.objects.find((o) => o.id === 'lamp').interactions[1].then[0].steps[0].sprite_set = 'reach';
   assert.equal(check(sc).length, 1);   // still only the ends_with_line pose on 'hand'
+  // a line in a later step's own effects is said from that step on: a climb with no mouth before it is no finding,
+  // a mouthless step after it is (Tilly's reach, said on the hold step, Dec 28 2026)
+  const s2 = clone(BASE);
+  s2.character = { name: 'Amos', sprite_sets: { reach: {}, hold: { talk_overlay: { file: 'm.png' } } } };
+  const pose = { type: 'play_pose', steps: [{ sprite_set: 'reach', seconds: 1 }, { sprite_set: 'hold', seconds: 2, effects: [line] }] };
+  s2.objects.find((o) => o.id === 'lamp').interactions.push({ verb: 'hand', when: [], then: [pose] });
+  assert.deepEqual(check(s2), []);
+  pose.steps.push({ sprite_set: 'reach', seconds: 1 });
+  assert.equal(check(s2).length, 1);
 });
 
 test('climax hold: a win after staging no locked sequence holds (advisory unless opted in)', async () => {

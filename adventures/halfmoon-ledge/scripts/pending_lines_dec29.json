@@ -1,0 +1,12 @@
+{
+  "_note": "Lines wanted when ElevenLabs is back on (after Dec 29 2026), none recorded: first-room panel round 4 narrowed the wrong-item pools to recorded lines that fit (build_adventure.py ITEM_FALLBACK), and these second name-free lines would widen the shorter pools again. Record each as a new take in Amos's voice (one generation, Eleven v4, the tag before the text), add it to voice_takes.json, then to ITEM_MORE in build_adventure.py, which says it once it has a take. About 0.44 credits a character: about 120 credits for all five.",
+  "speaker": "Amos",
+  "voice": "Grampa Werthers - Old & Cranky (MKlLqCItoCkvdhrxgtLv)",
+  "lines": [
+    {"clip": "amos_403", "item": "warm_kipper", "where": "ITEM_MORE (already written there, waiting for its take)", "tag": "[dry]", "text": "It's hot, and it's his, if I put it where he eats."},
+    {"clip": "amos_404", "item": "oil_can", "where": "ITEM_MORE: the empty can on a thing it doesn't fit (its Look stood in until round 4)", "tag": "[dry]", "text": "An empty can's no use to anything but the oil butt."},
+    {"clip": "amos_405", "item": "twine", "where": "ITEM_MORE", "tag": "[dry]", "text": "Tie it there and I've only a knot to show for it."},
+    {"clip": "amos_406", "item": "winding_crank", "where": "ITEM_MORE", "tag": "[dry]", "text": "Nothing there to wind. The lens is what's stopped."},
+    {"clip": "amos_407", "item": "oil_key", "where": "ITEM_MORE", "tag": "[dry]", "text": "No keyhole there. Haskell only ever locked the one thing."}
+  ]
+}

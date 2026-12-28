@@ -7,7 +7,8 @@
 //
 // Words are read from every player-facing line in scope: lines, dialogue prompts and choices, hints and nudges, end
 // cards, object and item names and descriptions, view names (with --views, the scoped views and their objects;
-// without, items, combinations, events, phases and patrols too). One warning class ("locale: N word(s) …"), so a
+// without, items, combinations, events, phases, patrols and puzzle widgets too: a keypad's title, prompt,
+// prompt_variants, fail_text and key labels). One warning class ("locale: N word(s) …"), so a
 // known count can be accepted in metadata.lint.accept.
 
 // [British, American]; each also matches its -s/-ed/-ing/-er/-ful/-ly/-ist/-less forms (SUFFIXES below), in a hyphenated
@@ -104,7 +105,7 @@ export function texts(s, prefix = '') {
     if (!x || typeof x !== 'object') return;
     for (const [k, v] of Object.entries(x)) {
       if (typeof v === 'string' && TEXT.has(k)) out.push({ text: v, where });
-      else if (k === 'messages' && Array.isArray(v)) {
+      else if ((k === 'messages' || k === 'fail_text') && Array.isArray(v)) {
         for (const m of v) out.push({ text: typeof m === 'string' ? m : m?.text || '', where });
       } else if (k === 'fallbacks' && v && typeof v === 'object') {
         // verb pools, and the empty/self groups of pools; an entry is a string or {text, voice}
@@ -123,6 +124,9 @@ export function texts(s, prefix = '') {
   if (!prefix) {
     for (const i of s.items || []) { named(i, i.id); walk(i.examine, i.id); }
     walk(s.combinations, 'combinations'); walk(s.events, 'events'); walk(s.phases, 'phases'); walk(s.patrols, 'patrols');
+    // puzzle widgets: a keypad's title, prompt, prompt_variants and fail_text, its keys' labels and its effects
+    // (Tilly's round 6: "Four colours, in the right order." on an en-US lock went unseen)
+    for (const w of s.puzzle_widgets || []) walk(w, `widget ${w.id}`);
   }
   return out.filter((t) => t.text.trim());
 }

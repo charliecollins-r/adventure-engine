@@ -1,5 +1,5 @@
 {
- "_note": "Dec 20 2026: the platform narrator 'David' (ppLqTilh7rH7fbUVlXsf), Eleven v4, one take per line, through the ElevenLabs API: the win card's closing line (docs/voice/narrator_batch.json). Installed with python3 ../../tools/advkit/voice.py scripts/narrator_takes.json. Dec 27 2026: re-recorded without 'cocoa' (the card said it three times: the end-card lint), 50 credits. Dec 27 2026 (the polish review, round 2): the opening's third line said Grandpa locks the door over a shot of the door alone; reworded to what the shot shows and re-recorded (intro_narr_03b), the old clip removed.",
+ "_note": "Dec 20 2026: the platform narrator 'David' (ppLqTilh7rH7fbUVlXsf), Eleven v4, one take per line, through the ElevenLabs API: the win card's closing line (docs/voice/narrator_batch.json). Installed with python3 ../../tools/advkit/voice.py scripts/narrator_takes.json. Dec 27 2026: re-recorded without 'cocoa' (the card said it three times: the end-card lint), 50 credits. Dec 27 2026 (the polish review, round 2): the opening's third line said Grandpa locks the door over a shot of the door alone; reworded to what the shot shows and re-recorded (intro_narr_03b), the old clip removed. Dec 28 2026 (the independent panel, round 5: the narrator said Grandpa 'creaks off downstairs' while the shot held him at the lock): the same take cut in two at its pause after 'locked,' (no new recording), so the dissolve onto the empty door starts as he creaks off: intro_narr_03c and intro_narr_03d replace intro_narr_03b.",
  "target_lufs": -16,
  "takes": [
   {
@@ -9,10 +9,19 @@
   },
   {
    "take": "audio/voice/source/narrator/intro_narr_03b.mp3",
-   "clip": "intro_narr_03b",
-   "text": "Click! The round door is locked, and Grandpa creaks off downstairs.",
+   "clip": "intro_narr_03c",
+   "text": "Click! The round door is locked,",
    "tag": "[measured storyteller, unhurried, a little wry]",
-   "voice_id": "ppLqTilh7rH7fbUVlXsf"
+   "voice_id": "ppLqTilh7rH7fbUVlXsf",
+   "end": 2.75
+  },
+  {
+   "take": "audio/voice/source/narrator/intro_narr_03b.mp3",
+   "clip": "intro_narr_03d",
+   "text": "and Grandpa creaks off downstairs.",
+   "tag": "[measured storyteller, unhurried, a little wry]",
+   "voice_id": "ppLqTilh7rH7fbUVlXsf",
+   "start": 2.75
   }
  ]
 }
