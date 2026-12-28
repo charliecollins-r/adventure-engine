@@ -47,12 +47,12 @@
         "capped": false
       }
     },
-    "53328769e6981e9b": {
+    "a6a9b0ba6f2b4c2c": {
       "label": "0: Over the Bridge → 1: The Witch Is Counting",
       "goal": "skip:1",
-      "proved": "2026-12-28T15:38:25.678Z",
+      "proved": "2026-12-28T18:22:33.117Z",
       "parts": {
-        "logic": "e308c63a079c060b",
+        "logic": "bf60a9df2619d379",
         "engine": "01d5fd49194d6e6c",
         "tool": "d66f74730b3ffc58",
         "options": "93561d057a936df8",
@@ -62,7 +62,7 @@
       "result": {
         "states": 1344000,
         "shortest": 8,
-        "seconds": 601.689,
+        "seconds": 737.674,
         "locked": 0,
         "deaths": 2,
         "transitions": 4016640,
@@ -70,12 +70,12 @@
         "capped": false
       }
     },
-    "24fcc0a6f40a4378": {
+    "ac051c6d5ece32b8": {
       "label": "the start → 0: Over the Bridge",
       "goal": "skip:0",
-      "proved": "2026-12-28T15:57:27.544Z",
+      "proved": "2026-12-28T18:44:46.994Z",
       "parts": {
-        "logic": "e308c63a079c060b",
+        "logic": "bf60a9df2619d379",
         "engine": "01d5fd49194d6e6c",
         "tool": "d66f74730b3ffc58",
         "options": "93561d057a936df8",
@@ -85,7 +85,7 @@
       "result": {
         "states": 3474048,
         "shortest": 9,
-        "seconds": 1742.212,
+        "seconds": 2070.184,
         "locked": 0,
         "deaths": 5,
         "transitions": 9656152,
@@ -93,12 +93,12 @@
         "capped": false
       }
     },
-    "7efadf9a7996a204": {
+    "f747d7610ba1b336": {
       "label": "2: The Way Home → win",
       "goal": "win",
-      "proved": "2026-12-28T15:57:33.252Z",
+      "proved": "2026-12-28T18:44:53.563Z",
       "parts": {
-        "logic": "e308c63a079c060b",
+        "logic": "bf60a9df2619d379",
         "engine": "01d5fd49194d6e6c",
         "tool": "d66f74730b3ffc58",
         "options": "93561d057a936df8",
@@ -108,7 +108,7 @@
       "result": {
         "states": 5773,
         "shortest": 6,
-        "seconds": 4.386,
+        "seconds": 5.232,
         "locked": 0,
         "deaths": 1,
         "transitions": 13691,
@@ -116,12 +116,12 @@
         "capped": false
       }
     },
-    "c228f77c7256b1ab": {
+    "b6a4704d03f70c49": {
       "label": "1: The Witch Is Counting → 2: The Way Home",
       "goal": "skip:2",
-      "proved": "2026-12-28T16:44:18.734Z",
+      "proved": "2026-12-28T19:45:53.474Z",
       "parts": {
-        "logic": "e308c63a079c060b",
+        "logic": "bf60a9df2619d379",
         "engine": "01d5fd49194d6e6c",
         "tool": "d66f74730b3ffc58",
         "options": "93561d057a936df8",
@@ -131,7 +131,7 @@
       "result": {
         "states": 5099520,
         "shortest": 23,
-        "seconds": 3948.575,
+        "seconds": 4994.288,
         "locked": 0,
         "deaths": 11,
         "transitions": 13499904,
