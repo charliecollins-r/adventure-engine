@@ -314,8 +314,8 @@
   "clicks": true,
   "wait": 1200,
   "film": {
-   "every": 0.6,
-   "max": 12
+   "every": 0.8,
+   "max": 26
   },
   "expect": {
    "visible": [

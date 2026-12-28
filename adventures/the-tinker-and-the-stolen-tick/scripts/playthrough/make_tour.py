@@ -73,7 +73,7 @@ stop('ladder-up', START, 'tower', do('ladder', 'move'), film={'every': 0.6, 'max
 stop('ladder-down', START, 'loft', do('hatch', 'move'), film={'every': 0.6, 'max': 9})
 stop('loft-trade', START, 'loft', use('gold_tooth', 'glint'), extra=[add('gold_tooth')], film={'every': 0.6, 'max': 14}, **shown('glint_near', filmed=True))
 # the churchyard, the crossroads, the bridge
-stop('church-read', START, 'church', use('sand', 'stone'), extra=[add('sand')], film={'every': 0.6, 'max': 12}, **shown('ghost', filmed=True, expect={'visible': ['ghost', 'stone_clean']}))
+stop('church-read', START, 'church', use('sand', 'stone'), extra=[add('sand')], film={'every': 0.8, 'max': 26}, **shown('ghost', filmed=True, expect={'visible': ['ghost', 'stone_clean']}))
 stop('cross-fetched', START, 'cross', use('ball', 'grisle'), extra=[add('ball')], film={'every': 0.7, 'max': 12}, **shown('grisle_sulk', filmed=True))
 stop('bridge-grab', START, 'bridge', do('span', 'move'), film={'every': 0.5, 'max': 9})
 stop('bridge-numb', START, 'bridge', use('cloves', 'troll'), extra=[add('cloves')], film={'every': 0.5, 'max': 9}, **shown('troll_numb', filmed=True))

@@ -61,9 +61,10 @@ GLINT_ASK = DLG(
     leave_label='"I\'ll see what I can find."',
 )
 
+BITE_IT = "Is that... is it... bite it. Bite it! Chack! GOLD!"
 TAKE_IT = "There. Take it. Nasty heavy brassy thing. I never liked it."
 TRADE = SEQ(
-    BEAT(POSE(STEP('offer_tooth', 2.6), facing='right', holds=True), BY(MAGPIE, "Is that... is it... bite it. Bite it! Chack! GOLD!")),
+    BEAT(POSE(STEP('offer_tooth', clip_seconds(BITE_IT)), facing='right', holds=True), BY(MAGPIE, BITE_IT)),
     BEAT(
         HIDE('glint'),
         SHOW('glint_key'),
@@ -91,6 +92,7 @@ TRADE = SEQ(
                 BY(MAGPIE, TAKE_IT),
             ],
         ),
+        POSE(STEP('offer_tooth', 1.4), facing='right'),  # his hand never comes down till she has it
         *SFX('wings'),
         after_voice=True
     ),

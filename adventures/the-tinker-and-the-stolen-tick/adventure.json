@@ -19079,7 +19079,7 @@
                       "steps": [
                         {
                           "sprite_set": "offer_tooth",
-                          "seconds": 2.6
+                          "seconds": 5.85
                         }
                       ],
                       "facing": "right",
@@ -19172,6 +19172,16 @@
                           "voice": "audio/voice/glint_005.mp3"
                         }
                       ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "offer_tooth",
+                          "seconds": 1.4
+                        }
+                      ],
+                      "facing": "right"
                     },
                     {
                       "type": "play_sound",

@@ -13,10 +13,10 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 - Walk to the **Tower Door**.
 - Talk to the **Somebody Small**. *You. Are. Late.*
 - Talk to the **Tock**.
-- Say: *""How do I carry a tick?""* *How do I carry a tick?*
-- Say: *""What happens if I just open her jar?""* *What happens if I just open her jar?*
-- Say: *""And the winding key?""* *And the winding key?*
-- Say: *""I'll fetch him home.""*
+- Say: *"How do I carry a tick?"* *How do I carry a tick?*
+- Say: *"What happens if I just open her jar?"* *What happens if I just open her jar?*
+- Say: *"And the winding key?"* *And the winding key?*
+- Say: *"I'll fetch him home."*
 
 ## Back on the green: borrowing
 
@@ -42,8 +42,6 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 - Use the **Twist of Cloves** on the **Troll**. *Tastes like Christmath.*
 - Use the **Tinker's Pliers** on the **Troll**. *It's gone all numb. Do your worst.*
 
-## PASSWORD bridge
-
 - Look at the **Sandy Beach**. *Sand, fine as sugar and sharp as a landlord. It sparkles. You could scour the bottom out of a pot with that.*
 - Use your hand on the **Sandy Beach**. *A bag of river sand. Gritty. It'd take the skin off a turnip.*
 
@@ -66,10 +64,10 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 - Talk to the **Ghost**. *Don't mind me. Nobody has for a hundred years.*
 - Use the **Bag of River Sand** on the **Mossy Headstone**. *"Absalom Quill, Sexton. He Rang True."*
 - Talk to the **Absalom Quill**.
-- Say: *""How do you get a witch out of her house?""* *How do you get a witch out of her house?*
-- Say: *""What is a witch afraid of?""* *What is a witch afraid of?*
-- Say: *""Does she live alone?""* *Does she live alone?*
-- Say: *""Rest well, Mister Quill.""* *But he would sell his soul for catmint. Did, I'm told. He got a very good price.*
+- Say: *"How do you get a witch out of her house?"* *How do you get a witch out of her house?*
+- Say: *"What is a witch afraid of?"* *What is a witch afraid of?*
+- Say: *"Does she live alone?"* *Does she live alone?*
+- Say: *"Rest well, Mister Quill."* *But he would sell his soul for catmint. Did, I'm told. He got a very good price.*
 
 ## The jar of seeds and the clean pan
 
@@ -79,16 +77,14 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 
 ## The witch's garden
 
-- Walk to the **East Road**.
-- Walk to the **Road to the Bridge**.
+- Walk to the **East Road**. *I see somebody very handsome in there. Do go on.*
+- Walk to the **Road to the Bridge**. *Go on over. Mind the step.*
 - Walk to the **Bridge**.
 - Look at the **Lit Window**. *There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have…*
 - Look at the **Rubbish Heap**. *Bones, bottles, a plate. And a hand mirror, thrown away face down, with some force. Now who throws out a good mirror?*
 - Use the **Tinker's Snips** on the **Catmint**. *One sprig of catmint. It's all over my hands now. I'm going to be very popular with somebody.*
 - Use the **Jar of Dandelion Clock** on the **Garden Path**. *There. A whole clock of seed, right where she'll put her foot. And one empty jar. I've a lodger in mind for it.*
 - Use your hand on the **Gate Bell**. *Who's that ringing at suppertime? If it's carol singers, I've still got the last lot.*
-
-## PASSWORD counting
 
 ## The parlour
 
@@ -104,8 +100,6 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 - Walk to the **Way Out**. *She'd not look up for me. She'll look up for that ticking.*
 - Talk to the **Mother Nettlebone**. *Can we talk about this?*
 - Use the **Mirror-Bright Skillet** on the **Mother Nettlebone**. *Cuckoo.*
-
-## PASSWORD homeward
 
 ## Home
 
