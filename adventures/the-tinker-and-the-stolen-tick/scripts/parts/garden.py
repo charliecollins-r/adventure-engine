@@ -801,11 +801,11 @@ garden = [
         'pan_face',
         'What she sees',
         BETWEEN[0],
-        BETWEEN[1] + 240 * 1624 / 1080,
+        BETWEEN[1] + 240,
         {
             'file': 'backgrounds/pan_face.webp',
             'frame_width': 2880,
-            'frame_height': 1624,
+            'frame_height': 1352,
             'columns': 1,
             'rows': 1,
             'scale': 1 / 3,

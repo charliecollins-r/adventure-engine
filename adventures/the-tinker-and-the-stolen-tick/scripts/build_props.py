@@ -1103,9 +1103,9 @@ def pan_shot():
     x0, y0 = xs.min(), ys.min()
     for y, x in zip(ys, xs):
         p[y, x] = g[min(188, 119 + y - y0), min(390, 359 + x - x0), :3]
-    big = np.pad(p, ((68, 68), (120, 120), (0, 0)), mode='edge')
+    big = np.pad(p, ((68, 0), (120, 120), (0, 0)), mode='edge')
     ring = np.ones(big.shape[:2], bool)
-    ring[68:-68, 120:-120] = False
+    ring[68:, 120:-120] = False
     big[ring] = (big[ring] * 0.22 + np.array((6, 18, 14))).astype(np.uint8)
     P.save(np.repeat(np.repeat(big, 4, 0), 4, 1), 'backgrounds/pan_face.webp')
 

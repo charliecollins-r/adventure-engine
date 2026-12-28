@@ -43253,7 +43253,7 @@
       "description": "What she sees.",
       "position": {
         "x": 536,
-        "y": 829.8888888888889
+        "y": 709
       },
       "size": {
         "width": 10,
@@ -43266,7 +43266,7 @@
       "sprite": {
         "file": "backgrounds/pan_face.webp",
         "frame_width": 2880,
-        "frame_height": 1624,
+        "frame_height": 1352,
         "columns": 1,
         "rows": 1,
         "scale": 0.3333333333333333,
@@ -51604,7 +51604,7 @@
       "sprite": {
         "file": "backgrounds/pan_face.webp",
         "frame_width": 2880,
-        "frame_height": 1624,
+        "frame_height": 1352,
         "columns": 1,
         "rows": 1,
         "scale": 0.3333333333333333,
