@@ -9,7 +9,7 @@ Loudness follows tools/advkit/audio.py TARGETS. The world has stopped, so outdoo
 only the air of the place. The parlour, where time never stopped, has the one living bed, its fire.
 """
 
-import json, os, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile, threading, zlib
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -223,9 +223,19 @@ CODE = {
 }
 
 
+ONE_AT_A_TIME = threading.Lock()
+
+
+def seeded(name, make):
+    """A sound made in code, the same every time it is made: tools/sfx.py's one random stream started from its own name."""
+    with ONE_AT_A_TIME:
+        sfx.rng = np.random.default_rng(zlib.crc32(name.encode()))
+        return np.asarray(make())
+
+
 def code(n):
     make, lufs = CODE[n]
-    x = np.asarray(make())
+    x = seeded(n, make)
     (sfx.save_short if len(x) < 1.2 * SR else sfx.save)(sfx.norm(x), f'audio/sfx/{n}.mp3', lufs=lufs)
     return n
 
@@ -302,7 +312,7 @@ def hearth(secs=46):
 def step(a):
     kind, i = a
     surf = {'grass': 'leaf', 'leaf': 'leaf', 'earth': 'sand', 'gravel': 'gravel', 'boards': 'wood'}[kind]
-    x = sfx.footstep(surf, variant=i + (20 if kind == 'leaf' else 0))
+    x = seeded(f'{kind}_{i}', lambda: sfx.footstep(surf, variant=i + (20 if kind == 'leaf' else 0)))
     if kind == 'grass':
         x = sfx.band(np.asarray(x), 60, 3200)
     sfx.save_short(sfx.norm(x), f'audio/steps/{kind}_{i}.mp3', lufs=-24)
@@ -436,6 +446,9 @@ if __name__ == '__main__':
         if on('sfx'):
             print('recorded:', ', '.join(ex.map(one, [s for s in SPEC.values() if s['name'] not in ('hearth', 'strike_seven', *CODE)])))
             print('code:', ', '.join(ex.map(code, CODE)))
+            audio.master(
+                'audio/source/mayor_clusion.mp3', 'audio/sfx/mayor_clusion.mp3', -21
+            )  # his last word, called across a square with the bell going
             sfx.save(sfx.chime((1174.7, 1568.0)), 'audio/item_pickup.mp3', lufs=-19)
             sfx.save(sfx.chime((987.8, 1318.5, 1568.0), gap=0.07), 'audio/combine.mp3', lufs=-19)
             sfx.save(sfx.chime((784.0, 987.8, 1174.7, 1568.0), gap=0.08), 'audio/score.mp3', lufs=-20)

@@ -1,0 +1,9 @@
+{
+  "file": "sprites/goose_nap.png",
+  "frame_width": 40,
+  "frame_height": 28,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 0.7,
+  "scale": 2.0
+}

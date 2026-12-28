@@ -79,6 +79,38 @@ WIND = SEQ(
     BEAT(*FINALE(), wait=0.5),
     locked=True,
 )
+SET_HIM_DOWN = [
+    TRAVERSE(
+        [G(183, 214)],
+        0.5,
+        'walk',
+        facing='right',
+        from_here=True,
+        then=[
+            POSE(
+                STEP('set_jar_0', 0.9),
+                STEP('set_jar_1', 0.6, REM('jar_tick'), SHOW('jar_on_works'), SF('tick_home'), sound='glass'),
+                facing='right',
+                then=[
+                    PLAY_ANIM('tock', [1, 1, 1, 1, 1], 2),
+                    TALK(
+                        BY(TOCK, "There you are. You're fast."),
+                        SAY("He's always been fast, by the sound of it."),
+                        BY(TOCK, "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it."),
+                    ),
+                ],
+            )
+        ],
+    )
+]
+NOT_YET = BY(TOCK, "Not yet. There is nothing in there to run. You'd only strip the teeth. First, my brother.")
+# the last two things, on whatever part of the clock he puts them to
+GIVEN = [
+    I('use_item', SET_HIM_DOWN, item='jar_tick'),
+    I('use_item', NOT_YET, [NF('tick_home')], item='winding_key'),
+    I('use_item', [SCORE('home', 1), WIND], item='winding_key'),
+]
+
 tower = [
     way_out(
         'tower_out',
@@ -127,12 +159,15 @@ tower = [
         "The works of the Great Clock: wheels, drums and weights, all stopped.",
         *BOX(168, 48, 328, 204),
         [
+            I('look', SAY("It's got its reason back, sat grinning in a jar. All it wants is winding."), [F('tick_home')]),
             I(
                 'look',
                 SAY("Oh, that's lovely work. Oak and brass, every tooth cut by hand. There's nothing broken. It's just got no reason to go round."),
             ),
             I('hand', REACH('right', SAY("I give the big wheel a push. It gives me a look."), set_='lift', sound='tooth_creak')),
+            I('talk', SAY("One minute to seven. I'd not get comfortable, friend."), [F('tick_home')]),
             I('talk', SAY("You and me both, friend. One minute to seven, and nowhere to be.")),
+            *GIVEN,
             I('use_item', SAY("Nothing here wants pliers. Every tooth's sound."), item='pliers'),
             I('use_item', SAY("Wax won't make it go. It'd only go quietly."), item='wax'),
         ],
@@ -151,15 +186,10 @@ tower = [
                 [NHAS('winding_key')],
             ),
             I('look', SAY("Where the winding key goes. And here's me with a winding key.")),
+            I('hand', SAY("I've a key for that now."), [HAS('winding_key')]),
             I('hand', SAY("My finger's the wrong shape, and I'm fond of it.")),
             I('talk', SAY("Anybody in there? Just the dark.")),
-            I(
-                'use_item',
-                BY(TOCK, "Not yet. There is nothing in there to run. You'd only strip the teeth. First, my brother."),
-                [NF('tick_home')],
-                item='winding_key',
-            ),
-            I('use_item', [SCORE('home', 1), WIND], item='winding_key'),
+            *GIVEN,
         ],
         walk_to=G(314, 213, 'left'),
         look_range=200
@@ -192,30 +222,7 @@ tower = [
             I('talk', QUEST),
             I(
                 'use_item',
-                [
-                    TRAVERSE(
-                        [G(183, 214)],
-                        0.5,
-                        'walk',
-                        facing='right',
-                        from_here=True,
-                        then=[
-                            POSE(
-                                STEP('set_jar_0', 0.9),
-                                STEP('set_jar_1', 0.6, REM('jar_tick'), SHOW('jar_on_works'), SF('tick_home'), sound='glass'),
-                                facing='right',
-                                then=[
-                                    PLAY_ANIM('tock', [1, 1, 1, 1, 1], 2),
-                                    TALK(
-                                        BY(TOCK, "There you are. You're fast."),
-                                        SAY("He's always been fast, by the sound of it."),
-                                        BY(TOCK, "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it."),
-                                    ),
-                                ],
-                            )
-                        ],
-                    )
-                ],
+                SET_HIM_DOWN,
                 item='jar_tick',
             ),
             I('use_item', BY(TOCK, "A lid. Good. Now put my brother in it."), item='jar'),
@@ -241,7 +248,23 @@ tower = [
         },
     ),
     still('works_wheels', 'Clockwork', 'works_wheels', visible_when=[F('works_going')], layer='floor'),
-    still('jar_on_works', 'Jar with the Tick', 'jar_on_works', at=(218, 150), visible=False),
+    who(
+        'jar_on_works',
+        'The Tick',
+        "The Tick, in his jar, beside his sister.",
+        (218, 150),
+        'jar_on_works',
+        [
+            I('look', SAY("Nose to the glass, looking at her. He's hardly blurred at all.")),
+            I('hand', SAY("He's put where he belongs. I'll not be the second one to shift him.")),
+            I('talk', SAY("Nearly there, I tell him. He knows. He always knows to the second.")),
+            *[i for i in GIVEN if i['item'] == 'winding_key'],
+        ],
+        size=(44, 60),
+        visible=False,
+        walk_to=G(212, 216, 'up'),
+        look_range=False,
+    ),
     still('key_in_works', 'Winding Key', 'key_in_works', visible=False),
     obj(
         'tools',
@@ -305,6 +328,11 @@ tower_hints = [
     H(
         "There's a magpie up there with the key. She'll only take gold for it.",
         [F('met_glint'), NHAS('winding_key'), NHAS('gold_tooth')],
+        nudge="Gold. I don't know anybody with gold. Yet.",
+    ),
+    H(
+        "There's a magpie up there with the key. She'll only take gold for it.",
+        [F('met_glint'), F('met_troll'), NHAS('winding_key'), NHAS('gold_tooth')],
         nudge="Gold. Who do I know with gold in their mouth?",
     ),
     H(

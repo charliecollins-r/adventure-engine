@@ -1,9 +1,9 @@
 {
-  "file": "sprites/jory_asleep.png",
-  "frame_width": 92,
-  "frame_height": 46,
-  "columns": 2,
-  "rows": 1,
-  "frame_rate": 0.8,
-  "scale": 2.0
+ "file": "sprites/jory_asleep.png",
+ "frame_width": 92,
+ "frame_height": 47,
+ "columns": 2,
+ "rows": 1,
+ "frame_rate": 0.8,
+ "scale": 2.0
 }

@@ -2,7 +2,10 @@
 /** The hint the game would give before every step of the route, and of a few orders a player really wanders into (the witch
  *  first, the wax forgotten, the cloves forgotten): read down it and see that each one points at the next thing to do.
  *
- *      node scripts/playthrough/hints.mjs [route|witch_first|no_wax|no_cloves]     (none: all) */
+ *      node scripts/playthrough/hints.mjs [route|witch_first|lore_first|no_wax|no_cloves]     (none: all)
+ *
+ *  At every step it also asks what the four rooms along the road would each say, and fails if one sends him east while a room
+ *  further on sends him back west: two hints pointing at each other. */
 import { readFileSync, mkdtempSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { tmpdir } from 'os';
@@ -26,10 +29,17 @@ const ORDERS = {
   no_cloves: [...START, use('snips', 'goose'), ...WOLF, go('cross_east'), ...talk('troll'), go('bridge_west'), go('cross_west'), hand('bowl'), go('to_cross'), go('cross_east'), ...TOOTH],
   witch_first: [...START, hand('bowl'), hand('jar_stall'), hand('wax_slab'), ...WOLF, go('cross_east'), ...talk('troll'), ...TOOTH, go('span'), look('window'), go('garden_west'), go('bridge_west'), go('cross_west'), go('to_church'), use('sand', 'stone'),
     ...talk('ghost', LORE[0], LORE[3]), go('church_out'), use('jar', 'seed_clock'), go('to_cross'), go('cross_east'), go('span')],
+  lore_first: [...START, hand('jar_stall'), ...WOLF, go('cross_east'), hand('beach'), go('bridge_west'), go('cross_west'), go('to_church'), use('sand', 'stone'), ...talk('ghost', ...LORE), go('church_out'), use('jar', 'seed_clock'),
+    { do: 'combine', a: 'skillet', b: 'sand' }, go('to_cross'), go('cross_east'), ...talk('troll'), go('bridge_west'), go('cross_west'), hand('bowl'), go('to_cross'), go('cross_east'), use('cloves', 'troll'), use('pliers', 'troll_numb'), go('span')],
   no_wax: [...START, hand('bowl'), hand('jar_stall'), ...WOLF, go('cross_east'), ...talk('troll'), ...TOOTH, go('bridge_west'), go('cross_west'), go('to_church'), use('sand', 'stone'), ...talk('ghost', ...LORE), go('church_out'), use('jar', 'seed_clock'),
     { do: 'combine', a: 'skillet', b: 'sand' }, go('to_cross'), go('cross_east'), go('span'), use('jar_seeds', 'path'), use('snips', 'catmint'), hand('bell'), go('door'), use('catmint', 'cat'), go('parlour_out'), go('garden_west'), go('bridge_west'), go('cross_west'),
     hand('wax_slab'), go('to_cross'), go('cross_east'), go('span'), go('door'), use('wax', 'bell_jar'), go('parlour_out'), go('door'), use('jar', 'tick'), go('parlour_out'), use('skillet_bright', 'witch_hold'), go('garden_west'), go('bridge_west'), go('cross_west')],
 };
+const ROAD = ['green', 'cross', 'bridge', 'garden'];
+const hintIn = (e, id) => { const h = adventure.views.find((v) => v.id === id).hints ?? []; return h[h.reduce((b, x, k) => (e.evaluateConditions(x.when) ? k : b), -1)]?.text ?? ''; };
+const EAST = /\beast\b|over the bridge|to the bridge|bridge road/i, WEST = /\bwest\b|at the fair|to the fair|in the churchyard/i;
+/** Which way along the road each room's hint sends him: 1 east, -1 west, 0 neither (or both). */
+const way = (e, id) => { const t = hintIn(e, id); return Number(EAST.test(t)) - Number(id !== 'green' && WEST.test(t)); };
 let bad = 0;
 for (const name of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ORDERS)) {
   const e = new AdventureEngine(adventure, { begin: false });
@@ -44,6 +54,9 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : Object
     const v = e.getCurrentView(), i = (v.hints ?? []).reduce((b, h, k) => (e.evaluateConditions(h.when) ? k : b), -1);
     const line = `${v.id}: ${v.hints?.[i]?.text ?? '-'}`;
     if (s.do !== 'choose') { console.log(`${line === last ? '   (same)' : line}\n      > ${s.verb ?? s.do} ${s.item ? `${s.item} on ` : ''}${s.obj ?? `${s.a}+${s.b}`}`); last = line; }
+    const ways = ROAD.map((id) => way(e, id));
+    for (let a = 0; a < ROAD.length; a++) for (let b = a + 1; b < ROAD.length; b++)
+      if (ways[a] > 0 && ways[b] < 0) { console.log(`      !! ${ROAD[a]} says "${hintIn(e, ROAD[a])}" and ${ROAD[b]} says "${hintIn(e, ROAD[b])}"`); bad += 1; }
     if (s.do === 'interact') {
       if (!e.getVisibleObjects?.().some((o) => o.id === s.obj)) { console.log(`      !! ${s.obj} is not here`); bad += 1; break; }
       e.interact(s.obj, s.verb, s.item);

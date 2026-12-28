@@ -1,0 +1,9 @@
+{
+  "file": "sprites/wolf_trot_empty.png",
+  "frame_width": 70,
+  "frame_height": 54,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 6,
+  "scale": 2.0
+}

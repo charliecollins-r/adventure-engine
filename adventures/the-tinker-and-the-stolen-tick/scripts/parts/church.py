@@ -30,14 +30,21 @@ READ = SEQ(
     locked=True,
 )
 
+REST_WELL = '"Rest well, Mister Quill."'
 LORE = DLG(
     '"Ask, dear boy, ask. I\'ve all the time in the world, and so, just now, has everybody."',
     [
         CH(
             '"It worked, Mister Quill."',
             [BY(GHOST, "Did it? And what did she turn into? ...A cuckoo. Oh, how nice. She was always so particular about the time.")],
-            [F('witch_gone')],
+            [F('witch_gone'), F('lore_mirror')],
             words="It worked, Mister Quill.",
+        ),
+        CH(  # met too late to have been asked
+            '"The witch has gone, Mister Quill."',
+            [BY(GHOST, "Has she? And what did she turn into? ...A cuckoo. Oh, how nice. She was always so particular about the time.")],
+            [F('witch_gone'), NF('lore_mirror')],
+            words="The witch has gone, Mister Quill.",
         ),
         CH(
             '"How do you get a witch out of her house?"',
@@ -90,10 +97,17 @@ LORE = DLG(
             [F('saw_gnomes')],
             words="What about these gnomes she keeps?",
         ),
+        CH(  # off with only half his shopping list: called back, once
+            REST_WELL,
+            [SF('called_back'), BY(GHOST, "Off already? I've not told you the worst of her.")],
+            [F('lore_seeds'), ANY(NF('lore_mirror'), NF('lore_cat')), NF('called_back'), NF('witch_gone')],
+            words="Rest well, Mister Quill.",
+            leave=True,
+        ),
     ],
     return_=True,
     speaker=GHOST,
-    leave_label='"Rest well, Mister Quill."',
+    leave_label=REST_WELL,
 )
 
 church = [
@@ -295,6 +309,7 @@ church = [
                 ),
                 item='jar_seeds',
             ),
+            I('use_item', BY(GHOST, "Was that the one? Then she had a good likeness made, for once."), [F('witch_gone')], item='skillet_bright'),
             I('use_item', BY(GHOST, "Oh, she'd see herself in that. Point it at her when she's cross, dear boy, not before."), item='skillet_bright'),
             I('use_item', BY(GHOST, "Catmint. That's him seen to, then."), item='catmint'),
             I('use_item', BY(GHOST, "You've a pan there my mother could have seen her face in, once. You want to look after that."), item='skillet'),
@@ -355,8 +370,13 @@ church_hints = [
         nudge="It's written down quite clearly. It's just been upholstered.",
     ),
     H(
-        "Sand would shift that moss. There's a beach of it by the troll's bridge.",
+        "Something gritty. A riverbank would have it, and there's a river out east.",
         [F('tried_stone'), NHAS('sand')],
+        nudge="Gritty. Where would there be grit?",
+    ),
+    H(
+        "Sand would shift that moss. There's a beach of it by the troll's bridge.",
+        [F('tried_stone'), F('met_troll'), NHAS('sand')],
         nudge="Gritty. Where have I seen grit?",
     ),
     H("The sand, on the stone, and plenty of elbow.", [HAS('sand'), NF('stone_read')], nudge="I've a bag of the grittiest stuff in Brindlemarch."),

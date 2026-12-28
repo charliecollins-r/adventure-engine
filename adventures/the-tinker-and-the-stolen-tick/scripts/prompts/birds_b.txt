@@ -1,0 +1,9 @@
+Pixel art sprite sheet for a 1993 VGA point-and-click adventure game, drawn with exactly the same large, hard square pixels, palette, outlines and light as the attached sheet of animals: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: two of the birds of the attached sheet, drawn identically and at the same size as there: the black, white and teal MAGPIE, and the plump white GOOSE, but with no red rosette and no ribbon on her.
+
+Layout: two rows of three figures, every figure seen from the side and facing RIGHT, wide clear blue space between all of them, none touching another or the edge.
+Top row, the magpie in flight, three positions of one wing beat, the body level and in the same place each time, long tail straight out behind to the left, beak shut and empty, legs tucked up: first, both wings raised high above her back; second, both wings spread out level; third, both wings swept down below her body.
+Bottom row, the white goose without rosette: first, sitting on the ground asleep, legs folded out of sight under her, long neck turned back and her head tucked under her wing; second, standing with her neck stretched straight up as high as it goes and her beak pointing up, nibbling at something above her; third, standing tall and proud with her chest out, chin up and both wings half open.
+
+Lit like the attached picture: warm golden light, violet shadows on the shaded side. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on them, no shadow on the ground, no floor, no scenery. No text, no letters, numbers, captions or labels.

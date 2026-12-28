@@ -804,7 +804,7 @@
   "rows": 1,
   "frame_rate": 0,
   "frame_width": 72,
-  "frame_height": 63,
+  "frame_height": 64,
   "directions": [
    "right"
   ],
@@ -821,7 +821,7 @@
   "rows": 1,
   "frame_rate": 0.8,
   "frame_width": 92,
-  "frame_height": 46,
+  "frame_height": 47,
   "directions": [
    "right"
   ],
@@ -1122,15 +1122,15 @@
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
-  "frame_width": 76,
-  "frame_height": 89,
+  "frame_width": 74,
+  "frame_height": 82,
   "directions": [
    "right"
   ],
   "hand": [
    [
-    15,
-    61
+    14,
+    59
    ]
   ]
  },
@@ -2138,6 +2138,23 @@
    ]
   }
  },
+ "tip_root": {
+  "file": "sprites/jory_tip_root.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 76,
+  "frame_height": 89,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    15,
+    61
+   ]
+  ]
+ },
  "jar_up_stool": {
   "file": "sprites/jory_jar_up_stool.png",
   "columns": 1,
@@ -2876,5 +2893,88 @@
     ]
    ]
   }
+ },
+ "offer_toll": {
+  "file": "sprites/jory_offer_toll.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 92,
+  "frame_height": 102,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    31,
+    77
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_offer_toll_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     44,
+     23
+    ]
+   ]
+  }
+ },
+ "sit_tooth": {
+  "file": "sprites/jory_sit_tooth.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 72,
+  "frame_height": 66,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    21,
+    41
+   ]
+  ]
+ },
+ "thorns_dim": {
+  "file": "sprites/jory_thorns_dim.png",
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 4,
+  "frame_width": 82,
+  "frame_height": 92,
+  "directions": [
+   "up"
+  ],
+  "hand": [
+   [
+    22,
+    73
+   ],
+   [
+    22,
+    72
+   ]
+  ]
+ },
+ "thorns_dark": {
+  "file": "sprites/jory_thorns_dark.png",
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 4,
+  "frame_width": 82,
+  "frame_height": 92,
+  "directions": [
+   "up"
+  ],
+  "hand": [
+   null,
+   null
+  ]
  }
 }

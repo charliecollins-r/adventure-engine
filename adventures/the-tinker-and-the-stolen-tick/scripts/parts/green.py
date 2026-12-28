@@ -44,6 +44,14 @@ EAR_AT = SPOT('lift', 431, 208, 'right')  # Parsnip's bent ear, with her head up
 PLUCK = SPOT('pluck', 260, 162, 'left')
 ball_deed = lambda *d: TAKE('pluck', 'left', HIDE('low_ball'), ADD('ball'), *d, seconds=1.1, sound='pluck')
 
+GOOSES = ('goose_free', 'goose_nibble', 'goose_nap', 'goose_proud')
+
+
+def GOOSE_ON(to):
+    """She has moved by the time he is back."""
+    return IF([F('goose_free')], [*[HIDE(g) for g in GOOSES if g != to], SHOW(to)])
+
+
 goose_talk = DLG(
     '"Well? I haven\'t all evening. Or rather, I have. It\'s the only thing I do have."',
     [
@@ -96,6 +104,31 @@ goose_talk = DLG(
     speaker=GOOSE,
     leave_label='"Good evening, Dame Honoria."',
 )
+
+
+def loose_goose(id_, desc, at, look, hand, stand, height, talk=None, light=0.9):
+    b = {'filter': f'brightness({light}) sepia(0.06)', 'frame_rate': 0.8}
+    if talk:
+        b.update(speaker=GOOSE, talk=talk)
+    return who(
+        id_,
+        'Dame Honoria',
+        desc,
+        at,
+        id_,
+        [
+            I('look', SAY(look)),
+            I('hand', hand),
+            I('talk', [SET_CHAR(facing=stand[2]), goose_talk]),
+            I('use_item', SAY("I've done my snipping. She'll keep the feathers."), item='snips'),
+        ],
+        size=(80, height),
+        visible=False,
+        sprite_kw=b,
+        walk_to=stand,
+        fallbacks={'use_item': ["She's a goose of independent means now. She wants for nothing."]},
+    )
+
 
 green = [
     # ── far and painted ──
@@ -226,6 +259,7 @@ green = [
         (36, 192),
         arrow='right',
         seconds=1.0,
+        before=[IF([F('toll_paid')], [GOOSE_ON('goose_nap')], [GOOSE_ON('goose_nibble')])],
         talk="Where do you go, then? East, it says, and won't elaborate.",
         shut=[
             I(
@@ -668,6 +702,7 @@ green = [
                 ADVANCE(
                     'goose',
                     [
+                        SET_CHAR(facing='right'),
                         SF('met_goose'),
                         TALK(
                             BY(GOOSE, "You. Boy with the saucepans. You're moving. Nobody else has the courtesy to. Untie me."),
@@ -683,29 +718,33 @@ green = [
             ),
             I(
                 'use_item',
-                [
-                    POSE(
-                        STEP('snip', 0.6),
-                        STEP(
-                            'snip',
-                            0.7,
-                            HIDE('goose'),
-                            SHOW('goose_free'),
-                            HIDE('ribbon'),
-                            SF('goose_free'),
-                            SF('heard_wolf'),
-                            SCORE('goose', 2),
-                            sound='snip',
-                        ),
-                        facing='right',
-                        then=[
-                            TALK(
-                                BY(GOOSE, "At last. I shall tell you something for that, as you seem the sort who needs telling."),
-                                BY(GOOSE, "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat."),
-                            )
-                        ],
-                    )
-                ],
+                SEQ(
+                    BEAT(
+                        POSE(
+                            STEP('snip', 0.6),
+                            STEP(
+                                'snip',
+                                0.7,
+                                HIDE('goose'),
+                                SHOW('goose_free'),
+                                *RUN('rosette', (170, 204), [(169, 209), (168, 216)], 0.4),
+                                HIDE('ribbon'),
+                                SF('goose_free'),
+                                SF('heard_wolf'),
+                                SCORE('goose', 2),
+                                sound='snip',
+                            ),
+                            facing='right',
+                            then=[
+                                TALK(
+                                    BY(GOOSE, "At last. I shall tell you something for that, as you seem the sort who needs telling."),
+                                    BY(GOOSE, "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat."),
+                                )
+                            ],
+                        )
+                    ),
+                    locked=True,
+                ),  # nobody asks her anything with the snips at her neck
                 item='snips',
             ),
         ],
@@ -737,7 +776,7 @@ green = [
         [
             I('look', SAY("Dame Honoria, at large. She's had a turn round the green and found it all much as she expected.")),
             I('hand', [SAY("She allows it. Once."), PLAY_ANIM('goose_free', [1, 0], 3), *SFX('goose')]),
-            I('talk', goose_talk),
+            I('talk', [SET_CHAR(facing='right'), goose_talk]),
             I('use_item', SAY("I've done my snipping. She'll keep the feathers."), item='snips'),
         ],
         size=(80, 110),
@@ -759,6 +798,37 @@ green = [
                 RE("She looks at it, and then at me, and then at it. I put it away."),
             ]
         },
+    ),
+    still('rosette', 'Rosette', 'rosette', at=(168, 216), visible=False, layer='floor'),
+    # once she is loose she is somewhere else each time he comes back (GOOSE_ON, as he leaves by the east road or comes home)
+    loose_goose(
+        'goose_nibble',
+        "The prize goose, with her beak at the counter.",
+        (178, 209),
+        "She's found where the cider's hanging, and she's waiting underneath. She's prepared to wait longer than it is.",
+        [SAY("She doesn't stop. She moves the other foot."), *SFX('goose')],
+        GOOSE_AT,
+        height=130,
+        light=0.74,
+    ),
+    loose_goose(
+        'goose_nap',
+        "The prize goose, asleep on the grass.",
+        (366, 250),
+        "Head under her wing, in the middle of the fair. It's the first time today she's looked like everybody else.",
+        [BY(GOOSE, "I am not asleep. I am resting my opinions."), *SFX('goose')],
+        G(330, 252, 'right'),
+        height=64,
+    ),
+    loose_goose(
+        'goose_proud',
+        "The prize goose, in front of the mayor.",
+        (100, 242),
+        "She's got between the mayor and his applause, and she's taking it.",
+        [BY(GOOSE, "Mind the feathers. I'm to be looked at in a minute."), PLAY_ANIM('goose_proud', [1, 0, 1], 3), *SFX('goose')],
+        G(146, 240, 'left'),
+        height=120,
+        talk=talk_sheet('goose_proud'),
     ),
     obj(
         'ribbon',
@@ -902,7 +972,7 @@ HOME_GREEN = {
     'id': 'home_green',
     'trigger': ALL(INV('green'), HAS('jar_tick'), F('goose_free')),
     'one_shot': True,
-    'effects': [DELAY(1.4, [PLAY_ANIM('goose_free', [1, 0, 1], 3), BY(GOOSE, "Well? Wind it, boy. Some of us have a prize to collect.")])],
+    'effects': [DELAY(1.4, [PLAY_ANIM('goose_proud', [1, 0, 1], 3), BY(GOOSE, "Well? Wind it, boy. Some of us have a prize to collect.")])],
 }
 LOOK_AT_WORKS = "The clock's stopped, and everyone with it. I'd best go in at the tower door and look at the works."
 green_hints = [  # the last one that holds is the one said: in the order the evening goes
@@ -935,16 +1005,6 @@ green_hints = [  # the last one that holds is the one said: in the order the eve
         nudge="A wolf who can't help himself. What have I got that rolls?",
     ),
     H(
-        "There's a troll with a bad tooth, and a bowl of cloves on the cider stall with a sign that says what they're for.",
-        [F('met_troll'), NHAS('cloves'), NF('troll_numb')],
-        nudge="Somebody here sells a cure for toothache. It says so on the front.",
-    ),
-    H(
-        "Back to the bridge, with the cloves.",
-        [F('met_troll'), HAS('cloves'), NF('troll_numb')],
-        nudge="I've a cure in my pocket, and it's two roads from the tooth.",
-    ),
-    H(
         "The churchyard, through the lych-gate. If anyone knows about witches, it's somebody who's had the time.",
         [F('toll_paid'), NF('lore_seeds'), NF('seeds_down')],
         nudge="I've a witch to rob and I don't know the first thing about them. Who'd know the last thing?",
@@ -972,8 +1032,18 @@ green_hints = [  # the last one that holds is the one said: in the order the eve
     ),
     H(
         "I've seeds to keep her busy and a pan to show her. East, to the fen.",
-        [HAS('jar_seeds'), HAS('skillet_bright'), NHAS('gold_tooth')],
+        [F('toll_paid'), HAS('jar_seeds'), HAS('skillet_bright'), NHAS('gold_tooth')],
         nudge="I'm as ready as I'll get on this side of the bridge.",
+    ),
+    H(
+        "There's a troll with a bad tooth, and a bowl of cloves on the cider stall with a sign that says what they're for.",
+        [F('met_troll'), NHAS('cloves'), NF('troll_numb')],
+        nudge="Somebody here sells a cure for toothache. It says so on the front.",
+    ),
+    H(
+        "Back to the bridge, with the cloves.",
+        [F('met_troll'), HAS('cloves'), NF('troll_numb')],
+        nudge="I've a cure in my pocket, and it's two roads from the tooth.",
     ),
     H(
         "Wax. The chandler's slab, a thumb's worth for each ear, and then back to that jar.",

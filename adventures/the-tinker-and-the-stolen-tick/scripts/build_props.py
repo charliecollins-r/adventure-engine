@@ -784,44 +784,53 @@ def stolen(k):
 
 
 put('tick_stolen', [stolen(k) for k in range(4)], 0, 0, 8)
-BOOT = (
-    '.oooooo.....',
-    '.ohbbbo.....',
-    '.obbbbo.....',
-    '.odbbbo.....',
-    '.obbbbo.....',
-    '.odbbbo.....',
-    '.obbbbboo...',
-    '.obbbbbbbooo',
-    '.obbbbbbbbho',
-    '.obddbbbbbbo',
-    '.ooooooooooo',
-    '.ooo...oooo.',
-)
 
 
-def boot(kind, flip=False):
-    """One lost boot, side on: brown and cracked, a lady's black buttoned one, a child's red one, a green one gone to moss."""
-    b_, h_, d_ = {
-        'brown': ((128, 82, 54), (182, 126, 80), (84, 52, 42)),
-        'black': ((58, 54, 72), (116, 112, 134), (206, 200, 190)),
-        'red': ((172, 52, 50), (226, 112, 92), (112, 34, 46)),
-        'moss': ((84, 110, 62), (136, 160, 84), (54, 74, 52)),
+def boot(kind, flip=False, slump=0):
+    """One lost boot, side on, cut from Jory's own standing drawing and dyed: brown and cracked, a lady's black one, a
+    child's red one (cut down), a green one gone to moss. slump: its empty top leans over by that many cells."""
+    m = json.load(open('sprites/jory.json'))['idle']
+    w, h = m['frame_width'], m['frame_height']
+    f = np.array(Image.open(m['file']).convert('RGBA'))[h + 73 : h + 90, 14:33].copy()
+    if kind == 'red':
+        f = f[5:]
+    a = f[..., 3] > 0
+    r = f[..., :3].astype(float).sum(2) / 3
+    dark, mid, lit = {
+        'brown': ((44, 26, 34), (112, 70, 50), (170, 118, 78)),
+        'black': ((24, 20, 34), (62, 58, 82), (128, 124, 150)),
+        'red': ((58, 16, 30), (150, 44, 46), (214, 100, 80)),
+        'moss': ((28, 36, 34), (76, 98, 58), (132, 152, 82)),
     }[kind]
-    rows = BOOT if kind != 'red' else BOOT[4:]
-    f = blank(12, len(rows))
-    for q, row in enumerate(rows):
-        for p, c in enumerate(row):
-            if c != '.':
-                dot(f, p, q, {'o': OUT, 'b': b_, 'h': h_, 'd': d_}[c])
+    lo, hi = np.percentile(r[a], (8, 94))
+    t = np.clip((r - lo) / (hi - lo), 0, 1)
+    step = np.digitize(t, (0.22, 0.42, 0.62, 0.84))
+    ramp = [
+        dark,
+        tuple(int(p * 0.5 + q * 0.5) for p, q in zip(dark, mid)),
+        mid,
+        tuple(int(p * 0.55 + q * 0.45) for p, q in zip(mid, lit)),
+        lit,
+    ]
+    for n_, c in enumerate(ramp):
+        f[a & (step == n_), :3] = c
+    f = np.pad(f, ((1, 0), (3, 3), (0, 0)))
+    top = np.nonzero(f[1, :, 3])[0]
+    f[0, top.min() + 1 : top.max()] = (*lit, 255)  # the worn edge of the opening, and the dark in it
+    f[1, top.min() + 1 : top.max()] = (18, 14, 26, 255)
+    for y in range(0, 5):
+        f[y] = np.roll(f[y], -((5 - y) * slump) // 4, axis=0)
+    ys, xs = np.nonzero(f[..., 3])
+    f = f[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
     return f[:, ::-1] if flip else f
 
 
-put('boot_tossed', boot('brown'), 0, 0)
-bt = blank(48, 17)
-for kind, x, y, fl in (('moss', 14, 0, True), ('black', 1, 3, False), ('brown', 34, 2, True), ('red', 24, 8, False)):
-    stamp(bt, boot(kind, fl), x, y)
-put('boots_tunnel', bt, 131, 152)
+put('boot_tossed', boot('brown', slump=1), 0, 0)
+bt = blank(60, 22)
+for kind, x, y, fl, sl in (('moss', 15, 0, True, 1), ('black', 0, 3, False, 0), ('brown', 42, 2, True, 2), ('red', 29, 9, False, 0)):
+    stamp(bt, boot(kind, fl, sl), x, y)
+bt[bt[..., 3] > 0, :3] = (bt[bt[..., 3] > 0, :3] * 0.86).astype(np.uint8)  # in the tunnel's shade
+put('boots_tunnel', bt, 125, 148)
 
 # ── the window: her knitting by the fire, and the chair empty ─────────────────────────────────────────────────────────
 os.makedirs('closeups', exist_ok=True)
@@ -868,7 +877,40 @@ plaque('sign_cloves', ['CIDER, HOT', 'CLOVES FOR THE', 'TOOTHACHE'])
 plaque('label_mandrake', ['MANDRAKE.', 'DO NOT PULL.', '(YOU KNOW WHY.)'])
 plaque('label_catmint', ['CATMINT', '(NOT FOR SOOTKIN)'])
 PAPER = ((232, 214, 176), (220, 198, 158), (204, 180, 142))
-plaque('label_stillwater', ['STILLWATER.', 'ONE SIP', 'STOPS A BODY.'], PAPER)
+
+
+def tag(name, lines_, scale=2):
+    """A luggage tag: clipped corners, an eyelet with its string, brown ink."""
+    W = max(pixfont.size(t, scale)[0] for t in lines_) + 64
+    W += W % 2
+    H, cut = len(lines_) * 11 * scale + 34, 14
+    f = blank(W + 26, H + 8)
+    r = np.random.default_rng(3)
+    for y in range(H):
+        for x in range(W):
+            if min(x + y, x + H - 1 - y) < cut:
+                continue
+            e = min(x + y, x + H - 1 - y) < cut + 2 or y < 2 or x >= W - 2 or y >= H - 2 or x < 2
+            c = OUT if e else PAPER[2] if y > H - 6 or x > W - 5 else PAPER[1] if r.random() < 0.05 else PAPER[0]
+            dot(f, x + 26, y + 6, c)
+    cx, cy = 26 + 17, 6 + H // 2
+    for y in range(-7, 8):
+        for x in range(-7, 8):
+            d = math.hypot(x, y)
+            if d <= 6.6:
+                dot(f, cx + x, cy + y, (150, 60, 46) if d > 4.4 else (112, 40, 38) if d > 3.4 else (30, 20, 30))
+    for k in range(44):  # the string, through and away
+        x, y = cx - k, cy - int(7 * math.sin(k / 9)) - k // 5
+        for q in (0, 1):
+            if 0 <= x and 0 <= y + q < f.shape[0]:
+                dot(f, x, y + q, (206, 182, 134) if (k + q) % 4 else (140, 108, 74))
+    im = Image.fromarray(f)
+    for i, t in enumerate(lines_):
+        pixfont.draw(im, (26 + W // 2 + 10, 6 + 17 + i * 11 * scale + 7), t, fill=(74, 40, 44), scale=scale, anchor='mm')
+    P.save(np.array(im), f'closeups/{name}.png')
+
+
+tag('label_stillwater', ['STILLWATER.', 'ONE SIP', 'STOPS A BODY.'])
 print('wrote the props and close-ups')
 # ── the opening's theft: the face from behind with no minute hand, and the hand as its own shuddering sprite ─────────
 nh = np.array(Image.open('backgrounds/source/loft_nohands.png').convert('RGB'))
@@ -904,7 +946,7 @@ Image.fromarray(np.repeat(np.repeat(th, 4, 0), 4, 1)).save('backgrounds/loft_the
 
 # ── two wingbeats of a pigeon, cut from the stopped fair's own painting: the one moving thing in a stopped picture ─────
 def flying():
-    sf = np.array(P.fit(P.read(P.load('backgrounds/raw/stopped_fair.png'))[0], (480, 270)))[107:152, 62:102, :3]
+    sf = np.array(P.fit(P.read(P.load('backgrounds/raw/source/stopped_fair_v2.png'))[0], (480, 270)))[107:152, 62:102, :3]
     q = sf.astype(int)
     sky = (q[..., 0] > 215) & (q[..., 1] > 150) & (q[..., 0] > q[..., 2] + 40) | (q.min(2) > 200) & (q[..., 0] > q[..., 2] + 14)
     lab, n = ndimage.label(~sky, np.ones((3, 3)))
@@ -933,6 +975,11 @@ def flying():
 
 
 put('pigeon_fly', flying(), 0, 0, 7)
+_sf = np.array(P.fit(P.read(P.load('backgrounds/raw/source/stopped_fair_v2.png'))[0], (480, 270)))[87:106, 196:215, :3]
+_yy, _xx = np.mgrid[0:19, 0:19]
+put(
+    'fair_ball', [np.dstack([_sf, np.where(np.hypot(_xx - 9, _yy - 9) <= 9, 255, 0).astype(np.uint8)])], 0, 0
+)  # one of the six, for the last film
 
 
 # ── the death cards: each one's joke, lit and close, two screen cells to a game pixel ─────────────────────────────────
@@ -997,7 +1044,12 @@ scene(
     'garden',
     128,
     112,
-    [('door_open', 0, None, None, False), ('seeds_spilled', 0, None, None, False), ('jory_cuckooed', 2, 336, 232, False)],
+    [
+        ('door_open', 0, None, None, False),
+        ('seeds_spilled', 0, None, None, False),
+        ('witch_cast', 0, 196, 232, False),
+        ('jory_cuckooed', 2, 336, 232, False),
+    ],
     1.05,
 )
 
@@ -1032,9 +1084,9 @@ scene(
     [
         ('fire', 0, None, None, False),
         ('sootkin', 3, 140, 109, False),
-        ('tick', 0, 226, 86, False),
-        ('bell_jar_empty', 0, None, None, False),
-        ('jory_aging', 2, 214, 226, False),
+        ('bell_jar_tilt', 0, None, None, False),
+        ('stool_high', 0, 215, 201, False),
+        ('jory_aging', 2, 241, 210, True),  # where he stepped down from it
     ],
     1.04,
     None,

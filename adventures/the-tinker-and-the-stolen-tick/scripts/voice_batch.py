@@ -58,7 +58,11 @@ S = json.load(open('adventure.json', encoding='utf-8'))
 lines = {}
 
 
-ALIAS = {'The witch': 'Mother Nettlebone', 'The cuckoo': 'Tock', 'Tock, winding': 'Tock'}  # the same voices, spoken with no portrait up
+ALIAS = {
+    'The witch': 'Mother Nettlebone',
+    'The cuckoo': 'Mother Nettlebone',
+    'Tock, winding': 'Tock',
+}  # the same voices, spoken with no portrait up
 
 
 def add(text, who, rank):

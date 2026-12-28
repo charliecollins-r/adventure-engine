@@ -1,9 +1,10 @@
 """The Crossroads: Gentleman Grisle, the shortcut, and what he cannot help."""
 
 from .shared import *
+from .green import GOOSE_ON
 
 WOLF_AT, BALL_LAND = (330, 160), (412, 212)
-BALL_LEFT = (286, 230)  # at his feet, where he lets it go
+BALL_LEFT = (290, 226)  # at his feet, where he lets it go
 STOOP = SPOT('kneel', BALL_LEFT[0] - 3, BALL_LEFT[1] - 4, 'right', floor_y=230)
 SPOT_THROW = G(204, 226, 'right')
 
@@ -29,7 +30,14 @@ def FETCH(first):
                 then=[
                     HIDE('grisle_run'),
                     HIDE('ball_fly'),
-                    *RUN('grisle_trot', BALL_LAND, [(350, 224), (304, 226)], 1.1, facing='right', then=[HIDE('grisle_trot'), SHOW('grisle_shame')]),
+                    *RUN(
+                        'grisle_trot',
+                        BALL_LAND,
+                        [(350, 224), (304, 226)],
+                        1.1,
+                        facing='right',
+                        then=[HIDE('grisle_trot'), SHOW('grisle_shame'), MOVE_OBJ('ball_fly', [G(*BALL_LEFT)[:2]], 0), SHOW('ball_fly')],
+                    ),
                 ],
             ),
             *SFX('scrabble'),
@@ -39,9 +47,7 @@ def FETCH(first):
         BEAT(*SFX('whine'), wait=2.6),
         BEAT(  # back to his place at the verge, and the ball left where he dropped it
             HIDE('grisle_shame'),
-            MOVE_OBJ('ball_fly', [G(*BALL_LEFT)[:2]], 0),
-            SHOW('ball_fly'),
-            *RUN('grisle_trot', (304, 226), [(300, 204)], 0.5, facing='right', then=[HIDE('grisle_trot'), SHOW('grisle_sulk')]),
+            *RUN('grisle_back', (304, 226), [(300, 204)], 0.5, facing='right', then=[HIDE('grisle_back'), SHOW('grisle_sulk')]),
             wait=1.7,
         ),
         BEAT(
@@ -73,7 +79,24 @@ LARDER = SEQ(
             0.8,
             'walk',
             facing='up',
-            then=[TRAVERSE([G(155, 196), G(154, 170)], 1.2, 'thorns', facing='up', fade_out=0.3, hide_at_end=True), *SFX('brambles')],
+            then=[  # in, and darker as he goes
+                TRAVERSE(
+                    [G(155, 196), G(155, 188)],
+                    0.6,
+                    'thorns',
+                    facing='up',
+                    then=[
+                        TRAVERSE(
+                            [G(155, 188), G(154, 179)],
+                            0.45,
+                            'thorns_dim',
+                            facing='up',
+                            then=[TRAVERSE([G(154, 179), G(154, 170)], 0.45, 'thorns_dark', facing='up', hide_at_end=True)],
+                        )
+                    ],
+                ),
+                *SFX('brambles'),
+            ],
         )
     ),
     BEAT(HIDE('grisle'), SHOW('grisle_napkin'), BY(WOLF, "One does so hate to eat alone.", position='top'), wait=2.1),
@@ -166,6 +189,7 @@ cross = [
         (284, 254),
         arrow='left',
         talk="I'll be along.",
+        before=[IF([HAS('jar_tick')], [GOOSE_ON('goose_proud')])],
         view_kw={'walk_in': False},
         extra=[TRAVERSE([G(480, 220), G(440, 236), G(400, 250), G(284, 254)], 3.2, 'walk', facing='left')],  # in past his own cart, to the open grass
     ),
@@ -180,13 +204,16 @@ cross = [
         (26, 153),
         arrow='right',
         talk="On we go, then.",
+        walk_to_variants=[
+            {'when': [NF('wolf_fetched')], 'walk_to': dict(zip(('x', 'y', 'facing'), G(262, 224, 'right')))}
+        ],  # stopped where the paw is
         shut=[
             I(
                 v,
                 ADVANCE(
                     'road',
                     *(
-                        SEQ(BEAT(TRAVERSE([G(400, 204), G(396, 206)], 0.3, 'walk')), BEAT(BY(WOLF, line)))
+                        BY(WOLF, line)
                         for line in (
                             "Ah, ah. That way's closed. For your own safety. I'm so very fond of tinkers.",
                             "Still closed. You'll have noticed how very still I'm sitting. It isn't easy, with things about that roll.",
@@ -346,6 +373,7 @@ cross = [
     ),
     still('grisle_run', 'Grisle', 'wolf_run', at=(330, 176), visible=False),
     still('grisle_trot', 'Grisle', 'wolf_trot', at=BALL_LAND, visible=False),
+    still('grisle_back', 'Grisle', 'wolf_trot_empty', at=(304, 226), visible=False),
     still('grisle_shame', 'Grisle', 'wolf_shame', at=(304, 226), visible=False),
     still('grisle_napkin', 'Grisle', 'wolf_napkin', at=(318, 200), visible=False, speaker=WOLF),
     still('grisle_stroll', 'Grisle', 'wolf_stroll', at=(318, 200), visible=False),
@@ -402,7 +430,7 @@ cross = [
             I('use_item', BY(WOLF, "It's ticking. It's round, and it's ticking. You're a cruel young man."), item='jar_tick'),
         ],
         visible=False,
-        sprite_kw={'speaker': WOLF, 'fade_in': 0.25},
+        sprite_kw={'speaker': WOLF},
         size=(80, 130),
         talk_range=150,
         look_range=False,
@@ -455,6 +483,12 @@ HOME_CROSS = [
         'trigger': ALL(INV('cross'), F('toll_paid'), NHAS('skillet_bright'), NF('have_tick'), NF('grisle_after_1')),
         'one_shot': True,
         'effects': [SF('grisle_after_1'), DELAY(1.6, [PLAY_ANIM('grisle_sulk', [1, 0, 1], 3), BY(WOLF, "We needn't mention it.")])],
+    },
+    {  # sent back for the wax
+        'id': 'grisle_errand',
+        'trigger': ALL(INV('cross'), F('cat_happy'), NHAS('wax'), NF('jar_open')),
+        'one_shot': True,
+        'effects': [DELAY(1.4, [PLAY_ANIM('grisle_sulk', [1, 0, 1], 3), BY(WOLF, "Forgotten something? One does, when one's mind is on supper.")])],
     },
     {
         'id': 'grisle_ticking',
@@ -510,11 +544,6 @@ cross_hints = [  # the last one that holds is the one said: in the order the eve
         nudge="He's moved. I'd go before he remembers himself.",
     ),
     H(
-        "West, to the fair, for the cloves on the cider stall.",
-        [F('met_troll'), NHAS('cloves'), NF('troll_numb')],
-        nudge="A sore tooth that way, and the cure for it this way.",
-    ),
-    H(
         "West, to the churchyard. I'd like to know about witches before I meet one.",
         [F('toll_paid'), NF('lore_seeds'), NF('seeds_down')],
         nudge="Somebody ought to know what a witch can't abide.",
@@ -531,10 +560,15 @@ cross_hints = [  # the last one that holds is the one said: in the order the eve
     ),
     H(
         "East, over the bridge, with my jar of seeds.",
-        [F('lore_seeds'), HAS('jar_seeds'), NHAS('gold_tooth')],
+        [F('toll_paid'), F('lore_seeds'), HAS('jar_seeds'), NHAS('gold_tooth')],
         nudge="I've something in a jar that she'll want to count.",
     ),
     H("East again. She's still counting.", [F('witch_counting'), NHAS('jar_tick')], nudge="She'll be a while yet. I needn't be."),
+    H(
+        "West, to the fair, for the cloves on the cider stall.",
+        [F('met_troll'), NHAS('cloves'), NF('troll_numb')],
+        nudge="A sore tooth that way, and the cure for it this way.",
+    ),
     H(
         "West, to the chandler, for wax.",
         [F('cat_happy'), NHAS('wax'), NF('jar_open')],

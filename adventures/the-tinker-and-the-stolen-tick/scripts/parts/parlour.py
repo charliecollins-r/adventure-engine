@@ -161,7 +161,6 @@ LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
                 SHOW('bell_jar_tilt'),
                 SF('jar_open'),
                 SF('roaring'),
-                SCORE('lift', 2),
                 CUE('flash', color=[255, 226, 130]),
                 CUE('shake', shake=4),
                 *SFX('tick_roar'),
@@ -180,7 +179,7 @@ LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
     ),
     BEAT(SAY(OUT_IT_GOES), wait=2.2),  # said while it is still going, and the last of it dies on "chimney"
     BEAT(ZOOM(MANTEL_AT, 1, 1.0), at_voice=OUT_AT),
-    BEAT(after_voice=True, wait=0.1),
+    BEAT(SCORE('lift', 2), after_voice=True, wait=0.1),  # the points last: the game saves itself on them, and he must be there to catch
     locked=True,
 )
 HISS = [PLAY_ANIM('cat', [2, 2, 2], 1.6), *SFX('hiss')]
@@ -203,6 +202,13 @@ NO_CAT = [
     ),
 ]
 
+# the wax goes in his ears, so using it on him does what using it on the jar does
+jory_parlour = [
+    I('use_item', SAY("Not with him watching. He'd wonder what I didn't want to hear."), [NF('cat_happy')], item='wax'),
+    I('use_item', SAY("They're clean enough now."), [F('jar_open')], item='wax'),
+    I('use_item', LIFT, item='wax'),
+]
+
 parlour = [
     obj(
         'parlour_out',
@@ -219,6 +225,7 @@ parlour = [
             ],
             *[I(v, DOORSTEP, [HAS('jar_tick'), F('witch_counting')]) for v in ('move', 'hand')],
             *[I(v, OUT) for v in ('move', 'hand')],
+            I('talk', SAY("Nobody out there now but a lot of seeds."), [F('witch_gone')]),
             I('talk', SAY("Still counting? ...Still counting.")),
         ],
         color=NAV_COLOR,
@@ -316,7 +323,8 @@ parlour = [
         *BOX(82, 164, 136, 210),
         [
             I('look', SAY("A pail of ash, good and gritty. You could scour a pan with that."), [F('door_warned'), HAS('skillet'), NHAS('sand')]),
-            I('look', SAY("A pail of ash and a scrubbing brush. She keeps a clean hearth.")),
+            I('look', SAY("A pail of ash and a scrubbing brush. Gran had the same. I was what it was for.")),
+            I('hand', SAY("A handful of that, on the pan."), [F('door_warned'), HAS('skillet'), NHAS('sand')]),
             I('hand', SAY("I've cleaned enough hearths to leave this one alone.")),
             I('talk', SAY("Not yet, thank you, I tell it.")),
             I(
@@ -649,7 +657,7 @@ parlour = [
             I('look', SAY("Four sleeves, and she's casting on a fifth. I don't want to meet whoever that's for.")),
             I('hand', SAY("I'd only drop a stitch, and somewhere she'd feel it.")),
             I('talk', SAY("Knit one, hex one.")),
-            I('use_item', SAY("One snip and she'd be all winter finding where it went wrong. I'm not that brave."), item='snips'),
+            I('use_item', SAY("One snip and she'd be all winter finding where it went wrong."), item='snips'),
         ],
         walk_to=G(420, 256, 'up'),
     ),

@@ -67,7 +67,7 @@ PICTURES = {  # id: (output, [references in order], model, aspect)
     'church_clean': (f'{B}church_clean.png', [f'{B}church.png'], P, '16:9'),  # only the stone is taken (build_props.py)
     'green_dusk': (f'{B}green_dusk.png', [A], P, '16:9'),
     'stopped_fair': (f'{B}source/stopped_fair_v1.png', [A, f'{S}folk_a.png'], P, '16:9'),  # the card's cover, and a shot for the opening
-    'stopped_fair_join': (f'{B}stopped_fair.png', [f'{B}source/stopped_fair_v1.png'], P, '16:9'),
+    'stopped_fair_join': (f'{B}source/stopped_fair_v2.png', [f'{B}source/stopped_fair_v1.png'], P, '16:9'),
     'window_knitting': ('closeups/raw/window_knitting.png', [f'{B}parlour.png', f'{S}witch.png'], P, '16:9'),
     'window_empty': ('closeups/raw/window_empty.png', ['closeups/raw/window_knitting.png'], P, '16:9'),
     'troll_c': (
@@ -89,7 +89,21 @@ PICTURES = {  # id: (output, [references in order], model, aspect)
     'portraits_c': (f'{S}portraits_c.png', [f'{S}portraits.png', f'{B}win_card.png'], P, '16:9'),
     'troll_d': (f'{S}troll_d.png', [f'{S}troll_c.png'], P, '16:9'),
     # round 3's fixes
-    'pan_face': (f'{B}pan_face.png', [f'{B}garden.png', f'{S}ref_appalled.png', J], P, '16:9'),  # the climax: what she sees in his pan
+    'pan_face': (
+        f'{B}source/pan_face_v1.png',
+        [f'{B}garden.png', f'{S}ref_appalled.png', J],
+        P,
+        '16:9',
+    ),  # the climax: what she sees in his pan
+    # round 4's fixes
+    'birds_b': (f'{S}birds_b.png', [f'{S}animals.png'], P, '4:3'),  # Glint on the wing; Honoria about the fair
+    'stopped_fair_clean': (
+        f'{B}stopped_fair.png',
+        [f'{B}source/stopped_fair_built.png'],
+        P,
+        '16:9',
+    ),  # the balls and the hands are put in by build_rooms.py
+    'pan_face_b': (f'{B}pan_face.png', [f'{B}garden.png', f'{B}source/pan_face_v1.png', J], P, '16:9'),
 }
 if __name__ == '__main__':
     os.chdir(SCN)

@@ -217,18 +217,11 @@ combos = [
         'skillet_bright',
         None,
         consumes=False,
-        then=[
-            POSE(
-                STEP('scour', 2.0, REM('skillet'), sound='scour'),
-                STEP('scour_bright', 1.6, SCORE('skillet', 3), sound='scour'),
-                facing='right',
-                then=SHOWS(
-                    'show_pan',
-                    "Sand and elbow, for as long as it takes when nothing takes any time, and there I am at the bottom of it, looking back at me.",
-                    position='bottom',
-                ),
-            )
-        ],
+        then=SCOUR(
+            "Sand and elbow, for as long as it takes when nothing takes any time, and there I am at the bottom of it, looking back at me.",
+            given=True,
+            position='bottom',
+        ),
     ),
     combo('jar_seeds', 'sand', None, "Seed and sand. She'd sweep half and count half, and I'd have spoiled both.", consumes=False),
     combo('jar_tick', 'wax', None, "Wax keeps him out of my ears. Nothing keeps him out of hers.", consumes=False),
@@ -395,7 +388,13 @@ views = [
         ambient_lighting=L(light(0.95, 0.42, 0.2, [120, 255, 150], 0.4, 0.25, 0.2)),
         foreground=[{'when': [NF('held_up')], 'polygon': [list(G(*p)[:2]) for p in bridge.WALL], 'baseline': G(0, 162)[1]}],
         particles=[
-            {'kind': 'twinkle', 'region': {'x': 340, 'y': 610, 'width': 230, 'height': 90}, 'count': 10, 'color': [255, 255, 240], 'size': [2, 3]},
+            {
+                'kind': 'twinkle',
+                'region': {'x': 340, 'y': 610, 'width': 230, 'height': 90},
+                'count': 10,
+                'color': [255, 255, 240],
+                'size': [2, 3],
+            },
             {
                 'kind': 'drift',
                 'region': {'x': 560, 'y': 400, 'width': 300, 'height': 120},
@@ -521,13 +520,43 @@ objects = [
     for o in getattr(m, n)
 ]
 
+
+# ── Jory himself: he answers like anybody else, with what he says to himself ────────────────────────────────────────
+def himself(id_, uses):
+    pools = {k: v for k, v in FALL['self'].items()}
+    return obj(
+        id_,
+        'Jory',
+        'Me.',
+        0,
+        0,
+        1,
+        1,
+        uses,
+        color='transparent',
+        label='',
+        walk_to=False,
+        look_range=False,
+        talk_range=False,
+        fallbacks=pools,
+    )
+
+
 # ── the voice that answers when nothing else does ────────────────────────────────────────────────────────────────────
 FALL = {
     'look': ["Nothing I'd want to mend.", "I can't see that it wants anything from me.", "Seen one, mended one."],
-    'hand': ["I give it a pat, and that's as far as we get.", "I've enough to carry.", "Nothing comes of it but clean fingers. Well, cleaner."],
+    'hand': [
+        "I give it a pat, and that's as far as we get.",
+        "I've enough to carry.",
+        "Nothing comes of it but clean fingers. Well, cleaner.",
+    ],
     'talk': ["No answer. There's a lot of that about.", "I leave it to think that over.", "It lets me finish, anyway."],
     'move': ["I'm near enough.", "No way through there.", "There's nowhere to go, that way."],
-    'use_item': ["That'd only be fiddling.", "Those two have nothing to say to each other.", "Gran used to say: if it doesn't fit, it isn't yours."],
+    'use_item': [
+        "That'd only be fiddling.",
+        "Those two have nothing to say to each other.",
+        "Gran used to say: if it doesn't fit, it isn't yours.",
+    ],
     'combine': [
         "I'm a tinker, not a wizard.",
         "I hold one against the other, and it's no better either way up.",
@@ -555,9 +584,19 @@ FALL = {
             "I talk to myself. I'm the only one who'll wait for the end.",
             "Are you all right? I'm all right.",
         ],
-        'use_item': ["I'm in good repair, thank you.", "I've seen what that's been used on.", "I'm not the thing that needs mending. Not today."],
+        'use_item': [
+            "I'm in good repair, thank you.",
+            "I've seen what that's been used on.",
+            "I'm not the thing that needs mending. Not today.",
+        ],
     },
 }
+for v in views:  # who a click on him reaches, where nothing of the room is behind him
+    own = {'garden': garden.on_me(), 'parlour': parlour.jory_parlour}.get(v['id'], [I('use_item', SAY("Not yet. I'd miss things."), item='wax')])
+    me = himself(f"jory_{v['id']}", [I('look', SAY(FALL['self']['look'][len(v['id']) % 3])), *own])
+    objects.append(me)
+    v['character']['object_id'] = me['id']
+    v['objects'].append(me['id'])
 SPEAKERS = {
     n: {'name': n, 'portrait': {'image': f'portraits/{p}.png', 'name': n}}
     for n, p in ((TOCK, 'tock'), (WITCH, 'nettlebone'), (GHOST, 'absalom'), (MAGPIE, 'glint'))
@@ -581,11 +620,17 @@ SPEAKERS[GOOSE]['variants'][0]['portrait']['image'] = face('honoria_free', 'hono
 SPEAKERS[WOLF]['variants'].insert(
     0, {'when': [F('wolf_fetched')], 'portrait': {'image': face('grisle_shamed', 'grisle'), 'name': 'Gentleman Grisle'}}
 )
-SPEAKERS['The cuckoo'] = {'name': WITCH, **({'portrait': {'image': 'portraits/cuckoo.png', 'name': WITCH}} if have('portraits/cuckoo.png') else {})}
+SPEAKERS['The cuckoo'] = {
+    'name': WITCH,
+    **({'portrait': {'image': 'portraits/cuckoo.png', 'name': WITCH}} if have('portraits/cuckoo.png') else {}),
+}
 SPEAKERS['Tock, winding'] = {'name': TOCK}  # she is in the picture and has a face: no portrait over the works
 SPEAKERS['The witch'] = {'name': WITCH}
 SPEAKERS[WITCH]['variants'] = [
-    {'when': [F('shocked'), F('standoff')], 'portrait': {'image': face('nettlebone_appalled', 'nettlebone'), 'name': WITCH, 'side': 'right'}},
+    {
+        'when': [F('shocked'), F('standoff')],
+        'portrait': {'image': face('nettlebone_appalled', 'nettlebone'), 'name': WITCH, 'side': 'right'},
+    },
     {'when': [F('shocked')], 'portrait': {'image': face('nettlebone_appalled', 'nettlebone'), 'name': WITCH}},
     {'when': [F('witch_counting')], 'portrait': {'image': face('nettlebone_fury', 'nettlebone'), 'name': WITCH}},
 ]
@@ -633,7 +678,15 @@ setting = {
 }
 if have('audio/beds/village.mp3'):
     setting['ambient_audio'] = 'audio/beds/village.mp3'
-    BEDS = {'tower': 'tower', 'loft': 'loft', 'church': 'church', 'cross': 'wood', 'bridge': 'bridge', 'garden': 'fen', 'parlour': 'parlour'}
+    BEDS = {
+        'tower': 'tower',
+        'loft': 'loft',
+        'church': 'church',
+        'cross': 'wood',
+        'bridge': 'bridge',
+        'garden': 'fen',
+        'parlour': 'parlour',
+    }
     for v in views:
         if v['id'] in BEDS and have(f"audio/beds/{BEDS[v['id']]}.mp3"):
             v['ambient_audio'] = f"audio/beds/{BEDS[v['id']]}.mp3"
@@ -715,7 +768,7 @@ for v in views:
             b, _ = spr(file[8:-4])
         else:
             w, h = Image.open(os.path.join(SCN, file)).size
-            b = {'file': file, 'frame_width': w, 'frame_height': h, 'columns': 1, 'rows': 1, 'scale': 0.5 if w > 960 else SCALE}
+            b = {'file': file, 'frame_width': w, 'frame_height': h, 'columns': 1, 'rows': 1, 'scale': 1 / 3 if 'pan_face' in file else 0.5 if w > 960 else SCALE}
         b.update(filter='opacity(0.002)', pass_through=True)
         o = prop(f"ready_{v['id']}_{n}", 'Ready', 480, 720, b, layer='floor')
         o.update(look_range=False, talk_range=False)
@@ -758,10 +811,27 @@ FROM_HERE = {
     'talk': ('wax_slab', 'jar_stall', 'ring_box', 'low_ball', 'ribbon', 'signpost', 'gate', 'path'),
     'look': ('toadstools', 'boots', 'boot', 'heap'),
 }
-UP_CLOSE = ('ciderwife', 'chandler', 'jamseller', 'mayor', 'juggler', 'dandelion_girl', 'goose', 'goose_free', 'donkey', 'grisle', 'grisle_sulk')
+UP_CLOSE = (
+    'ciderwife',
+    'chandler',
+    'jamseller',
+    'mayor',
+    'juggler',
+    'dandelion_girl',
+    'goose',
+    'goose_free',
+    'goose_nibble',
+    'goose_nap',
+    'goose_proud',
+    'donkey',
+    'grisle',
+    'grisle_sulk',
+)
 for v in views:  # an open tray would sit on what the hint names there: the window, the nest, the road
     if v['id'] in ('garden', 'loft', 'cross'):
         v['items_tray'] = 'folded'
+    if v['id'] == 'tower':  # one place for the whole conversation: over the works, clear of him and of her
+        v['subtitle_position'] = 'top'
 for o in objects:
     for verb, ids in FROM_HERE.items():
         if o['id'] in ids:
@@ -806,6 +876,11 @@ adventure = {
             'climax_hold': True,
             'no_portrait': ['The cuckoo', 'The witch', 'Tock, winding'],
             'reactions_strict': True,
+            'fine_sprites': {  # whole pictures shown at another size than the room's: the pan in the camera's own close-up, two cards kept ready
+                'backgrounds/pan_face.webp': 1.5,
+                'backgrounds/death_ding_dong_down.webp': 2 / 3,
+                'backgrounds/death_old_before_his_time.webp': 2 / 3,
+            },
             'pose_fit': {
                 'hide_low': 'only his hat over the logs',
                 'hide_pose': 'crouched behind the chest-high woodpile, so shorter than standing and drawn behind the logs, not at the bell',
@@ -815,6 +890,7 @@ adventure = {
                 for ks, w in (
                     (('great_bell', 'nest', 'glint', 'beam'), 'out over the shaft: he cannot get nearer, and says so'),
                     (('bowl',), 'the prize goose is at his knee: it is that or stand behind the juggler'),
+                    (('farmer',), 'only on the last crossing, with Honoria come to take his applause'),
                     (('foxgloves',), 'the bed is behind the grass verge; he does not touch them'),
                     (('seed_clock', 'cart'), 'the seeds hang loose in the air round whoever stands there'),
                 )
@@ -823,20 +899,23 @@ adventure = {
             'vanish': {'tick': 'gone into the jar, which Jory holds up lit on the next step'},
             'pop_in': {
                 'glint_near': 'lands there at the end of glint_key flying in',
+                'jar_on_works': 'set down there by his own hands (set_jar)',
                 'witch_count': 'swaps with witch_peer on the same spot',
                 'tick': 'ends the run of tick_run on the same spot',
             },
-            'deed_before_pose': ['witch_hold', 'bell_jar', 'bell', 'span', 'far_road'],
+            'deed_before_pose': {  # one figure swapped for another as the pose begins
+                **{k: 'the witch for the witch casting, or horrified' for k in ('witch_hold', 'witch_glare', 'jory_garden')},
+                **{k: 'the jar for the jar tipped, the stool he steps on' for k in ('bell_jar', 'jory_parlour')},
+                **{k: 'Mossback for Mossback with his arm up' for k in ('span', 'far_road')},
+                'bell': 'the bell for the bell swinging',
+            },
             'invisible_swap': ['troll_up', 'troll_down', 'troll_flick'],
             'reactions': {'fireplace': 'the fire is always burning (sprite fire)'},
             'item_promise': {'allow': ['parlour_out']},
             'edge_copies': {'garden|green': 'only the sky: one sunset, stopped, over both (the top 90 rows); the ground shares under 2%'},
             'accept': {
                 'read-out-foley': {'count': 1, 'why': 'Honoria allows one pat, once: a joke about her, not the honk'},
-                'deed-before-its-pose': {
-                    'count': 26,
-                    'why': 'one figure or prop swapped for another as the pose begins: the witch for the witch casting, Mossback for Mossback with his arm up, the curse, the stool he steps on and puts away',
-                },
+                'choice-voice': {'count': 1, 'why': 'a thing he does, not a thing he says: he holds up the tooth'},
                 'invisible-swap': {
                     'count': 2,
                     'why': 'three frames of one sheet, his arm up, his arm down and the flick; the check reads only the first',
@@ -847,6 +926,7 @@ adventure = {
                 },
             },
             'traverse_floor': [
+                'jory_parlour',
                 'bell_jar',
                 'beam',
                 'brambles',
@@ -877,9 +957,15 @@ adventure = {
     'objects': objects,
     'character': character,
     'events': [
-        {'id': 'all_the_lore', 'trigger': ALL(F('lore_seeds'), F('lore_mirror'), F('lore_cat')), 'one_shot': True, 'effects': [SF('lore_done')]},
+        {
+            'id': 'all_the_lore',
+            'trigger': ALL(F('lore_seeds'), F('lore_mirror'), F('lore_cat')),
+            'one_shot': True,
+            'effects': [SF('lore_done')],
+        },
         *cross.HOME_CROSS,
         bridge.BRIDGE_OUT,
+        bridge.BRIDGE_ERRAND,
         bridge.BRIDGE_HOME,
         green.HOME_GREEN,
     ],
@@ -897,7 +983,13 @@ if __name__ == '__main__':
     if not ARGS.no_passwords:
         adventure['setting']['passwords'] = [
             password_from_route(
-                adventure, upto('PASSWORD bridge'), 'over_the_bridge', 'Over the Bridge', 'OVERBRIDGE', reveal_when=[F('toll_paid')], seen=True
+                adventure,
+                upto('PASSWORD bridge'),
+                'over_the_bridge',
+                'Over the Bridge',
+                'OVERBRIDGE',
+                reveal_when=[F('toll_paid')],
+                seen=True,
             ),
             password_from_route(
                 adventure,
@@ -917,8 +1009,31 @@ if __name__ == '__main__':
             pw['effects'][:0] = [ADD(i) for i in ('pliers', 'snips', *(() if 'skillet_bright' in held else ('skillet',))) if i not in held]
         # the proof's milestones: the same states, less everything the puzzles don't turn on (who was chatted to, what was looked at,
         # whose wares were borrowed in which order): a milestone that asks for those makes another player's route look stuck
-        TURNS = {'wolf_fetched', 'toll_paid', 'stone_read', 'seeds_down', 'witch_counting', 'cat_happy', 'jar_open', 'have_tick', 'witch_gone'}
-        LOOSE = {'ball', 'low_ball', 'goose', 'goose_free', 'ribbon', 'jar_stall', 'grisle', 'grisle_sulk'}
+        TURNS = {
+            'wolf_fetched',
+            'toll_paid',
+            'stone_read',
+            'seeds_down',
+            'witch_counting',
+            'cat_happy',
+            'jar_open',
+            'have_tick',
+            'witch_gone',
+        }
+        LOOSE = {
+            'ball',
+            'low_ball',
+            'goose',
+            'goose_free',
+            'goose_nibble',
+            'goose_nap',
+            'goose_proud',
+            'rosette',
+            'ribbon',
+            'jar_stall',
+            'grisle',
+            'grisle_sulk',
+        }
         need = (
             lambda e: e['type'] != 'add_score'
             and not (e['type'] == 'set_flag' and e['flag'] not in TURNS)
@@ -937,7 +1052,9 @@ if __name__ == '__main__':
     check_score(adventure)
     check_views(adventure)
     voicekit.attach(
-        adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('message', 'voice'), ('prompt', 'voice'), ('reason', 'voice'))
+        adventure,
+        VOICES,
+        keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('message', 'voice'), ('prompt', 'voice'), ('reason', 'voice')),
     )
     write_json(adventure, OUT)
     print(

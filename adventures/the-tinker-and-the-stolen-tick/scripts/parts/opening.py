@@ -273,6 +273,16 @@ WAKES = {'mayor': 1, 'ciderwife': 2, 'stalls': 3, 'girl': 4, 'juggler': 5, 'crow
 CUT = {'transition': 'dissolve', 'transition_seconds': 0.08}
 
 
+BALLS = (
+    (205, 96),
+    (243, 84),
+    (282, 101),
+    (180, 130),
+    (166, 158),
+    (312, 157),
+)  # as build_rooms.py hangs them in the still picture; the last is the one Jory has
+
+
 def SEVEN(all_six):
     """The green starting again: a wide of the clock, a close shot for each joke, then everyone."""
 
@@ -374,7 +384,7 @@ def SEVEN(all_six):
     views_ = [
         dict(cam=(CAM(112, 60, 1.5), CAM(112, 44, 2.0)), sounds=sound('cuckoo', 1.5, 0.4)),
         dict(
-            cam=(CAM(92, 160, 2.0), CAM(88, 156, 2.2)), sounds=[{'file': 'audio/voice/mayor_001.mp3', 'delay': 0.45, 'volume': 1}]
+            cam=(CAM(92, 160, 2.0), CAM(88, 156, 2.2)), sounds=[{'file': 'audio/sfx/mayor_clusion.mp3', 'delay': 0.45, 'volume': 1}]
         ),  # his word is up beside him (sprites/clusion.png)
         dict(cam=(CAM(190, 140, 2.0), CAM(194, 144, 2.3)), sounds=sound('slurp', 0.9, 0.42)),
         dict(cam=(CAM(300, 140, 2.0), CAM(326, 140, 2.0)), sounds=sound('glass', 1.1, 0.5)),
@@ -389,7 +399,7 @@ def SEVEN(all_six):
     ]
     out = [
         {
-            'background': 'backgrounds/stopped_fair.webp',
+            'background': 'backgrounds/stopped_fair_air.webp',
             **music('seven_film'),
             'music_loop': False,
             'music_volume': 0.46,
@@ -406,7 +416,10 @@ def SEVEN(all_six):
                     'opacity': 0.8,
                 }
             ],
-            'sprites': [fig('pigeon_fly', (120, 96), None, frame_rate=7, move={'to': list(G(214, 74)[:2]), 'seconds': 1.6})],
+            'sprites': [
+                *[fig('fair_ball', (x, y + 9.5), 0) for x, y in BALLS[: 6 if all_six else 5]],  # the sixth is up there only if he gave it back
+                fig('pigeon_fly', (120, 96), None, frame_rate=7, move={'to': list(G(214, 74)[:2]), 'seconds': 1.6}),
+            ],
             'sounds': sound('tick_tock', 0.2, 0.5),
             'lines': [],
             'hold': HELD,

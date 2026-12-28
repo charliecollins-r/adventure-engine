@@ -32,39 +32,10 @@ FALL = SEQ(
     locked=True,
 )
 
-GLINT_ASK = DLG(
-    '"Chack. Well? Has it got anything? Has it got anything GOOD?"',
-    [
-        CH(
-            '"That\'s the winding key you\'ve got there."',
-            [BY(MAGPIE, "Mine. Found it. It was in a clock, and the clock wasn't using it. Finders, chack, keepers.")],
-            words="That's the winding key you've got there.",
-        ),
-        CH(
-            '"I\'ll swap you a brass button."',
-            [BY(MAGPIE, "Brass! It offers me brass! I've a nest full of brass. I sit on brass.")],
-            words="I'll swap you a brass button.",
-        ),
-        CH(
-            '"Why don\'t I come over and fetch it?"',
-            [BY(MAGPIE, "On that beam? In those boots? No, no. I come to you. You do not come to me. It's quicker than you coming down again.")],
-            words="Why don't I come over and fetch it?",
-        ),
-        CH(
-            '"Where would a tinker get gold?"',
-            [BY(MAGPIE, "There's a big green mouth under the bridge with one good tooth in it. I've looked. He closed it.")],
-            words="Where would a tinker get gold?",
-        ),
-    ],
-    return_=True,
-    speaker=MAGPIE,
-    leave_label='"I\'ll see what I can find."',
-)
-
 BITE_IT = "Is that... is it... bite it. Bite it! Chack! GOLD!"
 # his palm (offer_tooth's hand point from where he stands), and where she hangs in the air with her beak at it
 PALM = (238 + J['offer_tooth']['hand'][0][0], 222 - J['offer_tooth']['hand'][0][1])
-BEAK = (PALM[0] + 13, PALM[1] + 18)
+BEAK = (PALM[0] + 13, PALM[1] + 24)  # held in the air on her wings, the tip of her beak over it
 TAKE_IT = "There. Take it. Nasty heavy brassy thing. I never liked it."
 TRADE = SEQ(
     BEAT(POSE(STEP('offer_tooth', clip_seconds(BITE_IT)), facing='right', holds=True), BY(MAGPIE, BITE_IT)),
@@ -85,7 +56,7 @@ TRADE = SEQ(
                         'offer_key',
                         max(1.0, clip_seconds(TAKE_IT) - 1.5),
                         MOVE_OBJ(
-                            'glint_gold', [G(286, 190)[:2], G(286, 208)[:2]], 0.5, facing='right', then=[HIDE('glint_gold'), SHOW('glint_near')]
+                            'glint_gold', [G(286, 196)[:2], G(286, 211)[:2]], 0.7, facing='right', then=[HIDE('glint_gold'), SHOW('glint_near')]
                         ),
                     ),
                     facing='right',
@@ -99,6 +70,37 @@ TRADE = SEQ(
         after_voice=True
     ),
     locked=True,
+)
+
+GLINT_ASK = DLG(
+    '"Chack. Well? Has it got anything? Has it got anything GOOD?"',
+    [
+        CH(
+            '"That\'s the winding key you\'ve got there."',
+            [BY(MAGPIE, "Mine. Found it. It was in a clock, and the clock wasn't using it. Finders, chack, keepers.")],
+            words="That's the winding key you've got there.",
+        ),
+        CH(
+            '"I\'ll swap you a brass button."',
+            [BY(MAGPIE, "Brass! It offers me brass! I've a nest full of brass. I sit on brass.")],
+            words="I'll swap you a brass button.",
+        ),
+        CH(
+            '"Why don\'t I come over and fetch it?"',
+            [BY(MAGPIE, "On that beam? In those boots? No, no. I come to you. You do not come to me. It's quicker than you coming down again.")],
+            words="Why don't I come over and fetch it?",
+        ),
+        CH('(Hold up the tooth.)', [SCORE('key', 4), TRADE], [HAS('gold_tooth')], ends=True),
+        CH(
+            '"Where would a tinker get gold?"',
+            [BY(MAGPIE, "There's a big green mouth under the bridge with one good tooth in it. I've looked. He closed it.")],
+            [NHAS('gold_tooth')],
+            words="Where would a tinker get gold?",
+        ),
+    ],
+    return_=True,
+    speaker=MAGPIE,
+    leave_label='"I\'ll see what I can find."',
 )
 
 # the ladder, on screen both ways: over the hatch's side, then down behind its front rim (RIM, cut from the painting while he climbs)
@@ -319,15 +321,15 @@ loft = [
         'glint_key',
         'Magpie',
         "Glint, with the key in her beak.",
-        (430, 178),
-        'magpie_key',
+        (430, 184),
+        'magpie_fly_key',
         [I('look', SAY("She's got it. She's bringing it."))],
         size=(50, 50),
         visible=False,
         sprite_kw={'speaker': MAGPIE},
         walk_to=False,
     ),
-    still('glint_gold', 'Glint', 'magpie_tooth', at=BEAK, visible=False, frame=0, layer='front', speaker=MAGPIE),
+    still('glint_gold', 'Glint', 'magpie_fly_tooth', at=BEAK, visible=False, layer='front', speaker=MAGPIE),
     who(
         'glint_near',
         'Glint',
@@ -372,8 +374,13 @@ loft = [
 loft_hints = [
     H("There's a magpie on that nest. A word with her would be safer than a walk out to her.", nudge="Something up here has been collecting."),
     H(
-        "Only gold will do for Glint. There's a troll under the bridge with one gold tooth, and it hurts him.",
+        "Gold. There's none on this green. It'll have to be up the road.",
         [F('met_glint'), NHAS('winding_key'), NHAS('gold_tooth')],
+        nudge="Gold. She was very clear about gold.",
+    ),
+    H(
+        "Only gold will do for Glint. There's a troll under the bridge with one gold tooth, and it hurts him.",
+        [F('met_glint'), F('met_troll'), NHAS('winding_key'), NHAS('gold_tooth')],
         nudge="Gold. She was very clear about gold.",
     ),
     H("The tooth, to Glint. I'll stay on my side of the hole.", [HAS('gold_tooth')], nudge="I've got gold. She's got standards."),

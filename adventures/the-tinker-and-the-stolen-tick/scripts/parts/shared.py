@@ -125,7 +125,7 @@ SETS = {k: _set(k) for k in J}
 PACE = walk.numbers(J['walk']['stride_px'] * SCALE, columns=4, seconds_across=8.4)
 SETS['walk'].update(frame_rate=PACE['frame_rate'], walk_stride=J['walk']['stride_px'] * SCALE)
 SETS['topple'].update(loop=False)
-for k in ('flat', 'stiff', 'fall', 'topple', 'dangle_in'):
+for k in ('flat', 'stiff', 'fall', 'topple', 'dangle_in', 'asleep', 'rub_eyes', 'thorns', 'thorns_dim', 'thorns_dark'):
     SETS[k]['shadow'] = False
 SETS['wind_key'].update(frame_rate=3)
 SETS['mantel'].update(frame_rate=1.7, loop=False)  # up goes one hand, then both
@@ -294,3 +294,15 @@ IDLE_SEQ = {
     'hedgehog': [0] * 16 + [1, 1, 0, 1, 1],
     'mouse': [0] * 8 + [1, 0, 1, 0, 1],
 }
+
+
+def SCOUR(line, given=False, **say):
+    """The pan taken down to its own bright iron. given: the bright one comes from the combination itself."""
+    return [
+        POSE(
+            STEP('scour', 2.0, REM('skillet'), sound='scour'),
+            STEP('scour_bright', 1.6, *([] if given else [ADD('skillet_bright')]), SCORE('skillet', 3), sound='scour'),
+            facing='right',
+            then=SHOWS('show_pan', line, **say),
+        )
+    ]

@@ -1340,7 +1340,7 @@ g = _t.copy()
 m = skin_of(_t, 44, 13, 53, 20)
 over(_t, _r, 49 - _r.shape[1] // 2, 6 + 6)
 lay(_t, g, m)
-hero('tip', [_t], at=[_t.shape[1] / 2])
+hero('tip_root', [_t], at=[_t.shape[1] / 2])  # the garden's; off the beam his hands are empty (tip)
 _s = np.array(Image.open('sprites/jory_stiff.png').convert('RGBA'))
 r_, g_, b_ = rgb_(_s)
 m = np.zeros(r_.shape, bool)
@@ -1852,6 +1852,65 @@ for k in list(JORY):
         _f[_m, :3] = OUT
         S.save(_f, JORY[k]['file'])
 
+# ── put down hard: his pack still on his back; and the tooth in the pliers from the pull to the end of the line ─────
+_idle = np.array(Image.open(JORY['idle']['file']).convert('RGBA'))
+_pack = _idle[90:180, :46].copy()
+_pack[:16] = _pack[46:] = 0
+_pack[:, 16:] = 0
+r_, g_, b_ = rgb_(_pack)
+_pack[(g_ > r_ + 8) & (g_ > b_ + 8)] = 0  # not his sleeve
+_sit = np.array(Image.open('sprites/jory_sit_down.png').convert('RGBA'))
+_full = np.zeros_like(_sit)
+over(_full, _pack[: _sit.shape[0], :], 0, 1)
+over(_full, _sit, 0, 0)
+Image.fromarray(_full).save('sprites/jory_sit_down.png')
+_show = np.array(Image.open(JORY['show_tooth']['file']).convert('RGBA'))[:, : JORY['show_tooth']['frame_width']]
+_gold = _show[16:36, 61:71].copy()  # the pliers stood up, the tooth in their jaws
+r_, g_, b_ = rgb_(_gold)
+_gold[(r_ > 200) & (g_ > 110) & (g_ < 200) & (b_ > 90) & (np.arange(20)[:, None] > 15)] = 0  # not his palm
+_of = np.array(Image.open(JORY['offer_tooth']['file']).convert('RGBA'))
+_of[30:39, 69:78] = 0
+over(_of, _gold, 69, 19)
+hero('offer_toll', [_of], at=[_of.shape[1] / 2])
+mouth('offer_toll', [side_mouth(_of[:88])], width=2, row='right')
+_st = room_(_full, up=4)
+_arm = _of[:46].copy()
+_arm[:, :44] = 0
+_arm[:, 44:66][:29] = 0  # his sleeve and hand, and what is in it; not his face or his coat
+r_, g_, b_ = rgb_(_arm)
+_arm[36:, 44:52][(r_ > g_)[36:, 44:52]] = 0
+over(_st, _arm, -20, 0)
+hero('sit_tooth', [_st], at=[_full.shape[1] / 2])
+# ── into the brambles: he goes into the dark by steps, never see-through ──────────────────────────────────────────────
+_th = np.array(Image.open(JORY['thorns']['file']).convert('RGBA'))
+_w = JORY['thorns']['frame_width']
+for n_, k in (('thorns_dim', 0.58), ('thorns_dark', 0.26)):
+    d = _th.copy()
+    d[..., :3] = (_th[..., :3] * k + np.array((12, 14, 24)) * (1 - k)).astype(np.uint8)
+    hero(n_, [d[:, i * _w : (i + 1) * _w] for i in range(2)], fps=4, directions=('up',), at=[_w / 2] * 2)
+
+
+# ── on the ground: one dark row under him where he touches the grass, instead of a round shadow under a tilted sack ───
+def contact(name, up=12, dark=(66, 74, 44)):
+    d = JORY[name]
+    im = np.array(Image.open(d['file']).convert('RGBA'))
+    w, h, n = d['frame_width'], im.shape[0], d['columns']
+    im = np.pad(im, ((0, 1), (0, 0), (0, 0)))
+    for i in range(n):
+        a = im[:, i * w : (i + 1) * w, 3] > 0
+        foot = h - 1 - np.argmax(a[:h][::-1], 0)
+        for x in range(w):
+            if a[:, x].any() and foot[x] >= h - 1 - up:
+                im[foot[x] + 1, i * w + x] = (*dark, 255)
+    Image.fromarray(im).save(d['file'])
+    d['frame_height'] = h + 1
+    m = json.load(open(f'sprites/jory_{name}.json'))
+    m['frame_height'] = h + 1
+    json.dump(m, open(f'sprites/jory_{name}.json', 'w'), indent=1)
+
+
+contact('asleep')
+contact('rub_eyes')
 json.dump(JORY, open('sprites/jory.json', 'w'), indent=1)
 
 # ── the witch, the troll, the wolf ───────────────────────────────────────────────────────────────────────────────────
@@ -2026,7 +2085,32 @@ S.save_sheet(wf[:3], 'sprites/wolf.png', frame_rate=0, scale=SCALE)
 S.save(np.vstack([np.hstack(wf[:3]), np.hstack([wf[3], wf[3], wf[2]]), np.hstack([wf[3], wf[3], wf[2]])]), 'sprites/wolf_talk.png')
 other('wolf_run', [r1, r2], fps=7, at=[r1.shape[1] / 2, r2.shape[1] / 2])
 other('wolf_trot', [trot, shift(trot, (0, 34), dy=-1)], fps=6, at=[trot.shape[1] / 2] * 2)
-other('wolf_shame', [shame])
+_t0 = trot.copy()
+r_, g_, b_ = rgb_(_t0)
+_ball = np.zeros(r_.shape, bool)
+_ball[15:23, :10] = True
+_ball &= (_t0[..., 3] > 0) & (r_ > g_ + 70)
+_yb, _xb = np.nonzero(_ball)
+_t0[_yb.min() :, : _xb.max() + 1] = 0
+for y, x0, x1, c in (
+    (0, 1, 6, (44, 30, 48)),
+    (1, 2, 6, (44, 30, 48)),
+    (2, 2, 6, (186, 158, 130)),
+    (3, 3, 6, (28, 24, 40)),
+):  # his jaw, under where it was
+    for x in range(x0, x1):
+        _t0[_yb.min() + y, _xb.min() + x] = (*c, 255)
+other('wolf_trot_empty', [_t0, shift(_t0, (0, 34), dy=-1)], fps=6, at=[trot.shape[1] / 2] * 2)
+_mid = feet_mid(shame)
+r_, g_, b_ = rgb_(shame)
+_lab, _n = ndimage.label(shame[..., 3] > 0, np.ones((3, 3)))
+_low = [i for i in range(1, _n + 1) if (_lab == i).sum() < 60 and r_[_lab == i].mean() > g_[_lab == i].mean() + 60]
+assert len(_low) == 1, _low
+_xb = np.nonzero(_lab == _low[0])[1].mean()
+shame = shame.copy()
+shame[_lab == _low[0]] = 0
+other('wolf_shame', [shame], at=[_mid])
+print(f'the ball he drops: {_xb - _mid:+.1f} from his feet')
 other('wolf_sulk', [sulk, breath(sulk)], fps=0.9)
 other('wolf_napkin', [nap1])
 other('wolf_stroll', [nap2, shift(nap2, (0, 60), dy=-1)], fps=4)
@@ -2157,9 +2241,9 @@ def no_rosette(c):
         c[..., 3] > 0, iterations=1
     )
     m[:12] = m[int(c.shape[0] * 0.78) :] = False  # nor her feet
-    yy, xx = np.nonzero(m)
-    for y, x in zip(yy, xx):
-        c[y, x, :3] = (232, 226, 226) if (x + y) % 2 and x > c.shape[1] * 0.42 else (250, 246, 236)
+    white = (c[..., 3] > 0) & ~m & (r + g + b > 520) & (abs(r - g) < 26)
+    near = ndimage.distance_transform_edt(~white, sampling=(1, 0.5), return_distances=False, return_indices=True)
+    c[m, :3] = c[near[0][m], near[1][m], :3]  # her own white and its shade, from the nearest feathers in the row
     r, g, b = (c[..., i].astype(int) for i in range(3))
     left = (c[..., 3] > 0) & (r > g + 34) & (b > g - 20)
     left[:12] = False
@@ -2193,6 +2277,52 @@ talking(
     [M(mag[1]), M(mag[1]), M(mag[2])],
     at=[mag[0].shape[1] * 0.42, mag[0].shape[1] * 0.42, mag[2].shape[1] * 0.46],
 )
+# on the wing: three places of one beat, held by the tip of her beak, the key hanging from it or the tooth in it
+_key = S.mirror(biggest(grab('animals', (503, 476, 548, 572), 165 / 26)))
+_tooth = np.zeros((5, 5, 4), np.uint8)
+for y, row in enumerate(('oooo.', 'ohllo', 'olbbo', '.obo.', '..o..')):
+    for x, c in enumerate(row):
+        if c != '.':
+            _tooth[y, x] = (*{'o': (84, 44, 24), 'h': (255, 252, 214), 'l': (255, 220, 108), 'b': (228, 164, 46)}[c], 255)
+WING = [M(grab('birds_b', b, 11.0)) for b in ((10, 10, 404, 384), (404, 80, 784, 384), (780, 130, 1180, 410))]
+UP_, DOWN_ = 26, 24  # rows of the frame over and under her beak
+for n_, g in (('fly_key', _key), ('fly_tooth', _tooth)):
+    fr = []
+    for w in WING:
+        y0 = int(np.nonzero(w[:, 0, 3])[0].mean())
+        f = np.zeros((UP_ + DOWN_, 2 * 34, 4), np.uint8)
+        over(f, w, 34 - 13, UP_ - y0)
+        over(f, g, 34 - 13 - g.shape[1] // 2, UP_ - 1)
+        fr.append(f)
+    S.save_sheet([fr[i] for i in (0, 1, 2, 1)], f'sprites/magpie_{n_}.png', frame_rate=9, scale=SCALE)
+gb = lambda b: M(grab('birds_b', b, 342 / 42))
+nib, proud, nap = gb((466, 436, 720, 876)), gb((790, 468, 1144, 880)), gb((50, 656, 366, 876))
+other('goose_nap', [nap, breath(nap)], fps=0.7, at=[nap.shape[1] / 2] * 2)
+other('goose_nibble', [nib, shift(nib, (0, 14), dy=1)], fps=1.4, at=[feet_mid(nib)] * 2)
+
+
+def beak_open(c):
+    """The same head with its lower beak dropped a row, dark between."""
+    c = c.copy()
+    r, g, b = rgb_(c)
+    m = (c[..., 3] > 0) & (r > g + 40) & (g > b + 20)
+    m[:, 14:] = m[16:] = False
+    ys, xs = np.nonzero(m)
+    y = int(round(ys.mean())) + 1
+    low = c[y : ys.max() + 2, : xs.max() + 1].copy()
+    c[y + 1 : ys.max() + 3, : xs.max() + 1][low[..., 3] > 0] = low[low[..., 3] > 0]
+    for x in range(xs.min() + 1, xs.max() + 1):
+        c[y, x] = (74, 26, 34, 255)
+    return c
+
+
+talking('goose_proud', [proud, shift(proud, (0, 14), dx=-1)], [beak_open(proud)] * 2, at=[feet_mid(proud)] * 2)
+r_, g_, b_ = rgb_(goose_m)
+_m = (goose_m[..., 3] > 0) & (r_ > g_ + 50) & (b_ > g_ - 30)
+_m[:12] = _m[33:] = False
+_rib = goose_m.copy()
+_rib[~_m] = 0
+other('rosette', [biggest(_rib)])
 other('pigeon', [an((556, 472, 704, 620), 17, 138)])
 crow_ = M(an((702, 472, 858, 620), 18, 138))
 _a = crow_[..., 3] > 0
@@ -2384,7 +2514,6 @@ alone('ghost_sulk', 'ghost', 0)
 alone('ghost_kind', 'ghost', 1, 27)
 alone('ghost_joy', 'ghost', 2)
 alone('wolf_prick', 'wolf', 2)
-alone('magpie_key', 'magpie', 2)
 alone('magpie_tooth', 'magpie', 0)
 _m = json.load(open('sprites/magpie_tooth.json'))
 _t = np.array(Image.open('sprites/magpie_tooth.png').convert('RGBA'))

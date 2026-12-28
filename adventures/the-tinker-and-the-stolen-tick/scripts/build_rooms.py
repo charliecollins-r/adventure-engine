@@ -278,67 +278,63 @@ def win_card(low):
     return out
 
 
+BALLS = ((205, 96), (243, 84), (282, 101), (180, 130), (166, 158), (312, 157))  # the arch of them; the last is the one Jory has
+
+
+def fair_wall(low):
+    """The green under the clock with nothing in the air: a bush out of its own trees over the seam between the cottage
+    and the tower's foot, and the hands set at one minute to seven."""
+    out = low.copy()
+    yy, xx = np.mgrid[0:270, 0:480]
+    r = np.random.default_rng(5)
+    bush = np.zeros((270, 480), bool)
+    domes = ((147, 224, 12), (158, 219, 11), (168, 232, 12), (176, 246, 11), (140, 242, 13), (156, 246, 24), (180, 262, 12), (138, 262, 14))
+    for x, y, k in domes:
+        bush |= np.hypot(xx - x, (yy - y) * 1.08) <= k
+        for a in np.arange(0, 6.28, 5.2 / k):  # leaf by leaf round its edge
+            bush |= np.hypot(xx - x - (k - 0.5) * np.cos(a), yy - y - (k - 0.5) * np.sin(a)) <= 1.2 + r.random() * 1.3
+    was = low[..., :3].astype(int)
+    bush &= ~(
+        (was[..., 0] > 120) & (was[..., 0] > was[..., 2] + 60) & (xx > 160) & (yy < 238) & (yy - 205 < (xx - 158) * 1.1)
+    )  # his sleeve goes in front
+    leaf, shade, deep, lit = (50, 70, 66), (38, 46, 58), (28, 28, 46), (74, 98, 78)
+    out[bush, :3] = leaf
+    for x, y, k in domes:  # each clump lit from the low sun behind it, dark at its foot
+        d = np.hypot(xx - x, yy - y)
+        out[bush & (d <= k) & (yy > y + k * 0.35 + ((xx * 7 + yy * 3) % 5) * 0.8), :3] = shade
+    out[bush & (yy > 254 + ((xx * 5) % 7) * 0.7), :3] = deep
+    for _ in range(70):  # leaves
+        x, y = int(r.integers(132, 188)), int(r.integers(210, 266))
+        c = lit if y < 236 else leaf if y < 252 else shade
+        for dx, dy in ((0, 0), (1, 0), (2, 1), (-1, 1)):
+            if bush[y + dy, x + dx]:
+                out[y + dy, x + dx, :3] = c
+    rim = bush & ~ndimage.binary_erosion(bush)
+    out[rim & (yy < 262), :3] = (30, 40, 48)
+    ray(out, (240.1, 41.9), 209.5, -5, 20, 3.4, (52, 34, 44), tip=4)
+    ray(out, (240.1, 41.9), 354, -7, 28, 2.6, (52, 34, 44), tip=2.6)
+    return out
+
+
 def stopped_fair(low):
-    """One minute to seven over the juggler: the hands set, and
-    his sixth ball hung over his other hand."""
-    low = low.copy()
-    ray(low, (240.1, 41.9), 209.5, -5, 20, 3.4, (52, 34, 44), tip=4)
-    ray(low, (240.1, 41.9), 354, -7, 28, 2.6, (52, 34, 44), tip=2.6)
+    """One minute to seven over the juggler, all six in the air. The balls are cut from the first drawing of it; the
+    picture without them (stopped_fair_air) and the ball by itself (build_props.py, fair_ball) are what the last film uses, where
+    one of the six may be missing."""
+    out = fair_wall(low)
+    was = np.array(pixgrid.fit(pixgrid.read(pixgrid.load(os.path.join(RAW, 'source', 'stopped_fair_v2.png')))[0], (480, 270)))
     yy, xx = np.mgrid[0:270, 0:480]
-    m = np.hypot(xx - 180.2, yy - 129.8) <= 9
-    q = low[..., :3].copy()
-    src = np.argwhere(m)
-    for y, x in src:
-        low[y + 28, x - 14, :3] = q[y, x]
-    return no_birds(low)
-
-
-def no_birds(low):
-    """Nothing alive hangs still in a stopped picture: animals never kept the hours. The three painted pigeons go (they fly
-    across as sprites/pigeon_fly.png, cut from this drawing), whole pixels of the same rows of sky in their place, and the
-    bunting one of them hid is hung again from its own next flags."""
-    out = low.copy()
-    H = lambda x0, x1, y0, y1, dx: out.__setitem__((slice(y0, y1), slice(x0, x1)), low[y0:y1, x0 + dx : x1 + dx])
-    H(12, 54, 69, 88, 42)
-    H(12, 54, 107, 118, 94)
-    for y in range(86, 108):
-        out[y, 12:54] = out[108 + (y * 3) % 7, 12:54]
-    H(62, 102, 107, 152, 43)
-    for y in range(131, 174):
-        for x in range(11, 56):
-            if y < 160 + x * 0.48:
-                out[y, x] = low[y, x + 94]
-    for y in range(86, 107):  # the string, then white, red, white
-        for x in range(12, 54):
-            if y == round(91 + (x - 12) * 0.085):
-                out[y, x, :3] = (42, 8, 14)
-    for x0, dx, dy in ((68, -54, -2), (79, -52, 1), (68, -26, 1)):
-        for y in range(92, 108):
-            for x in range(x0, x0 + 12):
-                q = low[y, x, :3].astype(int)
-                sky = q[0] > 225 and 120 < q[1] < 224 and q[2] < 178
-                if not sky:
-                    out[y + dy, x + dx] = low[y, x]
+    air.append(out.copy())
+    disc = np.hypot(xx - 205, yy - 96) <= 9
+    ball = was[87:106, 196:215].copy()
+    m = disc[87:106, 196:215]
+    for x, y in BALLS:
+        for dy, dx in np.argwhere(m):
+            out[y - 9 + dy, x - 9 + dx, :3] = ball[dy, dx, :3]
     return out
 
 
-def pan_face(low):
-    """What she sees in his pan: her own skin again under the green light (Gemini dyed it leaf green), so it is her at once."""
-    out = low.copy()
-    q = low[..., :3].astype(int)
-    r, g, b = q[..., 0], q[..., 1], q[..., 2]
-    yy, xx = np.mgrid[0:270, 0:480]
-    head = (np.hypot(xx - 240, yy - 134) < 99) & (xx > 184) & (xx < 294) & (yy > 80) & (yy < 234) & ~((xx < 206) & (yy > 150))
-    skin = head & (g > b + 26) & (r > b + 8) & (r > g * 0.55)
-    skin = ndimage.binary_opening(skin, np.ones((2, 2))) | (skin & ndimage.binary_dilation(ndimage.binary_opening(skin, np.ones((2, 2)))))
-    lum = (r + g + b) / 3
-    warm = np.stack([lum * 1.42 + 10, lum * 1.06, lum * 0.84], -1)
-    out[skin, :3] = np.clip(warm * 0.72 + q * 0.28, 0, 255)[skin]
-    return out
-
-
+air = []
 FIX = {
-    'pan_face': pan_face,
     'win_card': win_card,
     'stopped_fair': stopped_fair,
     'cross': cross,
@@ -371,6 +367,9 @@ for v in ROOMS:
     pixgrid.save(low, os.path.join(SCN, 'backgrounds', 'source', f'{v}_low.png'))
     Image.fromarray(pixgrid.upscale(low, 4)).save(os.path.join(SCN, 'backgrounds', f'{v}.webp'), lossless=True)
     done.append(v)
+for low in air:
+    low[268], low[269] = np.roll(low[266], 3, axis=0), np.roll(low[265], -4, axis=0)
+    Image.fromarray(pixgrid.upscale(low, 4)).save(os.path.join(SCN, 'backgrounds', 'stopped_fair_air.webp'), lossless=True)
 # the green an hour on, for the end: the same place to the pixel, its clock striking seven
 dusk = np.array(pixgrid.fit(pixgrid.read(pixgrid.load(os.path.join(RAW, 'green_dusk.png')))[0], (480, 270)))
 yy, xx = np.mgrid[0:270, 0:480]

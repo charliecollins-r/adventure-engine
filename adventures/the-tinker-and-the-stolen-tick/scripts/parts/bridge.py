@@ -32,14 +32,16 @@ def SNATCHED(at, line, held, *then):
                         0.16,
                         'dangle_in',
                         facing='right',
+                        route_facing='right',
                         then=[
-                            SET_CHAR(sprite_set='dangle'),  # his own set all the way down, so no frame between shows him on his feet
+                            SET_CHAR(sprite_set='dangle', facing='right'),  # his own set all the way down, so no frame between shows him on his feet
                             TRAVERSE(
                                 [G(218, 180), G(*HANG)],
                                 0.3,
                                 'dangle',
-                                facing='left',
-                                then=[BY(TROLL, line), POSE(STEP('dangle', held), facing='left', then=list(then))],
+                                facing='right',
+                                route_facing='right',
+                                then=[BY(TROLL, line), POSE(STEP('dangle', held), facing='right', then=list(then))],
                             ),
                         ],
                     ),
@@ -140,7 +142,7 @@ PULL = SEQ(
                 CUE('shake', shake=3),
                 sound='tooth_pop',
             ),
-            STEP('sit_down', 1.0),
+            STEP('sit_tooth', 1.0),
             facing='right',
         ),
         after_voice=True,
@@ -148,7 +150,7 @@ PULL = SEQ(
     ),
     BEAT(
         SHUFFLE('troll_free', NEAR, HOME_AT, 1.3),
-        POSE(STEP('offer_tooth', clip_seconds("Oh. Oh, that's... it's stopped.")), facing='right', holds=True),
+        POSE(STEP('offer_toll', clip_seconds("Oh. Oh, that's... it's stopped.")), facing='right', holds=True),
         BY(TROLL, "Oh. Oh, that's... it's stopped."),
         wait=3.8,
     ),
@@ -259,9 +261,7 @@ bridge = [
         [
             I(
                 'look',
-                SAY(
-                    "The river's stopped with all its waves up. Every drop's hanging where it was thrown. I've never seen water lose its train of thought."
-                ),
+                SAY("The river's stopped with all its waves up. Every drop's hanging where it was thrown."),
             ),
             I('hand', REACH('right', SAY("I rap on it. It rings. I'd not care to fall on that."), set_='kneel', sound='glass')),
             I('talk', SAY("You were saying?")),
@@ -291,6 +291,24 @@ bridge = [
                 ],
             ),
             I('talk', SAY("Don't shift on my account.")),
+            I(
+                'use_item',
+                SCOUR("Sand and elbow, for as long as it takes when nothing takes any time, and there I am at the bottom of it, looking back at me."),
+                [HAS('sand')],
+                item='skillet',
+            ),
+            I(
+                'use_item',
+                [
+                    POSE(
+                        STEP('kneel', 0.6),
+                        STEP('kneel', 0.9, ADD('sand'), SCORE('sand', 1), sound='scoop'),
+                        facing='right',
+                        then=SHOWS('show_sand', "That'd do it. A bagful, and some elbow."),
+                    )
+                ],
+                item='skillet',
+            ),
             I('use_item', SAY("In the jar, it'd be a jar of sand. I've a bag for that, and the bag's not glass."), item='jar'),
         ],
         walk_to=G(212, 238, 'right'),
@@ -461,9 +479,9 @@ bridge = [
         sprite_kw=tk(0, sequence=[6, 5, 5, 5, 5, 5, 5, 5], frame_rate=0.7),
         fallbacks={
             'use_item': [
-                "\"Keep it,\" says Mossback. \"You've paid.\"",
+                "He pushes it back at me with one finger. I've paid.",
                 "He holds it up to the gap in his teeth to see if it fits.",
-                "\"Is that for me? You've done enough.\"",
+                "He looks pleased to be asked, and shakes his head till the moss comes off.",
             ]
         },
         **troll_kw
@@ -499,6 +517,12 @@ BRIDGE_OUT = {  # going out for the last time: his word on it
     'one_shot': True,
     'effects': [SF('troll_after_1'), DELAY(1.2, [PLAY_ANIM('troll_free', [6, 6, 5], 1.5), BY(TROLL, "Go on over. Mind the step.")])],
 }
+BRIDGE_ERRAND = {  # back with the wax: she is still counting
+    'id': 'errand_bridge',
+    'trigger': ALL(INV('bridge'), F('cat_happy'), HAS('wax'), F('witch_counting'), NF('jar_open')),
+    'one_shot': True,
+    'effects': [DELAY(1.2, [PLAY_ANIM('troll_free', [6, 6, 5], 1.5), BY(TROLL, "She's still at it. I can hear the sevens from here.")])],
+}
 BRIDGE_HOME = {
     'id': 'home_bridge',
     'trigger': ALL(INV('bridge'), F('witch_gone')),
@@ -533,17 +557,6 @@ bridge_hints = [  # the last one that holds is the one said: in the order the ev
         nudge="He's done with me, and I've no more teeth to pull.",
     ),
     H(
-        "It's his tooth that's the trouble. The cider-wife's sign says cloves are for the toothache.",
-        [F('met_troll'), NHAS('cloves'), NF('troll_numb')],
-        nudge="I read something about toothache, not an hour ago. Or no time at all ago.",
-    ),
-    H(
-        "The cloves, for his tooth.",
-        [F('met_troll'), HAS('cloves'), NF('troll_numb')],
-        nudge="I've a twist of something in my pocket that stops a tooth from minding.",
-    ),
-    H("He's numb. The pliers, now, before he can feel it.", [F('troll_numb'), NF('toll_paid')], nudge="He said not while he could feel it."),
-    H(
         "I'd sooner ask in the churchyard about witches before I call on one. West.",
         [F('toll_paid'), NF('lore_seeds'), NF('seeds_down')],
         nudge="The way's open, and I don't know the first thing about who's at the end of it.",
@@ -563,6 +576,22 @@ bridge_hints = [  # the last one that holds is the one said: in the order the ev
         [F('lore_seeds'), NF('seeds_down'), NHAS('jar_seeds')],
         nudge="She has to come out, and she has to stay out. What have I brought to keep her?",
     ),
+    H(
+        "It's his tooth that's the trouble. Somebody at a fair will sell something for a tooth.",
+        [F('met_troll'), NHAS('cloves'), NF('troll_numb'), NF('read_sign')],
+        nudge="I wonder what folk take for a toothache round here.",
+    ),
+    H(
+        "It's his tooth that's the trouble. The cider-wife's sign says cloves are for the toothache.",
+        [F('met_troll'), NHAS('cloves'), NF('troll_numb'), F('read_sign')],
+        nudge="I read something about toothache, not an hour ago. Or no time at all ago.",
+    ),
+    H(
+        "The cloves, for his tooth.",
+        [F('met_troll'), HAS('cloves'), NF('troll_numb')],
+        nudge="I've a twist of something in my pocket that stops a tooth from minding.",
+    ),
+    H("He's numb. The pliers, now, before he can feel it.", [F('troll_numb'), NF('toll_paid')], nudge="He said not while he could feel it."),
     H(
         "Over the bridge to the fen. I've seeds to keep her busy.",
         [F('toll_paid'), F('lore_seeds'), HAS('jar_seeds')],
