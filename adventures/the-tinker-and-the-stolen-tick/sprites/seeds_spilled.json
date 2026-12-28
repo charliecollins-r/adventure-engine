@@ -1,0 +1,13 @@
+{
+  "file": "sprites/seeds_spilled.png",
+  "frame_width": 92,
+  "frame_height": 20,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    372.0,
+    640.0
+  ]
+}

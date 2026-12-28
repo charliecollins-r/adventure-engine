@@ -89,7 +89,7 @@ Each item is a schema feature a builder switches on in JSON: 42 working effects 
 - More puzzle widgets: dial, combination lock, toggle panel, sequence (specified in the schema, not drawn).
 - The "killer AI" antagonist: specified, and its `killer_is` condition always returns false. Patrols and pursuers cover the danger the games need so far.
 - `trigger_event` does nothing; condition-triggered events run on their own.
-- On Steam: the game's own Steam ID and store page, the Workshop's first run against Steam's servers (the in-app Workshop browser is built and waits for it), a Publish button on the Build page, cloud saves and achievements.
+- On Steam: the game's own Steam ID and store page, the Workshop's first run against Steam's servers (the in-app Workshop browser is built and waits for it; until then it previews our first Workshop adventure, The Tinker and the Stolen Tick, on the dev server), a Publish button on the Build page, cloud saves and achievements.
 - A tooling server (validation as a service, an editor API, save sync).
 
 ---

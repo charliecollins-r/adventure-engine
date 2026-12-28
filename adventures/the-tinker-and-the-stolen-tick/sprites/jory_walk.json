@@ -1,0 +1,9 @@
+{
+  "file": "sprites/jory_walk.png",
+  "frame_width": 48,
+  "frame_height": 89,
+  "columns": 4,
+  "rows": 3,
+  "frame_rate": 5.6,
+  "scale": 2.0
+}

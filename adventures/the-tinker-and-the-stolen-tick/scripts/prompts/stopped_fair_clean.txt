@@ -1,0 +1,12 @@
+Redraw the first attached picture as one clean, whole picture for the same 1993 VGA point-and-click adventure game: the same view, the same size, everything in the same place, with exactly the same hard square pixels (480 blocks across the width), palette, dark outlines, dithering and honey-gold sunset light. No anti-aliasing, no blur, no smooth gradients, NOT painterly, NOT 3D. 16:9.
+
+Keep exactly as they are, in the same places and the same size: the golden stone clock tower in the middle, narrowing upward, with its big round ivory clock face in a gold ring; the laughing juggler in the red and yellow jester's hood and tunic at the bottom centre, both arms spread, palms up; the striped sunset sky; the thatched cottages at the lower left; the dark trees at the lower right.
+
+What is different:
+There are NO BALLS anywhere: all six red balls are gone, and where they were there is only the wall or the sky behind them.
+The clock face is EMPTY: its ring of plain tick marks, and no hands at all.
+The tower wall between the clock and the stone ledge under it is all finished stonework: rows of large golden sandstone blocks with thin brown joints from the left edge of the tower to the right edge, the same size as the blocks beside the clock, with no bare patch anywhere.
+On the right of the tower the string of small red and white triangular flags is ONE smooth unbroken hanging curve from the tower's edge to the right edge of the picture, evenly spaced flags of one size, alternately red and white, with no jump, no break, no kink. On the left it is one smooth curve too.
+The second thatched cottage, just left of the tower, is a WHOLE small cottage: its thatched roof comes down at its right-hand end in a natural rounded edge with a timber-framed gable wall under it, then a gap of low green hedge between it and the tower. No straight vertical cut anywhere.
+
+Nobody else, no animals, no birds. No text, no letters, no numbers.

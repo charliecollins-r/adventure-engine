@@ -1,0 +1,9 @@
+{
+  "file": "sprites/moth.png",
+  "frame_width": 10,
+  "frame_height": 7,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0
+}

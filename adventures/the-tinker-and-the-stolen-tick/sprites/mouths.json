@@ -1,0 +1,223 @@
+{
+ "witch_walk_l": {
+  "file": "sprites/witch_walk_l_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 4,
+  "anchor": [
+   [
+    21,
+    21
+   ],
+   [
+    22,
+    18
+   ],
+   [
+    23,
+    21
+   ],
+   [
+    23,
+    21
+   ]
+  ]
+ },
+ "witch_peer_l": {
+  "file": "sprites/witch_peer_l_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    13,
+    23
+   ]
+  ]
+ },
+ "witch_count_l": {
+  "file": "sprites/witch_count_l_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 4,
+  "anchor": [
+   [
+    18,
+    26
+   ],
+   [
+    19,
+    26
+   ],
+   [
+    19,
+    22
+   ],
+   [
+    20,
+    22
+   ]
+  ]
+ },
+ "witch_glare": {
+  "file": "sprites/witch_glare_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    33,
+    23
+   ]
+  ]
+ },
+ "witch_hold": {
+  "file": "sprites/witch_hold_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    37,
+    17
+   ],
+   [
+    37,
+    17
+   ]
+  ]
+ },
+ "witch_wind": {
+  "file": "sprites/witch_wind_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    46,
+    28
+   ],
+   [
+    45,
+    28
+   ]
+  ]
+ },
+ "witch_cast": {
+  "file": "sprites/witch_cast_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    58,
+    17
+   ],
+   [
+    58,
+    17
+   ]
+  ]
+ },
+ "witch_cast_l": {
+  "file": "sprites/witch_cast_l_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    33,
+    17
+   ],
+   [
+    33,
+    17
+   ]
+  ]
+ },
+ "witch_wind_l": {
+  "file": "sprites/witch_wind_l_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    29,
+    28
+   ],
+   [
+    30,
+    28
+   ]
+  ]
+ },
+ "witch_horror": {
+  "file": "sprites/witch_horror_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 2,
+  "anchor": [
+   [
+    24,
+    21
+   ],
+   [
+    24,
+    21
+   ]
+  ]
+ },
+ "ghost_sulk": {
+  "file": "sprites/ghost_sulk_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    25,
+    20
+   ]
+  ]
+ },
+ "wolf_sulk": {
+  "file": "sprites/wolf_sulk_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 2,
+  "anchor": [
+   [
+    7,
+    16
+   ],
+   [
+    7,
+    16
+   ]
+  ]
+ },
+ "wolf_napkin": {
+  "file": "sprites/wolf_napkin_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    24,
+    18
+   ]
+  ]
+ }
+}

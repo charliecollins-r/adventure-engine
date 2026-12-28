@@ -1,0 +1,9 @@
+{
+  "file": "sprites/troll.png",
+  "frame_width": 78,
+  "frame_height": 77,
+  "columns": 7,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0
+}

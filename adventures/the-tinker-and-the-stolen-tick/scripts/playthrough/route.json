@@ -1,0 +1,424 @@
+[
+ {
+  "do": "note",
+  "text": "The Fair Green: one minute to seven"
+ },
+ {
+  "do": "interact",
+  "obj": "low_ball",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "low_ball",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "goose",
+  "verb": "look"
+ },
+ {
+  "do": "note",
+  "text": "The clock tower: Tock and the job"
+ },
+ {
+  "do": "interact",
+  "obj": "to_tower",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "tock_new",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "tock",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "\"How do I carry a tick?\""
+ },
+ {
+  "do": "choose",
+  "label": "\"What happens if I just open her jar?\""
+ },
+ {
+  "do": "choose",
+  "label": "\"And the winding key?\""
+ },
+ {
+  "do": "choose",
+  "label": "\"I'll fetch him home.\""
+ },
+ {
+  "do": "note",
+  "text": "Back on the green: borrowing"
+ },
+ {
+  "do": "interact",
+  "obj": "tower_out",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "goose",
+  "verb": "use_item",
+  "item": "snips"
+ },
+ {
+  "do": "interact",
+  "obj": "sign",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "bowl",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "jar_stall",
+  "verb": "hand"
+ },
+ {
+  "do": "interact",
+  "obj": "wax_slab",
+  "verb": "hand"
+ },
+ {
+  "do": "note",
+  "text": "The crossroads: Grisle"
+ },
+ {
+  "do": "interact",
+  "obj": "to_cross",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "grisle",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "grisle",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "grisle",
+  "verb": "use_item",
+  "item": "ball"
+ },
+ {
+  "do": "note",
+  "text": "The bridge: Mossback"
+ },
+ {
+  "do": "interact",
+  "obj": "cross_east",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "troll",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "troll",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "troll",
+  "verb": "use_item",
+  "item": "cloves"
+ },
+ {
+  "do": "interact",
+  "obj": "troll_numb",
+  "verb": "use_item",
+  "item": "pliers"
+ },
+ {
+  "do": "note",
+  "text": "PASSWORD bridge"
+ },
+ {
+  "do": "interact",
+  "obj": "beach",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "beach",
+  "verb": "hand"
+ },
+ {
+  "do": "note",
+  "text": "The loft: Glint"
+ },
+ {
+  "do": "interact",
+  "obj": "bridge_west",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "cross_west",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "to_tower",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "ladder",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "glint",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "glint",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "glint",
+  "verb": "use_item",
+  "item": "gold_tooth"
+ },
+ {
+  "do": "interact",
+  "obj": "hatch",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "tower_out",
+  "verb": "move"
+ },
+ {
+  "do": "note",
+  "text": "The churchyard: Absalom"
+ },
+ {
+  "do": "interact",
+  "obj": "to_church",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "stone",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "ghost_sulk",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "stone",
+  "verb": "use_item",
+  "item": "sand"
+ },
+ {
+  "do": "interact",
+  "obj": "ghost",
+  "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "\"How do you get a witch out of her house?\""
+ },
+ {
+  "do": "choose",
+  "label": "\"What is a witch afraid of?\""
+ },
+ {
+  "do": "choose",
+  "label": "\"Does she live alone?\""
+ },
+ {
+  "do": "choose",
+  "label": "\"Rest well, Mister Quill.\""
+ },
+ {
+  "do": "note",
+  "text": "The jar of seeds and the clean pan"
+ },
+ {
+  "do": "interact",
+  "obj": "church_out",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "seed_clock",
+  "verb": "use_item",
+  "item": "jar"
+ },
+ {
+  "do": "combine",
+  "a": "skillet",
+  "b": "sand"
+ },
+ {
+  "do": "note",
+  "text": "The witch's garden"
+ },
+ {
+  "do": "interact",
+  "obj": "to_cross",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "cross_east",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "span",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "window",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "heap",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "catmint",
+  "verb": "use_item",
+  "item": "snips"
+ },
+ {
+  "do": "interact",
+  "obj": "path",
+  "verb": "use_item",
+  "item": "jar_seeds"
+ },
+ {
+  "do": "interact",
+  "obj": "bell",
+  "verb": "hand"
+ },
+ {
+  "do": "note",
+  "text": "PASSWORD counting"
+ },
+ {
+  "do": "note",
+  "text": "The parlour"
+ },
+ {
+  "do": "interact",
+  "obj": "door",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "mirrors",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "cat",
+  "verb": "use_item",
+  "item": "catmint"
+ },
+ {
+  "do": "interact",
+  "obj": "bell_jar",
+  "verb": "look"
+ },
+ {
+  "do": "interact",
+  "obj": "bell_jar",
+  "verb": "use_item",
+  "item": "wax"
+ },
+ {
+  "do": "interact",
+  "obj": "tick",
+  "verb": "use_item",
+  "item": "jar"
+ },
+ {
+  "do": "note",
+  "text": "The standoff"
+ },
+ {
+  "do": "interact",
+  "obj": "parlour_out",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "witch_hold",
+  "verb": "talk"
+ },
+ {
+  "do": "interact",
+  "obj": "witch_hold",
+  "verb": "use_item",
+  "item": "skillet_bright"
+ },
+ {
+  "do": "note",
+  "text": "PASSWORD homeward"
+ },
+ {
+  "do": "note",
+  "text": "Home"
+ },
+ {
+  "do": "interact",
+  "obj": "garden_west",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "bridge_west",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "cross_west",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "to_tower",
+  "verb": "move"
+ },
+ {
+  "do": "interact",
+  "obj": "tock",
+  "verb": "use_item",
+  "item": "jar_tick"
+ },
+ {
+  "do": "interact",
+  "obj": "keyhole",
+  "verb": "use_item",
+  "item": "winding_key"
+ }
+]

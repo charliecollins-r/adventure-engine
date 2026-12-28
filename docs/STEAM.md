@@ -8,7 +8,7 @@ plan that was here before.
 
 ## Where it stands, in short
 
-The desktop app (`desktop/`, Windows build: `desktop/scripts/package-win.cjs`) plays the adventures, any adventure folder dropped beside it and the ones you subscribe to on Steam Workshop. Builders publish with `node tools/publish-workshop.mjs adventures/<id>` (validated, proven finishable and packed first). In a co-op lobby the host can choose a Workshop adventure too: each friend's app fetches it and Begin waits until everyone has the same version. The Workshop side is built and tested against stand-ins, and waits for its first run against Steam's servers; the store page and the game's own Steam ID are still to come (the rest of this page). Everything you play is free; the one thing for sale is the **Supporter Pack**, a small Steam DLC that gives your pointer a pixel-art cursor set for every verb (Moonsilver), on your screen and on your friends' in co-op. It changes the look, never the play; choose it under **Cursors** on the menu or in the game's ☰ menu.
+The desktop app (`desktop/`, Windows build: `desktop/scripts/package-win.cjs`) plays the adventures, any adventure folder dropped beside it and the ones you subscribe to on Steam Workshop. Builders publish with `node tools/publish-workshop.mjs adventures/<id>` (validated, proven finishable and packed first). In a co-op lobby the host can choose a Workshop adventure too: each friend's app fetches it and Begin waits until everyone has the same version. The Workshop side is built and tested against stand-ins, and waits for its first run against Steam's servers; meanwhile the Workshop preview shows our first Workshop adventure, The Tinker and the Stolen Tick, in our own Workshop UI on the dev server and in the desktop app without Steam (The Workshop preview, below); the store page and the game's own Steam ID are still to come (the rest of this page). Everything you play is free; the one thing for sale is the **Supporter Pack**, a small Steam DLC that gives your pointer a pixel-art cursor set for every verb (Moonsilver), on your screen and on your friends' in co-op. It changes the look, never the play; choose it under **Cursors** on the menu or in the game's ☰ menu.
 
 ## The shape of it
 
@@ -214,7 +214,7 @@ click away (**Open in Steam**).
   how liked it is and when it was updated, and **Open in Steam** for its page. Keyboard: the arrow keys move between
   tabs, Tab stays inside the panel, Esc closes About first, then the panel, and focus goes back to the tile. It fits a
   landscape phone (844x390: one scrolling line of controls), and is still under reduced motion. In a plain browser the
-  tile says the Workshop is in the desktop app, as before.
+  tile says the Workshop is in the desktop app, as before (on the dev server the Workshop preview stands in, below).
 - **The bridge** (`desktop/workshop-browse.cjs`, wired in `desktop/workshop.cjs`, exposed by `desktop/preload.cjs`):
   `workshopBrowse({ sort, tags?, page })` asks Steam's `getAllItems` for **this app's items only** (creator and consumer
   both our App ID; anything else Steam returns, or a banned item, is dropped), `workshopSubscribe(item)` subscribes and
@@ -242,6 +242,52 @@ click away (**Open in Steam**).
   (`client/src/workshop.test.ts`, `WorkshopBrowser.test.ts`: each state and button), and
   `tools/playthrough/workshop-browse.cjs` (the dev server and a stand-in bridge: sorts, tags, pages, subscribe to
   play, keyboard, desktop and phone screenshots, a plain browser, and every hostile fixture shown as text).
+
+### The Workshop preview (built, Dec 28 2026)
+
+The owner's ask (Dec 28 2026): "since we are using tinker as the first high quality steam workshop contribution and
+because we're going to be doing our own UI for it, lets just place tinker in there as if it was coming from steam
+workshop (i dont have the app ID to set this up for real yet) - mock data almost for it but use the real adventure."
+
+- **What it is** (`client/src/workshopPreview.ts`): a stand-in Workshop of one item, The Tinker and the Stolen Tick,
+  with the same shape as the desktop app's bridge (`WorkshopBridge` in `client/src/workshop.ts`: list, unsubscribe,
+  open, fetch, browse, subscribe, preview). So nothing is special-cased: the Workshop tile opens the same browse panel,
+  the item is the same `AdventureCard` with the Workshop badge, Subscribe → Downloading n% → **▶ Play**, and once
+  subscribed it joins the Play page's row like any subscribed item (Unsubscribe in About). The Tinker is never in
+  `adventures/manifest.json`.
+- **Only the Workshop's side is mock.** The item (`ws-9000000001`, a fixed, made-up published file id) plays the real
+  adventure, served from its own folder (`/adventures/the-tinker-and-the-stolen-tick/`, through
+  `aliasAdventureFolder` in `assetResolver.ts`). Its title, tagline and tags are read from its adventure.json; it
+  shows **no numbers**: no subscribers, ratings or dates (a preview, not social proof). The browse panel's header says
+  it is a preview and has no Open in Steam; a card's Open in Steam says the Steam pages come with the release.
+  Subscribing is kept in localStorage (`ae.workshopPreview`) with a 2.5 s stand-in download; Unsubscribe forgets it.
+- **The stranger's path, for real.** Every Workshop adventure.json the page reads goes through
+  `fetchAdventureJson()` (`client/src/adventureJson.ts`): cleaned as desktop/workshop.cjs cleans a Workshop item
+  (`cleanPackage`, metadata.id pinned to `ws-<item>`, `showcase`, `highlight`, `menu_audio` and `setting.dev_skip`
+  dropped, an unsafe cover path dropped), so the preview's words take the same road a stranger's would, and are only
+  ever shown as React text. Its preview picture is fetched by the page from the folder, kept only if its first bytes
+  are a PNG, JPEG, GIF or WebP of at most 1 MB, and handed to the card as a `data:` URL (`safeCoverSrc`).
+- **Where it shows**: the dev server, and the desktop app while no real Workshop answers (no Steam running; the app
+  serves the Tinker's folder from beside the showcases, `PREVIEW_FOLDERS` in `desktop/main.cjs`, as untrusted as a
+  local folder; a packaged build without the folder shows nothing). **On the public site too** (the GitHub Pages
+  build) since Dec 28 2026, the owner's call: the Tinker on the website as fast as possible, shown as if it came from
+  the Workshop; `tools/stage-pages.mjs` stages its folder (`PREVIEW_ADVENTURES`) without adding it to the menu's
+  manifest. `WORKSHOP_PREVIEW_ON` is the one switch. A lobby in two tabs
+  can choose it: each guest's tab gets it through the same preview (`activeWorkshopBridge()`), and Begin opens it on
+  both.
+- **It steps aside by itself.** `useWorkshop` asks the desktop app's bridge first on every poll; whenever it answers
+  (Steam running), its list is used and the preview is not. Today that includes Steam on the test app 480, whose
+  Workshop is empty for us.
+- **Retiring it**, once our App ID is live: publish the Tinker for real (`node tools/publish-workshop.mjs
+  adventures/the-tinker-and-the-stolen-tick --app-id <ours>`), then delete `workshopPreview.ts` and its test, the
+  `previewBridge()` fallbacks in `workshop.ts`, the `preview` prop of `WorkshopBrowser.tsx` and the `preview` mode of
+  `WorkshopCard.tsx`, and `PREVIEW_FOLDERS` in `desktop/main.cjs`.
+- Tests: `client/src/workshopPreview.test.ts` (the item from the adventure's own words, cleaned, with no numbers; the
+  card state machine from Subscribe to ▶ Play; Unsubscribe; a lobby fetch; a missing folder; only a sniffed picture;
+  hostile words as text in the panel; off when `MODE` is `pages`), `client/src/adventureJson.test.ts`,
+  `tools/playthrough/workshop-browse.cjs` (a plain browser on the dev server: the Tinker in the panel, Subscribe →
+  ▶ Play into its first room; `--built` for the public site, which shows the preview too), `tools/playthrough/lobby-workshop.cjs` (the
+  preview pick in a two-tab lobby; `--no-preview` skips it) and `tools/playthrough/menu.cjs`.
 
 ### Versions and updates
 

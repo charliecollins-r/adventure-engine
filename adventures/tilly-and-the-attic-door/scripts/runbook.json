@@ -77,6 +77,59 @@
    "prompt": "Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel exactly as it is. In the magenta area paint the same blue wooden toy chest with yellow stars and gold trim as the chest's lower half below it, with its domed lid lifted about one third of the way open, tilted back on hinges at the back edge, so a thin wedge of warm golden light and the tops of toys (a brown teddy bear's ear, a red-and-white striped sail) show in the gap. The star-shaped brass lock hangs open on the front. Same lantern light from upper right, same gouache brushstrokes and ink outlines as the rest of the attic, 1990s Sierra King's Quest VI style. No people, no living creatures. No text, no numbers or labels.",
    "result": "Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the half-open frame (build_paint_edits.py) and rebuilds chest_lift.png.",
    "done_when": "backgrounds/edit_raw/attic_chest_half_open.webp"
+  },
+  {
+   "id": "tilly_dec29",
+   "kind": "voice",
+   "title": "Tilly's three reworded lines",
+   "covers": [
+    "voice:hero"
+   ],
+   "voice": "Aspyn (qrcHUXM58k6UZG4mHyR0), Tilly, seven and bright, as in voice_takes.json",
+   "model": "Eleven v4",
+   "batch": "dec29",
+   "lines": [
+    {
+     "clip": "biscuit_cat_yoyo_yawn",
+     "cue": "giggly",
+     "text": "Dangle, dangle... Biscuit yawns right at it. Too busy napping to play."
+    },
+    {
+     "clip": "drawing_up_close",
+     "cue": "curious",
+     "text": "Grandpa's balloons, up close. Four colors in a row, floating over our little round door."
+    },
+    {
+     "clip": "floor_crack_raisin_snub",
+     "cue": "giggly",
+     "text": "Biscuit doesn't even open her eyes. She knew that raisin was a bad idea."
+    }
+   ],
+   "why": "Three beats were said three times (the independent panel, rounds 5 and 7): the new words show as captions until these takes are in (scripts/pending_lines_dec29.json, about 105 credits).",
+   "result": "Add the takes to scripts/voice_takes.json, run make.py audio and make.py adventure, check voice.py --report is back to 100%, then delete b5_biscuit_cat_yoyo.mp3 and b5_floor_crack_hand.mp3.",
+   "done_when": "audio/voice/source/dec29/floor_crack_raisin_snub.mp3"
+  },
+  {
+   "id": "grandpa_dec29",
+   "kind": "voice",
+   "title": "Grandpa's door hint, reworded",
+   "speaker": "Grandpa",
+   "covers": [
+    "voice:Grandpa"
+   ],
+   "voice": "Frank Sullivan - Warm & Authentic (bRlp5mUWs01wX4H4oW4X), Grandpa, warm and a little raspy, calling up the stairs",
+   "model": "Eleven v4",
+   "batch": "dec29",
+   "lines": [
+    {
+     "clip": "grandpa_check_lid",
+     "cue": "warm, calling up the stairs",
+     "text": "Did you look inside my chest? Check the lid, Tilly!"
+    }
+   ],
+   "why": "\"Look up, Tilly, not down!\" read to a child as \"don't look in the chest\" (the independent panel, round 8); a caption until this take is in (about 22 credits).",
+   "result": "Add the take to scripts/voice_takes.json with the distance fx his batch b5 takes have, run make.py audio and make.py adventure, then delete grandpa_look_up.mp3.",
+   "done_when": "audio/voice/source/dec29/grandpa_check_lid.mp3"
   }
  ]
 }

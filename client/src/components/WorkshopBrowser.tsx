@@ -19,12 +19,14 @@ import {
 
 const PREVIEW_KEEP = 150; // previews kept while the panel is open (data: URLs, up to about 1 MB each)
 
-export function WorkshopBrowser({ bridge, mine, together = false, onClose, onPlay, onSubscribed, onOpenSteam, onOpenItem, initial }: {
+export function WorkshopBrowser({ bridge, mine, together = false, preview = false, onClose, onPlay, onSubscribed, onOpenSteam, onOpenItem, initial }: {
   bridge: Bridge;
   /** this machine's subscribed items (useWorkshop's list): what each card's button says */
   mine: WorkshopItem[];
   /** friends in the lobby: an installed item isn't played from here (the host chooses it in the row) */
   together?: boolean;
+  /** the Workshop preview stands in (client/src/workshopPreview.ts): said in the header, no Steam window to open */
+  preview?: boolean;
   onClose: () => void;
   /** play an installed item (`ws-<item>`) */
   onPlay: (id: string) => void;
@@ -181,10 +183,12 @@ export function WorkshopBrowser({ bridge, mine, together = false, onClose, onPla
         <div className="ae-wsb-head">
           <div className="ae-wsb-titles">
             <h2 className="ae-display ae-wsb-title">Steam Workshop</h2>
-            <div className="ae-dim ae-wsb-sub">Adventures made by players. Subscribe, and Steam downloads it to your Play page.</div>
+            <div className="ae-dim ae-wsb-sub" data-browse-preview={preview || undefined}>{preview
+              ? 'A preview: the Workshop opens with our Steam release. Its first adventure is here already: subscribe, and it joins your Play page.'
+              : 'Adventures made by players. Subscribe, and Steam downloads it to your Play page.'}</div>
           </div>
-          <button type="button" data-browse-steam className="ae-ghost ae-wsb-steam" onClick={onOpenSteam}
-            title="Steam's own Workshop page: ratings, comments, collections and reports">Open in Steam</button>
+          {!preview && <button type="button" data-browse-steam className="ae-ghost ae-wsb-steam" onClick={onOpenSteam}
+            title="Steam's own Workshop page: ratings, comments, collections and reports">Open in Steam</button>}
           <button type="button" data-browse-close className="ae-round" aria-label="Close" onClick={onClose}>✕</button>
         </div>
         <div className="ae-wsb-controls">

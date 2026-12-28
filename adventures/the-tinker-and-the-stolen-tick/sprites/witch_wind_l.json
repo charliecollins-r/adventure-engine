@@ -1,0 +1,9 @@
+{
+  "file": "sprites/witch_wind_l.png",
+  "frame_width": 76,
+  "frame_height": 93,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0
+}

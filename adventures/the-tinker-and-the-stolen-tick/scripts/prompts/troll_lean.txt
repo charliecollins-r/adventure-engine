@@ -1,0 +1,9 @@
+Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game, drawn with exactly the same large, hard square pixels, palette and outlines as the attached picture: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: exactly the same enormous mossy grey-green troll as the FIRST figure of the bottom row of the attached picture (the one with his mouth wide open and one big gold tooth showing), drawn identically and at the same size, sitting on the same seat with the same legs and feet in the same place, facing the same way.
+
+Layout: two figures of the same troll side by side:
+figure 1, he leans down and forward for the dentist: his seat, legs and feet exactly as in the attached picture, but his back is bowed and his whole head is lowered in front of his chest and pushed forward to the LEFT side of the picture, chin about level with his elbows, mouth wide open towards the LEFT, one gold tooth clearly showing at the LEFT end of his upper jaw, eyes gazing dreamily two different ways;
+figure 2, exactly the same lowered pose, the mouth still open but the gold tooth is GONE and there is a dark gap where it was, eyebrows shooting up, eyes wide, amazed and relieved.
+
+Lit like the attached picture: warm golden sunset light from the low left, long blue-violet shadows on the shaded side. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on them, wide clear blue space between all figures, no figure touching another or the edge, no shadow on the ground, no floor, no scenery. No text, no letters, numbers, captions or labels.

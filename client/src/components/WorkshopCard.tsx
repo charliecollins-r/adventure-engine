@@ -1,5 +1,7 @@
 /** What the Workshop tile says in a browser, where there is no Steam (docs/STEAM.md → Workshop). */
 export const WORKSHOP_SOON = 'Steam Workshop adventures play in the desktop app: subscribe to one in Steam and it appears here as a card.';
+/** What "Open in Steam" says while the Workshop preview stands in (client/src/workshopPreview.ts). */
+export const WORKSHOP_PREVIEW_STEAM = "This is a preview of the Workshop: its pages in Steam (ratings, comments, reports) open once it goes live with our Steam release.";
 /** What it says in the desktop app while Steam isn't running. */
 export const WORKSHOP_NO_STEAM = 'Start Steam (signed in), then come back: the Workshop and your subscribed adventures need it.';
 
@@ -9,12 +11,15 @@ export const WORKSHOP_NO_STEAM = 'Start Steam (signed in), then come back: the W
  *    overlay, and "Open in Steam" in Steam's own window (for when the overlay doesn't show over the game). The
  *    adventures subscribed there appear beside it as ordinary AdventureCards with a small Workshop badge.
  *  - Without Steam ("no-steam") or in a browser ("browser"): the button says why (never a dead click).
+ *  - The Workshop preview ("preview", client/src/workshopPreview.ts): Browse opens the browse panel over the preview's
+ *    one item; there is no Steam window to open yet.
  */
 export function WorkshopCard({ onBrowse, onOpenSteam, short, mode = 'browser', count = 0 }: {
-  onBrowse: () => void; onOpenSteam?: () => void; short?: boolean; mode?: 'browser' | 'no-steam' | 'ready'; count?: number;
+  onBrowse: () => void; onOpenSteam?: () => void; short?: boolean; mode?: 'browser' | 'no-steam' | 'ready' | 'preview'; count?: number;
 }) {
   const ready = mode === 'ready';
-  const line = ready ? (count ? `${count} subscribed` : 'Subscribe, then play here') : mode === 'no-steam' ? 'Steam is not running' : 'In the desktop app';
+  const line = ready || mode === 'preview' ? (count ? `${count} subscribed` : mode === 'preview' ? 'A preview: subscribe, then play' : 'Subscribe, then play here')
+    : mode === 'no-steam' ? 'Steam is not running' : 'In the desktop app';
   return (
     <article data-workshop-card={mode} className="ae-card ae-ws" aria-label="Steam Workshop">
       <div className="ae-card-cover ae-ws-cover" onClick={onBrowse}>

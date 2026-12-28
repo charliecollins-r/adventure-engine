@@ -1,0 +1,9 @@
+{
+  "file": "sprites/crow.png",
+  "frame_width": 24,
+  "frame_height": 18,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}

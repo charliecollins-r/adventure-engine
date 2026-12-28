@@ -1,0 +1,9 @@
+{
+  "file": "sprites/wolf_stroll.png",
+  "frame_width": 76,
+  "frame_height": 82,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 3.4,
+  "scale": 2.0
+}

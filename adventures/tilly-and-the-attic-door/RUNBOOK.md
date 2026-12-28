@@ -82,3 +82,67 @@ Edit this painting. Repaint ONLY the solid magenta area; keep every other pixel 
 ```
 
 **Then:** Drop the edited picture into this chat; the agent saves it as backgrounds/edit_raw/attic_chest_half_open.webp, cuts the half-open frame (build_paint_edits.py) and rebuilds chest_lift.png.
+
+## 4. Tilly's three reworded lines
+
+Three beats were said three times (the independent panel, rounds 5 and 7): the new words show as captions until these takes are in (scripts/pending_lines_dec29.json, about 105 credits).
+
+**3 lines, one take each. Prompt:**
+
+```text
+ElevenLabs, Eleven v4. Voice: Aspyn (qrcHUXM58k6UZG4mHyR0), Tilly, seven and bright, as in voice_takes.json. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
+
+1. [giggly] Dangle, dangle... Biscuit yawns right at it. Too busy napping to play.
+2. [curious] Grandpa's balloons, up close. Four colors in a row, floating over our little round door.
+3. [giggly] Biscuit doesn't even open her eyes. She knew that raisin was a bad idea.
+```
+
+**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
+
+```json
+[
+ {
+  "take": "audio/voice/source/dec29/biscuit_cat_yoyo_yawn.mp3",
+  "clip": "biscuit_cat_yoyo_yawn",
+  "text": "Dangle, dangle... Biscuit yawns right at it. Too busy napping to play."
+ },
+ {
+  "take": "audio/voice/source/dec29/drawing_up_close.mp3",
+  "clip": "drawing_up_close",
+  "text": "Grandpa's balloons, up close. Four colors in a row, floating over our little round door."
+ },
+ {
+  "take": "audio/voice/source/dec29/floor_crack_raisin_snub.mp3",
+  "clip": "floor_crack_raisin_snub",
+  "text": "Biscuit doesn't even open her eyes. She knew that raisin was a bad idea."
+ }
+]
+```
+
+**Then:** Add the takes to scripts/voice_takes.json, run make.py audio and make.py adventure, check voice.py --report is back to 100%, then delete b5_biscuit_cat_yoyo.mp3 and b5_floor_crack_hand.mp3.
+
+## 5. Grandpa's door hint, reworded
+
+"Look up, Tilly, not down!" read to a child as "don't look in the chest" (the independent panel, round 8); a caption until this take is in (about 22 credits).
+
+**1 line, one take each. Prompt:**
+
+```text
+ElevenLabs, Eleven v4. Voice: Frank Sullivan - Warm & Authentic (bRlp5mUWs01wX4H4oW4X), Grandpa, warm and a little raspy, calling up the stairs. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
+
+1. [warm, calling up the stairs] Did you look inside my chest? Check the lid, Tilly!
+```
+
+**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
+
+```json
+[
+ {
+  "take": "audio/voice/source/dec29/grandpa_check_lid.mp3",
+  "clip": "grandpa_check_lid",
+  "text": "Did you look inside my chest? Check the lid, Tilly!"
+ }
+]
+```
+
+**Then:** Add the take to scripts/voice_takes.json with the distance fx his batch b5 takes have, run make.py audio and make.py adventure, then delete grandpa_look_up.mp3.

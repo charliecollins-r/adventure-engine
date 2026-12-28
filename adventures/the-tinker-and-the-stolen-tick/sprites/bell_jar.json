@@ -1,0 +1,13 @@
+{
+  "file": "sprites/bell_jar.png",
+  "frame_width": 26,
+  "frame_height": 34,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 9,
+  "scale": 2.0,
+  "anchor": [
+    378.0,
+    290.7
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "file": "sprites/goose_nibble.png",
+  "frame_width": 40,
+  "frame_height": 54,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 1.4,
+  "scale": 2.0
+}

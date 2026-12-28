@@ -1,0 +1,10 @@
+Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game, drawn with exactly the same large, hard square pixels, palette and outlines as the attached picture: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: exactly the same old witch as in the attached picture, drawn identically and at the same size: grey hair in a bun, long nose, green knitted shawl, plum dress, black buttoned boots, full body.
+
+Layout: one row of three figures, all the same size, evenly spaced, each seen from the side, facing RIGHT:
+figure 1, standing very straight and calm, smiling thinly, one hand on her hip, the other hand raised in front of her at shoulder height holding ONE long thick steel knitting needle pointed forward to the RIGHT and slightly up like a wand, the needle twice as thick as a finger with a crisp black outline, its last third glowing bright green with a small round green-white spark at the very tip;
+figure 2, winding up to cast: leaning back on her back foot, the needle arm drawn far back behind and above her head, the needle glowing green along its whole length, eyes wide, teeth bared, her other hand stretched out in front pointing to the RIGHT;
+figure 3, lunging forward to the RIGHT on her front foot, arm thrust straight out, the thick needle pointing right with a big jagged green-white flash at its tip.
+
+Lit like the attached picture: warm golden sunset light from the low left, long blue-violet shadows on the shaded side. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on them, wide clear blue space between all figures, no figure touching another or the edge, no shadow on the ground, no floor, no scenery. No text, no letters, numbers, captions or labels.

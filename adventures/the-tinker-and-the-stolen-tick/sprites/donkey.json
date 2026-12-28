@@ -1,0 +1,9 @@
+{
+  "file": "sprites/donkey.png",
+  "frame_width": 54,
+  "frame_height": 62,
+  "columns": 3,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0
+}

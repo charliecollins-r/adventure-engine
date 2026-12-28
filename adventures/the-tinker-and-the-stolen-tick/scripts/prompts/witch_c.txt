@@ -1,0 +1,9 @@
+Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game, drawn with exactly the same large, hard square pixels, palette and outlines as the attached picture: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: exactly the same old witch as in the attached picture, drawn identically and at the same size: grey hair in a bun, long nose, green knitted shawl, plum dress, black buttoned boots, full body.
+
+Layout: two rows.
+Top row: a FOUR-FRAME WALK CYCLE, four figures the same size, evenly spaced, seen exactly from the side, facing RIGHT, brisk and bossy, back slightly bent, arms swinging: figure 1, contact, one leg stretched forward heel down, the other stretched back toe down, the skirt spread wide between them; figure 2, passing, she stands on the front leg with the other foot lifted beside its ankle, legs together, the skirt hanging straight and narrow; figure 3, contact with the OTHER leg forward, the arms swapped, the skirt spread wide; figure 4, passing on the other leg, skirt narrow and swinging back.
+Bottom row, two figures at the same size, seen from the side, facing RIGHT: figure 5, sitting back in a crooked red armchair, knitting a long green thing with too many sleeves, two needles crossed in her hands, contented; figure 6, standing with both hands thrown up, shocked, leaning back.
+
+Lit like the attached picture: warm golden sunset light from the low left, long blue-violet shadows on the shaded side. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on them, wide clear blue space between all figures, no figure touching another or the edge, no shadow on the ground, no floor, no scenery. No text, no letters, numbers, captions or labels.

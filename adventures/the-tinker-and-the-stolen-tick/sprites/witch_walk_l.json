@@ -1,0 +1,9 @@
+{
+  "file": "sprites/witch_walk_l.png",
+  "frame_width": 76,
+  "frame_height": 98,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0
+}

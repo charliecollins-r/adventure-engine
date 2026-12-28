@@ -1,0 +1,13 @@
+{
+  "file": "sprites/bell_rest.png",
+  "frame_width": 40,
+  "frame_height": 74,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    266.0,
+    378.7
+  ]
+}

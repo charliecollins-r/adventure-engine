@@ -10,6 +10,8 @@
 //   3. once the guest has it at the host's version, the seat says Ready and Begin opens the game in both tabs;
 //   4. back in the lobby, the host chooses ws-5151: the guest's copy can't be played, the guest's dock says why, the
 //      host's seat and dock say the guest can't play it, and Begin stays off (an honest message, never a hang).
+//   5. the Workshop preview (no bridge, the dev server): the host chooses the stand-in item (the Tinker from its real
+//      folder), the guest's tab gets it through the same preview, and Begin opens it in both (--no-preview skips it).
 // LOBBY_SHOTS=<dir> saves screenshots of each state.
 //
 //   node tools/playthrough/lobby-workshop.cjs [adventure-id] [--base http://localhost:5173]
@@ -20,7 +22,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { parseArgs } = require('./common.cjs');
 
-const { pos, base } = parseArgs(process.argv.slice(2), 'usage: node tools/playthrough/lobby-workshop.cjs [adventure-id] [--base url]', {});
+const { pos, base } = parseArgs(process.argv.slice(2).filter((a) => a !== '--no-preview'), 'usage: node tools/playthrough/lobby-workshop.cjs [adventure-id] [--base url] [--no-preview]', {});
 const source = pos[0] || 'halfmoon-ledge';
 const shots = process.env.LOBBY_SHOTS || null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -162,6 +164,41 @@ function fakeBridge({ installed, catalog }) {
       }
       if (!(await guest.evaluate(() => document.body.textContent.includes('A Broken Upload <img src=x')))) throw new Error('the guest never showed the title as text');
     });
+    if (!process.argv.includes('--no-preview')) {
+      // the Workshop preview (client/src/workshopPreview.ts): two tabs with no bridge on the dev server; the host has
+      // the stand-in item subscribed (the Tinker, played from its real folder) and chooses it; the guest's tab gets it
+      // through the same preview and both play it as ws-9000000001
+      const pctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const proom = `p${Date.now().toString(36)}`;
+      const popen = async (q) => {
+        const p = await pctx.newPage();
+        await p.addInitScript(() => { try { localStorage.setItem('ae.workshopPreview', JSON.stringify({ subscribed: 1 })); } catch { /* none */ } });
+        p.on('pageerror', (e) => errors.push(`preview ${q}: ${e.message}`));
+        p.on('dialog', (d) => { errors.push(`preview ${q}: a dialog opened (${d.message()})`); d.dismiss().catch(() => {}); });
+        await p.goto(`${base}/?noPatrols&framed&lobby=${q}&room=${proom}`);
+        return p;
+      };
+      const ph = await popen('host&name=Ann');
+      const pg = await popen('join&name=Bo');
+      await step('preview: the guest takes a seat; the host’s row shows the Tinker as a Workshop card', async () => {
+        await until('two seats', async () => { const [h, g] = [await lob(ph), await lob(pg)]; return h && g && h.seats.length === 2 && g.seats.length === 2; });
+        await until('the Workshop card', () => ph.evaluate(() => !!document.querySelector('[data-adventure-card="ws-9000000001"] [data-card-workshop]')), 20000);
+      });
+      await step('preview: the host chooses it, the guest has it, Begin opens it in both tabs', async () => {
+        await call(ph, 'onChoose', 'ws-9000000001');
+        await until('ready on the guest', async () => (await lob(pg)).myHave?.state === 'ready', 30000);
+        await until('Begin on', () => ph.evaluate(() => !document.querySelector('[data-lobby-begin]')?.disabled), 10000);
+        await ph.click('[data-lobby-begin]');
+        await until('both in game', async () => {
+          const [a, b] = [await coop(ph), await coop(pg)];
+          return a && b && a.joined && b.joined && a.players === 2 && b.players === 2;
+        }, 40000);
+        const ids = await Promise.all([ph, pg].map((p) => p.evaluate(() => window.__lobby.state?.game?.adventure)));
+        if (ids.some((x) => x !== 'ws-9000000001')) throw new Error(`games ${ids}`);
+        await ph.waitForTimeout(2500);
+        await shot(pg, 'workshop-preview-guest-in-game.png');
+      });
+    }
     await step('no page errors', () => { if (errors.length) throw new Error(errors.join('; ')); });
   } catch { ok = false; }
   await browser.close();

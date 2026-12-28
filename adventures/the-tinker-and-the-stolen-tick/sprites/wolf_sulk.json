@@ -1,0 +1,9 @@
+{
+  "file": "sprites/wolf_sulk.png",
+  "frame_width": 62,
+  "frame_height": 61,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 0.9,
+  "scale": 2.0
+}

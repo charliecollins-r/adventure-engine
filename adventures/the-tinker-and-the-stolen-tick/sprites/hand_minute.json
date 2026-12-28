@@ -1,0 +1,13 @@
+{
+  "file": "sprites/hand_minute.png",
+  "frame_width": 40,
+  "frame_height": 76,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    480.0,
+    317.3
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "file": "sprites/ribbon_lead.png",
+  "frame_width": 44,
+  "frame_height": 18,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    384.0,
+    506.7
+  ]
+}
