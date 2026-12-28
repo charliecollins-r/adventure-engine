@@ -3971,7 +3971,7 @@
       ],
       "seven_six": [
         {
-          "background": "backgrounds/stopped_fair_air.webp",
+          "background": "backgrounds/stopped_fair.webp",
           "music": "audio/music/seven_film.mp3",
           "music_loop": false,
           "music_volume": 0.46,
@@ -4010,84 +4010,6 @@
             }
           ],
           "sprites": [
-            {
-              "file": "sprites/fair_ball.png",
-              "frame_width": 20,
-              "frame_height": 19,
-              "columns": 1,
-              "frame_rate": 0,
-              "scale": 2.0,
-              "at": [410, 281],
-              "fade": 0,
-              "frames": [
-                0
-              ]
-            },
-            {
-              "file": "sprites/fair_ball.png",
-              "frame_width": 20,
-              "frame_height": 19,
-              "columns": 1,
-              "frame_rate": 0,
-              "scale": 2.0,
-              "at": [486, 249],
-              "fade": 0,
-              "frames": [
-                0
-              ]
-            },
-            {
-              "file": "sprites/fair_ball.png",
-              "frame_width": 20,
-              "frame_height": 19,
-              "columns": 1,
-              "frame_rate": 0,
-              "scale": 2.0,
-              "at": [564, 295],
-              "fade": 0,
-              "frames": [
-                0
-              ]
-            },
-            {
-              "file": "sprites/fair_ball.png",
-              "frame_width": 20,
-              "frame_height": 19,
-              "columns": 1,
-              "frame_rate": 0,
-              "scale": 2.0,
-              "at": [360, 372],
-              "fade": 0,
-              "frames": [
-                0
-              ]
-            },
-            {
-              "file": "sprites/fair_ball.png",
-              "frame_width": 20,
-              "frame_height": 19,
-              "columns": 1,
-              "frame_rate": 0,
-              "scale": 2.0,
-              "at": [332, 447],
-              "fade": 0,
-              "frames": [
-                0
-              ]
-            },
-            {
-              "file": "sprites/fair_ball.png",
-              "frame_width": 20,
-              "frame_height": 19,
-              "columns": 1,
-              "frame_rate": 0,
-              "scale": 2.0,
-              "at": [624, 444],
-              "fade": 0,
-              "frames": [
-                0
-              ]
-            },
             {
               "file": "sprites/pigeon_fly.png",
               "frame_width": 40,

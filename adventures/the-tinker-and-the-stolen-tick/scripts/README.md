@@ -17,6 +17,7 @@
 | `make_audio.py` | `recorded_sfx.json`, `music.json`, `audio/source/` | every effect, bed, footstep, chime and music loop, mastered |
 | `voice_batch.py` | `adventure.json`, `voice_tags.json` | `voice_takes.json`: each line's take, voice and tag, in the order to record |
 | `hear.py` | clips | what a listener model hears in each (words, age, faults): the check for takes nobody has heard. `casting.json` holds the auditions |
+| `fair_balls.py` | | where the juggler's six hang over the stopped fair, for `build_rooms.py`, `build_props.py` and `parts/opening.py` |
 | `build_cover.py` | `adventure.json` and its pictures | `covers/cover.webp`; `--spec` for `tools/cover-video.mjs` |
 | `status.py` | the spend logs | `progress/status.json` |
 | `make.py` | | runs them in order, checks, proves, plays, captures and packs |

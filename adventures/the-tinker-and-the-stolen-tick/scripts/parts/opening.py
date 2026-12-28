@@ -392,7 +392,7 @@ def SEVEN(all_six):
     ]
     out = [
         {
-            'background': 'backgrounds/stopped_fair_air.webp',
+            'background': 'backgrounds/stopped_fair.webp' if all_six else 'backgrounds/stopped_fair_air.webp',
             **music('seven_film'),
             'music_loop': False,
             'music_volume': 0.46,
@@ -410,7 +410,7 @@ def SEVEN(all_six):
                 }
             ],
             'sprites': [
-                *[fig('fair_ball', (x, y + 9.5), 0) for x, y in BALLS[: 6 if all_six else 5]],  # the sixth is up there only if he gave it back
+                *([] if all_six else [fig('fair_ball', (x, y + 9.5), 0) for x, y in BALLS[:5]]),  # the sixth is up there only if he gave it back
                 fig('pigeon_fly', (120, 96), None, frame_rate=7, move={'to': list(G(214, 74)[:2]), 'seconds': 1.6}),
             ],
             'sounds': sound('tick_tock', 0.2, 0.5),
