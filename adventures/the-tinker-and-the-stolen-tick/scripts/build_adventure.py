@@ -234,7 +234,7 @@ combos = [
     combo('jar', 'sand', None, "A jar of sand's no better than a bag of sand, and then I've no jar.", consumes=False),
     combo('snips', 'pliers', None, "They only click at each other.", consumes=False),
     combo('skillet', 'jar', None, "That's half a kitchen, and nothing to cook in it.", consumes=False),
-    combo('wax', 'jar', None, "The cork fits already. I like a cork that knows its business.", consumes=False),
+    combo('wax', 'jar', None, "The cork fits already.", consumes=False),
     combo('catmint', 'mandrake', None, "He sniffs it, and sulks at it.", consumes=False),
     combo('skillet', 'wax', None, "Wax on soot is just shiny soot. It wants something gritty, to take it off.", consumes=False),
     combo('skillet_bright', 'sand', None, "Any more, and I'd be through to the other side.", consumes=False),
@@ -747,6 +747,7 @@ adventure = {
                 k: w
                 for ks, w in (
                     (('great_bell', 'nest', 'glint', 'beam'), 'out over the shaft: he cannot get nearer, and says so'),
+                    (('bowl',), 'the prize goose is at his knee: it is that or stand behind the juggler'),
                     (('foxgloves',), 'the bed is behind the grass verge; he does not touch them'),
                     (('seed_clock', 'cart'), 'the seeds hang loose in the air round whoever stands there'),
                 )

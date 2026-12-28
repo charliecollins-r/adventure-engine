@@ -40,6 +40,7 @@ def person(id_, name, look, at, frame, acts, size, stand, sheet_=None, **kw):
 
 GOOSE_AT = SPOT('snip', 166, 0, 'right', floor_y=232)  # on her left, on the open grass: the ribbon at his snips
 BALL_AT = (260.5, 163)
+EAR_AT = SPOT('lift', 431, 208, 'right')  # Parsnip's bent ear, with her head up
 PLUCK = SPOT('pluck', 260, 162, 'left')
 ball_deed = lambda *d: TAKE('pluck', 'left', HIDE('low_ball'), ADD('ball'), *d, seconds=1.1, sound='pluck')
 
@@ -312,7 +313,7 @@ green = [
                 [
                     TAKE(
                         'lift',
-                        'left',
+                        'right',
                         ADD('cloves'),
                         SF('took_cider'),
                         SCORE('cloves', 1),
@@ -328,7 +329,7 @@ green = [
             I('talk', SAY("I'll come back for you when there's a pudding.")),
         ],
         size=(44, 40),
-        walk_to=SPOT('lift', 210, 0, 'left', floor_y=207),
+        walk_to=SPOT('lift', 217, 0, 'right', floor_y=205),  # from between the sign and the juggler, in the open
     ),
     person(
         'chandler',
@@ -787,8 +788,8 @@ green = [
             I(
                 'hand',
                 [
-                    REACH('right', SAY("I scratch her behind the bent ear. All present, all correct, all chewing."), set_='lift'),
-                    PLAY_ANIM('donkey', [0, 1, 2, 1, 0], 3),
+                    REACH('right', SAY("I scratch her behind the bent ear. All present, all correct, all chewing."), set_='lift', seconds=1.6),
+                    PLAY_ANIM('donkey', [0] * 7 + [1, 2, 1, 2], 3),
                     *SFX('donkey'),
                 ],
             ),
@@ -802,7 +803,7 @@ green = [
         ],
         size=(120, 160),
         sprite_kw={'sequence': [0, 0, 0, 0, 0, 1, 2, 1, 2, 1, 2, 1], 'frame_rate': 1.6},
-        walk_to=G(366, 246, 'right'),
+        walk_to=EAR_AT,
         shadow=SHADOW(80),
         fallbacks={
             'use_item': [

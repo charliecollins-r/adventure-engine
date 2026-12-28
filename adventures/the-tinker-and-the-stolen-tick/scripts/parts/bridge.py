@@ -352,29 +352,20 @@ bridge = [
                 'use_item',
                 [
                     SF('met_troll'),
-                    POSE(
-                        STEP('offer_cloves', 0.6),
-                        STEP('offer_cloves', 0.4, HIDE('troll'), SHOW('troll_take')),  # his great palm comes out under it
-                        STEP('offer_open', 0.7, SHOW('twist'), REM('cloves'), SF('troll_numb'), sound='paper'),
-                        facing='right',
-                        then=[
-                            HIDE('twist'),
-                            HIDE('troll_take'),
-                            SHOW('troll_chew'),
-                            *SFX('munch'),
-                            DELAY(
-                                2.6,
-                                [
-                                    HIDE('troll_chew'),
-                                    SHOW('troll_numb'),
-                                    TALK(
-                                        BY(TROLL, "Tastes like Christmath."),
-                                        BY(TROLL, "I can't feel my face. Whose face is this?"),
-                                        SAY("That's the idea. Say \"ah\"."),
-                                    ),
-                                ],
-                            ),
-                        ],
+                    SEQ(  # held to its end, so the pliers never come out before he has said he's numb
+                        BEAT(
+                            POSE(
+                                STEP('offer_cloves', 0.6),
+                                STEP('offer_cloves', 0.4, HIDE('troll'), SHOW('troll_take')),  # his great palm comes out under it
+                                STEP('offer_open', 0.7, SHOW('twist'), REM('cloves'), SF('troll_numb'), sound='paper'),
+                                facing='right',
+                                then=[HIDE('twist'), HIDE('troll_take'), SHOW('troll_chew'), *SFX('munch')],
+                            )
+                        ),
+                        BEAT(HIDE('troll_chew'), SHOW('troll_numb'), BY(TROLL, "Tastes like Christmath."), wait=4.3),
+                        BEAT(BY(TROLL, "I can't feel my face. Whose face is this?"), after_voice=True, wait=0.35),
+                        BEAT(SAY("That's the idea. Say \"ah\"."), after_voice=True, wait=0.35),
+                        locked=True,
                     ),
                 ],
                 item='cloves',
@@ -494,7 +485,9 @@ if drawn('cuckoo'):
 # one beat on the way home, once, and nobody has to stop for it
 BRIDGE_OUT = {  # going out for the last time: his word on it
     'id': 'out_bridge',
-    'trigger': ALL(INV('bridge'), F('toll_paid'), HAS('jar_seeds'), NF('witch_gone')),
+    'trigger': ALL(
+        INV('bridge'), F('toll_paid'), HAS('jar_seeds'), NHAS('gold_tooth'), NF('witch_gone')
+    ),  # the tooth traded: he has been away and back
     'one_shot': True,
     'effects': [SF('troll_after_1'), DELAY(1.2, [PLAY_ANIM('troll_free', [6, 6, 5], 1.5), BY(TROLL, "Go on over. Mind the step.")])],
 }

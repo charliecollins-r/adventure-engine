@@ -87,13 +87,27 @@ AGE = SEQ(
                 CUE('flash', color=[255, 226, 130]),
                 CUE('shake', shake=6),
             ),
-            STEP('aging', 3.9, sound='tick_roar'),
             facing='left',
             then=[
-                DIE(
-                    'Old Before His Time',
-                    "A whole kingdom's worth of ticking, all at once. You were twenty. Then you were ninety. Then you were tidy. Not with your ears open. Stop them up with something first.",
-                )
+                SHOW('stool'),
+                TRAVERSE(
+                    [G(*UP_HERE), G(241, 204)],
+                    0.35,
+                    'walk',
+                    facing='left',
+                    then=[
+                        POSE(
+                            STEP('aging', 3.9, sound='tick_roar'),
+                            facing='left',
+                            then=[
+                                DIE(
+                                    'Old Before His Time',
+                                    "A whole kingdom's worth of ticking, all at once. You were twenty. Then you were ninety. Then you were tidy. Not with your ears open. Stop them up with something first.",
+                                )
+                            ],
+                        )
+                    ],
+                ),
             ],
         ),
         wait=CLIMB_SECS,
@@ -262,7 +276,7 @@ parlour = [
         [
             I('look', SAY("I'd forgotten how much a fire moves about.")),
             I('hand', SAY("Oh, that's nice. I'd stop here all night if I thought there was going to be one.")),
-            I('talk', SAY("Crackle, it says. First sensible word I've had all evening.")),
+            I('talk', SAY("Crackle, it says.")),
             I(
                 'use_item',
                 [
@@ -450,7 +464,7 @@ parlour = [
         'bell_jar_empty',
         [
             I('look', SAY("It's still ringing a bit, if you put your ear to it.")),
-            I('hand', SAY("I set it straight. No sense being rude about it.")),
+            I('hand', SAY("I set it straight.")),
             I('talk', SAY("Nobody in.")),
         ],
         size=(54, 90),
@@ -498,7 +512,7 @@ parlour = [
                         BEAT(
                             POSE(
                                 STEP('jar_up_stool', 0.7),
-                                STEP('jar_up_stool', 0.55, MOVE_OBJ('tick', [G(240, 74)[:2], G(*CATCH)[:2]], 0.5), sound='tick_zip'),
+                                STEP('jar_up_stool', 0.85, MOVE_OBJ('tick', [G(240, 74)[:2], G(*CATCH)[:2]], 0.75), sound='tick_zip'),
                                 STEP(
                                     'jar_on_stool',
                                     1.3,
@@ -642,7 +656,7 @@ parlour = [
         *BOX(150, 226, 330, 268),
         [
             I('look', SAY("Somebody's braided that out of eleven old coats, and I don't think she asked for them.")),
-            I('hand', SAY("There's nothing under it but floor, which is a relief.")),
+            I('hand', SAY("Nothing under it but floor.")),
             I('talk', SAY("You must be tired.")),
         ],
         walk_to=G(240, 238, 'down'),

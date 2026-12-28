@@ -3,6 +3,8 @@
 from .shared import *
 
 WOLF_AT, BALL_LAND = (330, 160), (412, 212)
+BALL_LEFT = (286, 230)  # at his feet, where he lets it go
+STOOP = SPOT('kneel', BALL_LEFT[0] - 3, BALL_LEFT[1] - 4, 'right', floor_y=230)
 SPOT_THROW = G(204, 226, 'right')
 
 
@@ -34,8 +36,32 @@ def FETCH(first):
             after_voice=True,
             wait=0.1
         ),
-        BEAT(*SFX('whine'), ADD('ball'), *([SF('wolf_fetched'), SCORE('wolf', 3)] if first else []), wait=2.6),
-        BEAT(HIDE('grisle_shame'), SHOW('grisle_sulk'), *after, wait=1.9),
+        BEAT(*SFX('whine'), wait=2.6),
+        BEAT(  # back to his place at the verge, and the ball left where he dropped it
+            HIDE('grisle_shame'),
+            MOVE_OBJ('ball_fly', [G(*BALL_LEFT)[:2]], 0),
+            SHOW('ball_fly'),
+            *RUN('grisle_trot', (304, 226), [(300, 204)], 0.5, facing='right', then=[HIDE('grisle_trot'), SHOW('grisle_sulk')]),
+            wait=1.7
+        ),
+        BEAT(
+            TRAVERSE(
+                [STOOP[:2]],
+                0.8,
+                'walk',
+                facing='right',
+                from_here=True,
+                then=[
+                    POSE(
+                        STEP('kneel', 0.45),
+                        STEP('kneel', 0.45, HIDE('ball_fly'), ADD('ball'), *([SF('wolf_fetched'), SCORE('wolf', 3)] if first else []), sound='pluck'),
+                        facing='right',
+                    )
+                ],
+            ),
+            wait=0.6,
+        ),
+        BEAT(*(after or [FACE_US]), wait=2.0),
         locked=True,
     )
 

@@ -378,12 +378,10 @@ garden = [
                         STEP('heave', 1.0),
                         STEP('heave_up', 1.5, CUE('shake', shake=3), ADD('mandrake'), SF('mandrake_waxed')),
                         facing='left',
-                        then=[
-                            FACE_US,
-                            SAY(
-                                "Wax in, root up. It opened its mouth as wide as a bucket, and I didn't hear a thing. It's furious. It's folded its arms."
-                            ),
-                        ],
+                        then=SHOWS(
+                            drawn('show_mandrake', 'show_glass'),
+                            "Wax in, root up. It opened its mouth as wide as a bucket, and I didn't hear a thing. It's furious. It's folded its arms.",
+                        ),
                     )
                 ],
                 item='wax',
@@ -493,9 +491,12 @@ garden = [
                 [
                     SF('saw_witch'),
                     CLOSEUP('closeups/window_knitting.png'),
-                    SAY(
-                        "There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have to come out. And stay out.",
-                        position='bottom',
+                    TALK(
+                        SAY("There she is by the fire, knitting something with too many sleeves.", position='bottom'),
+                        SAY(
+                            "And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have to come out. And stay out.",
+                            position='bottom',
+                        ),
                     ),
                 ],
             ),
@@ -601,10 +602,10 @@ garden = [
                             sound='scatter',
                         ),
                         facing='left',
-                        then=[
-                            FACE_US,
-                            SAY("There. A whole clock of seed, right where she'll put her foot. And one empty jar. I've a lodger in mind for it."),
-                        ],
+                        then=SHOWS(
+                            'show_glass',
+                            "There. A whole clock of seed, right where she'll put her foot. And one empty jar. I've a lodger in mind for it.",
+                        ),
                     )
                 ],
                 [NF('seeds_down')],
@@ -649,9 +650,8 @@ garden = [
             I('look', SAY("Three hundred years of wickedness, sat in the path with her skirts round her, going under her breath. She daren't stop.")),
             I(
                 'hand',
-                REACH(
-                    'left', SAY("Pat her on the head? I've heard what happens to people who do that. They come glazed."), set_='startle', seconds=0.6
-                ),
+                [POSE(STEP('startle', 0.6)), SAY("Pat her on the head? I've heard what happens to people who do that. They come glazed.")],
+                in_place=True,  # from whichever side of her he is on: never across her seeds
             ),
             I('talk', counting),
             I('use_item', SAY("She'd have to look up. And there's no curse in it to send home yet."), item='skillet_bright'),
