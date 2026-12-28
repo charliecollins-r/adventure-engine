@@ -1,12 +1,12 @@
 {
   "about": "tools/softlock-search.mjs --milestones --cache: segments proven exhaustive with no soft-lock, by logic fingerprint (see the tool's header)",
   "segments": {
-    "ca9a0b6823e88cab": {
+    "c5614d9da7f7f4de": {
       "label": "0: Over the Bridge → 1: The Witch Is Counting",
       "goal": "skip:1",
-      "proved": "2026-12-27T23:14:51.192Z",
+      "proved": "2026-12-28T00:55:20.075Z",
       "parts": {
-        "logic": "1f96df9d143e296f",
+        "logic": "0a549555bfa63f97",
         "engine": "990ee0594119f105",
         "tool": "d66f74730b3ffc58",
         "options": "93561d057a936df8",
@@ -14,22 +14,22 @@
         "goal": "skip:ada08f253f139b78"
       },
       "result": {
-        "states": 470400,
+        "states": 672000,
         "shortest": 8,
-        "seconds": 179.018,
+        "seconds": 211.532,
         "locked": 0,
         "deaths": 1,
-        "transitions": 1382976,
+        "transitions": 1985920,
         "canWin": true,
         "capped": false
       }
     },
-    "6032da6f51cd62cd": {
+    "c9640a695d519e0c": {
       "label": "the start → 0: Over the Bridge",
       "goal": "skip:0",
-      "proved": "2026-12-27T23:17:48.928Z",
+      "proved": "2026-12-28T01:02:36.047Z",
       "parts": {
-        "logic": "1f96df9d143e296f",
+        "logic": "0a549555bfa63f97",
         "engine": "990ee0594119f105",
         "tool": "d66f74730b3ffc58",
         "options": "93561d057a936df8",
@@ -37,22 +37,22 @@
         "goal": "skip:ff711e42929cc887"
       },
       "result": {
-        "states": 837792,
+        "states": 1866288,
         "shortest": 9,
-        "seconds": 356.491,
+        "seconds": 646.762,
         "locked": 0,
         "deaths": 4,
-        "transitions": 2309136,
+        "transitions": 5170552,
         "canWin": true,
         "capped": false
       }
     },
-    "a044cc9472d751b1": {
+    "905c2847a20906b6": {
       "label": "2: Homeward → win",
       "goal": "win",
-      "proved": "2026-12-27T23:17:59.423Z",
+      "proved": "2026-12-28T01:02:46.070Z",
       "parts": {
-        "logic": "1f96df9d143e296f",
+        "logic": "0a549555bfa63f97",
         "engine": "990ee0594119f105",
         "tool": "d66f74730b3ffc58",
         "options": "93561d057a936df8",
@@ -62,7 +62,7 @@
       "result": {
         "states": 15361,
         "shortest": 6,
-        "seconds": 6.503,
+        "seconds": 6.02,
         "locked": 0,
         "deaths": 0,
         "transitions": 37728,
@@ -70,12 +70,12 @@
         "capped": false
       }
     },
-    "bac640fe1b81ccd3": {
+    "0c42ac48760c1512": {
       "label": "1: The Witch Is Counting → 2: Homeward",
       "goal": "skip:2",
-      "proved": "2026-12-27T23:21:37.157Z",
+      "proved": "2026-12-28T01:04:55.564Z",
       "parts": {
-        "logic": "1f96df9d143e296f",
+        "logic": "0a549555bfa63f97",
         "engine": "990ee0594119f105",
         "tool": "d66f74730b3ffc58",
         "options": "93561d057a936df8",
@@ -83,12 +83,12 @@
         "goal": "skip:ca1cf1bb78304357"
       },
       "result": {
-        "states": 946176,
-        "shortest": 24,
-        "seconds": 401.522,
+        "states": 1331200,
+        "shortest": 23,
+        "seconds": 570.648,
         "locked": 0,
-        "deaths": 2,
-        "transitions": 2497984,
+        "deaths": 6,
+        "transitions": 3561088,
         "canWin": true,
         "capped": false
       }
