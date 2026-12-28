@@ -240,8 +240,18 @@ MOUTHS = json.load(open(os.path.join(SCN, 'sprites/mouths.json'), encoding='utf-
 
 
 def REACH(facing, *then, set_='offer', seconds=0.9, sound=None):
-    """A hand held out to somebody; what they make of it is said after."""
-    return POSE(STEP(set_, seconds, sound=sound), facing=facing, then=[*then])
+    """A hand held out to somebody, and what he says of it said while it is out: held to the end of his first sentence,
+    and then he turns to us for the rest. Anything that isn't words, a reaction or a sound still waits for the hand."""
+    flat = [e for t in then for e in (t if isinstance(t, list) else [t])]
+    line = next((e for e in flat if e['type'] == 'message' and 'speaker' not in e), None)
+    if not line or any(e['type'] not in ('message', 'play_animation', 'play_sound') for e in flat):
+        return POSE(STEP(set_, seconds, sound=sound), facing=facing, then=[*then])
+    text = line['text']
+    ends = [text.find(m, 12) for m in ('. ', '! ', '? ')]
+    first = min((e for e in ends if e > 0), default=len(text))
+    said = clip_seconds(text, 0.3)
+    held = said if first > 0.8 * len(text) else said * first / len(text) + 0.25
+    return [POSE(STEP(set_, round(max(seconds, held), 2), sound=sound), facing=facing, holds=True), *flat]
 
 
 def spr(name, **kw):
@@ -281,6 +291,9 @@ def who(id_, name, desc, at, sheet_, acts, size=(60, 160), sprite_kw=None, **kw)
     """Someone (or something) drawn who answers clicks."""
     b, _ = spr(sheet_, pass_through=False, **(sprite_kw or {}))
     x, y = G(*at)
+    stand = kw.get('walk_to')
+    if size[1] >= 90 and isinstance(stand, tuple) and len(stand) > 2 and not any(a['verb'] == 'move' for a in acts):
+        acts = [*acts, I('move', [SET_CHAR(facing=stand[2])])]  # a walk to somebody ends before them, not at the nearest floor behind them
     return obj(id_, name, desc, x, y, *size, acts, sprite=b, **kw)
 
 

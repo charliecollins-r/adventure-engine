@@ -57,7 +57,11 @@
         "talk:donkey_ears": "the girl he would stop on is only there after seven, when nobody walks",
         "look:grisle_dim": "there for under half a second, on his way into the tunnel",
         "look:grisle_dark": "there for under half a second, on his way into the tunnel",
+        "ciderwife": "he stands a step left of Honoria once she is there (walk_to_variants)",
+        "sign": "he stands a step left of Honoria once she is there (walk_to_variants)",
+        "bowl": "he stands a step left of Honoria once she is there (walk_to_variants)",
         "mayor": "he keeps back from the crate while Honoria has it (walk_to_variants)",
+        "mayor_robe": "he keeps back from the crate while Honoria has it (walk_to_variants)",
         "talk:mayor": "he keeps back from the crate while Honoria has it (walk_to_variants)",
         "farmer": "only on the last crossing, with Honoria come to take his applause",
         "foxgloves": "the bed is behind the grass verge; he does not touch them",
@@ -505,8 +509,8 @@
             "y": 0
           },
           "to": {
-            "zoom": 1.16,
-            "x": 62,
+            "zoom": 1.14,
+            "x": 16,
             "y": 16
           },
           "seconds": 12
@@ -7301,10 +7305,7 @@
     "look_range": 300,
     "talk_range": 180,
     "pose_replay_speed": 1.6,
-    "item_tip": {
-      "text": "Whatever I pick up goes in my pack. Choose a thing, then choose what to try it on. Or try two things on each other: that's how you get soup.",
-      "voice": "audio/voice/jory_751.mp3"
-    },
+    "item_tip": false,
     "secrets_label": "Tinker's secrets",
     "passwords_banner": false,
     "secrets": [
@@ -8821,6 +8822,7 @@
         "goose_free",
         "rosette",
         "rosette_dusk",
+        "goose_there",
         "goose_nibble",
         "goose_nap",
         "goose_proud",
@@ -8841,6 +8843,7 @@
         "farmwife_awake",
         "juggler_awake",
         "juggler_bow",
+        "mayor_robe",
         "jory_green",
         "ready_green_0"
       ],
@@ -8910,6 +8913,27 @@
             }
           ],
           "nudge": "A tick, out on the fen. There's one road that way."
+        },
+        {
+          "text": "That goose wants her ribbon cut, and I've snips. A grateful goose is a goose that gossips.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_goose",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "goose_free",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "met_tock",
+              "value": "true"
+            }
+          ],
+          "nudge": "Somebody asked me for a hand just now. A wing, anyway."
         },
         {
           "text": "That goose wants her ribbon cut, and I've snips. A grateful goose is a goose that gossips.",
@@ -9240,6 +9264,8 @@
       ],
       "look_range": 900,
       "talk_range": 240,
+      "subtitle_position": "bottom",
+      "name_corner": "left",
       "ambient_lighting": {
         "flicker": false,
         "lights": [
@@ -11872,8 +11898,8 @@
       ],
       "fallback": [
         "I'm not wasting my o'clock on that.",
-        "If I pull the cork here they'll be all over, and nobody'll count them.",
-        "I'll keep the lid on till I'm where they're wanted."
+        "If I pull the cork here, I'll be picking fluff out of my ears till Christmas.",
+        "I'll keep the lid on. It took me long enough to get them in."
       ],
       "name_in_line": "jar of dandelion seed"
     },
@@ -12322,7 +12348,14 @@
         }
       ],
       "walk_to": false,
-      "look_range": false
+      "look_range": false,
+      "fallbacks": {
+        "use_item": [
+          "Too far off. I'd have to throw it, and then I'd have to find it.",
+          "I hold it up against it, for size. It's no nearer.",
+          "I can't reach from here, and it wouldn't help if I could."
+        ]
+      }
     },
     {
       "id": "cottages",
@@ -12389,7 +12422,14 @@
         }
       ],
       "walk_to": false,
-      "look_range": false
+      "look_range": false,
+      "fallbacks": {
+        "use_item": [
+          "Too far off. I'd have to throw it, and then I'd have to find it.",
+          "I hold it up against it, for size. It's no nearer.",
+          "I can't reach from here, and it wouldn't help if I could."
+        ]
+      }
     },
     {
       "id": "bunting",
@@ -12456,7 +12496,14 @@
         }
       ],
       "walk_to": false,
-      "look_range": false
+      "look_range": false,
+      "fallbacks": {
+        "use_item": [
+          "Too far off. I'd have to throw it, and then I'd have to find it.",
+          "I hold it up against it, for size. It's no nearer.",
+          "I can't reach from here, and it wouldn't help if I could."
+        ]
+      }
     },
     {
       "id": "oak",
@@ -12512,7 +12559,14 @@
         }
       ],
       "walk_to": false,
-      "look_range": false
+      "look_range": false,
+      "fallbacks": {
+        "use_item": [
+          "Too far off. I'd have to throw it, and then I'd have to find it.",
+          "I hold it up against it, for size. It's no nearer.",
+          "I can't reach from here, and it wouldn't help if I could."
+        ]
+      }
     },
     {
       "id": "tower_wall",
@@ -12540,7 +12594,6 @@
             {
               "type": "message",
               "text": "The Great Clock of Brindlemarch. You can see it from three valleys off, and be late in all of them.",
-              "position": "bottom",
               "voice": "audio/voice/jory_764.mp3"
             }
           ]
@@ -12552,7 +12605,6 @@
             {
               "type": "message",
               "text": "Good stone. Warm, too, on the sunny side. It's going to be warm a while.",
-              "position": "bottom",
               "voice": "audio/voice/jory_765.mp3"
             }
           ]
@@ -12564,7 +12616,6 @@
             {
               "type": "message",
               "text": "It usually has more to say for itself.",
-              "position": "bottom",
               "voice": "audio/voice/jory_766.mp3"
             }
           ]
@@ -12576,8 +12627,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Right clock, wrong side. The keyhole's indoors.",
-              "position": "bottom"
+              "text": "Right clock, wrong side. The keyhole's indoors."
             }
           ]
         },
@@ -12598,7 +12648,14 @@
         "y": 517,
         "facing": "up"
       },
-      "look_range": false
+      "talk_range": false,
+      "look_range": false,
+      "fallbacks": {
+        "use_item": [
+          "Three hundred years it's stood there, and never once needed that.",
+          "It's a wall. It's good at it."
+        ]
+      }
     },
     {
       "id": "clock_face",
@@ -12638,7 +12695,6 @@
             {
               "type": "message",
               "text": "It's forty feet up. If it wants mending, it'll want mending from the inside.",
-              "position": "bottom",
               "voice": "audio/voice/jory_768.mp3"
             }
           ]
@@ -12650,7 +12706,6 @@
             {
               "type": "message",
               "text": "Go on. One more minute. You were so close.",
-              "position": "bottom",
               "voice": "audio/voice/jory_769.mp3"
             }
           ]
@@ -12662,8 +12717,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Right clock, wrong side. The keyhole's indoors.",
-              "position": "bottom"
+              "text": "Right clock, wrong side. The keyhole's indoors."
             }
           ]
         },
@@ -12706,7 +12760,15 @@
         "y": 517,
         "facing": "up"
       },
-      "look_range": false
+      "talk_range": false,
+      "look_range": false,
+      "fallbacks": {
+        "use_item": [
+          "Too far off. I'd have to throw it, and then I'd have to find it.",
+          "I hold it up against it, for size. It's no nearer.",
+          "I can't reach from here, and it wouldn't help if I could."
+        ]
+      }
     },
     {
       "id": "little_door",
@@ -12734,7 +12796,6 @@
             {
               "type": "message",
               "text": "A little door under the clock, painted shut. Folk say there was a cuckoo once, but it left over the hours.",
-              "position": "bottom",
               "voice": "audio/voice/jory_770.mp3"
             }
           ]
@@ -12746,7 +12807,6 @@
             {
               "type": "message",
               "text": "Not without a ladder and a cuckoo.",
-              "position": "bottom",
               "voice": "audio/voice/jory_771.mp3"
             }
           ]
@@ -12758,7 +12818,6 @@
             {
               "type": "message",
               "text": "Vacancy, by the look of it.",
-              "position": "bottom",
               "voice": "audio/voice/jory_772.mp3"
             }
           ]
@@ -12780,7 +12839,15 @@
         "y": 517,
         "facing": "up"
       },
-      "look_range": false
+      "talk_range": false,
+      "look_range": false,
+      "fallbacks": {
+        "use_item": [
+          "Too far off. I'd have to throw it, and then I'd have to find it.",
+          "I hold it up against it, for size. It's no nearer.",
+          "I can't reach from here, and it wouldn't help if I could."
+        ]
+      }
     },
     {
       "id": "to_church",
@@ -12886,7 +12953,14 @@
         "facing": "left"
       },
       "look_range": false,
-      "exit_arrow": "left"
+      "exit_arrow": "left",
+      "fallbacks": {
+        "use_item": [
+          "It's open already. There's nothing there to mend.",
+          "I'll want that with me, not left lying in a gateway.",
+          "I'd only have to come back for it."
+        ]
+      }
     },
     {
       "id": "to_tower",
@@ -12990,7 +13064,14 @@
         "facing": "up"
       },
       "look_range": false,
-      "exit_arrow": "up"
+      "exit_arrow": "up",
+      "fallbacks": {
+        "use_item": [
+          "It's open already. There's nothing there to mend.",
+          "I'll want that with me, not left lying in a gateway.",
+          "I'd only have to come back for it."
+        ]
+      }
     },
     {
       "id": "to_cross",
@@ -13149,7 +13230,14 @@
         "facing": "right"
       },
       "look_range": false,
-      "exit_arrow": "right"
+      "exit_arrow": "right",
+      "fallbacks": {
+        "use_item": [
+          "It's open already. There's nothing there to mend.",
+          "I'll want that with me, not left lying in a gateway.",
+          "I'd only have to come back for it."
+        ]
+      }
     },
     {
       "id": "ciderwife",
@@ -13186,35 +13274,107 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "pluck",
-                  "seconds": 0.3
-                },
-                {
-                  "sprite_set": "offer_open",
-                  "seconds": 0.25
-                },
-                {
-                  "sprite_set": "pluck",
-                  "seconds": 0.3
-                },
-                {
-                  "sprite_set": "offer_open",
-                  "seconds": 0.25
-                },
-                {
-                  "sprite_set": "pluck",
-                  "seconds": 0.5
-                }
+              "type": "traverse",
+              "path": [
+                [448, 536]
               ],
-              "facing": "left"
-            },
-            {
-              "type": "message",
-              "text": "I wave a hand in front of her. She goes on smiling at seven o'clock.",
-              "voice": "audio/voice/jory_781.mp3"
+              "seconds": 0.55,
+              "sprite_set": "walk",
+              "facing": "left",
+              "from_here": true,
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "pluck",
+                      "seconds": 0.3
+                    },
+                    {
+                      "sprite_set": "offer_open",
+                      "seconds": 0.25
+                    },
+                    {
+                      "sprite_set": "pluck",
+                      "seconds": 0.3
+                    },
+                    {
+                      "sprite_set": "offer_open",
+                      "seconds": 0.25
+                    },
+                    {
+                      "sprite_set": "pluck",
+                      "seconds": 0.4
+                    }
+                  ],
+                  "facing": "left",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "goose_free",
+                          "value": "true"
+                        },
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "flag_not",
+                              "flag": "toll_paid",
+                              "value": "true"
+                            },
+                            {
+                              "type": "flag_not",
+                              "flag": "goose_roams",
+                              "value": "true"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [344, 629]
+                          ],
+                          "seconds": 0.6,
+                          "sprite_set": "walk",
+                          "facing": "down",
+                          "from_here": true,
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I wave a hand in front of her. She goes on smiling at seven o'clock.",
+                              "voice": "audio/voice/jory_781.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [406, 624]
+                          ],
+                          "seconds": 0.5,
+                          "sprite_set": "walk",
+                          "facing": "down",
+                          "from_here": true,
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I wave a hand in front of her. She goes on smiling at seven o'clock.",
+                              "voice": "audio/voice/jory_781.mp3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -13418,13 +13578,23 @@
           ]
         },
         {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "up"
+            }
+          ]
+        },
+        {
           "verb": "use_item",
           "item": "skillet",
           "when": [],
           "then": [
             {
               "type": "message",
-              "text": "I hold the pan under it. It stays where it is. So do I, for a bit."
+              "text": "If I held the pan under it, it'd stay where it is, and so would I."
             }
           ]
         },
@@ -13441,9 +13611,9 @@
         }
       ],
       "walk_to": {
-        "x": 448,
-        "y": 536,
-        "facing": "left"
+        "x": 406,
+        "y": 624,
+        "facing": "up"
       },
       "sprite": {
         "file": "sprites/ciderwife_still.png",
@@ -13468,6 +13638,37 @@
           "type": "flag_not",
           "flag": "seven",
           "value": "true"
+        }
+      ],
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "goose_free",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "flag_not",
+                  "flag": "toll_paid",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "goose_roams",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "walk_to": {
+            "x": 344,
+            "y": 629,
+            "facing": "up"
+          }
         }
       ],
       "talk_range": 4
@@ -13536,8 +13737,7 @@
             },
             {
               "type": "message",
-              "text": "That's a woman who knows her customers.",
-              "position": "bottom"
+              "text": "That's a woman who knows her customers."
             }
           ]
         },
@@ -13587,11 +13787,48 @@
         }
       ],
       "walk_to": {
-        "x": 456,
-        "y": 533,
-        "facing": "left"
+        "x": 406,
+        "y": 624,
+        "facing": "up"
       },
-      "look_range": 260
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "goose_free",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "flag_not",
+                  "flag": "toll_paid",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "goose_roams",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "walk_to": {
+            "x": 344,
+            "y": 629,
+            "facing": "up"
+          }
+        }
+      ],
+      "look_range": 260,
+      "fallbacks": {
+        "use_item": [
+          "It says cider and cloves. It doesn't say anything about that.",
+          "Not without asking, and there's nobody to ask."
+        ]
+      }
     },
     {
       "id": "bowl",
@@ -13661,51 +13898,132 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "lift",
-                  "seconds": 0.35
-                },
-                {
-                  "sprite_set": "lift",
-                  "seconds": 0.65,
-                  "sound": "audio/sfx/paper.mp3",
-                  "effects": [
-                    {
-                      "type": "add_item",
-                      "item": "cloves"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "took_cider",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "cloves",
-                      "points": 1
-                    }
-                  ]
-                }
+              "type": "traverse",
+              "path": [
+                [396, 547]
               ],
-              "facing": "left",
+              "seconds": 0.55,
+              "sprite_set": "walk",
+              "facing": "right",
+              "from_here": true,
               "then": [
                 {
                   "type": "play_pose",
                   "steps": [
                     {
-                      "sprite_set": "show_cloves",
-                      "seconds": 9.09
+                      "sprite_set": "lift",
+                      "seconds": 0.35
+                    },
+                    {
+                      "sprite_set": "lift",
+                      "seconds": 0.65,
+                      "sound": "audio/sfx/paper.mp3",
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "cloves"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "took_cider",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "cloves",
+                          "points": 1
+                        }
+                      ]
                     }
                   ],
-                  "facing": "down",
-                  "ends_with_line": true
-                },
-                {
-                  "type": "message",
-                  "text": "A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself.",
-                  "voice": "audio/voice/jory_004.mp3"
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "goose_free",
+                          "value": "true"
+                        },
+                        {
+                          "type": "any_of",
+                          "conditions": [
+                            {
+                              "type": "flag_not",
+                              "flag": "toll_paid",
+                              "value": "true"
+                            },
+                            {
+                              "type": "flag_not",
+                              "flag": "goose_roams",
+                              "value": "true"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [344, 629]
+                          ],
+                          "seconds": 0.6,
+                          "sprite_set": "walk",
+                          "facing": "down",
+                          "from_here": true,
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "show_cloves",
+                                  "seconds": 9.09
+                                }
+                              ],
+                              "facing": "down",
+                              "ends_with_line": true
+                            },
+                            {
+                              "type": "message",
+                              "text": "A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself.",
+                              "voice": "audio/voice/jory_004.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [406, 624]
+                          ],
+                          "seconds": 0.5,
+                          "sprite_set": "walk",
+                          "facing": "down",
+                          "from_here": true,
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "show_cloves",
+                                  "seconds": 9.09
+                                }
+                              ],
+                              "facing": "down",
+                              "ends_with_line": true
+                            },
+                            {
+                              "type": "message",
+                              "text": "A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself.",
+                              "voice": "audio/voice/jory_004.mp3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -13735,9 +14053,9 @@
         }
       ],
       "walk_to": {
-        "x": 472,
-        "y": 541,
-        "facing": "left"
+        "x": 406,
+        "y": 624,
+        "facing": "up"
       },
       "sprite": {
         "file": "sprites/cloves_bowl.png",
@@ -13748,7 +14066,38 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": false
-      }
+      },
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "goose_free",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "flag_not",
+                  "flag": "toll_paid",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "goose_roams",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "walk_to": {
+            "x": 344,
+            "y": 629,
+            "facing": "up"
+          }
+        }
+      ]
     },
     {
       "id": "chandler",
@@ -13857,6 +14206,27 @@
               "voice": "audio/voice/jory_798.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "skillet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It'd have to be on her before the spell was. It was on me."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -13935,17 +14305,16 @@
               "steps": [
                 {
                   "sprite_set": "lift",
-                  "seconds": 0.8
+                  "seconds": 1.83
                 }
               ],
               "facing": "left",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I've a lump already. More's greedy, and she'd notice.",
-                  "voice": "audio/voice/jory_800.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "I've a lump already. More's greedy, and she'd notice.",
+              "voice": "audio/voice/jory_800.mp3"
             }
           ]
         },
@@ -13980,20 +14349,32 @@
               "facing": "left",
               "then": [
                 {
-                  "type": "play_pose",
-                  "steps": [
-                    {
-                      "sprite_set": "show_wax",
-                      "seconds": 5.41
-                    }
+                  "type": "traverse",
+                  "path": [
+                    [552, 571]
                   ],
+                  "seconds": 0.5,
+                  "sprite_set": "walk",
                   "facing": "down",
-                  "ends_with_line": true
-                },
-                {
-                  "type": "message",
-                  "text": "I pinch a lump off the end. There's always something wants stopping up.",
-                  "voice": "audio/voice/jory_801.mp3"
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "show_wax",
+                          "seconds": 5.41
+                        }
+                      ],
+                      "facing": "down",
+                      "ends_with_line": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "I pinch a lump off the end. There's always something wants stopping up.",
+                      "voice": "audio/voice/jory_801.mp3"
+                    }
+                  ]
                 }
               ]
             }
@@ -14122,17 +14503,16 @@
               "steps": [
                 {
                   "sprite_set": "lift",
-                  "seconds": 1.3
+                  "seconds": 3.2
                 }
               ],
               "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "A firm handshake, and all of it mine.",
-                  "voice": "audio/voice/jory_805.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "A firm handshake, and all of it mine.",
+              "voice": "audio/voice/jory_805.mp3"
             }
           ]
         },
@@ -14223,6 +14603,16 @@
               "text": "He'd be after it for the strawberries, and I'd never get the pips out."
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -14300,8 +14690,12 @@
                 },
                 {
                   "sprite_set": "lift",
-                  "seconds": 0.65,
-                  "sound": "audio/sfx/glass.mp3",
+                  "seconds": 0.35,
+                  "sound": "audio/sfx/glass.mp3"
+                },
+                {
+                  "sprite_set": "show_glass",
+                  "seconds": 7.65,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -14320,24 +14714,12 @@
                 }
               ],
               "facing": "right",
-              "then": [
-                {
-                  "type": "play_pose",
-                  "steps": [
-                    {
-                      "sprite_set": "show_glass",
-                      "seconds": 7.65
-                    }
-                  ],
-                  "facing": "down",
-                  "ends_with_line": true
-                },
-                {
-                  "type": "message",
-                  "text": "Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it.",
-                  "voice": "audio/voice/jory_810.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it.",
+              "voice": "audio/voice/jory_810.mp3"
             }
           ]
         },
@@ -14452,17 +14834,16 @@
               "steps": [
                 {
                   "sprite_set": "pluck",
-                  "seconds": 1.4
+                  "seconds": 1.54
                 }
               ],
               "facing": "left",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I straighten his chain. He'd want to look his best for the end of the sentence.",
-                  "voice": "audio/voice/jory_813.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "I straighten his chain. He'd want to look his best for the end of the sentence.",
+              "voice": "audio/voice/jory_813.mp3"
             }
           ]
         },
@@ -14487,6 +14868,27 @@
               "text": "I could cut it short for him. He'd never forgive me, and everybody else would."
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "skillet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Too late for a hat. Iron keeps a spell off. It doesn't take one off."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -14508,7 +14910,7 @@
         "use_item": [
           "I'd be interrupting. He's been building up to that word all day.",
           "He'd have to thank the committee for it, and then there'd be another speech.",
-          "He's one hand up and one on his hip. There's nowhere to put it but the hat."
+          "He's one hand up and one on his hip. There's nowhere to put it but his mouth, and that's in use."
         ]
       },
       "visible_when": [
@@ -14611,6 +15013,16 @@
           ]
         },
         {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
+            }
+          ]
+        },
+        {
           "verb": "use_item",
           "item": "pliers",
           "when": [],
@@ -14618,6 +15030,17 @@
             {
               "type": "message",
               "text": "I'll not take pliers to a man's applause."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "skillet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Iron turns a spell aside. This one's already gone in."
             }
           ]
         }
@@ -14708,6 +15131,27 @@
               "type": "message",
               "text": "He'll be done in a minute. That's the trouble.",
               "voice": "audio/voice/jory_820.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "skillet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "If she'd slept in a pan like a sensible person, she'd be up and about."
             }
           ]
         }
@@ -14931,6 +15375,27 @@
               "type": "message",
               "text": "I've only just borrowed it. Let me get some use out of it first.",
               "voice": "audio/voice/jory_828.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "skillet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It saved me because I was under it at the time. He was under six balls."
             }
           ]
         }
@@ -15342,7 +15807,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's a wooden ball, not a tooth. It'll come if it's asked."
+              "text": "It's red leather, not a tooth. It'll come if it's asked."
             }
           ]
         },
@@ -15510,6 +15975,27 @@
               "voice": "audio/voice/jory_841.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "up"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "skillet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It'd come down past her nose, and she'd still be stopped. It keeps a spell off. That's all it does."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -15582,6 +16068,21 @@
         },
         {
           "verb": "hand",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "jar_seeds"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I've a whole jar of them. I'll leave the rest for the girl."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
           "when": [],
           "then": [
             {
@@ -15589,17 +16090,28 @@
               "steps": [
                 {
                   "sprite_set": "offer_open",
-                  "seconds": 0.9
+                  "seconds": 2.03
                 }
               ],
               "facing": "left",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "They slip through my fingers. All those little parasols, and not one of them wants holding. You'd need to scoop them up in something.",
-                  "voice": "audio/voice/jory_843.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "play_animation",
+              "object": "seed_clock",
+              "frames": [
+                1,
+                2,
+                1,
+                2,
+                0
+              ],
+              "fps": 5
+            },
+            {
+              "type": "message",
+              "text": "They slip through my fingers. All those little parasols, and not one of them wants holding. You'd need to scoop them up in something.",
+              "voice": "audio/voice/jory_843.mp3"
             }
           ]
         },
@@ -15747,6 +16259,16 @@
           ]
         },
         {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
+            }
+          ]
+        },
+        {
           "verb": "use_item",
           "item": "snips",
           "when": [],
@@ -15775,14 +16297,14 @@
           "then": [
             {
               "type": "message",
-              "text": "I get a panful, and I lose a panful. It wants a lid."
+              "text": "They'd slide off a pan as fast as I put them on. They want something with a lid."
             }
           ]
         }
       ],
       "walk_to": {
         "x": 792,
-        "y": 635,
+        "y": 664,
         "facing": "left"
       },
       "sprite": {
@@ -15852,32 +16374,31 @@
               "steps": [
                 {
                   "sprite_set": "offer",
-                  "seconds": 1.0
+                  "seconds": 1.26
                 }
               ],
               "facing": "right",
-              "then": [
-                {
-                  "type": "play_animation",
-                  "object": "goose",
-                  "frames": [
-                    1,
-                    0,
-                    1,
-                    0
-                  ],
-                  "fps": 4
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/sfx/goose.mp3"
-                },
-                {
-                  "type": "message",
-                  "text": "I put out a hand. She looks at it the way the chandler's looking at that wick.",
-                  "voice": "audio/voice/jory_847.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "play_animation",
+              "object": "goose",
+              "frames": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/goose.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I put out a hand. She looks at it the way the chandler's looking at that wick.",
+              "voice": "audio/voice/jory_847.mp3"
             }
           ]
         },
@@ -16116,16 +16637,29 @@
                                   "type": "move_object",
                                   "object": "goose_free",
                                   "path": [
-                                    [372, 579],
-                                    [398, 592]
+                                    [376, 592],
+                                    [412, 613]
                                   ],
-                                  "seconds": 1.7
+                                  "seconds": 2.2
                                 }
                               ]
                             },
                             {
-                              "wait": 1.8,
+                              "wait": 2.1,
                               "effects": [
+                                {
+                                  "type": "show_object",
+                                  "object": "goose_there"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.3,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_there"
+                                },
                                 {
                                   "type": "conditional_effect",
                                   "when": [
@@ -16364,6 +16898,27 @@
               ],
               "lock_input": true,
               "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pliers",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Pliers, to a goose? It's the ribbon that wants seeing to, and it wants a blade."
             }
           ]
         }
@@ -16628,16 +17183,29 @@
                                   "type": "move_object",
                                   "object": "goose_free",
                                   "path": [
-                                    [372, 579],
-                                    [398, 592]
+                                    [376, 592],
+                                    [412, 613]
                                   ],
-                                  "seconds": 1.7
+                                  "seconds": 2.2
                                 }
                               ]
                             },
                             {
-                              "wait": 1.8,
+                              "wait": 2.1,
                               "effects": [
+                                {
+                                  "type": "show_object",
+                                  "object": "goose_there"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.3,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_there"
+                                },
                                 {
                                   "type": "conditional_effect",
                                   "when": [
@@ -16878,6 +17446,17 @@
               "in_view": false
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pliers",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's satin. Pliers would only crease it. It wants a blade."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -16988,8 +17567,8 @@
       "name": "Dame Honoria",
       "description": "The prize goose, at liberty.",
       "position": {
-        "x": 398,
-        "y": 592
+        "x": 412,
+        "y": 613
       },
       "size": {
         "width": 80,
@@ -17025,7 +17604,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Dame Honoria, at large. Six feet from where she was tied, and every inch of it on principle."
+              "text": "Dame Honoria, at large. Six feet from where she was tied, and all of it on principle."
             }
           ]
         },
@@ -17038,23 +17617,22 @@
               "steps": [
                 {
                   "sprite_set": "offer",
-                  "seconds": 1.0
+                  "seconds": 1.87
                 }
               ],
               "facing": "right",
-              "then": [
-                {
-                  "type": "play_animation",
-                  "object": "goose_free",
-                  "frames": [1, 0],
-                  "fps": 3
-                },
-                {
-                  "type": "message",
-                  "text": "She allows it. Once.",
-                  "voice": "audio/voice/jory_850.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "play_animation",
+              "object": "goose_free",
+              "frames": [1, 0],
+              "fps": 3
+            },
+            {
+              "type": "message",
+              "text": "She allows it. Once.",
+              "voice": "audio/voice/jory_850.mp3"
             }
           ]
         },
@@ -17273,10 +17851,20 @@
               "voice": "audio/voice/jory_856.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
+            }
+          ]
         }
       ],
       "walk_to": {
-        "x": 316,
+        "x": 330,
         "y": 624,
         "facing": "right"
       },
@@ -17378,8 +17966,8 @@
     },
     {
       "id": "rosette",
-      "name": "Cut Ribbon",
-      "description": "The prize goose's ribbon, cut, on the grass.",
+      "name": "First-Prize Rosette",
+      "description": "The prize goose's rosette, on the grass.",
       "position": {
         "x": 336,
         "y": 576
@@ -17390,7 +17978,7 @@
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
-        "label": "Cut Ribbon"
+        "label": "First-Prize Rosette"
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -17401,7 +17989,7 @@
           "then": [
             {
               "type": "message",
-              "text": "First prize, in two pieces. She hasn't looked down at it once."
+              "text": "First prize, face up in the grass. She hasn't looked down at it once."
             }
           ]
         },
@@ -17433,8 +18021,8 @@
       },
       "sprite": {
         "file": "sprites/rosette.png",
-        "frame_width": 26,
-        "frame_height": 7,
+        "frame_width": 30,
+        "frame_height": 11,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -17470,8 +18058,8 @@
       },
       "sprite": {
         "file": "sprites/rosette.png",
-        "frame_width": 26,
-        "frame_height": 7,
+        "frame_width": 30,
+        "frame_height": 11,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -17494,6 +18082,42 @@
         }
       ],
       "layer": "floor"
+    },
+    {
+      "id": "goose_there",
+      "name": "Dame Honoria",
+      "description": "Dame Honoria.",
+      "position": {
+        "x": 412,
+        "y": 613
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/goose_free.png",
+        "frame_width": 34,
+        "frame_height": 43,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "filter": "brightness(0.9)",
+        "frame_when": [
+          {
+            "when": [],
+            "frame": 0
+          }
+        ],
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "goose_nibble",
@@ -17751,6 +18375,16 @@
               "type": "message",
               "text": "I've done my snipping. She'll keep the feathers.",
               "voice": "audio/voice/jory_856.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
             }
           ]
         }
@@ -18380,6 +19014,16 @@
               "voice": "audio/voice/jory_856.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -18466,23 +19110,24 @@
           "verb": "hand",
           "when": [],
           "then": [
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "lift",
-                  "seconds": 1.6
-                }
-              ],
-              "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I scratch her behind the bent ear. All present, all correct, all chewing.",
-                  "voice": "audio/voice/jory_862.mp3"
-                }
-              ]
-            },
+            [
+              {
+                "type": "play_pose",
+                "steps": [
+                  {
+                    "sprite_set": "lift",
+                    "seconds": 2.83
+                  }
+                ],
+                "facing": "right",
+                "ends_with_line": true
+              },
+              {
+                "type": "message",
+                "text": "I scratch her behind the bent ear. All present, all correct, all chewing.",
+                "voice": "audio/voice/jory_862.mp3"
+              }
+            ],
             {
               "type": "play_animation",
               "object": "donkey",
@@ -18545,6 +19190,16 @@
                 2
               ],
               "fps": 3
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
             }
           ]
         }
@@ -18648,22 +19303,23 @@
           "verb": "hand",
           "when": [],
           "then": [
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "lift",
-                  "seconds": 1.6
-                }
-              ],
-              "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I give it a tug. She gives it a better one. It's her bunting now."
-                }
-              ]
-            },
+            [
+              {
+                "type": "play_pose",
+                "steps": [
+                  {
+                    "sprite_set": "lift",
+                    "seconds": 1.69
+                  }
+                ],
+                "facing": "right",
+                "ends_with_line": true
+              },
+              {
+                "type": "message",
+                "text": "I give it a tug. She gives it a better one. It's her bunting now."
+              }
+            ],
             {
               "type": "play_animation",
               "object": "donkey_bunting",
@@ -18700,6 +19356,16 @@
                 0
               ],
               "fps": 3
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
             }
           ]
         }
@@ -18787,22 +19453,23 @@
           "verb": "hand",
           "when": [],
           "then": [
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "lift",
-                  "seconds": 1.6
-                }
-              ],
-              "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "The bent one's standing up all by itself. I leave it be. It's having a day out."
-                }
-              ]
-            },
+            [
+              {
+                "type": "play_pose",
+                "steps": [
+                  {
+                    "sprite_set": "lift",
+                    "seconds": 3.78
+                  }
+                ],
+                "facing": "right",
+                "ends_with_line": true
+              },
+              {
+                "type": "message",
+                "text": "The bent one's standing up all by itself. I leave it be. It's having a day out."
+              }
+            ],
             {
               "type": "play_animation",
               "object": "donkey_ears",
@@ -18839,6 +19506,16 @@
                 0
               ],
               "fps": 3
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
             }
           ]
         }
@@ -18979,7 +19656,13 @@
         "y": 613,
         "facing": "left"
       },
-      "look_range": false
+      "look_range": false,
+      "fallbacks": {
+        "use_item": [
+          "There's one in there already, somewhere under the kettles.",
+          "She carries enough. Ask Parsnip."
+        ]
+      }
     },
     {
       "id": "green_sparrow",
@@ -19769,6 +20452,173 @@
       }
     },
     {
+      "id": "mayor_robe",
+      "name": "Mayor",
+      "description": "The mayor's robe, and his crate.",
+      "position": {
+        "x": 160,
+        "y": 421
+      },
+      "size": {
+        "width": 56,
+        "height": 144
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Mayor"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"And in con...\" by the shape of his mouth. He's been about to finish for some time. It's the best speech he's ever given.",
+              "voice": "audio/voice/jory_812.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "goose_free",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "goose_roams",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "witch_gone",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "There's a goose in the way, and she's not a goose you lean over."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "pluck",
+                  "seconds": 1.54
+                }
+              ],
+              "facing": "left",
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "I straighten his chain. He'd want to look his best for the end of the sentence.",
+              "voice": "audio/voice/jory_813.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "In conclusion? In your own time, your worship.",
+              "voice": "audio/voice/jory_814.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "snips",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I could cut it short for him. He'd never forgive me, and everybody else would."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
+            }
+          ]
+        }
+      ],
+      "fallbacks": {
+        "use_item": [
+          "I'd be interrupting. He's been building up to that word all day.",
+          "He'd have to thank the committee for it, and then there'd be another speech.",
+          "He's one hand up and one on his hip. There's nowhere to put it but his mouth, and that's in use."
+        ]
+      },
+      "walk_to": {
+        "x": 220,
+        "y": 648,
+        "facing": "left"
+      },
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "goose_free",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "goose_roams",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "witch_gone",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 264,
+            "y": 571,
+            "facing": "left"
+          }
+        }
+      ],
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "seven",
+          "value": "true"
+        }
+      ]
+    },
+    {
       "id": "tower_out",
       "name": "Way Out",
       "description": "Back out onto the green, and all that lovely quiet.",
@@ -20221,18 +21071,17 @@
               "steps": [
                 {
                   "sprite_set": "lift",
-                  "seconds": 0.9,
+                  "seconds": 2.3,
                   "sound": "audio/sfx/tooth_creak.mp3"
                 }
               ],
               "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I give the big wheel a push. It gives me a look.",
-                  "voice": "audio/voice/jory_881.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "I give the big wheel a push. It gives me a look.",
+              "voice": "audio/voice/jory_881.mp3"
             }
           ]
         },
@@ -21761,23 +22610,24 @@
             }
           ],
           "then": [
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "offer",
-                  "seconds": 0.9
-                }
-              ],
-              "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I offer her a finger. She shakes it. Once. Precisely.",
-                  "voice": "audio/voice/jory_891.mp3"
-                }
-              ]
-            },
+            [
+              {
+                "type": "play_pose",
+                "steps": [
+                  {
+                    "sprite_set": "offer",
+                    "seconds": 2.22
+                  }
+                ],
+                "facing": "right",
+                "ends_with_line": true
+              },
+              {
+                "type": "message",
+                "text": "I offer her a finger. She shakes it. Once. Precisely.",
+                "voice": "audio/voice/jory_891.mp3"
+              }
+            ],
             {
               "type": "play_animation",
               "object": "tock_new",
@@ -21799,17 +22649,16 @@
               "steps": [
                 {
                   "sprite_set": "startle",
-                  "seconds": 0.6
+                  "seconds": 3.25
                 }
               ],
               "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I wouldn't. She looks as though she'd wind up.",
-                  "voice": "audio/voice/jory_892.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "I wouldn't. She looks as though she'd wind up.",
+              "voice": "audio/voice/jory_892.mp3"
             }
           ]
         },
@@ -22932,6 +23781,16 @@
               "voice": "audio/voice/tock_023.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -23079,23 +23938,24 @@
             }
           ],
           "then": [
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "offer",
-                  "seconds": 0.9
-                }
-              ],
-              "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I offer her a finger. She shakes it. Once. Precisely.",
-                  "voice": "audio/voice/jory_891.mp3"
-                }
-              ]
-            },
+            [
+              {
+                "type": "play_pose",
+                "steps": [
+                  {
+                    "sprite_set": "offer",
+                    "seconds": 2.22
+                  }
+                ],
+                "facing": "right",
+                "ends_with_line": true
+              },
+              {
+                "type": "message",
+                "text": "I offer her a finger. She shakes it. Once. Precisely.",
+                "voice": "audio/voice/jory_891.mp3"
+              }
+            ],
             {
               "type": "play_animation",
               "object": "tock",
@@ -23117,17 +23977,16 @@
               "steps": [
                 {
                   "sprite_set": "startle",
-                  "seconds": 0.6
+                  "seconds": 3.25
                 }
               ],
               "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I wouldn't. She looks as though she'd wind up.",
-                  "voice": "audio/voice/jory_892.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "I wouldn't. She looks as though she'd wind up.",
+              "voice": "audio/voice/jory_892.mp3"
             }
           ]
         },
@@ -24248,6 +25107,16 @@
               "text": "In your ears. Not mine. I like to hear myself coming.",
               "speaker": "Tock",
               "voice": "audio/voice/tock_023.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
             }
           ]
         }
@@ -26477,23 +27346,24 @@
           "verb": "hand",
           "when": [],
           "then": [
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "offer",
-                  "seconds": 0.9
-                }
-              ],
-              "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "She's over there, and I'm over here, and between us there's a hole with a bell in it.",
-                  "voice": "audio/voice/jory_930.mp3"
-                }
-              ]
-            },
+            [
+              {
+                "type": "play_pose",
+                "steps": [
+                  {
+                    "sprite_set": "offer",
+                    "seconds": 5.63
+                  }
+                ],
+                "facing": "right",
+                "ends_with_line": true
+              },
+              {
+                "type": "message",
+                "text": "She's over there, and I'm over here, and between us there's a hole with a bell in it.",
+                "voice": "audio/voice/jory_930.mp3"
+              }
+            ],
             {
               "type": "play_animation",
               "object": "glint",
@@ -27140,23 +28010,24 @@
           "verb": "hand",
           "when": [],
           "then": [
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "offer",
-                  "seconds": 0.9
-                }
-              ],
-              "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "She moves the tooth to her other side.",
-                  "voice": "audio/voice/jory_938.mp3"
-                }
-              ]
-            },
+            [
+              {
+                "type": "play_pose",
+                "steps": [
+                  {
+                    "sprite_set": "offer",
+                    "seconds": 2.7
+                  }
+                ],
+                "facing": "right",
+                "ends_with_line": true
+              },
+              {
+                "type": "message",
+                "text": "She moves the tooth to her other side.",
+                "voice": "audio/voice/jory_938.mp3"
+              }
+            ],
             {
               "type": "play_animation",
               "object": "glint_near",
@@ -28216,17 +29087,16 @@
               "steps": [
                 {
                   "sprite_set": "offer",
-                  "seconds": 0.9
+                  "seconds": 4.17
                 }
               ],
               "facing": "left",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "My hand goes through, and comes back smelling of hymn books.",
-                  "voice": "audio/voice/jory_966.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "My hand goes through, and comes back smelling of hymn books.",
+              "voice": "audio/voice/jory_966.mp3"
             }
           ]
         },
@@ -28317,6 +29187,16 @@
               "voice": "audio/voice/ghost_006.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -28395,17 +29275,16 @@
               "steps": [
                 {
                   "sprite_set": "offer",
-                  "seconds": 0.9
+                  "seconds": 2.24
                 }
               ],
               "facing": "left",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "We shake hands, near enough. It's like shaking hands with a cellar.",
-                  "voice": "audio/voice/jory_969.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "We shake hands, near enough. It's like shaking hands with a cellar.",
+              "voice": "audio/voice/jory_969.mp3"
             }
           ]
         },
@@ -28948,6 +29827,16 @@
               "text": "Is that him? Listen to him go! We used to set the bells by that boy.",
               "speaker": "Absalom",
               "voice": "audio/voice/ghost_021.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
             }
           ]
         }
@@ -31332,6 +32221,16 @@
               "voice": "audio/voice/wolf_020.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -31413,6 +32312,16 @@
               "type": "message",
               "text": "Oh, his ears.",
               "voice": "audio/voice/jory_1013.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
             }
           ]
         }
@@ -32588,6 +33497,16 @@
               "text": "It's ticking. It's round, and it's ticking. You're a cruel young man.",
               "speaker": "Grisle",
               "voice": "audio/voice/wolf_029.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
             }
           ]
         }
@@ -35153,18 +36072,17 @@
               "steps": [
                 {
                   "sprite_set": "kneel",
-                  "seconds": 0.9,
+                  "seconds": 2.14,
                   "sound": "audio/sfx/glass.mp3"
                 }
               ],
               "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I rap on it. It rings. I'd not care to fall on that.",
-                  "voice": "audio/voice/jory_1032.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "I rap on it. It rings. I'd not care to fall on that.",
+              "voice": "audio/voice/jory_1032.mp3"
             }
           ]
         },
@@ -36053,6 +36971,16 @@
               "voice": "audio/voice/jory_1054.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -36168,6 +37096,16 @@
               "type": "message",
               "text": "He's thinking about it with his whole face.",
               "voice": "audio/voice/jory_1055.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
             }
           ]
         }
@@ -36345,17 +37283,16 @@
               "steps": [
                 {
                   "sprite_set": "offer",
-                  "seconds": 0.9
+                  "seconds": 1.58
                 }
               ],
               "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "Not with my fingers. That's what pliers are for.",
-                  "voice": "audio/voice/jory_1057.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "Not with my fingers. That's what pliers are for.",
+              "voice": "audio/voice/jory_1057.mp3"
             }
           ]
         },
@@ -36605,6 +37542,16 @@
               "text": "Snip, snip. Hee hee.",
               "speaker": "Mossback",
               "voice": "audio/voice/troll_033.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
             }
           ]
         }
@@ -36907,6 +37854,16 @@
               "text": "I don't want it back. I'll be sick.",
               "speaker": "Mossback",
               "voice": "audio/voice/troll_027.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
             }
           ]
         }
@@ -39893,17 +40850,16 @@
               "steps": [
                 {
                   "sprite_set": "raise",
-                  "seconds": 1.4
+                  "seconds": 2.09
                 }
               ],
               "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I hold the pan up to them. They look even more surprised. It's not helping.",
-                  "voice": "audio/voice/jory_1096.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "I hold the pan up to them. They look even more surprised. It's not helping.",
+              "voice": "audio/voice/jory_1096.mp3"
             }
           ]
         }
@@ -41665,6 +42621,16 @@
               "text": "That's MY catmint.",
               "speaker": "Mother Nettlebone",
               "voice": "audio/voice/witch_037_cut.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
             }
           ]
         }
@@ -52004,6 +52970,16 @@
               "text": "If I cracked the glass it'd all come out at once, and I'd be standing next to it."
             }
           ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -52071,6 +53047,16 @@
             {
               "type": "message",
               "text": "Nobody in."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "left"
             }
           ]
         }
@@ -52444,23 +53430,24 @@
           "verb": "hand",
           "when": [],
           "then": [
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "pluck",
-                  "seconds": 0.9,
-                  "sound": "audio/sfx/tick_zip.mp3"
-                }
-              ],
-              "facing": "left",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "He's through my fingers and back again before I've shut them. I need something with a lid."
-                }
-              ]
-            },
+            [
+              {
+                "type": "play_pose",
+                "steps": [
+                  {
+                    "sprite_set": "pluck",
+                    "seconds": 4.9,
+                    "sound": "audio/sfx/tick_zip.mp3"
+                  }
+                ],
+                "facing": "left",
+                "ends_with_line": true
+              },
+              {
+                "type": "message",
+                "text": "He's through my fingers and back again before I've shut them. I need something with a lid."
+              }
+            ],
             {
               "type": "play_animation",
               "object": "tick",
@@ -53162,16 +54149,15 @@
               "steps": [
                 {
                   "sprite_set": "lift",
-                  "seconds": 1.3
+                  "seconds": 1.78
                 }
               ],
               "facing": "right",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "Soft as anything. I put it back how it was. I hope that's how it was."
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "Soft as anything. I put it back how it was. I hope that's how it was."
             }
           ]
         },
@@ -53353,7 +54339,43 @@
           "then": [
             {
               "type": "message",
-              "text": "It had my head in it all night. We've seen enough of each other."
+              "text": "It's done me one good turn this evening. I'll not ask for two."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "I check my pockets. All present, and one biscuit.",
+                "I'm ticklish, so I'll thank me not to.",
+                "I straighten my hat. It un-straightens itself."
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "Don't mind me, I'm only talking to you.",
+                "I talk to myself. I'm the only one who'll wait for the end.",
+                "Are you all right? I'm all right."
+              ]
             }
           ]
         }
@@ -53364,16 +54386,6 @@
           "Jory Kettle, tinker. Hat, apron, all my own teeth.",
           "That's me. I'm the one that's moving.",
           "A bit crumpled down one side. That'll be the skillet."
-        ],
-        "hand": [
-          "I check my pockets. All present, and one biscuit.",
-          "I'm ticklish, so I'll thank me not to.",
-          "I straighten my hat. It un-straightens itself."
-        ],
-        "talk": [
-          "Don't mind me, I'm only talking to you.",
-          "I talk to myself. I'm the only one who'll wait for the end.",
-          "Are you all right? I'm all right."
         ],
         "use_item": [
           "I'm in good repair, thank you.",
@@ -53431,7 +54443,43 @@
           "then": [
             {
               "type": "message",
-              "text": "It had my head in it all night. We've seen enough of each other."
+              "text": "It's done me one good turn this evening. I'll not ask for two."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "I check my pockets. All present, and one biscuit.",
+                "I'm ticklish, so I'll thank me not to.",
+                "I straighten my hat. It un-straightens itself."
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "Don't mind me, I'm only talking to you.",
+                "I talk to myself. I'm the only one who'll wait for the end.",
+                "Are you all right? I'm all right."
+              ]
             }
           ]
         }
@@ -53442,16 +54490,6 @@
           "Jory Kettle, tinker. Hat, apron, all my own teeth.",
           "That's me. I'm the one that's moving.",
           "A bit crumpled down one side. That'll be the skillet."
-        ],
-        "hand": [
-          "I check my pockets. All present, and one biscuit.",
-          "I'm ticklish, so I'll thank me not to.",
-          "I straighten my hat. It un-straightens itself."
-        ],
-        "talk": [
-          "Don't mind me, I'm only talking to you.",
-          "I talk to myself. I'm the only one who'll wait for the end.",
-          "Are you all right? I'm all right."
         ],
         "use_item": [
           "I'm in good repair, thank you.",
@@ -53509,7 +54547,43 @@
           "then": [
             {
               "type": "message",
-              "text": "It had my head in it all night. We've seen enough of each other."
+              "text": "It's done me one good turn this evening. I'll not ask for two."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "I check my pockets. All present, and one biscuit.",
+                "I'm ticklish, so I'll thank me not to.",
+                "I straighten my hat. It un-straightens itself."
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "Don't mind me, I'm only talking to you.",
+                "I talk to myself. I'm the only one who'll wait for the end.",
+                "Are you all right? I'm all right."
+              ]
             }
           ]
         }
@@ -53520,16 +54594,6 @@
           "Jory Kettle, tinker. Hat, apron, all my own teeth.",
           "That's me. I'm the one that's moving.",
           "A bit crumpled down one side. That'll be the skillet."
-        ],
-        "hand": [
-          "I check my pockets. All present, and one biscuit.",
-          "I'm ticklish, so I'll thank me not to.",
-          "I straighten my hat. It un-straightens itself."
-        ],
-        "talk": [
-          "Don't mind me, I'm only talking to you.",
-          "I talk to myself. I'm the only one who'll wait for the end.",
-          "Are you all right? I'm all right."
         ],
         "use_item": [
           "I'm in good repair, thank you.",
@@ -53587,7 +54651,43 @@
           "then": [
             {
               "type": "message",
-              "text": "It had my head in it all night. We've seen enough of each other."
+              "text": "It's done me one good turn this evening. I'll not ask for two."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "I check my pockets. All present, and one biscuit.",
+                "I'm ticklish, so I'll thank me not to.",
+                "I straighten my hat. It un-straightens itself."
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "Don't mind me, I'm only talking to you.",
+                "I talk to myself. I'm the only one who'll wait for the end.",
+                "Are you all right? I'm all right."
+              ]
             }
           ]
         }
@@ -53598,16 +54698,6 @@
           "Jory Kettle, tinker. Hat, apron, all my own teeth.",
           "That's me. I'm the one that's moving.",
           "A bit crumpled down one side. That'll be the skillet."
-        ],
-        "hand": [
-          "I check my pockets. All present, and one biscuit.",
-          "I'm ticklish, so I'll thank me not to.",
-          "I straighten my hat. It un-straightens itself."
-        ],
-        "talk": [
-          "Don't mind me, I'm only talking to you.",
-          "I talk to myself. I'm the only one who'll wait for the end.",
-          "Are you all right? I'm all right."
         ],
         "use_item": [
           "I'm in good repair, thank you.",
@@ -53665,7 +54755,43 @@
           "then": [
             {
               "type": "message",
-              "text": "It had my head in it all night. We've seen enough of each other."
+              "text": "It's done me one good turn this evening. I'll not ask for two."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "I check my pockets. All present, and one biscuit.",
+                "I'm ticklish, so I'll thank me not to.",
+                "I straighten my hat. It un-straightens itself."
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "Don't mind me, I'm only talking to you.",
+                "I talk to myself. I'm the only one who'll wait for the end.",
+                "Are you all right? I'm all right."
+              ]
             }
           ]
         }
@@ -53676,16 +54802,6 @@
           "Jory Kettle, tinker. Hat, apron, all my own teeth.",
           "That's me. I'm the one that's moving.",
           "A bit crumpled down one side. That'll be the skillet."
-        ],
-        "hand": [
-          "I check my pockets. All present, and one biscuit.",
-          "I'm ticklish, so I'll thank me not to.",
-          "I straighten my hat. It un-straightens itself."
-        ],
-        "talk": [
-          "Don't mind me, I'm only talking to you.",
-          "I talk to myself. I'm the only one who'll wait for the end.",
-          "Are you all right? I'm all right."
         ],
         "use_item": [
           "I'm in good repair, thank you.",
@@ -53743,7 +54859,43 @@
           "then": [
             {
               "type": "message",
-              "text": "It had my head in it all night. We've seen enough of each other."
+              "text": "It's done me one good turn this evening. I'll not ask for two."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "I check my pockets. All present, and one biscuit.",
+                "I'm ticklish, so I'll thank me not to.",
+                "I straighten my hat. It un-straightens itself."
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "Don't mind me, I'm only talking to you.",
+                "I talk to myself. I'm the only one who'll wait for the end.",
+                "Are you all right? I'm all right."
+              ]
             }
           ]
         }
@@ -53754,16 +54906,6 @@
           "Jory Kettle, tinker. Hat, apron, all my own teeth.",
           "That's me. I'm the one that's moving.",
           "A bit crumpled down one side. That'll be the skillet."
-        ],
-        "hand": [
-          "I check my pockets. All present, and one biscuit.",
-          "I'm ticklish, so I'll thank me not to.",
-          "I straighten my hat. It un-straightens itself."
-        ],
-        "talk": [
-          "Don't mind me, I'm only talking to you.",
-          "I talk to myself. I'm the only one who'll wait for the end.",
-          "Are you all right? I'm all right."
         ],
         "use_item": [
           "I'm in good repair, thank you.",
@@ -56349,6 +57491,42 @@
               "text": "Not yet. I'd miss things."
             }
           ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "I check my pockets. All present, and one biscuit.",
+                "I'm ticklish, so I'll thank me not to.",
+                "I straighten my hat. It un-straightens itself."
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "Don't mind me, I'm only talking to you.",
+                "I talk to myself. I'm the only one who'll wait for the end.",
+                "Are you all right? I'm all right."
+              ]
+            }
+          ]
         }
       ],
       "walk_to": false,
@@ -56357,16 +57535,6 @@
           "Jory Kettle, tinker. Hat, apron, all my own teeth.",
           "That's me. I'm the one that's moving.",
           "A bit crumpled down one side. That'll be the skillet."
-        ],
-        "hand": [
-          "I check my pockets. All present, and one biscuit.",
-          "I'm ticklish, so I'll thank me not to.",
-          "I straighten my hat. It un-straightens itself."
-        ],
-        "talk": [
-          "Don't mind me, I'm only talking to you.",
-          "I talk to myself. I'm the only one who'll wait for the end.",
-          "Are you all right? I'm all right."
         ],
         "use_item": [
           "I'm in good repair, thank you.",
@@ -56790,6 +57958,42 @@
               "in_view": false
             }
           ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "I check my pockets. All present, and one biscuit.",
+                "I'm ticklish, so I'll thank me not to.",
+                "I straighten my hat. It un-straightens itself."
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "down"
+            },
+            {
+              "type": "random_message",
+              "messages": [
+                "Don't mind me, I'm only talking to you.",
+                "I talk to myself. I'm the only one who'll wait for the end.",
+                "Are you all right? I'm all right."
+              ]
+            }
+          ]
         }
       ],
       "walk_to": false,
@@ -56798,16 +58002,6 @@
           "Jory Kettle, tinker. Hat, apron, all my own teeth.",
           "That's me. I'm the one that's moving.",
           "A bit crumpled down one side. That'll be the skillet."
-        ],
-        "hand": [
-          "I check my pockets. All present, and one biscuit.",
-          "I'm ticklish, so I'll thank me not to.",
-          "I straighten my hat. It un-straightens itself."
-        ],
-        "talk": [
-          "Don't mind me, I'm only talking to you.",
-          "I talk to myself. I'm the only one who'll wait for the end.",
-          "Are you all right? I'm all right."
         ],
         "use_item": [
           "I'm in good repair, thank you.",
@@ -60101,6 +61295,42 @@
       ]
     },
     {
+      "id": "first_pickup",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "item_count",
+            "count": 4
+          },
+          {
+            "type": "view_is",
+            "view": "green"
+          },
+          {
+            "type": "flag_not",
+            "flag": "toll_paid",
+            "value": "true"
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "delay_then",
+          "seconds": 4.0,
+          "effects": [
+            {
+              "type": "message",
+              "text": "Whatever I pick up goes in my pack. Choose a thing, then choose what to try it on. Or try two things on each other: that's how you get soup.",
+              "position": "bottom",
+              "voice": "audio/voice/jory_751.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "home_green",
       "trigger": {
         "type": "all_of",
@@ -60246,6 +61476,10 @@
                       "sprite_set": "rise",
                       "seconds": 0.5,
                       "sound": "audio/sfx/rustle.mp3"
+                    },
+                    {
+                      "sprite_set": "idle_side",
+                      "seconds": 0.3
                     }
                   ],
                   "facing": "right",
@@ -60273,9 +61507,19 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at.",
-                              "position": "bottom",
-                              "voice": "audio/voice/jory_002.mp3"
+                              "text": "Nobody's moving. Nobody but the goose, and she's no conversationalist.",
+                              "position": "bottom"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.25,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "The clock's stopped, too. Now that I could take a look at.",
+                              "position": "bottom"
                             }
                           ]
                         }

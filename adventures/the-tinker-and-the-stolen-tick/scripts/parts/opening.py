@@ -126,7 +126,7 @@ INTRO = [
         **music('fair'),
         'music_volume': 0.42,
         'fade_in': 2.0,
-        'camera': {'from': {'zoom': 1.0, 'x': 0, 'y': 0}, 'to': {'zoom': 1.16, 'x': 62, 'y': 16}, 'seconds': 12},
+        'camera': {'from': {'zoom': 1.0, 'x': 0, 'y': 0}, 'to': {'zoom': 1.14, 'x': 16, 'y': 16}, 'seconds': 12},
         'sprites': [
             *[  # suppers on
                 fig('cottage_smoke', at, None, frames=[(q + k) % 6 for k in range(6)], frame_rate=4)
@@ -229,6 +229,7 @@ WAKE = ([STEP('asleep', 0.9)] if 'asleep' in J else []) + [
     STEP('rub_eyes', 1.3, sound='yawn'),
     STEP('sit_up', 1.1),
     STEP('rise', 0.5, sound='rustle'),
+    STEP('idle_side', 0.3),
 ]
 OPENING = SEQ(
     BEAT(
@@ -241,14 +242,12 @@ OPENING = SEQ(
                     BEAT(SAY("Is it me, or has the fair gone very polite?", lock=True)),
                     BEAT(
                         SAY(
-                            RETAKE(
-                                "Not a soul moving. Only the birds, the donkey and that goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at."
-                            ),
-                            position='bottom',
+                            RETAKE("Not a soul moving. Only the birds, the donkey and that goose, and she's no conversationalist."), position='bottom'
                         ),
                         after_voice=True,
                         wait=0.35,
                     ),
+                    BEAT(SAY("The clock's stopped, too. Now that I could take a look at.", position='bottom'), after_voice=True, wait=0.25),
                     locked=True,
                 ),
             ],

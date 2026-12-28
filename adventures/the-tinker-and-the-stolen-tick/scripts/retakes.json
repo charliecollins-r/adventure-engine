@@ -1,8 +1,8 @@
 [
   {
     "who": "Jory",
-    "new": "Not a soul moving. Only the birds, the donkey and that goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at.",
-    "old": "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at."
+    "new": "Not a soul moving. Only the birds, the donkey and that goose, and she's no conversationalist.",
+    "old": "Nobody's moving. Nobody but the goose, and she's no conversationalist."
   },
   {
     "who": "Honoria",
@@ -13,5 +13,10 @@
     "who": "Honoria",
     "new": "And if you want to know who did this, ask. I was the only one looking.",
     "old": ""
+  },
+  {
+    "who": "Jory",
+    "new": "Clapping, very nearly. You could post a letter through the gap.",
+    "old": "Clapping, very nearly. His hands are an inch apart."
   }
 ]

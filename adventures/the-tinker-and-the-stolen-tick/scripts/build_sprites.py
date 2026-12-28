@@ -672,8 +672,6 @@ redraw('jar_on', e_on)
 
 def e_gather(f, i):
     bluish(f, 66, 12, f.shape[1], 36)
-    jar_at(f, 74, 24, 62, k=1.35)
-    fingers(f, ((68, 22), (69, 22), (69, 25), (70, 25), (68, 27), (69, 27)))
 
 
 redraw('gather', e_gather)
@@ -711,8 +709,6 @@ S.save(_pb, JORY['pluck_ball']['file'])
 def e_pour(f, i):
     bluish(f, 59, 34, f.shape[1], 52)
     f[34:52, 66:] = 0
-    jar_at(f, 67, 46, 128, 'seeds', k=1.35)
-    fingers(f, ((61, 41), (62, 41), (62, 44), (63, 44), (61, 46), (62, 46)))
     r_ = np.random.default_rng(4)
     for _ in range(64):
         t = r_.random() ** 0.8
@@ -1289,6 +1285,46 @@ def small_jar():
 
 
 other('source/small_jar', [small_jar()], box=False)
+
+
+def with_seeds(j):
+    """The same jar with a fistful of o'clock in it."""
+    j, r = j.copy(), np.random.default_rng(12)
+    for y in range(9, j.shape[0] - 2):
+        for x in range(3, 13):
+            j[y, x, :3] = ((255, 248, 222), (244, 204, 116), (226, 216, 188))[int(r.choice(3, p=(0.62, 0.2, 0.18)))]
+    return j
+
+
+def tipped(f, jar, cx, cy, deg):
+    """That jar, open, its mouth `deg` clockwise from straight up, about (cx, cy): read cell by cell, never blurred."""
+    j = jar[3:]  # the cork is in his other hand
+    a, (h, w) = np.radians(deg), j.shape[:2]
+    for y in range(f.shape[0]):
+        for x in range(f.shape[1]):
+            u = (x - cx) * np.cos(a) + (y - cy) * np.sin(a) + w / 2 - 0.5
+            v = -(x - cx) * np.sin(a) + (y - cy) * np.cos(a) + h / 2 - 0.5
+            u, v = int(round(u)), int(round(v))
+            if 0 <= u < w and 0 <= v < h and j[v, u, 3]:
+                f[y, x] = j[v, u]
+
+
+def e_scoop(f, i):
+    hand_ = f[16:34, 60:70].copy()
+    tipped(f, small_jar(), 71, 24, 62)
+    m = (hand_[..., 3] > 0) & (hand_[..., 0] > 150) & (hand_[..., 0] > hand_[..., 2].astype(int) + 30)
+    f[16:34, 60:70][m] = hand_[m]
+
+
+def e_tip(f, i):
+    hand_ = f[36:52, 54:64].copy()
+    tipped(f, with_seeds(small_jar()), 66, 46, 128)
+    m = (hand_[..., 3] > 0) & (hand_[..., 0] > 150) & (hand_[..., 0] > hand_[..., 2].astype(int) + 30)
+    f[36:52, 54:64][m] = hand_[m]
+
+
+redraw('gather', e_scoop)
+redraw('pour', e_tip)
 TOOTH = ('.ooooo.', 'ohlllbo', 'ohllbbo', 'olllbdo', 'ollbbdo', '.obbdo.', '.obodo.', '.odobo.', '..o.o..')
 
 
@@ -1333,7 +1369,7 @@ def pinch():
 
 PROPS = {
     'glass': small_jar(),
-    'seeds': item_of('jar_seeds', 21),
+    'seeds': with_seeds(small_jar()),
     'cloves': item_of('cloves', 14),
     'wax': pinch(),
     'catmint': item_of('catmint', 17),
@@ -2100,7 +2136,9 @@ _p = np.array(Image.open('sprites/jory_rub_eyes.png').convert('RGBA'))[50:63, :3
 _h = _k[48:58, 42:53].copy()
 for _y, _x in zip(*np.nonzero(_p[..., 3])):
     _q = _p[_y, _x, :3].astype(int)
-    if _q.max() - _q.min() < 34 and 53 + _y < _k.shape[0]:
+    _rx = 35 - _x  # as it lay by him: inside the pan's own oval, or along its handle
+    _in = ((_rx - 23.5) / 13) ** 2 + ((_y + 50 - 56.5) / 6.8) ** 2 <= 1 or (_rx < 13 and _y < 5)
+    if _in and _q.max() - _q.min() < 34 and 53 + _y < _k.shape[0]:
         _k[53 + _y, 13 + _x] = _p[_y, _x]
 _m = (_h[..., 3] > 0) & (_h[..., 0] > 140)
 _k[48:58, 42:53][_m] = _h[_m]  # his fingers over the handle
@@ -2607,6 +2645,15 @@ for y, row in enumerate(_RIBBON):
     for x, c in enumerate(row):
         if c != '.':
             _f[y, x] = (*{'o': (92, 18, 38), 'r': (184, 34, 48), 'l': (226, 72, 70), 'd': (138, 24, 44), 's': (58, 78, 46)}[c], 255)
+# and the rosette itself on the end of it, lying on its side as it fell, its tails to the left
+_ry, _rx = np.nonzero(_m)
+_ro = goose_m[_ry.min() : _ry.max() + 1, _rx.min() : _rx.max() + 1].copy()
+_ro[~_m[_ry.min() : _ry.max() + 1, _rx.min() : _rx.max() + 1]] = 0
+_ro = S.crop_to_content(np.rot90(_ro, 3))
+_g = np.zeros((max(_ro.shape[0] + 1, 8), _ro.shape[1] + 12, 4), np.uint8)
+_g[-6:, -22:][_f[..., 3] > 0] = _f[_f[..., 3] > 0]
+_g[-_ro.shape[0] - 1 : -1, : _ro.shape[1]][_ro[..., 3] > 0] = _ro[_ro[..., 3] > 0]
+_f = _g
 other('rosette', [_f])
 other('pigeon', [an((556, 472, 704, 620), 17, 138)])
 crow_ = M(an((702, 472, 858, 620), 18, 138))

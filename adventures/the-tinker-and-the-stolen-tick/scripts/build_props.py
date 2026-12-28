@@ -209,7 +209,7 @@ put('seed_clock', [sd, s2, s3], 319, 172, 1.1, sequence=[0, 0, 1, 0, 0, 0, 2])
 board = patch('green', 176, 160, 208, 182)
 im = Image.fromarray(board)  # the sign: painted blank, lettered here
 im = np.array(im)
-for y_, words in ((8, (5, 3)), (12, (6, 3, 3)), (16, (9,))):  # too small to letter: three painted lines, as the close-up reads
+for y_, words in ((8, (3, 5)), (12, (6,)), (16, (3, 3, 9))):  # too small to letter: three painted lines, as the close-up reads
     x_ = 16 - (sum(words) + 2 * (len(words) - 1)) // 2
     for w_ in words:
         for k_ in range(w_):
@@ -985,7 +985,7 @@ def plaque(name, lines_, wood=((150, 104, 66), (126, 84, 56), (92, 58, 46)), ink
 def hung_board(name, lines_):
     """The cider stall's own sign, close to: two planks on a rope, honey going to moss at the foot, chipped where the cart
     has caught it, lettered with a brush, and her mug and a twist of cloves painted either side of the last word."""
-    W, H, T = 196, 112, 24
+    W, H, T = 226, 112, 24
     f = blank(W, H)
     r = np.random.default_rng(11)
     chip = lambda n, amp: np.repeat(r.integers(0, amp + 1, n // 9 + 2), 9)[:n]
@@ -1016,7 +1016,7 @@ def hung_board(name, lines_):
         for x in range(x0, min(x0 + n, W - 9)):
             if f[y, x, 3] and abs(y - seam) > 2 and x > 9:
                 f[y, x, :3] = (f[y, x, :3] * 0.84).astype(np.uint8)
-    for kx, ky in ((26, T + 14), (W - 30, T + 50)):  # two knots
+    for kx, ky in ((20, T + 38), (W - 17, T + 16)):  # two knots
         for y in range(-3, 4):
             for x in range(-5, 6):
                 q = math.hypot(x / 1.5, y)
@@ -1053,29 +1053,27 @@ def hung_board(name, lines_):
         '.oooooo...',
     )
     CLOVE = (
-        '..o..o....',
-        '.obo.bo...',
-        '..obbo.o..',
-        'oo.bb.obo.',
-        'obbbbbbo..',
-        '.oobboo...',
-        '...bb..o..',
-        '..obboobo.',
-        '...bbbbo..',
-        '...bo.....',
-        '...o......',
-    )
+        '.oo.oo.',
+        'obbobbo',
+        '.obrbo.',
+        'obbobbo',
+        '.oobbo.',
+        '..obo..',
+        '..obo..',
+        '..obo..',
+        '...o...',
+    )  # a nail with a four-petalled head
     tone = {'o': (62, 26, 34), 'w': (222, 206, 178), 'c': (210, 160, 96), 'f': (242, 214, 150), 'b': (150, 78, 44), 'r': (196, 112, 60)}
-    for art, x0 in ((MUG, 24), (CLOVE, W - 46)):
+    for art, x0, y0 in ((MUG, W - 58, T + 8), (CLOVE, W - 74, T + 33)):
         for y_, row in enumerate(art):
             for x_, c in enumerate(row):
                 if c != '.':
                     for q in range(4):
-                        dot(f, x0 + x_ * 2 + q % 2, H - 31 + y_ * 2 + q // 2 - 2, tone[c])
+                        dot(f, x0 + x_ * 2 + q % 2, y0 + y_ * 2 + q // 2, tone[c])
     P.save(f, f'closeups/{name}.png')
 
 
-hung_board('sign_cloves', [('CIDER, HOT', 2), ('CLOVES FOR THE', 2), ('TOOTHACHE', 2)])
+hung_board('sign_cloves', [('HOT CIDER', 2), ('CLOVES', 2), ('FOR THE TOOTHACHE', 2)])
 plaque('label_mandrake', ['MANDRAKE.', 'DO NOT PULL.', '(YOU KNOW WHY.)'])
 plaque('label_catmint', ['CATMINT', '(NOT FOR SOOTKIN)'])
 PAPER = ((232, 214, 176), (220, 198, 158), (204, 180, 142))

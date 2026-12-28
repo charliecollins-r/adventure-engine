@@ -132,8 +132,8 @@ items = [
         "Ten thousand seeds, corked.",
         "A jar packed with dandelion seed, all gold and fluff. A dandelion clock, children say, tells the time. This one could tell it for a week.",
         "I'm not wasting my o'clock on that.",
-        "If I pull the cork here they'll be all over, and nobody'll count them.",
-        "I'll keep the lid on till I'm where they're wanted.",
+        "If I pull the cork here, I'll be picking fluff out of my ears till Christmas.",
+        "I'll keep the lid on. It took me long enough to get them in.",
         line='jar of dandelion seed',
     ),
     it(
@@ -329,6 +329,8 @@ views = [
         (*opening.WAKE_AT, 'right'),
         look_range=900,
         talk_range=240,
+        subtitle_position='bottom',  # the top of this picture is the clock
+        name_corner='left',
         ambient_lighting=L(light(0.08, 0.5, 0.34, GOLD, 0.25, 0.12, 0.22)),
         particles=[
             {
@@ -520,6 +522,11 @@ objects = [
 # ── Jory himself: he answers like anybody else, with what he says to himself ────────────────────────────────────────
 def himself(id_, uses):
     pools = {k: v for k, v in FALL['self'].items()}
+    for v in ('hand', 'talk'):  # said to us: the player turns him to the thing clicked, and this one is in a corner of the room
+        lines = pools.pop(v)
+        clips = [VOICES.get(t) for t in lines]
+        said = {'type': 'random_message', 'messages': lines, **({'voices': clips} if any(clips) else {})}
+        uses = [*uses, I(v, [SET_CHAR(facing='down'), said])]
     return obj(
         id_,
         'Jory',
@@ -592,7 +599,7 @@ for v in views:  # who a click on him reaches, where nothing of the room is behi
         v['id'],
         [
             I('use_item', SAY("Not yet. I'd miss things."), item='wax'),
-            I('use_item', SAY("It had my head in it all night. We've seen enough of each other."), item='skillet'),
+            I('use_item', SAY("It's done me one good turn this evening. I'll not ask for two."), item='skillet'),
         ],
     )
     me = himself(f"jory_{v['id']}", [I('look', SAY(FALL['self']['look'][len(v['id']) % 3])), *own])
@@ -674,9 +681,7 @@ setting = {
     'look_range': 300,
     'talk_range': 180,
     'pose_replay_speed': 1.6,
-    'item_tip': {
-        'text': "Whatever I pick up goes in my pack. Choose a thing, then choose what to try it on. Or try two things on each other: that's how you get soup."
-    },
+    'item_tip': False,  # said at his first pickup (FIRST_PICKUP): he starts with tools, and a tip over the clock is a poor start
     'secrets_label': "Tinker's secrets",
     'passwords_banner': False,  # the codes wait in the menu: a card over a scene that is about to start reads as a slip
     'secrets': SECRETS,
@@ -905,7 +910,8 @@ adventure = {
                     (('great_bell', 'nest', 'glint', 'beam'), 'out over the shaft: he cannot get nearer, and says so'),
                     (('talk:donkey_bunting', 'talk:donkey_ears'), 'the girl he would stop on is only there after seven, when nobody walks'),
                     (('look:grisle_dim', 'look:grisle_dark'), 'there for under half a second, on his way into the tunnel'),
-                    (('mayor', 'talk:mayor'), 'he keeps back from the crate while Honoria has it (walk_to_variants)'),
+                    (('ciderwife', 'sign', 'bowl'), 'he stands a step left of Honoria once she is there (walk_to_variants)'),
+                    (('mayor', 'mayor_robe', 'talk:mayor'), 'he keeps back from the crate while Honoria has it (walk_to_variants)'),
                     (('farmer',), 'only on the last crossing, with Honoria come to take his applause'),
                     (('foxgloves',), 'the bed is behind the grass verge; he does not touch them'),
                     (('seed_clock', 'cart'), 'the seeds hang loose in the air round whoever stands there'),
@@ -983,6 +989,7 @@ adventure = {
         bridge.BRIDGE_OUT,
         bridge.BRIDGE_ERRAND,
         bridge.BRIDGE_HOME,
+        green.FIRST_PICKUP,
         green.HOME_GREEN,
         green.HOME_GREEN_TIED,
     ],

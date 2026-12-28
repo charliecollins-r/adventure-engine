@@ -54,6 +54,8 @@ CUTS = {
     "What's all this on my nice clean... seeds.": ('witch_002', 3.3, 0.0, 'witch_002_a'),  # one take in two halves:
     "Dame Honoria. First prize, nine years running, and they tie me up like a common duck.": ('goose_005', 5.95),
     "That's a woman who knows her customers.": ('jory_786', None, 3.42, 'jory_786_b'),
+    "Nobody's moving. Nobody but the goose, and she's no conversationalist.": ('jory_002', 5.2),
+    "The clock's stopped, too. Now that I could take a look at.": ('jory_002', None, 5.4, 'jory_002_b'),
     "SEEDS. Oh, no. Oh, you horrible little... no, no, no.": ('witch_002', None, 3.3, 'witch_002_b'),  # her portrait turns between them
 }
 S = json.load(open('adventure.json', encoding='utf-8'))
@@ -108,7 +110,7 @@ for sc in st['intro_scenes']:
 for c in st['cutscenes'].values():
     [add(l['text'], 'Mayor', 0) for sc in (c if isinstance(c, list) else c['scenes']) for l in sc.get('lines', [])]
 walk(S['phases'], 0)
-add(st['item_tip']['text'], 'Jory', 1)
+isinstance(st.get('item_tip'), dict) and add(st['item_tip']['text'], 'Jory', 1)
 walk(S['events'], 0)
 
 
