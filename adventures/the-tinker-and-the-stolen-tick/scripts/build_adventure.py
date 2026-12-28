@@ -418,7 +418,8 @@ views = [
         foreground=[
             {
                 'polygon': [
-                    list(G(*p)[:2]) for p in ((124, 156), (134, 150), (170, 146), (188, 150), (194, 154), (194, 190), (140, 199), (124, 196))
+                    list(G(*p)[:2])
+                    for p in ((124, 156), (134, 150), (170, 146), (188, 150), (194, 154), (194, 190), (140, 199), (124, 196))
                 ],
                 'baseline': G(0, 199)[1],
             }
@@ -445,7 +446,9 @@ views = [
         parlour,
         (56, 220, 'right'),
         sprite_filter=INSIDE,
-        ambient_lighting=L(light(0.36, 0.62, 0.3, [255, 150, 60], 1.6, 0.35, 0.34), light(0.61, 0.56, 0.16, [110, 255, 150], 0.7, 0.3, 0.26)),
+        ambient_lighting=L(
+            light(0.36, 0.62, 0.3, [255, 150, 60], 1.6, 0.35, 0.34), light(0.61, 0.56, 0.16, [110, 255, 150], 0.7, 0.3, 0.26)
+        ),
         particles=[
             *[
                 {
@@ -592,7 +595,9 @@ FALL = {
     },
 }
 for v in views:  # who a click on him reaches, where nothing of the room is behind him
-    own = {'garden': garden.on_me(), 'parlour': parlour.jory_parlour}.get(v['id'], [I('use_item', SAY("Not yet. I'd miss things."), item='wax')])
+    own = {'garden': garden.on_me(), 'parlour': parlour.jory_parlour}.get(
+        v['id'], [I('use_item', SAY("Not yet. I'd miss things."), item='wax')]
+    )
     me = himself(f"jory_{v['id']}", [I('look', SAY(FALL['self']['look'][len(v['id']) % 3])), *own])
     objects.append(me)
     v['character']['object_id'] = me['id']
@@ -615,7 +620,9 @@ face = lambda f, else_: f'portraits/{f}.png' if have(f'portraits/{f}.png') else 
 SPEAKERS[GHOST]['variants'] = [{'when': [NF('stone_read')], 'portrait': {'image': face('absalom_sulk', 'absalom'), 'name': 'The ghost'}}]
 # faces that follow the story: numb, then without his tooth; without her rosette; when somebody has her Tick
 SPEAKERS[TROLL]['variants'][0]['portrait']['image'] = face('mossback_gap', 'mossback')
-SPEAKERS[TROLL]['variants'].append({'when': [F('troll_numb')], 'portrait': {'image': face('mossback_numb', 'mossback'), 'name': 'The troll'}})
+SPEAKERS[TROLL]['variants'].append(
+    {'when': [F('troll_numb')], 'portrait': {'image': face('mossback_numb', 'mossback'), 'name': 'The troll'}}
+)
 SPEAKERS[GOOSE]['variants'][0]['portrait']['image'] = face('honoria_free', 'honoria')
 SPEAKERS[WOLF]['variants'].insert(
     0, {'when': [F('wolf_fetched')], 'portrait': {'image': face('grisle_shamed', 'grisle'), 'name': 'Gentleman Grisle'}}
@@ -768,7 +775,14 @@ for v in views:
             b, _ = spr(file[8:-4])
         else:
             w, h = Image.open(os.path.join(SCN, file)).size
-            b = {'file': file, 'frame_width': w, 'frame_height': h, 'columns': 1, 'rows': 1, 'scale': 1 / 3 if 'pan_face' in file else 0.5 if w > 960 else SCALE}
+            b = {
+                'file': file,
+                'frame_width': w,
+                'frame_height': h,
+                'columns': 1,
+                'rows': 1,
+                'scale': 1 / 3 if 'pan_face' in file else 0.5 if w > 960 else SCALE,
+            }
         b.update(filter='opacity(0.002)', pass_through=True)
         o = prop(f"ready_{v['id']}_{n}", 'Ready', 480, 720, b, layer='floor')
         o.update(look_range=False, talk_range=False)

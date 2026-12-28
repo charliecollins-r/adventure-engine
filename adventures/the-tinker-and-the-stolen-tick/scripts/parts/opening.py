@@ -1,6 +1,7 @@
 """The opening (three scenes, five narrator lines), Jory's waking, the payoff cutscene on the green and the win card."""
 
 from .shared import *
+from fair_balls import BALLS
 
 # ── the platform narrator's words: David reads them, and every death card ────────────────────────────────────────────
 NARR = [
@@ -164,6 +165,7 @@ INTRO = [
             fig('tick', (240, 106), None, frame_rate=8, delay=1.9, until=2.5),
             # out he goes, legs last, at the end of her thread
             fig('tick_stolen', (212, 112), None, flip=True, frame_rate=8, delay=2.5, move={'to': list(G(-60, 66)[:2]), 'seconds': 1.0}, until=3.5),
+            placed('fair_balls', None, frames=[0, 1, 2, 3] * 3, frame_rate=11, loop=False, cue='line:2', delay=0.1, fade=0.25),
             # and down in the fair the birds never noticed: they don't keep the hours
             fig('pigeon_fly', (-20, 118), None, frame_rate=7, cue='line:2', delay=0.3, move={'to': list(G(300, 62)[:2]), 'seconds': 4.6}),
             fig('pigeon_fly', (-52, 134), None, frame_rate=7, cue='line:2', delay=0.7, move={'to': list(G(262, 80)[:2]), 'seconds': 4.8}),
@@ -171,8 +173,8 @@ INTRO = [
         'effects': [
             {'type': 'shake', 'amount': 3, 'delay': 2.4, 'until': 2.8},
             {'type': 'sparks', 'at': [480, 272], 'color': [255, 226, 120], 'every': 9, 'delay': 2.4, 'until': 2.9},
-            {'type': 'backdrop', 'image': 'backgrounds/stopped_fair.webp', 'from': 0, 'to': 1, 'seconds': 0.5, 'cue': 'line:2'},
-        ],  # down in the fair, as it stopped
+            {'type': 'backdrop', 'image': 'backgrounds/stopped_fair_air.webp', 'from': 0, 'to': 1, 'seconds': 0.35, 'cue': 'line:2'},
+        ],  # down in the fair, as it stopped: twice round, and the last of it hangs there
         'sounds': sound('zap', 2.2, 0.35) + sound('clock_stop', 3.5),
         'lines': [narr(2, 0.2), narr(3, 0.5)],
         'hold': 6.2,
@@ -256,6 +258,7 @@ OPENING = SEQ(
 HELD = 1.5  # before the first of them: the fair as it stopped, and a clock heard to tick
 STROKES = (2.3, 4.7, 7.3, 9.5, 11.7, 13.9, 16.5)
 FILM_ENDS = 22.5
+BACK = 3.35  # from the bell to the clock again
 
 
 def CAM(x, y, zoom):
@@ -271,16 +274,6 @@ WAKES = {'mayor': 1, 'ciderwife': 2, 'stalls': 3, 'girl': 4, 'juggler': 5, 'crow
 
 # a cut, by way of a dissolve too short to see: on a plain `cut` the engine draws the old shot's first frame once more
 CUT = {'transition': 'dissolve', 'transition_seconds': 0.08}
-
-
-BALLS = (
-    (205, 96),
-    (243, 84),
-    (282, 101),
-    (180, 130),
-    (166, 158),
-    (312, 157),
-)  # as build_rooms.py hangs them in the still picture; the last is the one Jory has
 
 
 def SEVEN(all_six):
@@ -427,7 +420,45 @@ def SEVEN(all_six):
             **CUT,
         }
     ]
+    # the hand goes over, the great bell swings for the first stroke, and back to the clock for its new cuckoo
+    clock = lambda sprites, start, end, cam, **kw: {
+        'background': 'backgrounds/green.webp',
+        'fade_in': 0,
+        'camera': {'from': cam[0], 'to': cam[1], 'seconds': round(end - start, 2)},
+        'sprites': sprites,
+        'lines': [],
+        'hold': round(end - start, 2),
+        'tail': 0,
+        **CUT,
+        **kw,
+    }
+    still_ = [x for x in cast(0) if x['file'] not in ('sprites/clock_seven.png', 'sprites/clock_door_open.png', 'sprites/cuckoo.png')]
+    seven = lambda **kw: placed('clock_seven', 0, **kw)
+    BELL = STROKES[0] - 0.12
+    out += [
+        clock([seven(delay=0.38), *still_], HELD, BELL, (CAM(112, 60, 1.5), CAM(112, 54, 1.66)), sounds=sound('key_in', 0.36, 0.4)),
+        clock(
+            [
+                placed('great_bell', None, frames=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], frame_rate=9),
+                fig('pigeon_fly', (372, 28), None, frame_rate=9, delay=0.15, move={'to': list(G(250, -20)[:2]), 'seconds': 0.9}),
+            ],
+            BELL,
+            BACK,
+            (CAM(384, 82, 2.4), CAM(384, 86, 2.6)),
+            background='backgrounds/loft_nobell.webp',
+            effects=[{'type': 'shake', 'amount': 3, 'delay': 0.12, 'until': 0.5}],
+        ),
+        clock(
+            [seven(), placed('clock_door_open', 0, delay=0.12), *still_, fig('cuckoo', (114, 95), None, frame_rate=5, delay=0.2, fade=0.1)],
+            BACK,
+            STROKES[1],
+            (CAM(112, 56, 1.8), CAM(112, 44, 2.1)),
+            sounds=sound('cuckoo', 0.3, 0.4),
+        ),
+    ]
     for i, v in enumerate(views_):
+        if i == 0:
+            continue
         start, end = (HELD if i == 0 else STROKES[i]), (STROKES[i + 1] if i + 1 < len(STROKES) else FILM_ENDS)
         out.append(
             {

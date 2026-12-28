@@ -647,6 +647,33 @@
             "until": 3.5
           },
           {
+            "file": "sprites/fair_balls.png",
+            "frame_width": 204,
+            "frame_height": 124,
+            "columns": 4,
+            "frame_rate": 11,
+            "scale": 2.0,
+            "at": [484, 517],
+            "fade": 0.25,
+            "frames": [
+              0,
+              1,
+              2,
+              3,
+              0,
+              1,
+              2,
+              3,
+              0,
+              1,
+              2,
+              3
+            ],
+            "loop": false,
+            "cue": "line:2",
+            "delay": 0.1
+          },
+          {
             "file": "sprites/pigeon_fly.png",
             "frame_width": 40,
             "frame_height": 60,
@@ -700,10 +727,10 @@
           },
           {
             "type": "backdrop",
-            "image": "backgrounds/stopped_fair.webp",
+            "image": "backgrounds/stopped_fair_air.webp",
             "from": 0,
             "to": 1,
-            "seconds": 0.5,
+            "seconds": 0.35,
             "cue": "line:2"
           }
         ],
@@ -1252,11 +1279,11 @@
               "y": -120
             },
             "to": {
-              "zoom": 2.0,
-              "x": -240,
-              "y": -180
+              "zoom": 1.66,
+              "x": -191,
+              "y": -143
             },
-            "seconds": 3.2
+            "seconds": 0.68
           },
           "sprites": [
             {
@@ -1271,32 +1298,7 @@
               "frames": [
                 0
               ],
-              "delay": 0.7999999999999998
-            },
-            {
-              "file": "sprites/clock_door_open.png",
-              "frame_width": 20,
-              "frame_height": 25,
-              "columns": 1,
-              "frame_rate": 0,
-              "scale": 2.0,
-              "at": [228, 256],
-              "fade": 0,
-              "frames": [
-                0
-              ],
-              "delay": 1.3
-            },
-            {
-              "file": "sprites/cuckoo.png",
-              "frame_width": 26,
-              "frame_height": 28,
-              "columns": 2,
-              "frame_rate": 5,
-              "scale": 2.0,
-              "at": [228, 253],
-              "fade": 0.1,
-              "delay": 1.4
+              "delay": 0.38
             },
             {
               "file": "sprites/ciderwife.png",
@@ -1518,19 +1520,375 @@
               ]
             }
           ],
-          "effects": [],
+          "lines": [],
+          "hold": 0.68,
+          "tail": 0,
+          "transition": "dissolve",
+          "transition_seconds": 0.08,
           "sounds": [
             {
-              "file": "audio/sfx/cuckoo.mp3",
-              "delay": 1.5,
+              "file": "audio/sfx/key_in.mp3",
+              "delay": 0.36,
               "volume": 0.4
+            }
+          ]
+        },
+        {
+          "background": "backgrounds/loft_nobell.webp",
+          "fade_in": 0,
+          "camera": {
+            "from": {
+              "zoom": 2.4,
+              "x": 280,
+              "y": -141
+            },
+            "to": {
+              "zoom": 2.6,
+              "x": 288,
+              "y": -131
+            },
+            "seconds": 1.17
+          },
+          "sprites": [
+            {
+              "file": "sprites/great_bell.png",
+              "frame_width": 152,
+              "frame_height": 112,
+              "columns": 10,
+              "frame_rate": 9,
+              "scale": 2.0,
+              "at": [764, 416],
+              "fade": 0,
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            },
+            {
+              "file": "sprites/pigeon_fly.png",
+              "frame_width": 40,
+              "frame_height": 60,
+              "columns": 2,
+              "frame_rate": 9,
+              "scale": 2.0,
+              "at": [744, 75],
+              "fade": 0,
+              "delay": 0.15,
+              "move": {
+                "to": [500, -53],
+                "seconds": 0.9
+              }
             }
           ],
           "lines": [],
-          "hold": 3.2,
+          "hold": 1.17,
           "tail": 0,
           "transition": "dissolve",
-          "transition_seconds": 0.08
+          "transition_seconds": 0.08,
+          "effects": [
+            {
+              "type": "shake",
+              "amount": 3,
+              "delay": 0.12,
+              "until": 0.5
+            }
+          ]
+        },
+        {
+          "background": "backgrounds/green.webp",
+          "fade_in": 0,
+          "camera": {
+            "from": {
+              "zoom": 1.8,
+              "x": -213,
+              "y": -160
+            },
+            "to": {
+              "zoom": 2.1,
+              "x": -251,
+              "y": -189
+            },
+            "seconds": 1.35
+          },
+          "sprites": [
+            {
+              "file": "sprites/clock_seven.png",
+              "frame_width": 54,
+              "frame_height": 53,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [226, 173],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/clock_door_open.png",
+              "frame_width": 20,
+              "frame_height": 25,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [228, 256],
+              "fade": 0,
+              "frames": [
+                0
+              ],
+              "delay": 0.12
+            },
+            {
+              "file": "sprites/ciderwife.png",
+              "frame_width": 70,
+              "frame_height": 58,
+              "columns": 7,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [368, 419],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/chandler.png",
+              "frame_width": 58,
+              "frame_height": 48,
+              "columns": 4,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [528, 419],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/jamseller.png",
+              "frame_width": 86,
+              "frame_height": 50,
+              "columns": 4,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [696, 419],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/cloves_bowl.png",
+              "frame_width": 22,
+              "frame_height": 15,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [420, 421],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/wax_slab.png",
+              "frame_width": 20,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [564, 421],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/sign_cloves.png",
+              "frame_width": 32,
+              "frame_height": 22,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [384, 485],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/jory_idle.png",
+              "frame_width": 46,
+              "frame_height": 90,
+              "columns": 2,
+              "rows": 3,
+              "frame_rate": 0,
+              "frames": [
+                0
+              ],
+              "scale": 2.0,
+              "at": [268, 549],
+              "fade": 0
+            },
+            {
+              "file": "sprites/goose_free.png",
+              "frame_width": 34,
+              "frame_height": 43,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [348, 560],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "file": "sprites/mayor.png",
+              "frame_width": 74,
+              "frame_height": 87,
+              "columns": 2,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [168, 565],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/dandelion_girl.png",
+              "frame_width": 50,
+              "frame_height": 61,
+              "columns": 4,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [632, 629],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/balls_ring.png",
+              "frame_width": 80,
+              "frame_height": 40,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [474, 419],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/juggler.png",
+              "frame_width": 64,
+              "frame_height": 97,
+              "columns": 5,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [474, 648],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/donkey.png",
+              "frame_width": 54,
+              "frame_height": 62,
+              "columns": 3,
+              "frame_rate": 2,
+              "scale": 2.0,
+              "at": [900, 699],
+              "fade": 0,
+              "frames": [
+                0,
+                1,
+                2,
+                1,
+                2
+              ]
+            },
+            {
+              "file": "sprites/farmer.png",
+              "frame_width": 58,
+              "frame_height": 87,
+              "columns": 2,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [116, 667],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/farmwife.png",
+              "frame_width": 54,
+              "frame_height": 82,
+              "columns": 2,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [56, 677],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/seed_clock.png",
+              "frame_width": 92,
+              "frame_height": 62,
+              "columns": 3,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [730, 624],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/cuckoo.png",
+              "frame_width": 26,
+              "frame_height": 28,
+              "columns": 2,
+              "frame_rate": 5,
+              "scale": 2.0,
+              "at": [228, 253],
+              "fade": 0.1,
+              "delay": 0.2
+            }
+          ],
+          "lines": [],
+          "hold": 1.35,
+          "tail": 0,
+          "transition": "dissolve",
+          "transition_seconds": 0.08,
+          "sounds": [
+            {
+              "file": "audio/sfx/cuckoo.mp3",
+              "delay": 0.3,
+              "volume": 0.4
+            }
+          ]
         },
         {
           "background": "backgrounds/green.webp",
@@ -3768,11 +4126,11 @@
               "y": -120
             },
             "to": {
-              "zoom": 2.0,
-              "x": -240,
-              "y": -180
+              "zoom": 1.66,
+              "x": -191,
+              "y": -143
             },
-            "seconds": 3.2
+            "seconds": 0.68
           },
           "sprites": [
             {
@@ -3787,32 +4145,7 @@
               "frames": [
                 0
               ],
-              "delay": 0.7999999999999998
-            },
-            {
-              "file": "sprites/clock_door_open.png",
-              "frame_width": 20,
-              "frame_height": 25,
-              "columns": 1,
-              "frame_rate": 0,
-              "scale": 2.0,
-              "at": [228, 256],
-              "fade": 0,
-              "frames": [
-                0
-              ],
-              "delay": 1.3
-            },
-            {
-              "file": "sprites/cuckoo.png",
-              "frame_width": 26,
-              "frame_height": 28,
-              "columns": 2,
-              "frame_rate": 5,
-              "scale": 2.0,
-              "at": [228, 253],
-              "fade": 0.1,
-              "delay": 1.4
+              "delay": 0.38
             },
             {
               "file": "sprites/ciderwife.png",
@@ -4047,19 +4380,388 @@
               ]
             }
           ],
-          "effects": [],
+          "lines": [],
+          "hold": 0.68,
+          "tail": 0,
+          "transition": "dissolve",
+          "transition_seconds": 0.08,
           "sounds": [
             {
-              "file": "audio/sfx/cuckoo.mp3",
-              "delay": 1.5,
+              "file": "audio/sfx/key_in.mp3",
+              "delay": 0.36,
               "volume": 0.4
+            }
+          ]
+        },
+        {
+          "background": "backgrounds/loft_nobell.webp",
+          "fade_in": 0,
+          "camera": {
+            "from": {
+              "zoom": 2.4,
+              "x": 280,
+              "y": -141
+            },
+            "to": {
+              "zoom": 2.6,
+              "x": 288,
+              "y": -131
+            },
+            "seconds": 1.17
+          },
+          "sprites": [
+            {
+              "file": "sprites/great_bell.png",
+              "frame_width": 152,
+              "frame_height": 112,
+              "columns": 10,
+              "frame_rate": 9,
+              "scale": 2.0,
+              "at": [764, 416],
+              "fade": 0,
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            },
+            {
+              "file": "sprites/pigeon_fly.png",
+              "frame_width": 40,
+              "frame_height": 60,
+              "columns": 2,
+              "frame_rate": 9,
+              "scale": 2.0,
+              "at": [744, 75],
+              "fade": 0,
+              "delay": 0.15,
+              "move": {
+                "to": [500, -53],
+                "seconds": 0.9
+              }
             }
           ],
           "lines": [],
-          "hold": 3.2,
+          "hold": 1.17,
           "tail": 0,
           "transition": "dissolve",
-          "transition_seconds": 0.08
+          "transition_seconds": 0.08,
+          "effects": [
+            {
+              "type": "shake",
+              "amount": 3,
+              "delay": 0.12,
+              "until": 0.5
+            }
+          ]
+        },
+        {
+          "background": "backgrounds/green.webp",
+          "fade_in": 0,
+          "camera": {
+            "from": {
+              "zoom": 1.8,
+              "x": -213,
+              "y": -160
+            },
+            "to": {
+              "zoom": 2.1,
+              "x": -251,
+              "y": -189
+            },
+            "seconds": 1.35
+          },
+          "sprites": [
+            {
+              "file": "sprites/clock_seven.png",
+              "frame_width": 54,
+              "frame_height": 53,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [226, 173],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/clock_door_open.png",
+              "frame_width": 20,
+              "frame_height": 25,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [228, 256],
+              "fade": 0,
+              "frames": [
+                0
+              ],
+              "delay": 0.12
+            },
+            {
+              "file": "sprites/ciderwife.png",
+              "frame_width": 70,
+              "frame_height": 58,
+              "columns": 7,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [368, 419],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/chandler.png",
+              "frame_width": 58,
+              "frame_height": 48,
+              "columns": 4,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [528, 419],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/jamseller.png",
+              "frame_width": 86,
+              "frame_height": 50,
+              "columns": 4,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [696, 419],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/cloves_bowl.png",
+              "frame_width": 22,
+              "frame_height": 15,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [420, 421],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/wax_slab.png",
+              "frame_width": 20,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [564, 421],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/sign_cloves.png",
+              "frame_width": 32,
+              "frame_height": 22,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [384, 485],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/jory_idle.png",
+              "frame_width": 46,
+              "frame_height": 90,
+              "columns": 2,
+              "rows": 3,
+              "frame_rate": 0,
+              "frames": [
+                0
+              ],
+              "scale": 2.0,
+              "at": [268, 549],
+              "fade": 0
+            },
+            {
+              "file": "sprites/goose_free.png",
+              "frame_width": 34,
+              "frame_height": 43,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [348, 560],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "file": "sprites/mayor.png",
+              "frame_width": 74,
+              "frame_height": 87,
+              "columns": 2,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [168, 565],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/dandelion_girl.png",
+              "frame_width": 50,
+              "frame_height": 61,
+              "columns": 4,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [632, 629],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/balls_ring.png",
+              "frame_width": 80,
+              "frame_height": 40,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [474, 419],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/ball.png",
+              "frame_width": 10,
+              "frame_height": 9,
+              "columns": 2,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [522, 443],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/juggler.png",
+              "frame_width": 64,
+              "frame_height": 97,
+              "columns": 5,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [474, 648],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/donkey.png",
+              "frame_width": 54,
+              "frame_height": 62,
+              "columns": 3,
+              "frame_rate": 2,
+              "scale": 2.0,
+              "at": [900, 699],
+              "fade": 0,
+              "frames": [
+                0,
+                1,
+                2,
+                1,
+                2
+              ]
+            },
+            {
+              "file": "sprites/farmer.png",
+              "frame_width": 58,
+              "frame_height": 87,
+              "columns": 2,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [116, 667],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/farmwife.png",
+              "frame_width": 54,
+              "frame_height": 82,
+              "columns": 2,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [56, 677],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/seed_clock.png",
+              "frame_width": 92,
+              "frame_height": 62,
+              "columns": 3,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [730, 624],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/cuckoo.png",
+              "frame_width": 26,
+              "frame_height": 28,
+              "columns": 2,
+              "frame_rate": 5,
+              "scale": 2.0,
+              "at": [228, 253],
+              "fade": 0.1,
+              "delay": 0.2
+            }
+          ],
+          "lines": [],
+          "hold": 1.35,
+          "tail": 0,
+          "transition": "dissolve",
+          "transition_seconds": 0.08,
+          "sounds": [
+            {
+              "file": "audio/sfx/cuckoo.mp3",
+              "delay": 0.3,
+              "volume": 0.4
+            }
+          ]
         },
         {
           "background": "backgrounds/green.webp",

@@ -1,0 +1,13 @@
+{
+  "file": "sprites/fair_balls.png",
+  "frame_width": 204,
+  "frame_height": 124,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 11,
+  "scale": 2.0,
+  "anchor": [
+    484.0,
+    517.3
+  ]
+}

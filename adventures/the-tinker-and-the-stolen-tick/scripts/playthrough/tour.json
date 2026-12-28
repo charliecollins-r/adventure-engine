@@ -597,7 +597,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nibble"
    },
    {
     "type": "hide_object",
@@ -618,6 +618,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "hide_object",
@@ -787,7 +791,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nibble"
    },
    {
     "type": "hide_object",
@@ -808,6 +812,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "hide_object",
@@ -973,7 +981,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nibble"
    },
    {
     "type": "hide_object",
@@ -994,6 +1002,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "hide_object",
@@ -1160,7 +1172,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nibble"
    },
    {
     "type": "hide_object",
@@ -1181,6 +1193,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "hide_object",
@@ -1465,7 +1481,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -1486,6 +1502,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -1808,7 +1828,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -1829,6 +1849,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -2155,7 +2179,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -2176,6 +2200,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -2511,7 +2539,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -2532,6 +2560,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -2876,7 +2908,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -2897,6 +2929,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -3254,7 +3290,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -3275,6 +3311,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -3644,7 +3684,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -3665,6 +3705,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -4045,7 +4089,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -4066,6 +4110,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -4456,7 +4504,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -4477,6 +4525,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -4927,7 +4979,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -4948,6 +5000,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -5351,7 +5407,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -5372,6 +5428,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -5775,7 +5835,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -5796,6 +5856,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -6141,7 +6205,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nibble"
    },
    {
     "type": "hide_object",
@@ -6162,6 +6226,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "hide_object",
@@ -6342,7 +6410,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nibble"
    },
    {
     "type": "hide_object",
@@ -6363,6 +6431,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "hide_object",
@@ -6644,7 +6716,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -6665,6 +6737,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -7027,7 +7103,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -7048,6 +7124,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -7397,7 +7477,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -7418,6 +7498,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",
@@ -7870,7 +7954,7 @@
    },
    {
     "type": "show_object",
-    "object": "goose_free"
+    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -7891,6 +7975,10 @@
    {
     "type": "hide_object",
     "object": "ribbon"
+   },
+   {
+    "type": "show_object",
+    "object": "rosette"
    },
    {
     "type": "show_object",

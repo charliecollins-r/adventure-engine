@@ -34,6 +34,7 @@ from PIL import Image
 from scipy import ndimage
 from advkit import pixgrid
 from advkit.edits import patch_fill
+from fair_balls import BALLS
 
 ROOMS = [
     'green',
@@ -278,9 +279,6 @@ def win_card(low):
     return out
 
 
-BALLS = ((205, 96), (243, 84), (282, 101), (180, 130), (166, 158), (312, 157))  # the arch of them; the last is the one Jory has
-
-
 def fair_wall(low):
     """The green under the clock with nothing in the air: a bush out of its own trees over the seam between the cottage
     and the tower's foot, and the hands set at one minute to seven."""
@@ -324,7 +322,7 @@ def stopped_fair(low):
     was = np.array(pixgrid.fit(pixgrid.read(pixgrid.load(os.path.join(RAW, 'source', 'stopped_fair_v2.png')))[0], (480, 270)))
     yy, xx = np.mgrid[0:270, 0:480]
     air.append(out.copy())
-    disc = np.hypot(xx - 205, yy - 96) <= 9
+    disc = np.hypot(xx - 205, yy - 96) <= 8.7
     ball = was[87:106, 196:215].copy()
     m = disc[87:106, 196:215]
     for x, y in BALLS:

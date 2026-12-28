@@ -912,6 +912,83 @@ def tag(name, lines_, scale=2):
 
 tag('label_stillwater', ['STILLWATER.', 'ONE SIP', 'STOPS A BODY.'])
 print('wrote the props and close-ups')
+
+
+# ── the great bell off its nail: cut out of the loft's own painting to swing for the first stroke of seven ─────────────
+def great_bell():
+    """backgrounds/loft_nobell.webp, the loft with only the wall where it hung, and sprites/great_bell.png, ten places of
+    its swing about the pins under the yoke, every cell read straight from the painting."""
+    from PIL import ImageDraw
+
+    lo = low('loft')
+    edge = [(369, 54), (361, 56), (356, 60), (354, 65), (352, 78), (349, 92), (345, 108), (338, 120), (333, 127), (333, 137), (345, 142)]
+    edge += [
+        (360, 144),
+        (401, 144),
+        (415, 142),
+        (427, 137),
+        (427, 127),
+        (421, 118),
+        (413, 107),
+        (410, 92),
+        (408, 74),
+        (407, 65),
+        (402, 58),
+        (394, 54),
+    ]
+    im = Image.new('1', (480, 270))
+    ImageDraw.Draw(im).polygon(edge, fill=1, outline=1)
+    m = np.array(im)
+    bare = lo.copy()
+    r = np.random.default_rng(4)
+    for y, x in np.argwhere(ndimage.binary_dilation(m, iterations=1) & (np.mgrid[0:270, 0:480][0] > 53)):
+        if 384 <= x <= 402:
+            bare[y, x] = lo[147 + y % 9, x]  # the post that runs up behind it
+        else:
+            bare[y, x] = (61, 57, 95) if x < 384 or r.random() > 0.02 else (50, 46, 84)
+    sh = np.zeros((270, 480), bool)
+    sh[54:60, 350:410] = True  # the yoke's own shadow on the wall
+    dark = sh & ndimage.binary_dilation(m, iterations=1) & ((np.add(*np.mgrid[0:270, 0:480])) % 2 == 0)
+    bare[dark] = (38, 34, 66)
+    P.save(np.repeat(np.repeat(bare, 4, 0), 4, 1), 'backgrounds/loft_nobell.webp')
+    X0, Y0, W, H = 306, 44, 152, 112
+    yy, xx = np.mgrid[Y0 : Y0 + H, X0 : X0 + W]
+    fr = []
+    for deg in (0, 6, 12, 14, 9, -2, -11, -14, -10, 1):
+        t = math.radians(deg)
+        dx, dy = xx - 381, yy - 50
+        sx = np.round(381 + dx * math.cos(t) + dy * math.sin(t)).astype(int).clip(0, 479)
+        sy = np.round(50 - dx * math.sin(t) + dy * math.cos(t)).astype(int).clip(0, 269)
+        hit = m[sy, sx] & (yy > 53)
+        fr.append(np.dstack([lo[sy, sx], np.where(hit, 255, 0).astype(np.uint8)]))
+    put('great_bell', fr, X0, Y0, 9)
+
+
+great_bell()
+
+
+# ── the balls going round, a second before they stopped ───────────────────────────────────────────────────────────────
+def in_the_air():
+    """Each ball from its own place to the next, up out of one hand and down into the other; the last frame is the picture."""
+    from fair_balls import BALLS
+
+    up = [(152, 188), BALLS[4], BALLS[3], BALLS[0], BALLS[1], BALLS[2], BALLS[5], (330, 188)]
+    one = np.array(Image.open('sprites/fair_ball.png').convert('RGBA'))
+    X0, Y0, W, H = 140, 70, 204, 124
+    fr = []
+    for k in range(4):
+        t = (k + 1) / 4
+        f = blank(W, H)
+        for (x0, y0), (x1, y1) in zip(up[:-1], up[1:]):
+            if (x1, y1) == up[-1] and t > 0.6:
+                continue  # caught
+            bow = 5 * math.sin(math.pi * t) if y0 < 125 and y1 < 125 else 0
+            stamp(f, one, int(round(x0 + (x1 - x0) * t)) - 9 - X0, int(round(y0 + (y1 - y0) * t - bow)) - 9 - Y0)
+        fr.append(f)
+    put('fair_balls', fr, X0, Y0, 11)
+
+
+in_the_air()
 # ── the opening's theft: the face from behind with no minute hand, and the hand as its own shuddering sprite ─────────
 nh = np.array(Image.open('backgrounds/source/loft_nohands.png').convert('RGB'))
 full = low('loft')
@@ -978,7 +1055,7 @@ put('pigeon_fly', flying(), 0, 0, 7)
 _sf = np.array(P.fit(P.read(P.load('backgrounds/raw/source/stopped_fair_v2.png'))[0], (480, 270)))[87:106, 196:215, :3]
 _yy, _xx = np.mgrid[0:19, 0:19]
 put(
-    'fair_ball', [np.dstack([_sf, np.where(np.hypot(_xx - 9, _yy - 9) <= 9, 255, 0).astype(np.uint8)])], 0, 0
+    'fair_ball', [np.dstack([_sf, np.where(np.hypot(_xx - 9, _yy - 9) <= 8.7, 255, 0).astype(np.uint8)])], 0, 0
 )  # one of the six, for the last film
 
 
