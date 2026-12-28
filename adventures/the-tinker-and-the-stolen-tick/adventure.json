@@ -9329,13 +9329,13 @@
         "witch_peer",
         "witch_count",
         "witch_shock",
-        "witch_glare",
         "witch_cast",
         "witch_cast_l",
         "witch_wind_l",
         "witch_wind",
         "witch_horror",
         "witch_puff",
+        "witch_glare",
         "witch_hold",
         "curse_join",
         "curse_back",
@@ -29942,11 +29942,6 @@
                       "value": "true"
                     },
                     {
-                      "type": "add_score",
-                      "id": "lure",
-                      "points": 3
-                    },
-                    {
                       "type": "message",
                       "text": "One. Two. Three. Four, and don't you dare blow. Five.",
                       "speaker": "Mother Nettlebone",
@@ -29960,6 +29955,11 @@
                   "effects": [
                     {
                       "type": "stop_hiding"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "lure",
+                      "points": 3
                     },
                     {
                       "type": "set_character",
@@ -31815,6 +31815,108 @@
               "type": "flag_is",
               "flag": "standoff",
               "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "skillet_bright"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff",
+              "value": "false"
+            },
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "false"
+            },
+            {
+              "type": "hide_object",
+              "object": "witch_glare"
+            },
+            {
+              "type": "hide_object",
+              "object": "witch_hold"
+            },
+            {
+              "type": "show_object",
+              "object": "witch_count"
+            },
+            {
+              "type": "message",
+              "text": "Back in, before she's picked her needle! ...She's sat down again. She's lost her place."
+            },
+            {
+              "type": "set_view",
+              "view": "parlour",
+              "at": {
+                "x": 112,
+                "y": 581
+              }
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "skillet_bright"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff",
+              "value": "false"
+            },
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "false"
+            },
+            {
+              "type": "hide_object",
+              "object": "witch_glare"
+            },
+            {
+              "type": "hide_object",
+              "object": "witch_hold"
+            },
+            {
+              "type": "show_object",
+              "object": "witch_count"
+            },
+            {
+              "type": "message",
+              "text": "Back in, before she's picked her needle! ...She's sat down again. She's lost her place."
+            },
+            {
+              "type": "set_view",
+              "view": "parlour",
+              "at": {
+                "x": 112,
+                "y": 581
+              }
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
             }
           ],
           "then": [
@@ -32945,57 +33047,6 @@
       "initially_visible": false
     },
     {
-      "id": "witch_glare",
-      "name": "Mother Nettlebone",
-      "description": "Mother Nettlebone.",
-      "position": {
-        "x": 388,
-        "y": 619
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/witch_glare.png",
-        "frame_width": 52,
-        "frame_height": 81,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "speaker": [
-          "Mother Nettlebone",
-          "The witch",
-          "The cuckoo"
-        ],
-        "pass_through": true,
-        "talk_overlay": {
-          "file": "sprites/witch_glare_mouth.png",
-          "frame_width": 3,
-          "frame_height": 3,
-          "shapes": 4,
-          "columns": 1,
-          "anchor": [
-            [33, 23]
-          ]
-        }
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "shadow": {
-        "width": 64,
-        "height": 9,
-        "color": "rgba(30,24,60,0.7)",
-        "opacity": 0.55,
-        "offset_y": -3
-      }
-    },
-    {
       "id": "witch_cast",
       "name": "Mother Nettlebone",
       "description": "Mother Nettlebone.",
@@ -33278,11 +33329,11 @@
       "initially_visible": false
     },
     {
-      "id": "witch_hold",
+      "id": "witch_glare",
       "name": "Mother Nettlebone",
-      "description": "The witch, on her feet, with a needle pointed at me.",
+      "description": "The witch, on her feet.",
       "position": {
-        "x": 392,
+        "x": 388,
         "y": 619
       },
       "size": {
@@ -33433,6 +33484,10 @@
                 {
                   "wait": 0.45,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
                     {
                       "type": "hide_object",
                       "object": "witch_hold"
@@ -33639,11 +33694,6 @@
                                   "type": "set_flag",
                                   "flag": "shocked",
                                   "value": "false"
-                                },
-                                {
-                                  "type": "add_score",
-                                  "id": "curse",
-                                  "points": 2
                                 }
                               ]
                             },
@@ -33740,6 +33790,11 @@
                                       "type": "message",
                                       "text": "Gran always said that pan would save my life. She meant the breakfasts.",
                                       "voice": "audio/voice/jory_022.mp3"
+                                    },
+                                    {
+                                      "type": "add_score",
+                                      "id": "curse",
+                                      "points": 2
                                     }
                                   ]
                                 }
@@ -33800,6 +33855,10 @@
                   "effects": [
                     {
                       "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "witch_hold"
                     },
                     {
@@ -33908,14 +33967,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "One step nearer, and the needle comes round to my nose. That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "One step nearer, and the needle comes round to my nose. That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -33961,6 +34037,10 @@
                   "effects": [
                     {
                       "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "witch_hold"
                     },
                     {
@@ -34070,14 +34150,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -34123,6 +34220,10 @@
                   "effects": [
                     {
                       "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "witch_hold"
                     },
                     {
@@ -34232,14 +34333,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -34285,6 +34403,10 @@
                   "effects": [
                     {
                       "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "witch_hold"
                     },
                     {
@@ -34394,14 +34516,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -34447,6 +34586,10 @@
                   "effects": [
                     {
                       "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "witch_hold"
                     },
                     {
@@ -34556,14 +34699,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -34609,6 +34769,10 @@
                   "effects": [
                     {
                       "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "witch_hold"
                     },
                     {
@@ -34718,14 +34882,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -34771,6 +34952,10 @@
                   "effects": [
                     {
                       "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "witch_hold"
                     },
                     {
@@ -34880,14 +35065,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -34933,6 +35135,10 @@
                   "effects": [
                     {
                       "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "witch_hold"
                     },
                     {
@@ -35042,14 +35248,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -35095,6 +35318,10 @@
                   "effects": [
                     {
                       "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "witch_hold"
                     },
                     {
@@ -35204,14 +35431,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -35257,6 +35501,10 @@
                   "effects": [
                     {
                       "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "witch_hold"
                     },
                     {
@@ -35366,14 +35614,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -35419,6 +35684,10 @@
                   "effects": [
                     {
                       "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "witch_hold"
                     },
                     {
@@ -35528,14 +35797,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -35581,6 +35867,10 @@
                   "effects": [
                     {
                       "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
                       "object": "witch_hold"
                     },
                     {
@@ -35690,14 +35980,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -35741,6 +36048,10 @@
                   "wait": 0.2,
                   "after_voice": true,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
                     {
                       "type": "hide_object",
                       "object": "witch_hold"
@@ -35852,14 +36163,31 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
-            {
-              "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -35903,6 +36231,10 @@
                   "wait": 0.2,
                   "after_voice": true,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
                     {
                       "type": "hide_object",
                       "object": "witch_hold"
@@ -36014,14 +36346,3116 @@
               "facing": "left"
             },
             {
-              "type": "message",
-              "text": "That's not going to stop a curse."
-            },
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/witch_glare.png",
+        "frame_width": 52,
+        "frame_height": 81,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false,
+        "speaker": [
+          "Mother Nettlebone",
+          "The witch",
+          "The cuckoo"
+        ],
+        "talk_overlay": {
+          "file": "sprites/witch_glare_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [33, 23]
+          ]
+        }
+      },
+      "look_range": false,
+      "talk_range": false,
+      "name_in_line": "the witch",
+      "shadow": {
+        "width": 64,
+        "height": 9,
+        "color": "rgba(30,24,60,0.7)",
+        "opacity": 0.55,
+        "offset_y": -3
+      }
+    },
+    {
+      "id": "witch_hold",
+      "name": "Mother Nettlebone",
+      "description": "The witch, on her feet, with a needle pointed at me.",
+      "position": {
+        "x": 392,
+        "y": 619
+      },
+      "size": {
+        "width": 90,
+        "height": 230
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Mother Nettlebone"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
             {
               "type": "message",
-              "text": "Don't fidget. It goes in crooked.",
-              "speaker": "The witch",
-              "voice": "audio/voice/witch_041.mp3"
+              "text": "Steel needle, steady hand, and she's taking her time about it. She's enjoying this. She hasn't once looked at what's on my back."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "hold_1",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "hold_1",
+                  "value": "true"
+                },
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Can we talk about this?",
+                          "voice": "audio/voice/jory_1128.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.35,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "We are, dear. I'm just choosing the feathers.",
+                          "speaker": "The witch",
+                          "voice": "audio/voice/witch_038.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": true
+                }
+              ],
+              "else": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "hold_2",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "hold_2",
+                      "value": "true"
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "It's not yours, you know. It's everybody's.",
+                              "voice": "audio/voice/jory_1129.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.35,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "They had it three hundred years, dear. I only ever got the wrinkles.",
+                              "speaker": "The witch"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Something with a shine to it, Jory.",
+                      "voice": "audio/voice/jory_1130.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "skillet_bright",
+          "when": [],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "raise_mid",
+                          "seconds": 0.35
+                        },
+                        {
+                          "sprite_set": "raise",
+                          "seconds": 4.07
+                        }
+                      ],
+                      "facing": "left"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Cuckoo.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_004.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.1,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_join"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.4,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_join"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/ricochet.mp3"
+                    },
+                    {
+                      "type": "play_cutscene",
+                      "cutscene": "pan_face",
+                      "then": [
+                        {
+                          "type": "sequence",
+                          "beats": [
+                            {
+                              "effects": [
+                                {
+                                  "type": "show_object",
+                                  "object": "curse_back"
+                                },
+                                {
+                                  "type": "play_animation",
+                                  "object": "witch_cast",
+                                  "frames": [
+                                    1,
+                                    1,
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
+                                  "fps": 1
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "flash",
+                                  "color": [
+                                    190,
+                                    255,
+                                    160
+                                  ]
+                                },
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "recoil",
+                                      "seconds": 0.45
+                                    },
+                                    {
+                                      "sprite_set": "raise",
+                                      "seconds": 14.0
+                                    }
+                                  ],
+                                  "facing": "left"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.5,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "curse_back"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "witch_cast"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "witch_horror"
+                                },
+                                {
+                                  "type": "camera_zoom",
+                                  "focus": [536, 469],
+                                  "zoom": 1.5,
+                                  "seconds": 0.9
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.7,
+                              "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "shocked",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "Oh. Oh, I've let myself go.",
+                                  "speaker": "The witch",
+                                  "position": "top",
+                                  "voice": "audio/voice/witch_005.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.3,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "witch_horror"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "witch_puff"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/poof.mp3"
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake",
+                                  "shake": 4,
+                                  "color": [
+                                    44,
+                                    28,
+                                    62
+                                  ]
+                                },
+                                {
+                                  "type": "camera_zoom",
+                                  "focus": [536, 469],
+                                  "zoom": 1,
+                                  "seconds": 1.2
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "standoff",
+                                  "value": "false"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "witch_gone",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "witch_counting",
+                                  "value": "false"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "shocked",
+                                  "value": "false"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 1.0,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "witch_puff"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "cuckoo",
+                                  "path": [
+                                    [412, 533]
+                                  ],
+                                  "seconds": 0,
+                                  "facing": "right"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "cuckoo"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "cuckoo",
+                                  "path": [
+                                    [428, 400],
+                                    [536, 299],
+                                    [460, 197],
+                                    [320, 160],
+                                    [230, 144]
+                                  ],
+                                  "seconds": 1.7,
+                                  "facing": "right"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/cuckoo.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 1.6,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!",
+                                  "speaker": "The cuckoo",
+                                  "voice": "audio/voice/witch_006.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.1,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "move_object",
+                                  "object": "cuckoo",
+                                  "path": [
+                                    [380, 80],
+                                    [600, 43],
+                                    [800, -107]
+                                  ],
+                                  "seconds": 1.7,
+                                  "facing": "right",
+                                  "hide_at_end": true
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/wings.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 1.4,
+                              "effects": [
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "raise_mid",
+                                      "seconds": 0.45
+                                    }
+                                  ],
+                                  "facing": "left",
+                                  "then": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "down"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "Gran always said that pan would save my life. She meant the breakfasts.",
+                                      "voice": "audio/voice/jory_022.mp3"
+                                    },
+                                    {
+                                      "type": "add_score",
+                                      "id": "curse",
+                                      "points": 2
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "lock_input": true,
+                          "in_view": false
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "One step nearer, and the needle comes round to my nose. That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "ball",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "ball",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "jar",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "jar",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "jar_seeds",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "jar_seeds",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "jar_tick",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "jar_tick",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "wax",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "wax",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "cloves",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "cloves",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "sand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "sand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "catmint",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "catmint",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "gold_tooth",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "gold_tooth",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "winding_key",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "winding_key",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "pliers",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "pliers",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "snips",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "snips",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "mandrake",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [680, 603]
+                      ],
+                      "seconds": 0.4,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "Fidget, fidget.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_glare"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_hold"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_wind"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_wind"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_hit"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        150,
+                        255,
+                        120
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "cuckooed",
+                          "seconds": 3.4,
+                          "sound": "audio/sfx/poof.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Cuckoo",
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "image": "backgrounds/death_cuckoo.webp",
+                          "voice": "audio/voice/narr_012.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "mandrake",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "standoff_warned",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's not going to stop a curse."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Don't fidget. It goes in crooked.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_041.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ],
           "in_place": true
@@ -36957,6 +40391,10 @@
                       "effects": [
                         {
                           "type": "hide_object",
+                          "object": "witch_glare"
+                        },
+                        {
+                          "type": "hide_object",
                           "object": "witch_hold"
                         },
                         {
@@ -37159,6 +40597,10 @@
                       "wait": 0.2,
                       "after_voice": true,
                       "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "witch_glare"
+                        },
                         {
                           "type": "hide_object",
                           "object": "witch_hold"
@@ -39206,11 +42648,6 @@
                               "value": "true"
                             },
                             {
-                              "type": "add_score",
-                              "id": "lift",
-                              "points": 2
-                            },
-                            {
                               "type": "visual_cue",
                               "cue": "flash",
                               "color": [
@@ -39378,6 +42815,17 @@
                         }
                       ],
                       "facing": "down"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.1,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "add_score",
+                      "id": "lift",
+                      "points": 2
                     }
                   ]
                 }

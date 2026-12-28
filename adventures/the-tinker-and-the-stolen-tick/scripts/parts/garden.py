@@ -58,13 +58,13 @@ LURE = SEQ(
     BEAT(
         SF('shocked', 'false'),
         SF('witch_counting'),
-        SCORE('lure', 3),
         BY(WITCH, "One. Two. Three. Four, and don't you dare blow. Five."),
         after_voice=True,
         wait=0.3,
     ),
     BEAT(
         dict(STOP_HIDING),
+        SCORE('lure', 3),  # out from behind the logs first: the game saves itself on the points
         FACE_US,
         SAY("She'll not take another step till she's counted the lot. And she's left the door open."),
         after_voice=True,
@@ -168,7 +168,7 @@ STANDOFF = [
     ),
 ]
 STANCE = TRAVERSE([G(*STAND_AT)], 0.4, 'walk', facing='left', from_here=True)  # wherever he has got to, the last of it is played from here
-WINDS_UP = [HIDE('witch_hold'), SHOW('witch_wind' if drawn('witch_wind') else 'witch_cast')]
+WINDS_UP = [HIDE('witch_glare'), HIDE('witch_hold'), SHOW('witch_wind' if drawn('witch_wind') else 'witch_cast')]
 CASTS = [HIDE('witch_wind'), SHOW('witch_cast')] if drawn('witch_wind') else []
 CUCKOO_BEATS = [
     BEAT(*WINDS_UP, after_voice=True, wait=0.2),
@@ -201,7 +201,11 @@ def wrong(verb, item=None, words="That's not going to stop a curse."):
         I(verb, CAST_DEATH, [F('standoff_warned')], item=item, in_place=True),
         I(
             verb,
-            [SF('standoff_warned'), POSE(STEP('startle', 0.8), facing='left'), SAY(words), BY(THREAT, "Don't fidget. It goes in crooked.")],
+            [
+                SF('standoff_warned'),
+                POSE(STEP('startle', 0.8), facing='left'),
+                TALK(SAY(words), BY(THREAT, "Don't fidget. It goes in crooked.", position='top')),
+            ],
             item=item,
             in_place=True,
         ),
@@ -225,7 +229,6 @@ GOES_HOME = [
         SF('witch_gone'),
         SF('witch_counting', 'false'),
         SF('shocked', 'false'),
-        SCORE('curse', 2),
         after_voice=True,
         wait=0.3
     ),
@@ -244,7 +247,11 @@ GOES_HOME = [
         wait=0.1
     ),
     BEAT(
-        POSE(STEP(UP, 0.45), facing='left', then=[FACE_US, SAY("Gran always said that pan would save my life. She meant the breakfasts.")]),
+        POSE(
+            STEP(UP, 0.45),
+            facing='left',
+            then=[FACE_US, SAY("Gran always said that pan would save my life. She meant the breakfasts."), SCORE('curse', 2)],
+        ),
         wait=1.4,
     ),
 ]
@@ -258,6 +265,48 @@ CLIMAX = SEQ(
     BEAT(HIDE('curse_join'), *SFX('ricochet'), CUTSCENE('pan_face', then=[SEQ(*GOES_HOME, locked=True)]), wait=0.4),
     locked=True,
 )
+
+# what she answers while she is on her feet. The game saves itself as he steps out, before her needle is up, and a
+# restored game never plays what was still to come: so she answers from the moment she rises, or he is stuck there
+AT_ME = [
+    I(
+        'look',
+        SAY("Steel needle, steady hand, and she's taking her time about it. She's enjoying this. She hasn't once looked at what's on my back."),
+    ),
+    I(
+        'talk',
+        ADVANCE(
+            'hold',
+            TALK(SAY("Can we talk about this?"), BY(THREAT, "We are, dear. I'm just choosing the feathers.")),
+            TALK(
+                SAY("It's not yours, you know. It's everybody's."),
+                BY(THREAT, "They had it three hundred years, dear. I only ever got the wrinkles."),
+            ),
+            SAY("Something with a shine to it, Jory."),
+        ),
+    ),
+    I('use_item', CLIMAX, item='skillet_bright', in_place=True),
+    *wrong('hand', words="One step nearer, and the needle comes round to my nose. That's not going to stop a curse."),
+    *[
+        x
+        for it in (
+            'ball',
+            'jar',
+            'jar_seeds',
+            'jar_tick',
+            'wax',
+            'cloves',
+            'sand',
+            'catmint',
+            'gold_tooth',
+            'winding_key',
+            'pliers',
+            'snips',
+            'mandrake',
+        )
+        for x in wrong('use_item', it)
+    ],
+]
 
 SHE = dict(speaker=[WITCH, THREAT, CUCKOO])
 counting = ADVANCE(
@@ -512,6 +561,23 @@ garden = [
         [
             I('look', SAY("Wide open, with the firelight coming out over the step."), [SHOWN('door_open')]),
             I('look', SAY("A nice plum-coloured door, shut. She's in. I can hear needles. And under the needles, very fast, tick-tick-tick-tick.")),
+            *[  # caught with a black pan and restored here: the one way out is back in
+                I(
+                    v,
+                    [
+                        SF('standoff', 'false'),
+                        SF('standoff_warned', 'false'),
+                        HIDE('witch_glare'),
+                        HIDE('witch_hold'),
+                        SHOW('witch_count'),
+                        SAY("Back in, before she's picked her needle! ...She's sat down again. She's lost her place."),
+                        VIEW('parlour', at=G(56, 218)[:2]),
+                    ],
+                    [F('standoff'), NHAS('skillet_bright')],
+                    in_place=True,
+                )
+                for v in ('move', 'hand')
+            ],
             *stand('move', 'hand'),
             *[
                 I(
@@ -667,7 +733,6 @@ garden = [
         },
     ),
     still('witch_shock', 'Mother Nettlebone', 'witch_horror', at=(236, 232), visible=False, flip=True, **SHE),
-    still('witch_glare', 'Mother Nettlebone', 'witch_glare', at=(194, 232), visible=False, **SHE),
     still('witch_cast', 'Mother Nettlebone', 'witch_cast', at=(196, 232), visible=False, **SHE),
     still('witch_cast_l', 'Mother Nettlebone', drawn('witch_cast_l', 'witch_cast'), at=(258, 232), visible=False, **SHE),
     still('witch_wind_l', 'Mother Nettlebone', 'witch_wind_l', at=(258, 232), visible=False, **SHE),
@@ -675,51 +740,28 @@ garden = [
     still('witch_horror', 'Mother Nettlebone', 'witch_horror', at=(200, 232), visible=False, **SHE),
     still('witch_puff', 'Feathers', 'witch_puff', at=(204, 226), visible=False),
     who(
+        'witch_glare',
+        'Mother Nettlebone',
+        "The witch, on her feet.",
+        (194, 232),
+        'witch_glare',
+        AT_ME,
+        size=(90, 230),
+        visible=False,
+        sprite_kw=SHE,
+        walk_to=False,
+        look_range=False,
+        talk_range=False,
+        name_in_line='the witch',
+    ),
+    who(
         'witch_hold',
         'Mother Nettlebone',
         "The witch, on her feet, with a needle pointed at me.",
         (196, 232),
         'witch_hold',
         [
-            I(
-                'look',
-                SAY(
-                    "Steel needle, steady hand, and she's taking her time about it. She's enjoying this. She hasn't once looked at what's on my back."
-                ),
-            ),
-            I(
-                'talk',
-                ADVANCE(
-                    'hold',
-                    TALK(SAY("Can we talk about this?"), BY(THREAT, "We are, dear. I'm just choosing the feathers.")),
-                    TALK(
-                        SAY("It's not yours, you know. It's everybody's."),
-                        BY(THREAT, "They had it three hundred years, dear. I only ever got the wrinkles."),
-                    ),
-                    SAY("Something with a shine to it, Jory."),
-                ),
-            ),
-            I('use_item', CLIMAX, item='skillet_bright', in_place=True),
-            *wrong('hand', words="One step nearer, and the needle comes round to my nose. That's not going to stop a curse."),
-            *[
-                x
-                for it in (
-                    'ball',
-                    'jar',
-                    'jar_seeds',
-                    'jar_tick',
-                    'wax',
-                    'cloves',
-                    'sand',
-                    'catmint',
-                    'gold_tooth',
-                    'winding_key',
-                    'pliers',
-                    'snips',
-                    'mandrake',
-                )
-                for x in wrong('use_item', it)
-            ],
+            *AT_ME,
         ],
         size=(90, 230),
         visible=False,
@@ -766,7 +808,7 @@ garden = [
 # with her needle up he has eyes for nothing else: no labels, no stories, wherever the player clicks
 HELD = {'look': "I daren't look round.", 'hand': "It can wait. She won't.", 'talk': "Later. If there's a later."}
 for o in garden:
-    if o['id'] != 'witch_hold' and o.get('interactions'):
+    if o['id'] not in ('witch_hold', 'witch_glare') and o.get('interactions'):
         there = {i['verb'] for i in o['interactions'] if not i.get('in_place')}
         own = {i['verb'] for i in o['interactions'] if i.get('in_place') and F('standoff') in i.get('when', [])}
         o['interactions'][:0] = [I(v, SAY(HELD[v]), [F('standoff')], in_place=True) for v in HELD if v in there - own]

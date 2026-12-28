@@ -155,7 +155,6 @@ LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
                 SHOW('bell_jar_tilt'),
                 SF('jar_open'),
                 SF('roaring'),
-                SCORE('lift', 2),
                 CUE('flash', color=[255, 226, 130]),
                 CUE('shake', shake=4),
             ),
@@ -168,6 +167,7 @@ LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
     BEAT(*SFX('tick_roar'), wait=0.85),
     BEAT(FACE_US, SAY("Out it all goes, up the chimney. I take the wax out. Tick, tick, tick, tick. Is that all you are?"), wait=5.3),
     BEAT(POSE(STEP('ears', 1.3), facing='down'), at_voice=2.3),  # and out it comes
+    BEAT(SCORE('lift', 2), after_voice=True, wait=0.1),  # the points last: the game saves itself on them, and he must be there to catch
     locked=True,
 )
 HISS = [PLAY_ANIM('cat', [2, 2, 2], 1.6), *SFX('hiss')]
