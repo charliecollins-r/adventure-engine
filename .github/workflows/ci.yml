@@ -118,6 +118,17 @@ jobs:
           node tools/playthrough/route-check.mjs as-big-as-it-looks
           node tools/playthrough/route-check.mjs blackmarsh
 
+      # Every autosave a player gets along the shipped games' routes, restored
+      # and played on to the win: a save is only taken at rest (canSave), so no
+      # restore comes back half a staged moment in.
+      - name: Restores (the five shipped adventures)
+        run: |
+          node tools/playthrough/restores.mjs follow-the-water
+          node tools/playthrough/restores.mjs wreck-of-the-marguerite
+          node tools/playthrough/restores.mjs halfmoon-ledge
+          node tools/playthrough/restores.mjs blackmarsh
+          node tools/playthrough/restores.mjs tilly-and-the-attic-door
+
       # The generated showcases: the validator and the showcase bar, then
       # adventure.json (and Blackmarsh's puzzle graph and the walkthrough's
       # steps) rebuilt in a temp dir and compared with the committed files.

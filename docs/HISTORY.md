@@ -8,6 +8,16 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Saved games: a save is only ever taken at rest (Dec 28 2026)
+
+The Tinker's build (its own fix at 901d1664 on claude/tinker-factory) found that a restored autosave could leave its game stuck: the player autosaved on each room change and score the moment it happened, in the middle of staged moments, and a snapshot holds the state but never the timed work still to come (a `delay_then`'s effects, a `sequence`'s next beats, a `play_pose`'s or `traverse`'s `then`, a cutscene), which `restore()` drops. The five shipped games had the same dead ends: `tools/playthrough/restores.mjs --immediate` (the old timing) found 18 autosaves along their winning routes that couldn't be finished from (Follow the Water 3: the hand line on the ceiba, the snake heap, the finale; the Marguerite 3: the porthole crossing into Amidships, the oilskin in the boiler room, the sunset; Halfmoon Ledge 5: the wick scissors from the book, the oil tap and the three lamp deeds of the climax; Blackmarsh 6: the shower walk back to the cell and the forced chow walk (both mid-walk with a question still to come), the mirror and hook line in the yard, Preacher's cover (a conversation still to come back), the marsh ending; Tilly 1: the toy chest's key). Items a beat was still to give were lost for good, and the endings came back with nothing to click.
+
+- **The fix is shared, no game needed one**: `AdventureEngine.canSave()` (at rest, no locked moment, no pose, no engine timer still to run, no cutscene, no conversation waiting to come back, not over) and `saves.ts` `saveReady()` (also no walk, room fade, cinematic or voice on screen). AdventurePlayer marks an autosave due on a room change or a score and writes it the first time `saveReady()` holds (polled every 250 ms); a ☰ Save game pressed mid-moment says "Saving to slot N once this moment is over" and is written then. A restart, a restore or a death drops a save still due. The save file's format is unchanged.
+- **The check**: `tools/playthrough/restores.mjs <id>` plays the winning route through the engine on a pretend clock (timers, voices, walks and cutscenes playing out), takes every autosave as the player now does, restores each into a fresh engine and plays the rest of the route to the win. All five shipped games pass (32, 61, 20, 30 and 8 autosaves; the longest wait for rest about 47 s, the Marguerite's stern climax). CI runs it. Tests: `client/src/engine/AdventureEngine.cansave.test.ts`, `saves.test.ts`.
+- Saves made before this change in a player's browser may still hold a mid-moment state; nothing repairs them.
+
+---
+
 ## Tilly and the Attic Door: fixes for independent panel round 25 (Dec 28 2026)
 
 An independent review-only panel at f310a273 scored the whole game 9.00 (the Designer, the Director and the Polish Lead under 9), the first room 9.05 and the polish pass 8.8. Its fixes, no Gemini and no ElevenLabs, no line changed or added:

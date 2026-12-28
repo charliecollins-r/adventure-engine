@@ -399,6 +399,7 @@ Every finding of every panel round on the shipped games (December 2026) falls in
 - Several fair deaths for grown-up games: warned where met, the first careless try warns, the second kills (unless the story set it up), each a staged scene before a card with a punchline title (`death staging`); Undo or a checkpoint back.
 - Clues before the need, a Look carries every fact a step needs, hints nudge then answer in the hero's voice and are checked on the route (`--hint-trail`); no timing or reflex puzzles; a button offered is safe to press.
 - No soft-locks: the proof exhaustive after every logic change; secrets off the winning route and never read by a condition.
+- A restored save can always be finished: the player saves only at rest (`AdventureEngine.canSave()`), so put every deed a moment owes (an item, a flag, the next locked beat) inside the moment's own chain, never in a free `delay_then` or event outside it that a restore could drop; and keep a long staged moment short of a minute, since its autosave waits for it. Check: `node tools/playthrough/restores.mjs <id>` (every autosave along the route restored and played on to the win; the Tinker's build, Dec 28 2026, lost the Tick and froze its standoff on a restore).
 
 **8. The first fifteen minutes**
 - One clear first foothold: the first must-have item a sprite that reads as a pickup; pressure systems start generous.
