@@ -319,7 +319,7 @@ def SEVEN(all_six):
         else:  # he looks from one to the next as they go
             set_, left = look.get(shot, ('idle', False))
             L.append(JORY(set_, (134, 206), **({'flip': True} if left else {})))
-        L.append(fig('goose_free', (174, 210), None, frames=[0, 0, 1, 0, 0, 1, 1], frame_rate=2.4))
+        L.append(fig('goose_proud', (100, 242), None, frames=[0, 0, 1, 0, 0, 1, 1], frame_rate=2.4))
         L += two('mayor', 'mayor', (84, 212), 0.4)
         if shot == WAKES['mayor']:
             L.append(fig('clusion', (124, 128), delay=0.45, fade=0.05))

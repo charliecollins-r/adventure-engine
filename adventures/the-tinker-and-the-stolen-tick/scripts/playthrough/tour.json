@@ -596,10 +596,6 @@
     "object": "goose"
    },
    {
-    "type": "show_object",
-    "object": "goose_nibble"
-   },
-   {
     "type": "hide_object",
     "object": "grisle"
    },
@@ -790,10 +786,6 @@
     "object": "goose"
    },
    {
-    "type": "show_object",
-    "object": "goose_nibble"
-   },
-   {
     "type": "hide_object",
     "object": "grisle"
    },
@@ -978,10 +970,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nibble"
    },
    {
     "type": "hide_object",
@@ -1169,10 +1157,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nibble"
    },
    {
     "type": "hide_object",
@@ -1478,10 +1462,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -1825,10 +1805,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -2176,10 +2152,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -2536,10 +2508,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -2905,10 +2873,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -3287,10 +3251,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -3681,10 +3641,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -4086,10 +4042,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -4501,10 +4453,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -4978,10 +4926,6 @@
     "object": "goose"
    },
    {
-    "type": "show_object",
-    "object": "goose_nap"
-   },
-   {
     "type": "hide_object",
     "object": "grisle"
    },
@@ -5146,10 +5090,6 @@
    {
     "type": "set_view",
     "view": "bridge"
-   },
-   {
-    "type": "hide_object",
-    "object": "goose_nap"
    },
    {
     "type": "show_object",
@@ -5414,10 +5354,6 @@
     "object": "goose"
    },
    {
-    "type": "show_object",
-    "object": "goose_nap"
-   },
-   {
     "type": "hide_object",
     "object": "grisle"
    },
@@ -5582,10 +5518,6 @@
    {
     "type": "set_view",
     "view": "cross"
-   },
-   {
-    "type": "hide_object",
-    "object": "goose_nap"
    },
    {
     "type": "show_object",
@@ -5850,10 +5782,6 @@
     "object": "goose"
    },
    {
-    "type": "show_object",
-    "object": "goose_nap"
-   },
-   {
     "type": "hide_object",
     "object": "grisle"
    },
@@ -6018,10 +5946,6 @@
    {
     "type": "set_view",
     "view": "green"
-   },
-   {
-    "type": "hide_object",
-    "object": "goose_nap"
    },
    {
     "type": "show_object",
@@ -6228,10 +6152,6 @@
     "object": "goose"
    },
    {
-    "type": "show_object",
-    "object": "goose_nibble"
-   },
-   {
     "type": "hide_object",
     "object": "grisle"
    },
@@ -6431,10 +6351,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nibble"
    },
    {
     "type": "hide_object",
@@ -6737,10 +6653,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -7126,10 +7038,6 @@
     "object": "goose"
    },
    {
-    "type": "show_object",
-    "object": "goose_nap"
-   },
-   {
     "type": "hide_object",
     "object": "grisle"
    },
@@ -7498,10 +7406,6 @@
    {
     "type": "hide_object",
     "object": "goose"
-   },
-   {
-    "type": "show_object",
-    "object": "goose_nap"
    },
    {
     "type": "hide_object",
@@ -7977,10 +7881,6 @@
     "object": "goose"
    },
    {
-    "type": "show_object",
-    "object": "goose_nap"
-   },
-   {
     "type": "hide_object",
     "object": "grisle"
    },
@@ -8145,10 +8045,6 @@
    {
     "type": "set_view",
     "view": "tower"
-   },
-   {
-    "type": "hide_object",
-    "object": "goose_nap"
    },
    {
     "type": "show_object",

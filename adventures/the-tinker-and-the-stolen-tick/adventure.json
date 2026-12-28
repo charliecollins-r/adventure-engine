@@ -1393,13 +1393,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -1739,13 +1739,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -2037,13 +2037,13 @@
               "flip": true
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -2368,13 +2368,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -2701,13 +2701,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -3018,13 +3018,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -3391,13 +3391,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -3751,13 +3751,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -4162,13 +4162,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -4521,13 +4521,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -4832,13 +4832,13 @@
               "flip": true
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -5176,13 +5176,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -5522,13 +5522,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -5852,13 +5852,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -6238,13 +6238,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -6631,13 +6631,13 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_free.png",
-              "frame_width": 34,
-              "frame_height": 43,
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
               "columns": 2,
               "frame_rate": 2.4,
               "scale": 2.0,
-              "at": [348, 560],
+              "at": [200, 645],
               "fade": 0,
               "frames": [
                 0,
@@ -7100,10 +7100,6 @@
             "object": "goose"
           },
           {
-            "type": "show_object",
-            "object": "goose_nibble"
-          },
-          {
             "type": "hide_object",
             "object": "grisle"
           },
@@ -7390,10 +7386,6 @@
           {
             "type": "hide_object",
             "object": "goose"
-          },
-          {
-            "type": "show_object",
-            "object": "goose_nap"
           },
           {
             "type": "hide_object",
@@ -7809,10 +7801,6 @@
           {
             "type": "hide_object",
             "object": "goose"
-          },
-          {
-            "type": "show_object",
-            "object": "goose_nap"
           },
           {
             "type": "hide_object",
@@ -12444,68 +12432,26 @@
                   "when": [
                     {
                       "type": "flag_is",
-                      "flag": "toll_paid",
+                      "flag": "goose_free",
                       "value": "true"
                     }
                   ],
                   "then": [
                     {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "goose_free",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "goose_free"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "goose_nibble"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "goose_proud"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "goose_nap"
-                        }
-                      ]
-                    }
-                  ],
-                  "else": [
+                      "type": "hide_object",
+                      "object": "goose_free"
+                    },
                     {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "goose_free",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "goose_free"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "goose_nap"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "goose_proud"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "goose_nibble"
-                        }
-                      ]
+                      "type": "hide_object",
+                      "object": "goose_nibble"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "goose_nap"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "goose_proud"
                     }
                   ]
                 },
@@ -12542,68 +12488,26 @@
                   "when": [
                     {
                       "type": "flag_is",
-                      "flag": "toll_paid",
+                      "flag": "goose_free",
                       "value": "true"
                     }
                   ],
                   "then": [
                     {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "goose_free",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "goose_free"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "goose_nibble"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "goose_proud"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "goose_nap"
-                        }
-                      ]
-                    }
-                  ],
-                  "else": [
+                      "type": "hide_object",
+                      "object": "goose_free"
+                    },
                     {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "goose_free",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "goose_free"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "goose_nap"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "goose_proud"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "goose_nibble"
-                        }
-                      ]
+                      "type": "hide_object",
+                      "object": "goose_nibble"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "goose_nap"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "goose_proud"
                     }
                   ]
                 },
@@ -25149,19 +25053,9 @@
                       "value": "true"
                     },
                     {
-                      "type": "any_of",
-                      "conditions": [
-                        {
-                          "type": "flag_not",
-                          "flag": "lore_mirror",
-                          "value": "true"
-                        },
-                        {
-                          "type": "flag_not",
-                          "flag": "lore_cat",
-                          "value": "true"
-                        }
-                      ]
+                      "type": "flag_not",
+                      "flag": "lore_done",
+                      "value": "true"
                     },
                     {
                       "type": "flag_not",
@@ -25666,8 +25560,9 @@
                   "type": "conditional_effect",
                   "when": [
                     {
-                      "type": "has_item",
-                      "item": "jar_tick"
+                      "type": "flag_is",
+                      "flag": "goose_free",
+                      "value": "true"
                     }
                   ],
                   "then": [
@@ -25675,9 +25570,8 @@
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "flag_is",
-                          "flag": "goose_free",
-                          "value": "true"
+                          "type": "has_item",
+                          "item": "jar_tick"
                         }
                       ],
                       "then": [
@@ -25696,6 +25590,84 @@
                         {
                           "type": "show_object",
                           "object": "goose_proud"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "seeds_down",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "goose_free"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "goose_nibble"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "goose_proud"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "goose_nap"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "toll_paid",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_free"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_nap"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_proud"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "goose_nibble"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_nibble"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_nap"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_proud"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "goose_free"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -25746,8 +25718,9 @@
                   "type": "conditional_effect",
                   "when": [
                     {
-                      "type": "has_item",
-                      "item": "jar_tick"
+                      "type": "flag_is",
+                      "flag": "goose_free",
+                      "value": "true"
                     }
                   ],
                   "then": [
@@ -25755,9 +25728,8 @@
                       "type": "conditional_effect",
                       "when": [
                         {
-                          "type": "flag_is",
-                          "flag": "goose_free",
-                          "value": "true"
+                          "type": "has_item",
+                          "item": "jar_tick"
                         }
                       ],
                       "then": [
@@ -25776,6 +25748,84 @@
                         {
                           "type": "show_object",
                           "object": "goose_proud"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "seeds_down",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "goose_free"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "goose_nibble"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "goose_proud"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "goose_nap"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "toll_paid",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_free"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_nap"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_proud"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "goose_nibble"
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_nibble"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_nap"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose_proud"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "goose_free"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }

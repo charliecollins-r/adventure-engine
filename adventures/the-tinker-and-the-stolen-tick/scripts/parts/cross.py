@@ -1,7 +1,7 @@
 """The Crossroads: Gentleman Grisle, the shortcut, and what he cannot help."""
 
 from .shared import *
-from .green import GOOSE_ON
+from .green import GOOSE_IS
 
 WOLF_AT, BALL_LAND = (330, 160), (412, 212)
 BALL_LEFT = (290, 226)  # at his feet, where he lets it go
@@ -189,7 +189,7 @@ cross = [
         (284, 254),
         arrow='left',
         talk="I'll be along.",
-        before=[IF([HAS('jar_tick')], [GOOSE_ON('goose_proud')])],
+        before=GOOSE_IS,
         view_kw={'walk_in': False},
         extra=[TRAVERSE([G(480, 220), G(440, 236), G(400, 250), G(284, 254)], 3.2, 'walk', facing='left')],  # in past his own cart, to the open grass
     ),

@@ -48,8 +48,24 @@ GOOSES = ('goose_free', 'goose_nibble', 'goose_nap', 'goose_proud')
 
 
 def GOOSE_ON(to):
-    """She has moved by the time he is back."""
-    return IF([F('goose_free')], [*[HIDE(g) for g in GOOSES if g != to], SHOW(to)])
+    return [*[HIDE(g) for g in GOOSES if g != to], *([SHOW(to)] if to else [])]
+
+
+# she is off about her own business while he is on the road, and where he finds her follows only from how far he has got
+# (nothing that can change on this side of the crossroads), so she adds next to nothing to the soft-lock search
+GOOSE_GOES = [IF([F('goose_free')], GOOSE_ON(None))]
+GOOSE_IS = [
+    IF(
+        [F('goose_free')],
+        [
+            IF(
+                [HAS('jar_tick')],
+                GOOSE_ON('goose_proud'),
+                [IF([F('seeds_down')], GOOSE_ON('goose_nap'), [IF([F('toll_paid')], GOOSE_ON('goose_nibble'), GOOSE_ON('goose_free'))])],
+            )
+        ],
+    )
+]
 
 
 goose_talk = DLG(
@@ -259,7 +275,7 @@ green = [
         (36, 192),
         arrow='right',
         seconds=1.0,
-        before=[IF([F('toll_paid')], [GOOSE_ON('goose_nap')], [GOOSE_ON('goose_nibble')])],
+        before=GOOSE_GOES,
         talk="Where do you go, then? East, it says, and won't elaborate.",
         shut=[
             I(
@@ -800,7 +816,7 @@ green = [
         },
     ),
     still('rosette', 'Rosette', 'rosette', at=(168, 216), visible=False, layer='floor'),
-    # once she is loose she is somewhere else each time he comes back (GOOSE_ON, as he leaves by the east road or comes home)
+    # once she is loose she is somewhere else each time he comes back (GOOSE_IS)
     loose_goose(
         'goose_nibble',
         "The prize goose, with her beak at the counter.",
