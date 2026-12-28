@@ -128,25 +128,18 @@ INTRO = [
         'music_volume': 0.42,
         'fade_in': 2.0,
         'camera': {'from': {'zoom': 1.0, 'x': 0, 'y': 0}, 'to': {'zoom': 1.16, 'x': 62, 'y': 16}, 'seconds': 12},
-        'sprites': [],
-        'effects': [
-            {
-                'type': 'particles',
-                'kind': 'drift',
-                'region': {'x': 826, 'y': 330, 'width': 20, 'height': 66},
-                'shape': 'puff',
-                'count': 9,
-                'angle': -84,
-                'speed': 9,
-                'size': [5, 8],
-                'grow': 2.2,
-                'color': [126, 214, 110],
-                'opacity': 0.5,
-                'period': [5, 8],
-            }
+        'sprites': [
+            *[  # suppers on
+                fig('cottage_smoke', at, None, frames=[(q + k) % 6 for k in range(6)], frame_rate=4)
+                for q, at in enumerate(((78, 118), (156, 119), (58, 170)))
+            ],
+            placed('witch_smoke', None, frames=list(range(8)), frame_rate=6, cue='line:2', delay=0.2, fade=0.9),
+            placed('hut_glow', None, frames=[0, 1], frame_rate=3, cue='line:2', delay=3.6, fade=0.2),
+            # and out it goes, for the tower
+            fig('green_thread', (420, 128), None, frame_rate=9, cue='line:2', delay=4.4, move={'to': list(G(250, 84)[:2]), 'seconds': 2.6}, fade=0.2),
         ],
-        'lines': [narr(0, 1.1), narr(1)],
-        'hold': 10.0,
+        'lines': [narr(0, 0.8), narr(1, 0.2)],
+        'hold': 9.0,
         'tail': 0.2,
         'transition': 'dissolve',
         'transition_seconds': 1.4,
@@ -165,7 +158,7 @@ INTRO = [
             fig('tick', (240, 106), None, frame_rate=8, delay=1.9, until=2.5),
             # out he goes, legs last, at the end of her thread
             fig('tick_stolen', (212, 112), None, flip=True, frame_rate=8, delay=2.5, move={'to': list(G(-60, 66)[:2]), 'seconds': 1.0}, until=3.5),
-            placed('fair_balls', None, frames=[0, 1, 2, 3] * 3, frame_rate=11, loop=False, cue='line:2', delay=0.1, fade=0.25),
+            placed('fair_balls', None, frames=[0, 1, 2, 3] * 3, frame_rate=11, loop=False, cue='line:2', delay=0, fade=0),
             # and down in the fair the birds never noticed: they don't keep the hours
             fig('pigeon_fly', (-20, 118), None, frame_rate=7, cue='line:2', delay=0.3, move={'to': list(G(300, 62)[:2]), 'seconds': 4.6}),
             fig('pigeon_fly', (-52, 134), None, frame_rate=7, cue='line:2', delay=0.7, move={'to': list(G(262, 80)[:2]), 'seconds': 4.8}),
@@ -173,7 +166,7 @@ INTRO = [
         'effects': [
             {'type': 'shake', 'amount': 3, 'delay': 2.4, 'until': 2.8},
             {'type': 'sparks', 'at': [480, 272], 'color': [255, 226, 120], 'every': 9, 'delay': 2.4, 'until': 2.9},
-            {'type': 'backdrop', 'image': 'backgrounds/stopped_fair_air.webp', 'from': 0, 'to': 1, 'seconds': 0.35, 'cue': 'line:2'},
+            {'type': 'backdrop', 'image': 'backgrounds/stopped_fair_air.webp', 'from': 0, 'to': 1, 'seconds': 0, 'cue': 'line:2'},
         ],  # down in the fair, as it stopped: twice round, and the last of it hangs there
         'sounds': sound('zap', 2.2, 0.35) + sound('clock_stop', 3.5),
         'lines': [narr(2, 0.2), narr(3, 0.5)],
@@ -224,8 +217,6 @@ INTRO = [
         'transition': 'cut',
     },
 ]
-if INTRO[0]['sprites'] == []:
-    del INTRO[0]['sprites']
 
 WAKE = ([STEP('asleep', 0.9)] if 'asleep' in J else []) + [STEP('rub_eyes', 1.3, sound='yawn'), STEP('sit_up', 1.1)]
 OPENING = SEQ(

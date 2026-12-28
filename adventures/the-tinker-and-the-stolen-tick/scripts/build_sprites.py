@@ -1300,12 +1300,37 @@ def palm(base, g, x, y, up=10, right=10):
     return f
 
 
+FIST = ('.dssssd.', 'dshhhssd', 'dmmmmmmd', 'dshhhssd', 'dmmmmmmd', 'dshhsssd', '.dsssdd.')
+
+
+def fist(f, cx, row):
+    """His fingers shut round whatever stands at column cx, the palm that was open under it at `row` gone."""
+    f = f.copy()
+    r, g, b = rgb_(f)
+    skin = (f[..., 3] > 0) & (r > 150) & (r > g + 28) & (r > b + 34)
+    skin = ndimage.binary_dilation(skin) & (f[..., 3] > 0) & (skin | (r + g + b < 260))
+    yy, xx = np.mgrid[0 : f.shape[0], 0 : f.shape[1]]
+    f[skin & (xx > cx + 3) & (yy > row - 5) & (yy < row + 6)] = 0
+    f[(xx > cx + 4) & (yy > row - 3) & (yy < row + 6)] = 0  # the open fingers' last cells
+    tone = {'d': (92, 46, 58), 's': (232, 150, 112), 'h': (252, 190, 150), 'm': (176, 98, 84)}
+    for y, line_ in enumerate(FIST):
+        for x, c in enumerate(line_):
+            if c != '.' and 0 <= row - 4 + y < f.shape[0] and 0 <= cx - 4 + x < f.shape[1]:
+                f[row - 4 + y, cx - 4 + x] = (*tone[c], 255)
+    return f
+
+
+def fisted(base, g, x, y):
+    f = palm(base, g, x, y)
+    return fist(f, x + 1, f.shape[0] - base.shape[0] + y)
+
+
 for n_, g in PROPS.items():
-    a_ = palm(sm, g, 40, 24)
+    a_ = (fisted if n_ in ('key', 'tooth') else palm)(sm, g, 40, 24)
     hero(f'show_{n_}', [a_, breath(a_)], fps=1.2, directions=('down',), at=[feet_mid(sm)] * 2)
 of_ = pi_(390, 530, 700, 1018)
 for n_, g in (('cloves', PROPS['cloves']), ('tooth', tooth()), ('key', PROPS['key'])):
-    hero(f'offer_{n_}', [palm(of_, g, 51, 28)], at=[feet_mid(of_)])
+    hero(f'offer_{n_}', [(fisted if n_ == 'key' else palm)(of_, g, 51, 28)], at=[feet_mid(of_)])
 hero('offer_open', [of_], at=[feet_mid(of_)])
 hero(
     'scrub_low',
@@ -1865,12 +1890,13 @@ over(_full, _pack[: _sit.shape[0], :], 0, 1)
 over(_full, _sit, 0, 0)
 Image.fromarray(_full).save('sprites/jory_sit_down.png')
 _show = np.array(Image.open(JORY['show_tooth']['file']).convert('RGBA'))[:, : JORY['show_tooth']['frame_width']]
-_gold = _show[16:36, 61:71].copy()  # the pliers stood up, the tooth in their jaws
+_gold = _show[16:32, 61:71].copy()  # the pliers stood up, the tooth in their jaws
 r_, g_, b_ = rgb_(_gold)
-_gold[(r_ > 200) & (g_ > 110) & (g_ < 200) & (b_ > 90) & (np.arange(20)[:, None] > 15)] = 0  # not his palm
+_gold[(r_ > 200) & (g_ > 110) & (g_ < 200) & (b_ > 90) & (np.arange(16)[:, None] > 13)] = 0  # not his palm
 _of = np.array(Image.open(JORY['offer_tooth']['file']).convert('RGBA'))
 _of[30:39, 69:78] = 0
-over(_of, _gold, 69, 19)
+over(_of, _gold, 69, 21)
+_of = fist(_of, 74, 39)
 hero('offer_toll', [_of], at=[_of.shape[1] / 2])
 mouth('offer_toll', [side_mouth(_of[:88])], width=2, row='right')
 _st = room_(_full, up=4)
@@ -2320,9 +2346,21 @@ talking('goose_proud', [proud, shift(proud, (0, 14), dx=-1)], [beak_open(proud)]
 r_, g_, b_ = rgb_(goose_m)
 _m = (goose_m[..., 3] > 0) & (r_ > g_ + 50) & (b_ > g_ - 30)
 _m[:12] = _m[33:] = False
-_rib = goose_m.copy()
-_rib[~_m] = 0
-other('rosette', [biggest(_rib)])
+# her ribbon, cut, where it came down: a loose S of it flat on the grass, one end snipped square
+_RIBBON = (
+    '...oooooo.............',
+    '.oorllllroo.....ooo...',
+    'orrdddddrrroo.oorlroo.',
+    'odo.....odrrrorrrdorro',
+    '.s.......oddrrrddo.odo',
+    '..........ssooosss..s.',
+)
+_f = np.zeros((6, 22, 4), np.uint8)
+for y, row in enumerate(_RIBBON):
+    for x, c in enumerate(row):
+        if c != '.':
+            _f[y, x] = (*{'o': (92, 18, 38), 'r': (184, 34, 48), 'l': (226, 72, 70), 'd': (138, 24, 44), 's': (58, 78, 46)}[c], 255)
+other('rosette', [_f])
 other('pigeon', [an((556, 472, 704, 620), 17, 138)])
 crow_ = M(an((702, 472, 858, 620), 18, 138))
 _a = crow_[..., 3] > 0

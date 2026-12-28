@@ -28,6 +28,7 @@ def STOOL_AWAY(stool, up, back, set_, *then):
 
 
 JAR_AT, UP_HERE = G(243, 221, 'left'), (215, 201)  # by the hearth, and up on the tall stool he sets on it
+ON_RUG = (208, 234)
 CLIMB = [
     TRAVERSE(
         [G(241, 204)],
@@ -495,6 +496,9 @@ parlour = [
         walk_to=G(228, 224, 'left'),
         look_range=False,
     ),
+    still(
+        'evening_stream', 'The evening', 'evening_stream', visible_when=[F('roaring')], layer='front', filter='none'
+    ),  # all of it, off the shelf and up the flue
     still('bell_jar_tilt', 'Bell Jar', 'bell_jar_tilt', visible=False, filter='none'),
     still('stool_cat', 'Stool', 'stool_low', at=(CAT_UP[0] / 2, CAT_UP[1] * 3 / 8), visible=False),
     still('stool_clock', 'Stool', 'stool_low', at=(252, 224), visible=False),
@@ -560,7 +564,21 @@ parlour = [
                                         facing='left',
                                         then=[
                                             HIDE('stool_clock'),
-                                            POSE(STEP('show_tick', clip_seconds(GOT_YOU) - 0.6), facing='down', holds=True),
+                                            TRAVERSE(  # on to the rug, clear of the cauldron's light
+                                                [list(CLOCK_AT[:2]), G(*ON_RUG)[:2]],
+                                                0.75,
+                                                'walk',
+                                                facing='left',
+                                                then=[
+                                                    ZOOM(G(ON_RUG[0] + 12, ON_RUG[1] - 58)[:2], 1.4, 1.1),
+                                                    POSE(
+                                                        STEP('show_tick', max(3.0, clip_seconds(GOT_YOU) - 1.4)),
+                                                        facing='down',
+                                                        holds=True,
+                                                        then=[ZOOM(G(ON_RUG[0] + 12, ON_RUG[1] - 58)[:2], 1, 0.9)],
+                                                    ),
+                                                ],
+                                            ),
                                         ],
                                     ),
                                 ],

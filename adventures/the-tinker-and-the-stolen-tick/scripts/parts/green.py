@@ -44,28 +44,14 @@ EAR_AT = SPOT('lift', 431, 208, 'right')  # Parsnip's bent ear, with her head up
 PLUCK = SPOT('pluck', 260, 162, 'left')
 ball_deed = lambda *d: TAKE('pluck', 'left', HIDE('low_ball'), ADD('ball'), *d, seconds=1.1, sound='pluck')
 
-GOOSES = ('goose_free', 'goose_nibble', 'goose_nap', 'goose_proud')
-
-
-def GOOSE_ON(to):
-    return [*[HIDE(g) for g in GOOSES if g != to], *([SHOW(to)] if to else [])]
-
-
-# she is off about her own business while he is on the road, and where he finds her follows only from how far he has got
-# (nothing that can change on this side of the crossroads), so she adds next to nothing to the soft-lock search
-GOOSE_GOES = [IF([F('goose_free')], GOOSE_ON(None))]
-GOOSE_IS = [
-    IF(
-        [F('goose_free')],
-        [
-            IF(
-                [HAS('jar_tick')],
-                GOOSE_ON('goose_proud'),
-                [IF([F('seeds_down')], GOOSE_ON('goose_nap'), [IF([F('toll_paid')], GOOSE_ON('goose_nibble'), GOOSE_ON('goose_free'))])],
-            )
-        ],
-    )
-]
+# where she is follows from how far he has got, and is only ever looked at (visible_when), so the soft-lock search never
+# sees her move. She roams if she was loose before the seeds went down; cut free later than that, she stays by the stall.
+GOOSE_IS = {
+    'goose_free': [F('goose_free'), ANY(NF('toll_paid'), NF('goose_roams'))],
+    'goose_nibble': [F('goose_free'), F('goose_roams'), F('toll_paid'), NF('seeds_down'), NF('witch_gone')],
+    'goose_nap': [F('goose_free'), F('goose_roams'), F('seeds_down'), NF('witch_gone')],
+    'goose_proud': [F('goose_free'), F('goose_roams'), F('toll_paid'), F('witch_gone')],
+}
 
 
 goose_talk = DLG(
@@ -139,7 +125,7 @@ def loose_goose(id_, desc, at, look, hand, stand, height, talk=None, light=0.9):
             I('use_item', SAY("I've done my snipping. She'll keep the feathers."), item='snips'),
         ],
         size=(80, height),
-        visible=False,
+        visible_when=GOOSE_IS[id_],
         sprite_kw=b,
         walk_to=stand,
         fallbacks={'use_item': ["She's a goose of independent means now. She wants for nothing."]},
@@ -275,7 +261,6 @@ green = [
         (36, 192),
         arrow='right',
         seconds=1.0,
-        before=GOOSE_GOES,
         talk="Where do you go, then? East, it says, and won't elaborate.",
         shut=[
             I(
@@ -742,10 +727,10 @@ green = [
                                 'snip',
                                 0.7,
                                 HIDE('goose'),
-                                SHOW('goose_free'),
                                 *RUN('rosette', (170, 204), [(169, 209), (168, 216)], 0.4),
                                 HIDE('ribbon'),
                                 SF('goose_free'),
+                                IF([NF('seeds_down')], [SF('goose_roams')]),
                                 SF('heard_wolf'),
                                 SCORE('goose', 2),
                                 sound='snip',
@@ -796,7 +781,7 @@ green = [
             I('use_item', SAY("I've done my snipping. She'll keep the feathers."), item='snips'),
         ],
         size=(80, 110),
-        visible=False,
+        visible_when=GOOSE_IS['goose_free'],
         sprite_kw={
             'speaker': GOOSE,
             'filter': 'brightness(0.82) sepia(0.1)',
@@ -988,7 +973,16 @@ HOME_GREEN = {
     'id': 'home_green',
     'trigger': ALL(INV('green'), HAS('jar_tick'), F('goose_free')),
     'one_shot': True,
-    'effects': [DELAY(1.4, [PLAY_ANIM('goose_proud', [1, 0, 1], 3), BY(GOOSE, "Well? Wind it, boy. Some of us have a prize to collect.")])],
+    'effects': [
+        DELAY(
+            1.4,
+            [
+                POSE(STEP('jar_on', 3.6), facing='left'),
+                PLAY_ANIM('goose_proud', [1, 0, 1], 3),
+                BY(GOOSE, "Well? Wind it, boy. Some of us have a prize to collect."),
+            ],
+        )
+    ],
 }
 LOOK_AT_WORKS = "The clock's stopped, and everyone with it. I'd best go in at the tower door and look at the works."
 green_hints = [  # the last one that holds is the one said: in the order the evening goes

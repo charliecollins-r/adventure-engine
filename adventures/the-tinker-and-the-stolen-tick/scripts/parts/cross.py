@@ -1,7 +1,6 @@
 """The Crossroads: Gentleman Grisle, the shortcut, and what he cannot help."""
 
 from .shared import *
-from .green import GOOSE_IS
 
 WOLF_AT, BALL_LAND = (330, 160), (412, 212)
 BALL_LEFT = (290, 226)  # at his feet, where he lets it go
@@ -189,7 +188,6 @@ cross = [
         (284, 254),
         arrow='left',
         talk="I'll be along.",
-        before=GOOSE_IS,
         view_kw={'walk_in': False},
         extra=[TRAVERSE([G(480, 220), G(440, 236), G(400, 250), G(284, 254)], 3.2, 'walk', facing='left')],  # in past his own cart, to the open grass
     ),
@@ -354,7 +352,7 @@ cross = [
         fallbacks={
             'use_item': [
                 {'text': "He considers it, politely, as a side dish.", 'react': {'frames': [2, 0], 'fps': 2}},
-                RE("\"Too kind,\" he says, looking at my wrist.", (2, 0), 1.5),
+                RE("He thanks me for it very nicely, and never takes his eyes off my wrist.", (2, 0), 1.5),
                 "He gives it one sniff to see if it rolls, and is very brave about it when it doesn't.",
             ]
         },
@@ -438,7 +436,7 @@ cross = [
         fallbacks={
             'use_item': [
                 RE("He keeps his eyes on the verge in case it's round.", (1, 0, 1), 3),
-                "\"Unless you intend to throw that,\" he says, \"and I beg you not to.\"",
+                "He flinches, in case I throw it, and looks sorry when I don't.",
                 "He's not in the mood for presents.",
             ]
         },
@@ -501,6 +499,7 @@ HOME_CROSS = [
                 [
                     SEQ(
                         BEAT(  # his ears are up before he can stop them...
+                            POSE(STEP('jar_on', 5.6), facing='right'),
                             HIDE('grisle_sulk'),
                             SHOW('grisle_tempted'),
                             BY(

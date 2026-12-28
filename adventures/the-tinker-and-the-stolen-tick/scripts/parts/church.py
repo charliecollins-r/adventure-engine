@@ -37,13 +37,13 @@ LORE = DLG(
         CH(
             '"It worked, Mister Quill."',
             [BY(GHOST, "Did it? And what did she turn into? ...A cuckoo. Oh, how nice. She was always so particular about the time.")],
-            [F('witch_gone'), F('lore_mirror')],
+            [F('witch_gone'), F('lore_seeds')],
             words="It worked, Mister Quill.",
         ),
         CH(  # met too late to have been asked
             '"The witch has gone, Mister Quill."',
             [BY(GHOST, "Has she? And what did she turn into? ...A cuckoo. Oh, how nice. She was always so particular about the time.")],
-            [F('witch_gone'), NF('lore_mirror')],
+            [F('witch_gone'), NF('lore_seeds')],
             words="The witch has gone, Mister Quill.",
         ),
         CH(
@@ -57,6 +57,7 @@ LORE = DLG(
                     ),
                     BY(GHOST, "The more, the better. A handful of barley's no use. She'll have it counted before you've got your boots off."),
                     BY(GHOST, "Seed, mind. Something that would grow. Sand, she'd only sweep."),
+                    BY(GHOST, "And don't go rushing off. There's a good deal more to know about her, and I've had time to get it in order."),
                 ),
             ],
             [NF('witch_gone')],
@@ -96,13 +97,6 @@ LORE = DLG(
             [BY(GHOST, "Gnomes? She never bought a gnome in her life. Oh. Oh, dear. I did wonder where that piper went.")],
             [F('saw_gnomes')],
             words="What about these gnomes she keeps?",
-        ),
-        CH(  # off without the half of it that matters: called back
-            REST_WELL,
-            [BY(GHOST, "Off already? I've not told you the worst of her.")],
-            [F('lore_seeds'), NF('lore_mirror'), NF('witch_gone')],
-            words="Rest well, Mister Quill.",
-            leave=True,
         ),
     ],
     return_=True,
@@ -286,9 +280,9 @@ church = [
         look_range=False,
         fallbacks={
             'use_item': [
-                "It goes straight through him, and he says \"I beg your pardon\" in a hurt voice.",
+                "It goes straight through him, and he looks hurt, and apologises to it.",
                 "He says that's very kind, but where would he put it?",
-                "\"I couldn't possibly,\" he says. He really couldn't.",
+                "He'd love to. He puts out a hand to show me, and it goes straight through.",
             ]
         },
     ),
@@ -324,7 +318,7 @@ church = [
         fallbacks={
             'use_item': [
                 "He admires it, thoroughly, from both sides at once.",
-                "\"Splendid,\" he says. \"What is it?\"",
+                "He admires it from every side, and a little from the inside.",
                 "He'd love to take it. His hand has other ideas.",
             ]
         },

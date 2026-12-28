@@ -447,45 +447,6 @@ views = [
         sprite_filter=INSIDE,
         ambient_lighting=L(light(0.36, 0.62, 0.3, [255, 150, 60], 1.6, 0.35, 0.34), light(0.61, 0.56, 0.16, [110, 255, 150], 0.7, 0.3, 0.26)),
         particles=[
-            *[
-                {
-                    'kind': 'drift',
-                    'region': {'x': 330, 'y': 170, 'width': 70, 'height': 110},
-                    'shape': 'puff',
-                    'count': 40,
-                    'angle': -96,
-                    'spread': 24,
-                    'speed': 190,
-                    'size': [7, 14],
-                    'grow': 1.8,
-                    'color': c,
-                    'opacity': 0.9,
-                    'period': [0.6, 1.2],
-                    'when': [F('roaring')],
-                }
-                for c in ([255, 214, 110], [255, 244, 200])
-            ],
-            # the kingdom's evening: down the front of the breast from the jar, and up the flue in the fire's own mouth
-            *[
-                {
-                    'kind': 'drift',
-                    'region': {'x': 286, 'y': y, 'width': 122, 'height': h},
-                    'shape': 'puff',
-                    'solid': True,
-                    'count': n,
-                    'angle': way,
-                    'spread': 16,
-                    'speed': 230,
-                    'size': [5, 11],
-                    'color': c,
-                    'opacity': 1,
-                    'period': [0.5, 1.0],
-                    'layer': 'front',
-                    'when': [F('roaring')],
-                }
-                for y, h, way, n in ((282, 60, 90, 26), (330, 150, -90, 34))
-                for c in ([255, 206, 84], [255, 240, 178])
-            ],
             {'kind': 'sparks', 'region': {'x': 300, 'y': 500, 'width': 90, 'height': 30}, 'count': 5, 'every': [2, 5]},
         ],
     ),

@@ -486,44 +486,126 @@
           },
           "seconds": 12
         },
-        "effects": [
+        "sprites": [
           {
-            "type": "particles",
-            "kind": "drift",
-            "region": {
-              "x": 826,
-              "y": 330,
-              "width": 20,
-              "height": 66
-            },
-            "shape": "puff",
-            "count": 9,
-            "angle": -84,
-            "speed": 9,
-            "size": [5, 8],
-            "grow": 2.2,
-            "color": [
-              126,
-              214,
-              110
+            "file": "sprites/cottage_smoke.png",
+            "frame_width": 26,
+            "frame_height": 40,
+            "columns": 6,
+            "frame_rate": 4,
+            "scale": 2.0,
+            "at": [156, 315],
+            "fade": 0,
+            "frames": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "file": "sprites/cottage_smoke.png",
+            "frame_width": 26,
+            "frame_height": 40,
+            "columns": 6,
+            "frame_rate": 4,
+            "scale": 2.0,
+            "at": [312, 317],
+            "fade": 0,
+            "frames": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              0
+            ]
+          },
+          {
+            "file": "sprites/cottage_smoke.png",
+            "frame_width": 26,
+            "frame_height": 40,
+            "columns": 6,
+            "frame_rate": 4,
+            "scale": 2.0,
+            "at": [116, 453],
+            "fade": 0,
+            "frames": [
+              2,
+              3,
+              4,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "file": "sprites/witch_smoke.png",
+            "frame_width": 76,
+            "frame_height": 88,
+            "columns": 8,
+            "frame_rate": 6,
+            "scale": 2.0,
+            "at": [850, 355],
+            "fade": 0.9,
+            "frames": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
             ],
-            "opacity": 0.5,
-            "period": [5, 8]
+            "cue": "line:2",
+            "delay": 0.2
+          },
+          {
+            "file": "sprites/hut_glow.png",
+            "frame_width": 64,
+            "frame_height": 44,
+            "columns": 2,
+            "frame_rate": 3,
+            "scale": 2.0,
+            "at": [864, 451],
+            "fade": 0.2,
+            "frames": [0, 1],
+            "cue": "line:2",
+            "delay": 3.6
+          },
+          {
+            "file": "sprites/green_thread.png",
+            "frame_width": 60,
+            "frame_height": 22,
+            "columns": 4,
+            "frame_rate": 9,
+            "scale": 2.0,
+            "at": [840, 341],
+            "fade": 0.2,
+            "cue": "line:2",
+            "delay": 4.4,
+            "move": {
+              "to": [500, 224],
+              "seconds": 2.6
+            }
           }
         ],
         "lines": [
           {
             "text": "Brindlemarch, Midsummer evening. The Great Clock was a minute from striking seven.",
-            "pause": 1.1,
+            "pause": 0.8,
             "voice": "audio/voice/narr_001.mp3"
           },
           {
             "text": "Out on the fen, Mother Nettlebone turned three hundred, and decided that was quite enough birthdays.",
-            "pause": 0.3,
+            "pause": 0.2,
             "voice": "audio/voice/narr_002.mp3"
           }
         ],
-        "hold": 10.0,
+        "hold": 9.0,
         "tail": 0.2,
         "transition": "dissolve",
         "transition_seconds": 1.4
@@ -650,7 +732,7 @@
             "frame_rate": 11,
             "scale": 2.0,
             "at": [484, 517],
-            "fade": 0.25,
+            "fade": 0,
             "frames": [
               0,
               1,
@@ -667,7 +749,7 @@
             ],
             "loop": false,
             "cue": "line:2",
-            "delay": 0.1
+            "delay": 0
           },
           {
             "file": "sprites/pigeon_fly.png",
@@ -726,7 +808,7 @@
             "image": "backgrounds/stopped_fair_air.webp",
             "from": 0,
             "to": 1,
-            "seconds": 0.35,
+            "seconds": 0,
             "cue": "line:2"
           }
         ],
@@ -7033,6 +7115,11 @@
           },
           {
             "type": "set_flag",
+            "flag": "goose_roams",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
             "flag": "heard_wolf",
             "value": "true"
           },
@@ -7222,6 +7309,11 @@
           {
             "type": "set_flag",
             "flag": "goose_free",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "goose_roams",
             "value": "true"
           },
           {
@@ -7586,6 +7678,11 @@
           {
             "type": "set_flag",
             "flag": "goose_free",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "goose_roams",
             "value": "true"
           },
           {
@@ -10715,6 +10812,7 @@
         "cat_happy",
         "bell_jar",
         "bell_jar_empty",
+        "evening_stream",
         "bell_jar_tilt",
         "stool_cat",
         "stool_clock",
@@ -10960,190 +11058,6 @@
         ]
       },
       "particles": [
-        {
-          "kind": "drift",
-          "region": {
-            "x": 330,
-            "y": 170,
-            "width": 70,
-            "height": 110
-          },
-          "shape": "puff",
-          "count": 40,
-          "angle": -96,
-          "spread": 24,
-          "speed": 190,
-          "size": [7, 14],
-          "grow": 1.8,
-          "color": [
-            255,
-            214,
-            110
-          ],
-          "opacity": 0.9,
-          "period": [0.6, 1.2],
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "roaring",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "kind": "drift",
-          "region": {
-            "x": 330,
-            "y": 170,
-            "width": 70,
-            "height": 110
-          },
-          "shape": "puff",
-          "count": 40,
-          "angle": -96,
-          "spread": 24,
-          "speed": 190,
-          "size": [7, 14],
-          "grow": 1.8,
-          "color": [
-            255,
-            244,
-            200
-          ],
-          "opacity": 0.9,
-          "period": [0.6, 1.2],
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "roaring",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "kind": "drift",
-          "region": {
-            "x": 286,
-            "y": 282,
-            "width": 122,
-            "height": 60
-          },
-          "shape": "puff",
-          "solid": true,
-          "count": 26,
-          "angle": 90,
-          "spread": 16,
-          "speed": 230,
-          "size": [5, 11],
-          "color": [
-            255,
-            206,
-            84
-          ],
-          "opacity": 1,
-          "period": [0.5, 1.0],
-          "layer": "front",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "roaring",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "kind": "drift",
-          "region": {
-            "x": 286,
-            "y": 282,
-            "width": 122,
-            "height": 60
-          },
-          "shape": "puff",
-          "solid": true,
-          "count": 26,
-          "angle": 90,
-          "spread": 16,
-          "speed": 230,
-          "size": [5, 11],
-          "color": [
-            255,
-            240,
-            178
-          ],
-          "opacity": 1,
-          "period": [0.5, 1.0],
-          "layer": "front",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "roaring",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "kind": "drift",
-          "region": {
-            "x": 286,
-            "y": 330,
-            "width": 122,
-            "height": 150
-          },
-          "shape": "puff",
-          "solid": true,
-          "count": 34,
-          "angle": -90,
-          "spread": 16,
-          "speed": 230,
-          "size": [5, 11],
-          "color": [
-            255,
-            206,
-            84
-          ],
-          "opacity": 1,
-          "period": [0.5, 1.0],
-          "layer": "front",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "roaring",
-              "value": "true"
-            }
-          ]
-        },
-        {
-          "kind": "drift",
-          "region": {
-            "x": 286,
-            "y": 330,
-            "width": 122,
-            "height": 150
-          },
-          "shape": "puff",
-          "solid": true,
-          "count": 34,
-          "angle": -90,
-          "spread": 16,
-          "speed": 230,
-          "size": [5, 11],
-          "color": [
-            255,
-            240,
-            178
-          ],
-          "opacity": 1,
-          "period": [0.5, 1.0],
-          "layer": "front",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "roaring",
-              "value": "true"
-            }
-          ]
-        },
         {
           "kind": "sparks",
           "region": {
@@ -12424,34 +12338,6 @@
               "hide_at_end": true,
               "then": [
                 {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "goose_free",
-                      "value": "true"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "hide_object",
-                      "object": "goose_free"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "goose_nibble"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "goose_nap"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "goose_proud"
-                    }
-                  ]
-                },
-                {
                   "type": "set_view",
                   "view": "cross",
                   "at": {
@@ -12479,34 +12365,6 @@
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "goose_free",
-                      "value": "true"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "hide_object",
-                      "object": "goose_free"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "goose_nibble"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "goose_nap"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "goose_proud"
-                    }
-                  ]
-                },
                 {
                   "type": "set_view",
                   "view": "cross",
@@ -14942,10 +14800,6 @@
                               "object": "goose"
                             },
                             {
-                              "type": "show_object",
-                              "object": "goose_free"
-                            },
-                            {
                               "type": "move_object",
                               "object": "rosette",
                               "path": [
@@ -14974,6 +14828,23 @@
                               "type": "set_flag",
                               "flag": "goose_free",
                               "value": "true"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "seeds_down",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "goose_roams",
+                                  "value": "true"
+                                }
+                              ]
                             },
                             {
                               "type": "set_flag",
@@ -15127,7 +14998,7 @@
         "label": "Dame Honoria"
       },
       "initial_state": "default",
-      "initially_visible": false,
+      "initially_visible": true,
       "interactions": [
         {
           "verb": "look",
@@ -15448,6 +15319,28 @@
           }
         ]
       },
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "goose_free",
+          "value": "true"
+        },
+        {
+          "type": "any_of",
+          "conditions": [
+            {
+              "type": "flag_not",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "goose_roams",
+              "value": "true"
+            }
+          ]
+        }
+      ],
       "talk_range": 4,
       "shadow": {
         "width": 48,
@@ -15475,8 +15368,8 @@
       },
       "sprite": {
         "file": "sprites/rosette.png",
-        "frame_width": 12,
-        "frame_height": 16,
+        "frame_width": 26,
+        "frame_height": 7,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -15504,7 +15397,7 @@
         "label": "Dame Honoria"
       },
       "initial_state": "default",
-      "initially_visible": false,
+      "initially_visible": true,
       "interactions": [
         {
           "verb": "look",
@@ -15768,6 +15661,33 @@
           "She's a goose of independent means now. She wants for nothing."
         ]
       },
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "goose_free",
+          "value": "true"
+        },
+        {
+          "type": "flag_is",
+          "flag": "goose_roams",
+          "value": "true"
+        },
+        {
+          "type": "flag_is",
+          "flag": "toll_paid",
+          "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "seeds_down",
+          "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "witch_gone",
+          "value": "true"
+        }
+      ],
       "talk_range": 4
     },
     {
@@ -15787,7 +15707,7 @@
         "label": "Dame Honoria"
       },
       "initial_state": "default",
-      "initially_visible": false,
+      "initially_visible": true,
       "interactions": [
         {
           "verb": "look",
@@ -16052,6 +15972,28 @@
           "She's a goose of independent means now. She wants for nothing."
         ]
       },
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "goose_free",
+          "value": "true"
+        },
+        {
+          "type": "flag_is",
+          "flag": "goose_roams",
+          "value": "true"
+        },
+        {
+          "type": "flag_is",
+          "flag": "seeds_down",
+          "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "witch_gone",
+          "value": "true"
+        }
+      ],
       "talk_range": 4
     },
     {
@@ -16071,7 +16013,7 @@
         "label": "Dame Honoria"
       },
       "initial_state": "default",
-      "initially_visible": false,
+      "initially_visible": true,
       "interactions": [
         {
           "verb": "look",
@@ -16351,6 +16293,28 @@
           "She's a goose of independent means now. She wants for nothing."
         ]
       },
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "goose_free",
+          "value": "true"
+        },
+        {
+          "type": "flag_is",
+          "flag": "goose_roams",
+          "value": "true"
+        },
+        {
+          "type": "flag_is",
+          "flag": "toll_paid",
+          "value": "true"
+        },
+        {
+          "type": "flag_is",
+          "flag": "witch_gone",
+          "value": "true"
+        }
+      ],
       "talk_range": 4
     },
     {
@@ -23120,7 +23084,7 @@
       "fallbacks": {
         "use_item": [
           {
-            "text": "\"Not gold,\" she says, before I've got it all the way out of my pocket.",
+            "text": "She's looked away before I've got it all the way out of my pocket.",
             "react": {
               "frames": [
                 1,
@@ -23131,7 +23095,7 @@
             }
           },
           "She looks at it with one eye, then the other, to be fair. No.",
-          "\"Common,\" says Glint."
+          "Her beak goes up. It isn't gold."
         ]
       },
       "look_range": false,
@@ -23343,7 +23307,7 @@
       "fallbacks": {
         "use_item": [
           "I might as well offer it to the bell. She's only eyes for that tooth.",
-          "\"Is it gold? No? Then hush.\"",
+          "One very bright eye, and then the back of her head.",
           "She doesn't look up."
         ]
       },
@@ -24450,9 +24414,9 @@
       },
       "fallbacks": {
         "use_item": [
-          "It goes straight through him, and he says \"I beg your pardon\" in a hurt voice.",
+          "It goes straight through him, and he looks hurt, and apologises to it.",
           "He says that's very kind, but where would he put it?",
-          "\"I couldn't possibly,\" he says. He really couldn't."
+          "He'd love to. He puts out a hand to show me, and it goes straight through."
         ]
       },
       "talk_range": false,
@@ -24555,7 +24519,7 @@
                     },
                     {
                       "type": "flag_is",
-                      "flag": "lore_mirror",
+                      "flag": "lore_seeds",
                       "value": "true"
                     }
                   ]
@@ -24596,7 +24560,7 @@
                     },
                     {
                       "type": "flag_not",
-                      "flag": "lore_mirror",
+                      "flag": "lore_seeds",
                       "value": "true"
                     }
                   ]
@@ -24658,6 +24622,17 @@
                                       "text": "Seed, mind. Something that would grow. Sand, she'd only sweep.",
                                       "speaker": "Absalom",
                                       "voice": "audio/voice/ghost_010.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.35,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "And don't go rushing off. There's a good deal more to know about her, and I've had time to get it in order.",
+                                      "speaker": "Absalom"
                                     }
                                   ]
                                 }
@@ -24876,53 +24851,6 @@
                       "value": "true"
                     }
                   ]
-                },
-                {
-                  "label": "\"Rest well, Mister Quill.\"",
-                  "then": [
-                    {
-                      "type": "sequence",
-                      "beats": [
-                        {
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Rest well, Mister Quill."
-                            }
-                          ]
-                        },
-                        {
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Off already? I've not told you the worst of her.",
-                              "speaker": "Absalom"
-                            }
-                          ]
-                        }
-                      ],
-                      "in_view": true
-                    }
-                  ],
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "lore_seeds",
-                      "value": "true"
-                    },
-                    {
-                      "type": "flag_not",
-                      "flag": "lore_mirror",
-                      "value": "true"
-                    },
-                    {
-                      "type": "flag_not",
-                      "flag": "witch_gone",
-                      "value": "true"
-                    }
-                  ],
-                  "leave": true
                 }
               ],
               "return": true,
@@ -25040,7 +24968,7 @@
       "fallbacks": {
         "use_item": [
           "He admires it, thoroughly, from both sides at once.",
-          "\"Splendid,\" he says. \"What is it?\"",
+          "He admires it from every side, and a little from the inside.",
           "He'd love to take it. His hand has other ideas."
         ]
       },
@@ -25411,123 +25339,6 @@
               "hide_at_end": true,
               "then": [
                 {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "goose_free",
-                      "value": "true"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "has_item",
-                          "item": "jar_tick"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "goose_free"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "goose_nibble"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "goose_nap"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "goose_proud"
-                        }
-                      ],
-                      "else": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "seeds_down",
-                              "value": "true"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "hide_object",
-                              "object": "goose_free"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "goose_nibble"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "goose_proud"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "goose_nap"
-                            }
-                          ],
-                          "else": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "toll_paid",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "goose_free"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "goose_nap"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "goose_proud"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "goose_nibble"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "goose_nibble"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "goose_nap"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "goose_proud"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "goose_free"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
                   "type": "set_view",
                   "view": "green",
                   "at": {
@@ -25568,123 +25379,6 @@
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "goose_free",
-                      "value": "true"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "has_item",
-                          "item": "jar_tick"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "goose_free"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "goose_nibble"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "goose_nap"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "goose_proud"
-                        }
-                      ],
-                      "else": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "seeds_down",
-                              "value": "true"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "hide_object",
-                              "object": "goose_free"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "goose_nibble"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "goose_proud"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "goose_nap"
-                            }
-                          ],
-                          "else": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "toll_paid",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "goose_free"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "goose_nap"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "goose_proud"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "goose_nibble"
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "goose_nibble"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "goose_nap"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "goose_proud"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "goose_free"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
                 {
                   "type": "set_view",
                   "view": "green",
@@ -27558,7 +27252,7 @@
             }
           },
           {
-            "text": "\"Too kind,\" he says, looking at my wrist.",
+            "text": "He thanks me for it very nicely, and never takes his eyes off my wrist.",
             "react": {
               "frames": [2, 0],
               "fps": 1.5
@@ -28759,7 +28453,7 @@
               "fps": 3
             }
           },
-          "\"Unless you intend to throw that,\" he says, \"and I beg you not to.\"",
+          "He flinches, in case I throw it, and looks sorry when I don't.",
           "He's not in the mood for presents."
         ]
       },
@@ -32000,14 +31694,14 @@
       "fallbacks": {
         "use_item": [
           {
-            "text": "\"That's not toll,\" says the troll.",
+            "text": "He looks it over from both sides, and shakes his head. It isn't toll.",
             "react": {
               "frames": [1, 0],
               "fps": 1.5
             }
           },
           "He'd only have to chew it, and he can't chew.",
-          "\"Does it stop teeth?\" It doesn't. \"Then no.\""
+          "He holds it up against his bad tooth, waits, and gives it back."
         ]
       },
       "look_range": false,
@@ -32424,7 +32118,7 @@
       "fallbacks": {
         "use_item": [
           "He beams at it. No, it's the pliers I want.",
-          "\"Pretty,\" says the troll, to the thing next to it.",
+          "He admires the thing next to it.",
           "One job at a time. That tooth won't be numb for ever. Well, it might."
         ]
       },
@@ -35508,12 +35202,62 @@
           "then": [
             {
               "type": "show_closeup",
-              "image": "closeups/window_empty.png"
+              "image": "closeups/window_after.png"
             },
             {
               "type": "message",
               "text": "The fire, and an empty chair, and a cat with nothing on his mind.",
               "voice": "audio/voice/jory_1100.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "witch_counting",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "jar_open",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_closeup",
+              "image": "closeups/window_after.png"
+            },
+            {
+              "type": "message",
+              "text": "Her chair's empty, the fire's in, and that shelf's gone very quiet."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "witch_counting",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "cat_happy",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_closeup",
+              "image": "closeups/window_cat.png"
+            },
+            {
+              "type": "message",
+              "text": "Her chair's empty, her cat's upside down, and that jar's rattling the shelf."
             }
           ]
         },
@@ -36946,7 +36690,7 @@
       "fallbacks": {
         "use_item": [
           {
-            "text": "\"Not NOW,\" she says, and nudges a seed into line.",
+            "text": "She shoos it off with her elbow, and nudges a seed into line.",
             "react": {
               "frames": [
                 2,
@@ -37592,12 +37336,6 @@
                     {
                       "type": "show_object",
                       "object": "pan_face"
-                    },
-                    {
-                      "type": "camera_zoom",
-                      "focus": [536, 469],
-                      "zoom": 1.62,
-                      "seconds": 1.7
                     }
                   ]
                 },
@@ -40695,12 +40433,6 @@
                     {
                       "type": "show_object",
                       "object": "pan_face"
-                    },
-                    {
-                      "type": "camera_zoom",
-                      "focus": [536, 469],
-                      "zoom": 1.62,
-                      "seconds": 1.7
                     }
                   ]
                 },
@@ -43521,7 +43253,7 @@
       "description": "What she sees.",
       "position": {
         "x": 536,
-        "y": 709
+        "y": 829.8888888888889
       },
       "size": {
         "width": 10,
@@ -43533,8 +43265,8 @@
       },
       "sprite": {
         "file": "backgrounds/pan_face.webp",
-        "frame_width": 1920,
-        "frame_height": 1080,
+        "frame_width": 2880,
+        "frame_height": 1624,
         "columns": 1,
         "rows": 1,
         "scale": 0.3333333333333333,
@@ -47043,6 +46775,44 @@
       "look_range": false
     },
     {
+      "id": "evening_stream",
+      "name": "The evening",
+      "description": "The evening.",
+      "position": {
+        "x": 360,
+        "y": 544
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/evening_stream.png",
+        "frame_width": 124,
+        "frame_height": 120,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 11,
+        "scale": 2.0,
+        "filter": "none",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "roaring",
+          "value": "true"
+        }
+      ],
+      "layer": "front"
+    },
+    {
       "id": "bell_jar_tilt",
       "name": "Bell Jar",
       "description": "Bell Jar.",
@@ -47394,15 +47164,41 @@
                               "object": "stool_clock"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "show_tick",
-                                  "seconds": 8.15
-                                }
+                              "type": "traverse",
+                              "path": [
+                                [556, 603],
+                                [416, 624]
                               ],
-                              "facing": "down",
-                              "ends_with_line": true
+                              "seconds": 0.75,
+                              "sprite_set": "walk",
+                              "facing": "left",
+                              "then": [
+                                {
+                                  "type": "camera_zoom",
+                                  "focus": [440, 469],
+                                  "zoom": 1.4,
+                                  "seconds": 1.1
+                                },
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "show_tick",
+                                      "seconds": 7.35
+                                    }
+                                  ],
+                                  "facing": "down",
+                                  "ends_with_line": true,
+                                  "then": [
+                                    {
+                                      "type": "camera_zoom",
+                                      "focus": [440, 469],
+                                      "zoom": 1,
+                                      "seconds": 0.9
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -48529,12 +48325,6 @@
                     {
                       "type": "show_object",
                       "object": "pan_face"
-                    },
-                    {
-                      "type": "camera_zoom",
-                      "focus": [536, 469],
-                      "zoom": 1.62,
-                      "seconds": 1.7
                     }
                   ]
                 },
@@ -51813,8 +51603,8 @@
       },
       "sprite": {
         "file": "backgrounds/pan_face.webp",
-        "frame_width": 1920,
-        "frame_height": 1080,
+        "frame_width": 2880,
+        "frame_height": 1624,
         "columns": 1,
         "rows": 1,
         "scale": 0.3333333333333333,
@@ -54226,6 +54016,16 @@
                 {
                   "effects": [
                     {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "jar_on",
+                          "seconds": 5.6
+                        }
+                      ],
+                      "facing": "right"
+                    },
+                    {
                       "type": "hide_object",
                       "object": "grisle_sulk"
                     },
@@ -54459,6 +54259,16 @@
               "wait": 1.8,
               "effects": [
                 {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "jar_on",
+                      "seconds": 4.6
+                    }
+                  ],
+                  "facing": "right"
+                },
+                {
                   "type": "play_animation",
                   "object": "troll_free",
                   "frames": [
@@ -54507,6 +54317,16 @@
           "type": "delay_then",
           "seconds": 1.4,
           "effects": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "jar_on",
+                  "seconds": 3.6
+                }
+              ],
+              "facing": "left"
+            },
             {
               "type": "play_animation",
               "object": "goose_proud",

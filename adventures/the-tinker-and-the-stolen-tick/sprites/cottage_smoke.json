@@ -1,0 +1,13 @@
+{
+  "file": "sprites/cottage_smoke.png",
+  "frame_width": 26,
+  "frame_height": 40,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0,
+  "anchor": [
+    26.0,
+    106.7
+  ]
+}

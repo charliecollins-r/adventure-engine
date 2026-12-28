@@ -834,8 +834,13 @@ put('boots_tunnel', bt, 125, 148)
 
 # ── the window: her knitting by the fire, and the chair empty ─────────────────────────────────────────────────────────
 os.makedirs('closeups', exist_ok=True)
-for n_ in ('window_knitting', 'window_empty'):
-    w_ = np.array(P.fit(P.read(P.load(f'closeups/raw/{n_}.png'))[0], (480, 270)))[..., :3]
+for n_, raw_ in (
+    ('window_knitting', 'window_knitting'),
+    ('window_empty', 'window_empty'),
+    ('window_cat', 'window_after'),
+    ('window_after', 'window_after'),
+):
+    w_ = np.array(P.fit(P.read(P.load(f'closeups/raw/{raw_}.png'))[0], (480, 270)))[..., :3]
     w_ = np.dstack([w_, np.full((270, 480), 255, np.uint8)])[0:268, 72:408].copy()
     q_ = w_[..., :3].astype(int)
     st_ = np.abs(q_ - (208, 196, 152)).sum(2) < 60
@@ -845,7 +850,8 @@ for n_ in ('window_knitting', 'window_empty'):
     soft = st_ & ((xx2 + yy2) % 2 == 0)
     w_[soft, :3] = w_[ix[0][soft], ix[1][soft], :3]  # a reflection you can see through
     t_ = tick_at(1)[:19]
-    stamp(w_, t_, 134 - TW // 2, 79, lambda x, y: 124 < x < 146)  # the glow in her jar is the Tick
+    if n_ != 'window_after':
+        stamp(w_, t_, 134 - TW // 2, 79, lambda x, y: 124 < x < 146)  # the glow in her jar is the Tick
     P.save(w_, f'closeups/{n_}.png')
 # ── close-ups, lettered on the grid ──────────────────────────────────────────────────────────────────────────────────
 os.makedirs('closeups', exist_ok=True)
@@ -989,6 +995,122 @@ def in_the_air():
 
 
 in_the_air()
+
+
+# ── a kingdom's evening let out: one stream of it off the shelf, down the breast and into the fire ────────────────────
+def evening():
+    """Six frames of a gold ribbon in stepped colours: out of the tipped dome's mouth, over the shelf's edge, down into the
+    fire, which jumps to meet it. Drawn over the room while `roaring` holds."""
+    X0, Y0, W, H = 118, 84, 124, 120
+    fr = []
+    r = np.random.default_rng(9)
+    motes = [(int(r.integers(0, 100)), int(r.integers(-13, 14))) for _ in range(46)]
+    for k in range(6):
+        f = blank(W, H)
+        g = np.zeros((H, W), int)
+        yy, xx = np.mgrid[Y0 : Y0 + H, X0 : X0 + W]
+        for s in range(0, 101):  # along it: from (183, 100), out over the edge at (174, 112), down to (176, 184)
+            t = s / 100
+            x = 183 - 11 * math.sin(min(1, t * 3.2) * math.pi / 2) + 3.2 * math.sin(t * 11 - k * 1.05) * t + 4 * t
+            y = 99 + 88 * t**1.25
+            w = 4 + 6.5 * min(1, t * 1.6) + 1.2 * math.sin(s * 0.55 - k * 2.1)
+            d = np.hypot(xx - x, (yy - y) * 0.9)
+            for lvl, part in ((1, 1.0), (2, 0.68), (3, 0.36)):
+                g = np.where((d < w * part) & (g < lvl), lvl, g)
+        for tone, c in ((1, (232, 148, 44)), (2, (255, 208, 92)), (3, (255, 248, 206))):
+            f[g == tone] = (*c, 255)
+        for s, off in motes:  # all its ticks, going by
+            t = ((s + k * 100 / 6) % 100) / 100
+            x, y = int(173 + 4 * t + off * (0.5 + t)) - X0, int(99 + 88 * t**1.25) - Y0
+            for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)) if off % 3 else ((0, 0), (0, 1)):
+                if 0 <= x + dx < W and 0 <= y + dy < H:
+                    f[y + dy, x + dx] = (*((255, 252, 224) if (s + k) % 2 else (255, 214, 110)), 255)
+        tongues = [(146 + i * 7.5, 20 + 15 * abs(math.sin(i * 1.9 + k * 1.05)) + (13 if i in (3, 4, 5) else 0)) for i in range(9)]
+        for x in range(140, 214):  # the fire jumping up round the foot of it
+            sway = lambda h: 1.6 * math.sin(h * 0.22 + k * 1.05)
+            for h in range(0, 50):
+                e = max(((top - h) - abs(x + sway(h) - bx) * (top / 7.5)) / top for bx, top in tongues)
+                y = 196 - h - Y0
+                if e > 0 and 0 <= y < H and 0 <= x - X0 < W and g[y, x - X0] < 2:
+                    f[y, x - X0] = (*((255, 250, 214) if e > 0.52 else (255, 214, 96) if e > 0.2 else (242, 146, 50)), 255)
+        fr.append(f)
+    put('evening_stream', fr, X0, Y0, 11)
+
+
+evening()
+
+
+# ── the opening's kingdom, alive: her green smoke standing over the fen, her windows, and suppers cooking in the village ──
+def smoke(w, h, n, tones, lean, wide, seed):
+    """n frames of a column of round puffs in stepped tones, rising from the frame's foot at its middle."""
+    N = 17
+    fr = []
+    for k in range(n):
+        f = blank(w, h)
+        yy, xx = np.mgrid[0:h, 0:w]
+        for t in sorted(((i + k / n) / N for i in range(N)), reverse=True):
+            y = h - 2 - (h - wide - 3) * t**0.9
+            side = math.sin(t * 13 + seed) + 0.6 * math.sin(t * 29 + seed * 2)
+            x = w / 2 + lean * t**1.5 + side * wide * 0.34 * t
+            rad = 1.4 + wide * 0.6 * t * (0.8 + 0.3 * math.sin(t * 41 + seed))
+            if t > 0.86:
+                rad *= (1 - t) / 0.14
+            d = np.hypot((xx - x) * 0.9, yy - y)
+            f[d < rad] = (*tones[0], 255)
+            f[np.hypot((xx - x + rad * 0.3) * 0.9, yy - y + rad * 0.3) < rad * 0.62] = (*tones[1], 255)
+            if rad > 4:
+                f[(np.hypot((xx - x + rad * 0.45) * 0.9, yy - y + rad * 0.45) < rad * 0.34) & ((xx + yy) % 2 == 0)] = (*tones[2], 255)
+        fr.append(f)
+    return fr
+
+
+put('witch_smoke', smoke(76, 88, 8, ((52, 112, 78), (96, 168, 96), (164, 220, 124)), -24, 13, 3), 425 - 38, 133 - 88, 6)
+_glow = []
+for k in range(2):
+    f = blank(64, 44)
+    yy, xx = np.mgrid[0:44, 0:64]
+    for x, y in ((38, 27), (24, 20)):
+        d = np.hypot(xx - x, yy - y)
+        ring = (d < 6 + k * 1.5) & ((xx + yy) % 2 == 0) & (d > 3)
+        f[ring] = (84, 176, 92, 255)
+        f[(abs(xx - x) <= 2) & (abs(yy - y) <= 2)] = (206, 255, 156, 255)
+        f[(abs(xx - x) <= 1) & (abs(yy - y) <= 1)] = (250, 255, 226, 255)
+    _glow.append(f)
+put('hut_glow', _glow, 400, 125, 3)
+put('cottage_smoke', smoke(26, 40, 6, ((196, 132, 112), (236, 176, 138), (252, 214, 170)), 7, 5.5, 8), 0, 0, 4)
+
+
+# ── the pan from her side: her door stands open behind him, and the picture runs on past its own edges ───────────────
+def pan_shot():
+    """The room's open doorway laid over the shut door Gemini drew, cell for cell, and a dark margin round the whole
+    picture: a camera still easing in never shows the garden round it."""
+    p = np.array(Image.open('backgrounds/source/pan_face_low.png').convert('RGB'))
+    g = np.dstack([low('garden'), np.full((270, 480), 255, np.uint8)])
+    m = json.load(open('sprites/door_open.json'))
+    stamp(
+        g,
+        np.array(Image.open('sprites/door_open.png').convert('RGBA')),
+        int(m['anchor'][0] / 2 - m['frame_width'] / 2),
+        int(round(m['anchor'][1] * 3 / 8 - m['frame_height'])),
+    )
+    q = p.astype(int)
+    door = np.zeros((270, 480), bool)
+    door[118:199, 427:467] = ((q[..., 0] > q[..., 1] + 14) & (q[..., 0] > 40) & (q[..., 2] > q[..., 1]))[118:199, 427:467]
+    door = ndimage.binary_fill_holes(ndimage.binary_closing(door, np.ones((3, 3)), iterations=2))
+    lab, n = ndimage.label(door)
+    door = lab == 1 + int(np.argmax(ndimage.sum(door, lab, range(1, n + 1))))
+    ys, xs = np.nonzero(door)
+    x0, y0 = xs.min(), ys.min()
+    for y, x in zip(ys, xs):
+        p[y, x] = g[min(188, 119 + y - y0), min(390, 359 + x - x0), :3]
+    big = np.pad(p, ((68, 68), (120, 120), (0, 0)), mode='edge')
+    ring = np.ones(big.shape[:2], bool)
+    ring[68:-68, 120:-120] = False
+    big[ring] = (big[ring] * 0.22 + np.array((6, 18, 14))).astype(np.uint8)
+    P.save(np.repeat(np.repeat(big, 4, 0), 4, 1), 'backgrounds/pan_face.webp')
+
+
+pan_shot()
 # ── the opening's theft: the face from behind with no minute hand, and the hand as its own shuddering sprite ─────────
 nh = np.array(Image.open('backgrounds/source/loft_nohands.png').convert('RGB'))
 full = low('loft')

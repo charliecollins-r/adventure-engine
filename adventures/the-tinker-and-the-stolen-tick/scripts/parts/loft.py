@@ -316,9 +316,9 @@ loft = [
         talk_range=False,
         fallbacks={
             'use_item': [
-                {'text': "\"Not gold,\" she says, before I've got it all the way out of my pocket.", 'react': {'frames': [1, 0, 1], 'fps': 5}},
+                {'text': "She's looked away before I've got it all the way out of my pocket.", 'react': {'frames': [1, 0, 1], 'fps': 5}},
                 "She looks at it with one eye, then the other, to be fair. No.",
-                "\"Common,\" says Glint.",
+                "Her beak goes up. It isn't gold.",
             ]
         },
     ),
@@ -368,7 +368,7 @@ loft = [
         fallbacks={
             'use_item': [
                 "I might as well offer it to the bell. She's only eyes for that tooth.",
-                "\"Is it gold? No? Then hush.\"",
+                "One very bright eye, and then the back of her head.",
                 "She doesn't look up.",
             ]
         },

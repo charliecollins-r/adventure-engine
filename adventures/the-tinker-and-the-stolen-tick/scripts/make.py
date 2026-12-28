@@ -96,6 +96,7 @@ def check(strict=False):
     run([sys.executable, 'tools/check-pixel-art.py', JSON])
     run([sys.executable, 'tools/check-edge-copies.py', JSON])  # the rooms' edges are their own, not the anchor's
     run(['node', 'tools/playthrough/route-check.mjs', ID])
+    run(['node', os.path.join(SCRIPTS, 'playthrough/hints.mjs')])  # no two rooms' hints point at each other
     run(['node', os.path.join(SCRIPTS, 'playthrough/restores.mjs')])  # every autosave on the way can be finished from
     if strict:
         with tempfile.TemporaryDirectory() as tmp:

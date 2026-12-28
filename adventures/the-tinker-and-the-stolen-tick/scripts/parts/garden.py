@@ -289,7 +289,7 @@ CLIMAX = SEQ(
     ),
     # ...and what it found there: her own face, and the picture is all of it
     # (a picture in the room, not a cutscene, which would open on black; hung so the camera, already in at 1.5, is filled by it)
-    BEAT(HIDE('curse_back'), SHOW('pan_face'), ZOOM(BETWEEN, 1.62, 1.7), wait=0.38),
+    BEAT(HIDE('curse_back'), SHOW('pan_face'), wait=0.38),  # the camera holds: a second push would ease out first
     *GOES_HOME,
     locked=True,
 )
@@ -532,8 +532,18 @@ garden = [
         [
             I(
                 'look',
-                [CLOSEUP('closeups/window_empty.png'), SAY("The fire, and an empty chair, and a cat with nothing on his mind.")],
+                [CLOSEUP('closeups/window_after.png'), SAY("The fire, and an empty chair, and a cat with nothing on his mind.")],
                 [F('witch_gone')],
+            ),
+            I(
+                'look',
+                [CLOSEUP('closeups/window_after.png'), SAY("Her chair's empty, the fire's in, and that shelf's gone very quiet.")],
+                [F('witch_counting'), F('jar_open')],
+            ),
+            I(
+                'look',
+                [CLOSEUP('closeups/window_cat.png'), SAY("Her chair's empty, her cat's upside down, and that jar's rattling the shelf.")],
+                [F('witch_counting'), F('cat_happy')],
             ),
             I(
                 'look',
@@ -742,7 +752,7 @@ garden = [
         look_range=False,
         fallbacks={
             'use_item': [
-                RE("\"Not NOW,\" she says, and nudges a seed into line.", (2, 3, 2), 2),
+                RE("She shoos it off with her elbow, and nudges a seed into line.", (2, 3, 2), 2),
                 "She doesn't look up. She'll look up for one thing, and it isn't this.",
                 RE("She flaps a hand at me and never loses her place.", (3, 2, 3), 3),
             ]
@@ -791,11 +801,11 @@ garden = [
         'pan_face',
         'What she sees',
         BETWEEN[0],
-        BETWEEN[1] + 240,
+        BETWEEN[1] + 240 * 1624 / 1080,
         {
             'file': 'backgrounds/pan_face.webp',
-            'frame_width': 1920,
-            'frame_height': 1080,
+            'frame_width': 2880,
+            'frame_height': 1624,
             'columns': 1,
             'rows': 1,
             'scale': 1 / 3,

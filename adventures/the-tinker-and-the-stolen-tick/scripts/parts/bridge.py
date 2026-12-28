@@ -405,9 +405,9 @@ bridge = [
         sprite_kw=tk(0, sequence=[0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], frame_rate=1.2),
         fallbacks={
             'use_item': [
-                {'text': "\"That's not toll,\" says the troll.", 'react': {'frames': [1, 0], 'fps': 1.5}},
+                {'text': "He looks it over from both sides, and shakes his head. It isn't toll.", 'react': {'frames': [1, 0], 'fps': 1.5}},
                 "He'd only have to chew it, and he can't chew.",
-                "\"Does it stop teeth?\" It doesn't. \"Then no.\"",
+                "He holds it up against his bad tooth, waits, and gives it back.",
             ]
         },
         **troll_kw
@@ -441,7 +441,7 @@ bridge = [
         fallbacks={
             'use_item': [
                 "He beams at it. No, it's the pliers I want.",
-                "\"Pretty,\" says the troll, to the thing next to it.",
+                "He admires the thing next to it.",
                 "One job at a time. That tooth won't be numb for ever. Well, it might.",
             ]
         },
@@ -536,6 +536,7 @@ BRIDGE_HOME = {
                 wait=0.6
             ),
             BEAT(
+                POSE(STEP('jar_on', 4.6), facing='right'),
                 PLAY_ANIM('troll_free', [6, 6, 5], 1.5),
                 BY(TROLL, "Something flew over. Shouting the time. Had the time WRONG. Off you go, tinker. Mind the step."),
                 wait=1.8,
