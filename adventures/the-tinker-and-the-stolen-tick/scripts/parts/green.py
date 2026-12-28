@@ -56,7 +56,7 @@ goose_talk = DLG(
                 ),
                 SF('heard_wolf'),
             ],
-            [F('met_wolf')],
+            [F('met_wolf'), NF('wolf_fetched')],
             words="What do you know about the wolf?",
         ),
         CH(

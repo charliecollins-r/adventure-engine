@@ -64,10 +64,9 @@ DOORSTEP = TALK(
 
 
 def OUT_TO_HER(*then):
-    """The pan is bright and she is at the ticking's mercy: two lines on the step and straight out, one click for all of it."""
+    """The pan is bright and she is at the ticking's mercy: a line on the step and straight out, one click for all of it (what to do about her is the player's)."""
     return SEQ(
         BEAT(FACE_US, SAY("She'd not look up for me. She'll look up for that ticking.")),
-        BEAT(SAY("Let her. I've a pan here she ought to see."), after_voice=True, wait=0.3),
         BEAT(*LEAVE(VIEW('garden', at=G(373, 208)[:2], walk_in=False), *then), after_voice=True, wait=0.2),
         locked=True,
     )

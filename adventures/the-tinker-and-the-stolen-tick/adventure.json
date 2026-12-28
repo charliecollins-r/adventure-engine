@@ -8347,7 +8347,8 @@
           "opacity": 0.5
         }
       ],
-      "ambient_audio": "audio/beds/loft.mp3"
+      "ambient_audio": "audio/beds/loft.mp3",
+      "items_tray": "folded"
     },
     {
       "id": "church",
@@ -8893,7 +8894,8 @@
           "opacity": 0.6
         }
       ],
-      "ambient_audio": "audio/beds/wood.mp3"
+      "ambient_audio": "audio/beds/wood.mp3",
+      "items_tray": "folded"
     },
     {
       "id": "bridge",
@@ -8971,7 +8973,25 @@
       "hints": [
         {
           "text": "Somebody large lives under that bridge. I should pass the time of day before I walk on his roof.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_troll",
+              "value": "true"
+            }
+          ],
           "nudge": "There's a bridge, and there's always somebody under a bridge."
+        },
+        {
+          "text": "The way's open. Over the bridge, and mind the step.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            }
+          ],
+          "nudge": "He's done with me, and I've no more teeth to pull."
         },
         {
           "text": "It's his tooth that's the trouble. The cider-wife's sign says cloves are for the toothache.",
@@ -9123,6 +9143,31 @@
             }
           ],
           "nudge": "The way's open. Have I got everything Absalom said?"
+        },
+        {
+          "text": "Over the bridge. The seeds are down, and she only wants calling.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "seeds_down",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "witch_counting",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "gold_tooth"
+            }
+          ],
+          "nudge": "It's all laid out for her over there."
         },
         {
           "text": "Over the bridge. She's still counting.",
@@ -9720,7 +9765,8 @@
           "opacity": 0.12
         }
       ],
-      "ambient_audio": "audio/beds/fen.mp3"
+      "ambient_audio": "audio/beds/fen.mp3",
+      "items_tray": "folded"
     },
     {
       "id": "parlour",
@@ -14012,6 +14058,11 @@
                     {
                       "type": "flag_is",
                       "flag": "met_wolf",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "wolf_fetched",
                       "value": "true"
                     }
                   ]
@@ -21912,33 +21963,127 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "conditional_effect",
+              "when": [
                 {
-                  "effects": [
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [800, 544],
-                        [792, 549]
-                      ],
-                      "seconds": 0.3,
-                      "sprite_set": "walk"
-                    }
-                  ]
+                  "type": "flag_not",
+                  "flag": "road_1",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "road_1",
+                  "value": "true"
                 },
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "message",
-                      "text": "Ah, ah. That way's closed. For your own safety. I'm so very fond of tinkers.",
-                      "speaker": "Grisle",
-                      "voice": "audio/voice/wolf_004.mp3"
+                      "effects": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [800, 544],
+                            [792, 549]
+                          ],
+                          "seconds": 0.3,
+                          "sprite_set": "walk"
+                        }
+                      ]
+                    },
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Ah, ah. That way's closed. For your own safety. I'm so very fond of tinkers.",
+                          "speaker": "Grisle",
+                          "voice": "audio/voice/wolf_004.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": true
+                }
+              ],
+              "else": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "road_2",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "road_2",
+                      "value": "true"
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [800, 544],
+                                [792, 549]
+                              ],
+                              "seconds": 0.3,
+                              "sprite_set": "walk"
+                            }
+                          ]
+                        },
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Still closed. You'll have noticed how very still I'm sitting. It isn't easy, with things about that roll.",
+                              "speaker": "Grisle"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [800, 544],
+                                [792, 549]
+                              ],
+                              "seconds": 0.3,
+                              "sprite_set": "walk"
+                            }
+                          ]
+                        },
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Closed. One doesn't like to repeat oneself to supper.",
+                              "speaker": "Grisle"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 }
-              ],
-              "in_view": true
+              ]
             }
           ]
         },
@@ -21953,33 +22098,127 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "conditional_effect",
+              "when": [
                 {
-                  "effects": [
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [800, 544],
-                        [792, 549]
-                      ],
-                      "seconds": 0.3,
-                      "sprite_set": "walk"
-                    }
-                  ]
+                  "type": "flag_not",
+                  "flag": "road_1",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "road_1",
+                  "value": "true"
                 },
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "message",
-                      "text": "Ah, ah. That way's closed. For your own safety. I'm so very fond of tinkers.",
-                      "speaker": "Grisle",
-                      "voice": "audio/voice/wolf_004.mp3"
+                      "effects": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [800, 544],
+                            [792, 549]
+                          ],
+                          "seconds": 0.3,
+                          "sprite_set": "walk"
+                        }
+                      ]
+                    },
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Ah, ah. That way's closed. For your own safety. I'm so very fond of tinkers.",
+                          "speaker": "Grisle",
+                          "voice": "audio/voice/wolf_004.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": true
+                }
+              ],
+              "else": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "road_2",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "road_2",
+                      "value": "true"
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [800, 544],
+                                [792, 549]
+                              ],
+                              "seconds": 0.3,
+                              "sprite_set": "walk"
+                            }
+                          ]
+                        },
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Still closed. You'll have noticed how very still I'm sitting. It isn't easy, with things about that roll.",
+                              "speaker": "Grisle"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [800, 544],
+                                [792, 549]
+                              ],
+                              "seconds": 0.3,
+                              "sprite_set": "walk"
+                            }
+                          ]
+                        },
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Closed. One doesn't like to repeat oneself to supper.",
+                              "speaker": "Grisle"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 }
-              ],
-              "in_view": true
+              ]
             }
           ]
         },
@@ -22068,7 +22307,6 @@
         "facing": "right"
       },
       "look_range": false,
-      "exit_known": true,
       "exit_arrow": "right"
     },
     {
@@ -28901,6 +29139,57 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It can wait. She won't."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -28955,6 +29244,40 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "move",
           "when": [
@@ -29131,6 +29454,57 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It can wait. She won't."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -29250,6 +29624,40 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "look",
           "when": [],
@@ -30097,6 +30505,57 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It can wait. She won't."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -30212,6 +30671,57 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It can wait. She won't."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "look",
           "when": [],
@@ -30507,6 +31017,57 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It can wait. She won't."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -30683,6 +31244,57 @@
           "when": [
             {
               "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It can wait. She won't."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
               "flag": "witch_gone",
               "value": "true"
             }
@@ -30791,6 +31403,57 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It can wait. She won't."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -30849,6 +31512,57 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It can wait. She won't."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "look",
           "when": [
@@ -31033,6 +31747,40 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "look",
           "when": [
@@ -31304,6 +32052,57 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It can wait. She won't."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "look",
           "when": [
@@ -31588,6 +32387,57 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It can wait. She won't."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -31766,6 +32616,40 @@
       "initial_state": "default",
       "initially_visible": false,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I daren't look round."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. If there's a later."
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "look",
           "when": [],
@@ -35691,16 +36575,6 @@
                   ]
                 },
                 {
-                  "wait": 0.3,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Let her. I've a pan here she ought to see."
-                    }
-                  ]
-                },
-                {
                   "wait": 0.2,
                   "after_voice": true,
                   "effects": [
@@ -35848,16 +36722,6 @@
                       "type": "message",
                       "text": "She'd not look up for me. She'll look up for that ticking.",
                       "voice": "audio/voice/jory_1141.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.3,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Let her. I've a pan here she ought to see."
                     }
                   ]
                 },

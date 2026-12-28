@@ -698,6 +698,9 @@ FROM_HERE = {
     'look': ('toadstools', 'boots', 'boot', 'heap'),
 }
 UP_CLOSE = ('ciderwife', 'chandler', 'jamseller', 'mayor', 'juggler', 'dandelion_girl', 'goose', 'goose_free', 'donkey', 'grisle', 'grisle_sulk')
+for v in views:  # an open tray would sit on what the hint names there: the window, the nest, the road
+    if v['id'] in ('garden', 'loft', 'cross'):
+        v['items_tray'] = 'folded'
 for o in objects:
     for verb, ids in FROM_HERE.items():
         if o['id'] in ids:

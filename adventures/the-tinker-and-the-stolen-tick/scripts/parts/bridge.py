@@ -524,7 +524,13 @@ _by['far_road']['interactions'] = json.loads(json.dumps(_by['span']['interaction
 bridge_hints = [  # the last one that holds is the one said: in the order the evening goes, errands last
     H(
         "Somebody large lives under that bridge. I should pass the time of day before I walk on his roof.",
+        [NF('met_troll')],
         nudge="There's a bridge, and there's always somebody under a bridge.",
+    ),
+    H(
+        "The way's open. Over the bridge, and mind the step.",
+        [F('toll_paid')],
+        nudge="He's done with me, and I've no more teeth to pull.",
     ),
     H(
         "It's his tooth that's the trouble. The cider-wife's sign says cloves are for the toothache.",
@@ -561,6 +567,11 @@ bridge_hints = [  # the last one that holds is the one said: in the order the ev
         "Over the bridge to the fen. I've seeds to keep her busy.",
         [F('toll_paid'), F('lore_seeds'), HAS('jar_seeds')],
         nudge="The way's open. Have I got everything Absalom said?",
+    ),
+    H(
+        "Over the bridge. The seeds are down, and she only wants calling.",
+        [F('toll_paid'), F('seeds_down'), NF('witch_counting'), NHAS('gold_tooth')],
+        nudge="It's all laid out for her over there.",
     ),
     H("Over the bridge. She's still counting.", [F('witch_counting'), NHAS('jar_tick')], nudge="There's nobody in, over there, but a cat."),
     H(

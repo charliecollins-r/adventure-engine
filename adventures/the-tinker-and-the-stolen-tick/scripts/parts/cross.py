@@ -16,7 +16,7 @@ def FETCH(first):
         BEAT(
             *RUN('ball_fly', (262, 150), [(300, 118), (372, 150), BALL_LAND], 0.9),
             *([HIDE('grisle'), SHOW('grisle_prick'), BY(WOLF, "I am not a dog. I am NOT a...")] if first else [BY(WOLF, "Oh, for pity's sake.")]),
-            wait=0.5
+            wait=0.5,
         ),
         BEAT(
             *([HIDE('grisle_prick')] if first else [HIDE('grisle_sulk')]),
@@ -34,7 +34,7 @@ def FETCH(first):
             ),
             *SFX('scrabble'),
             after_voice=True,
-            wait=0.1
+            wait=0.1,
         ),
         BEAT(*SFX('whine'), wait=2.6),
         BEAT(  # back to his place at the verge, and the ball left where he dropped it
@@ -42,7 +42,7 @@ def FETCH(first):
             MOVE_OBJ('ball_fly', [G(*BALL_LEFT)[:2]], 0),
             SHOW('ball_fly'),
             *RUN('grisle_trot', (304, 226), [(300, 204)], 0.5, facing='right', then=[HIDE('grisle_trot'), SHOW('grisle_sulk')]),
-            wait=1.7
+            wait=1.7,
         ),
         BEAT(
             TRAVERSE(
@@ -153,7 +153,7 @@ cross = [
             I('talk', SAY("Don't all wave at once.")),
         ],
         walk_to=False,
-        look_range=False
+        look_range=False,
     ),
     way_out(
         'cross_west',
@@ -183,15 +183,21 @@ cross = [
         shut=[
             I(
                 v,
-                SEQ(
-                    BEAT(TRAVERSE([G(400, 204), G(396, 206)], 0.3, 'walk')),
-                    BEAT(BY(WOLF, "Ah, ah. That way's closed. For your own safety. I'm so very fond of tinkers.")),
+                ADVANCE(
+                    'road',
+                    *(
+                        SEQ(BEAT(TRAVERSE([G(400, 204), G(396, 206)], 0.3, 'walk')), BEAT(BY(WOLF, line)))
+                        for line in (
+                            "Ah, ah. That way's closed. For your own safety. I'm so very fond of tinkers.",
+                            "Still closed. You'll have noticed how very still I'm sitting. It isn't easy, with things about that roll.",
+                            "Closed. One doesn't like to repeat oneself to supper.",
+                        )
+                    ),
                 ),
                 [NF('wolf_fetched')],
             )
             for v in ('move', 'hand')
         ],
-        exit_known=True,
     ),
     obj(
         'shafts',
@@ -204,7 +210,7 @@ cross = [
             I('talk', SAY("Lovely. Thank you.")),
         ],
         walk_to=False,
-        look_range=False
+        look_range=False,
     ),
     obj(
         'brambles',
@@ -228,7 +234,7 @@ cross = [
             I('use_item', SAY("I'd be snipping till Michaelmas. There isn't going to be a Michaelmas, at this rate."), item='snips'),
         ],
         walk_to=G(168, 214, 'up'),
-        look_range=False
+        look_range=False,
     ),
     obj(
         'signpost',
@@ -242,7 +248,7 @@ cross = [
             I('use_item', SAY("I could pull its nails and it'd be no less use."), item='pliers'),
         ],
         walk_to=G(236, 210, 'up'),
-        look_range=False
+        look_range=False,
     ),
     obj(
         'toadstools',
@@ -254,7 +260,7 @@ cross = [
             I('hand', SAY("I've made some poor choices at supper, but never one that was dressed for it.")),
             I('talk', SAY("No thank you.")),
         ],
-        walk_to=G(250, 210, 'up')
+        walk_to=G(250, 210, 'up'),
     ),
     obj(
         'stump',
@@ -266,7 +272,7 @@ cross = [
             I('hand', SAY("Not mine. And there's an eye in there.")),
             I('talk', SAY("I was just looking.")),
         ],
-        walk_to=G(384, 230, 'right')
+        walk_to=G(384, 230, 'right'),
     ),
     who(
         'grisle',
@@ -325,7 +331,7 @@ cross = [
                 "He gives it one sniff to see if it rolls, and is very brave about it when it doesn't.",
             ]
         },
-        **wolf_kw
+        **wolf_kw,
     ),
     who(
         'grisle_prick',
@@ -336,7 +342,7 @@ cross = [
         [I('look', SAY("Oh, his ears."))],
         visible=False,
         sprite_kw={'speaker': WOLF},
-        **wolf_kw
+        **wolf_kw,
     ),
     still('grisle_run', 'Grisle', 'wolf_run', at=(330, 176), visible=False),
     still('grisle_trot', 'Grisle', 'wolf_trot', at=BALL_LAND, visible=False),

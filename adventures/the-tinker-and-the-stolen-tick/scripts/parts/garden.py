@@ -763,6 +763,13 @@ garden = [
         size=(24, 22),
     ),
 ]
+# with her needle up he has eyes for nothing else: no labels, no stories, wherever the player clicks
+HELD = {'look': "I daren't look round.", 'hand': "It can wait. She won't.", 'talk': "Later. If there's a later."}
+for o in garden:
+    if o['id'] != 'witch_hold' and o.get('interactions'):
+        there = {i['verb'] for i in o['interactions'] if not i.get('in_place')}
+        own = {i['verb'] for i in o['interactions'] if i.get('in_place') and F('standoff') in i.get('when', [])}
+        o['interactions'][:0] = [I(v, SAY(HELD[v]), [F('standoff')], in_place=True) for v in HELD if v in there - own]
 garden_hints = [
     H(
         "I ought to see what I'm dealing with. There's a lit window round to the right of that door.",
