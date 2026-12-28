@@ -8,6 +8,23 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Tilly and the Attic Door: fixes for independent panel round 25 (Dec 28 2026)
+
+An independent review-only panel at f310a273 scored the whole game 9.00 (the Designer, the Director and the Polish Lead under 9), the first room 9.05 and the polish pass 8.8. Its fixes, no Gemini and no ElevenLabs, no line changed or added:
+
+- **A click on the shelf under the opening's locked line is held** (shared player code, every game). It landed on the line's input lock (`[data-input-locked]`), which only skipped the line, so a click on a thing during "I'm Tilly…" or "Grandpa turned the attic door into a puzzle!" was lost. The lock's click now looks through itself and, in the first room's opening, holds a click on a thing (never the hero: that only skips) as a staged held click and plays it once the moment is over (`lockedLineHoldsClick` in `client/src/heldClick.ts`, its vitest; `AdventurePlayer.tsx` `holdLockedClick`). `play.cjs --early-click obj[:verb[:line]]`: `line` clicks during a locked line, through the lock, and verb `auto` reads the verb `simple_verbs` would pick. Tilly's `toy_shelf:auto:line` and `toy_shelf:auto` pass; Follow the Water's `machete_tin` still passes; Blackmarsh's `toilet` fails with and without the change (the hero ends 55 units off its stand spot: older than this).
+- **The opening's Grandpa shot is short and he presses a colour in the code**: scene 2 is about 5.8 s (was 8.7): the line starts at once, so "Click!" lands on the bolt, the push in ends as a 1.8 s dissolve begins onto the attic's empty door while his steps go down the stairs (the far creak in the dissolve). The pink button under his finger is recoloured red and the top-left red pink (`build_intro_picture.py`, `advkit.edits.recolour_dot`), so he presses red, the code's first colour. `intro.cjs`: 24.9 s, all passed.
+- **The fishing string reads**: every frame of `tilly_fish`'s string below her hand is a darker twine with dark edges (`build_sprites.py` `dark_string`), from the yo-yo down to the magnet in the crack.
+- **Biscuit's eyes are open on "Biscuit opens her eyes, looks at me…"**: the raisin gag plays the peek at half speed (`biscuit_peek_slow`, the same frames at 2 fps, 6 s), so her eyes are open through "looks at me" and close on "closes them again". The tour's raisin stop now checks an eyes-open frame.
+- **The old raisins read as raisins**: smaller and apart, deep purple-brown with a lit rim, crease-and-ridge wrinkles and a speck of the lantern's light (`build_sprites.py` `raisins`).
+- **The ? keeps clear of the petting pose**: the hint button fades with the room's name while a pose kneels in that corner (`cornerCovers`, shared player code), back as the pose ends.
+- **The lantern sways**: a Hand under it swings it on its hook and settles, a Talk gives it a smaller swing (`build_lantern_sway.py`: cut from the painting, rotated about the hook in code, the wall inpainted, each frame only what differs from the painting; the `lantern_sway` prop, `play_animation` frames; stateless). A tour stop, `24b-lantern-sway`.
+- **Tools**: `tools/playthrough/script_dump.py` and `audio_facts.py` refuse a report path that is an `adventure.json` or a folder (`_scn.out_path`; `tools/test/script-dump.test.mjs`), so a wrapper given the shared tool's arguments can't overwrite the game.
+
+Skipped: the climb onto the chest (needs a picture); the lock change (as asked). No proof (no condition a move reads changed). One flake seen once in four `--early-click …:line` runs: one sample with the hero and her reach pose both drawn as the reach starts; three reruns clean.
+
+---
+
 ## Tilly and the Attic Door: fixes for independent panel round 24 (Dec 28 2026)
 
 An independent review-only panel at 7d94fd1a scored the whole game 8.93, the first room 9.00 (the Director 8.9, the Polish Lead 8.8) and the polish pass 8.8. Its fixes, no Gemini and no ElevenLabs, no voiced line changed:

@@ -545,7 +545,7 @@
             "x": 60,
             "y": -10
           },
-          "seconds": 7.5
+          "seconds": 5.8
         },
         "effects": [
           {
@@ -615,13 +615,13 @@
           {
             "file": "audio/sfx/stair_creak.mp3",
             "cue": "line:1",
-            "delay": 1.5,
+            "delay": 3.0,
             "volume": 0.6
           },
           {
             "file": "audio/sfx/stair_creak_far.mp3",
             "cue": "line:1",
-            "delay": 3.2,
+            "delay": 4.8,
             "volume": 0.45
           }
         ],
@@ -629,13 +629,13 @@
           {
             "text": "Click! The round door is locked, and Grandpa creaks off downstairs.",
             "voice": "audio/voice/intro_narr_03b.mp3",
-            "pause": 1.0
+            "pause": 0.3
           }
         ],
-        "hold": 7.0,
-        "tail": 1.2,
+        "hold": 4.5,
+        "tail": 0.0,
         "transition": "dissolve",
-        "transition_seconds": 1.2
+        "transition_seconds": 1.8
       },
       {
         "background": "backgrounds/attic.webp",
@@ -1154,8 +1154,10 @@
         "biscuit_trot_b",
         "biscuit_trot_c",
         "lantern",
+        "lantern_sway",
         "wall_lamp",
         "biscuit_peek",
+        "biscuit_peek_slow",
         "tilly_pet",
         "tilly_reach_shelf"
       ],
@@ -3091,8 +3093,8 @@
                           "type": "play_pose",
                           "steps": [
                             {
-                              "object": "biscuit_peek",
-                              "seconds": 3.0
+                              "object": "biscuit_peek_slow",
+                              "seconds": 6.0
                             }
                           ],
                           "instead_of": [
@@ -4135,6 +4137,34 @@
               "type": "message",
               "text": "Even on my tiptoes I only touch the air under it. Grandpa stands on a chair to fill it.",
               "voice": "audio/voice/b5_lantern_hand.mp3"
+            },
+            {
+              "type": "play_animation",
+              "object": "lantern_sway",
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+              ],
+              "fps": 9
             }
           ]
         },
@@ -4146,6 +4176,28 @@
               "type": "message",
               "text": "\"Thank you for the light, lantern.\" It came from Grandpa's grandma's farm. It's seen a LOT of rainy days.",
               "voice": "audio/voice/b5_lantern_talk.mp3"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.4,
+              "effects": [
+                {
+                  "type": "play_animation",
+                  "object": "lantern_sway",
+                  "frames": [
+                    0,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19,
+                    20
+                  ],
+                  "fps": 6
+                }
+              ]
             }
           ]
         },
@@ -4974,6 +5026,40 @@
       "layer": "floor"
     },
     {
+      "id": "lantern_sway",
+      "name": "The hanging lantern",
+      "description": "The hanging lantern.",
+      "position": {
+        "x": 413.91,
+        "y": 183.75
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/lantern_sway.png",
+        "frame_width": 132,
+        "frame_height": 196,
+        "columns": 21,
+        "rows": 1,
+        "frame_rate": 9,
+        "scale": 0.703125,
+        "pass_through": true,
+        "grain": false,
+        "sequence": [
+          0
+        ],
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
       "id": "old_raisins",
       "name": "Very old raisins in the crack",
       "description": "Very old raisins in the crack.",
@@ -4991,8 +5077,8 @@
       },
       "sprite": {
         "file": "sprites/old_raisins.png",
-        "frame_width": 44,
-        "frame_height": 24,
+        "frame_width": 50,
+        "frame_height": 26,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -5240,6 +5326,47 @@
         "columns": 12,
         "rows": 1,
         "frame_rate": 4,
+        "scale": 0.2375,
+        "pass_through": true,
+        "loop": false,
+        "frame_sounds": {
+          "3": "audio/sfx/mrrp.mp3"
+        },
+        "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "shadow": {
+        "width": 87,
+        "height": 11,
+        "opacity": 0.7,
+        "color": "rgba(45,25,30,0.8)",
+        "offset_y": -3
+      }
+    },
+    {
+      "id": "biscuit_peek_slow",
+      "name": "Biscuit opening her eyes to look",
+      "description": "Biscuit opening her eyes to look.",
+      "position": {
+        "x": 828,
+        "y": 667
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_peek.png",
+        "frame_width": 318,
+        "frame_height": 320,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 2,
         "scale": 0.2375,
         "pass_through": true,
         "loop": false,

@@ -36,7 +36,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "../../../tools"))
 from advkit.adventure import (  # noqa: E402
-    after_line,
+    after_line, PLAY_ANIM,
     M, SF, SS, ADD, REM, SHOW, HIDE, VIEW, DELAY, IF, WIN, SOUND, SCORE, ANIM, SEQ, BEAT, TRAVERSE, play_pose,
     F, NF, ST, HAS, NHAS, INV, ANY, ALL, I, U, obj, prop, item, combo, H, sprite, light, write_json,
     LINE, THEN as _THEN, pocket, check_score, check_views, voiced, password_from_route,
@@ -174,7 +174,15 @@ PET_S = round(PET["columns"] / PET["fps"], 2)
 # Tilly on the toy chest taking the magnet off the shelf (build_walkout_poses.py)
 REACH = TROT["reach_shelf"]
 REACH_S = round(REACH["columns"] / REACH["fps"], 2)
-def BISCUIT_PEEKS(after=0.0):
+PEEK_SLOW_FPS = 2                                          # the raisin gag's "Very slowly." (round 3): 6 s
+PEEK_SLOW_S = round(PEEK["columns"] / PEEK_SLOW_FPS, 2)
+def BISCUIT_PEEKS(after=0.0, slow=False):
+    # slow: Dec 28 2026 (the independent panel's round 3: "Biscuit opens her eyes … Very slowly" over a cat whose eyes
+    # had shut again 3 s into a 6.4 s line): the same frames at half speed (biscuit_peek_slow), so her eyes are open
+    # through "looks at me" and close on "closes them again"
+    if slow:
+        return [DELAY(after, [play_pose(steps=[("biscuit_peek_slow", PEEK_SLOW_S)], hide_player=False,
+                                        instead_of=["biscuit_loaf"])])]
     # the peek plays in the loaf's place (instead_of) and the loaf comes back after; her "mrrp" is on the peek's
     # frame where her eyes open (sprite.frame_sounds), not a delay timed beside it
     return [DELAY(after, [play_pose(steps=[("biscuit_peek", PEEK_S)], hide_player=False, instead_of=["biscuit_loaf"])])]
@@ -378,7 +386,7 @@ floor_crack = obj(
                            play_pose("tilly_raisin", 7.0), SF("raisin_eaten"), GIGGLE("raisin")),
                       BEAT(SOUND("audio/wah_wah.mp3"), after_voice=True),
                       BEAT([SAY("Biscuit opens her eyes, looks at me, and closes them again. Very slowly.")]
-                           + BISCUIT_PEEKS(), wait=1.2), in_view=False),
+                           + BISCUIT_PEEKS(slow=True), wait=1.2), in_view=False),
           [NF("raisin_eaten")]),
         # the gag plays in full once; after that a quick no-thank-you
         I("hand", SAY("No more raisins for me. Yuck!")),
@@ -526,12 +534,20 @@ LIGHT_KEY = SAY("Lights don't have keyholes. And that's way too high up, anyway!
 LIGHT_YOYO = SAY("Throw my yo-yo up at the light? Grandpa would say, \"Tilly!\" Better not.")
 LIGHT_DRAWING = SAY("I hold Grandpa's drawing up to the light. The balloons glow! And I can see writing on the "
                     "back...")
+# Dec 28 2026 (the independent panel's designer: one more thing in the room that answers a click with its own
+# reaction): the lantern sways on its hook when she reaches under it ("I only touch the air under it") and, more
+# gently, when she thanks it. Cut from the painting and swung in code (build_lantern_sway.py); stateless, no new line.
+SWAY = json.load(open(os.path.join(HERE, "lantern_sway.json")))
+SWAY_FULL = list(range(SWAY["columns"]))                       # out to about 5 degrees and settling
+SWAY_SOFT = [0, 13, 14, 15, 16, 17, 18, 19, 20]                # the last, smaller swing only
 lantern = obj(
     "lantern", "Hanging Lantern", "An old oil lantern hanging from the rafters.",
     370, 22, 76, 150, color="rgba(255, 200, 100, 0.25)", label="Lantern", interactions=[
         I("look", SAY("Grandpa's old lantern. It makes the whole attic glow like honey.")),
-        I("hand", SAY("Even on my tiptoes I only touch the air under it. Grandpa stands on a chair to fill it.")),
-        I("talk", SAY("\"Thank you for the light, lantern.\" It came from Grandpa's grandma's farm. It's seen a LOT of rainy days.")),
+        I("hand", [SAY("Even on my tiptoes I only touch the air under it. Grandpa stands on a chair to fill it."),
+                   PLAY_ANIM("lantern_sway", SWAY_FULL, 9)]),
+        I("talk", [SAY("\"Thank you for the light, lantern.\" It came from Grandpa's grandma's farm. It's seen a LOT of rainy days."),
+                   DELAY(1.4, [PLAY_ANIM("lantern_sway", SWAY_SOFT, 6)])]),
         U("magnet", SAY("Up on my tiptoes, magnet high... The lantern is metal, but my arm isn't long enough!")),
         U("magnet_on_string", SAY("Fishing for lanterns? Then I imagine Grandpa's face. Nope!")),
         U("little_key", LIGHT_KEY), U("yoyo", LIGHT_YOYO), U("grandpas_drawing", LIGHT_DRAWING),
@@ -573,7 +589,11 @@ attic_art = [
     # Dec 28 2026 (the independent panel's player: the raisin secret hid behind a second Hand nothing invited): the very
     # old raisins her Look names lie in the emptied crack where the key was (drawn in code, build_sprites.py), so a
     # curious child sees them and reaches; they stay ("No more raisins for me") once she has eaten one
-    prop("old_raisins", "Very old raisins in the crack", 390, 664, spr=art("old_raisins", 44, 24, scale=0.9),
+    # the hanging lantern's sway (build_lantern_sway.py): frame 0 draws nothing, so at rest it is the painting
+    prop("lantern_sway", "The hanging lantern", *SWAY["position"],
+         spr=art("lantern_sway", SWAY["frame_width"], SWAY["frame_height"], SWAY["columns"], 9, scale=SWAY["scale"],
+                 grain=False, sequence=[0])),
+    prop("old_raisins", "Very old raisins in the crack", 390, 664, spr=art("old_raisins", 50, 26, scale=0.9),
          layer="floor", visible_when=[ST("floor_crack", "empty")]),
     prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 197, grain=False)),
     prop("chest_lift", "The toy chest lid popping open", 150.7, 478.1, visible=False,
@@ -597,6 +617,11 @@ attic_art = [
     # the loaf's own frames in the loaf's place and size (build_sprites.py), so only her eyes change when it swaps in
     prop("biscuit_peek", "Biscuit opening her eyes to look", *PEEK["position"], visible=False,
          spr=art("biscuit_peek", PEEK["frame_width"], PEEK["frame_height"], PEEK["columns"], PEEK["fps"],
+                 scale=PEEK["scale"], loop=False,
+                 frame_sounds={str(round(0.75 * PEEK["fps"])): "audio/sfx/mrrp.mp3"}),   # as her eyes open
+         shadow=LOAF_SHADOW),
+    prop("biscuit_peek_slow", "Biscuit opening her eyes to look", *PEEK["position"], visible=False,
+         spr=art("biscuit_peek", PEEK["frame_width"], PEEK["frame_height"], PEEK["columns"], PEEK_SLOW_FPS,
                  scale=PEEK["scale"], loop=False,
                  frame_sounds={str(round(0.75 * PEEK["fps"])): "audio/sfx/mrrp.mp3"}),   # as her eyes open
          shadow=LOAF_SHADOW),
@@ -846,7 +871,7 @@ attic = {
                 "armchair", "window_rain", "yoyo_on_horse", "door_open", "top_spin", "magnet_on_shelf", "key_glint", "old_raisins", "chest_open",
                 "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_unhook", "tilly_fish",
                 "tilly_climb", "tilly_climb_down", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
-                "lantern", "wall_lamp", "biscuit_peek", "tilly_pet", "tilly_reach_shelf"],
+                "lantern", "lantern_sway", "wall_lamp", "biscuit_peek", "biscuit_peek_slow", "tilly_pet", "tilly_reach_shelf"],
     # A ladder: each state's first ask is a nudge, the next one the answer (nudge=). The crack comes first: until
     # she has looked at it (crack_seen) the ? points there, not at the magnet and the yo-yo.
     # Every first press points at something concrete, and almost every answer is spoken: a child who can't read
@@ -1301,7 +1326,11 @@ INTRO = [{
     # picture, scripts/prompts/pictures.json), a slow push in on him and the buttons; it dissolves into the attic's own
     # door shot (the same door, the same place in the frame), and the pull back hands over to her
     "background": "backgrounds/intro_grandpa_lock.webp",
-    "camera": {"from": {"zoom": 1.0, "x": 0, "y": 0}, "to": _GP_END, "seconds": 7.5},
+    # Dec 28 2026 (the independent panel's round 3: an 8 s still of him "creaking off" while he stood there): the
+    # line starts at once, so "Click!" lands on the bolt, and the scene ends as it ends ("…creaks off downstairs"),
+    # dissolving over 1.8 s onto the attic's own door with no one at it while his steps go down the stairs: he is
+    # gone as the words say. About 5.8 s on screen, was 8.7; the push in reaches its end as the dissolve begins.
+    "camera": {"from": {"zoom": 1.0, "x": 0, "y": 0}, "to": _GP_END, "seconds": 5.8},
     "effects": [
         {"type": "particles", "motion": "fall", "area": [862, 40, 86, 150], "count": 18, "color": [200, 215, 245],
          "size": 1.4, "alpha": 0.5, "speed": 140},                          # rain past the round window, top right
@@ -1314,10 +1343,10 @@ INTRO = [{
                {"file": "audio/sfx/sparkle.mp3", "cue": "line:1", "delay": 0.35, "volume": 0.7},
                # Grandpa going down: his first steps near, then the stairs further down through the floor (recorded
                # in ElevenLabs, make_recorded_sfx.py)
-               {"file": "audio/sfx/stair_creak.mp3", "cue": "line:1", "delay": 1.5, "volume": 0.6},
-               {"file": "audio/sfx/stair_creak_far.mp3", "cue": "line:1", "delay": 3.2, "volume": 0.45}],
-    "lines": [{**NL[2], "pause": 1.0}],
-    "hold": 7.0, "tail": 1.2, "transition": "dissolve", "transition_seconds": 1.2,
+               {"file": "audio/sfx/stair_creak.mp3", "cue": "line:1", "delay": 3.0, "volume": 0.6},     # on "creaks off"
+               {"file": "audio/sfx/stair_creak_far.mp3", "cue": "line:1", "delay": 4.8, "volume": 0.45}],  # in the dissolve
+    "lines": [{**NL[2], "pause": 0.3}],
+    "hold": 4.5, "tail": 0.0, "transition": "dissolve", "transition_seconds": 1.8,
 }, {
     "background": "backgrounds/attic.webp",
     "camera": {"from": _DOOR_SHOT, "to": {"zoom": 1.0, "x": 0, "y": 0}, "seconds": 2.8},

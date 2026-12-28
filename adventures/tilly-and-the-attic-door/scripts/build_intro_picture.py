@@ -9,6 +9,7 @@ than the gouache room it dissolves into): graded toward the attic painting in co
 mean and spread are moved most of the way to the attic's (Reinhard), then a light blur brings its edge energy down to
 the attic's (the Laplacian variance), so the two pictures read as one painter's across the dissolve."""
 import os
+import sys
 import cv2
 import numpy as np
 from PIL import Image
@@ -18,6 +19,17 @@ src = os.path.join(SCN, 'backgrounds', 'raw', 'intro_grandpa_lock.png')
 out = os.path.join(SCN, 'backgrounds', 'intro_grandpa_lock.webp')
 GRADE = 0.85                      # how far toward the attic's colour (1 = all the way)
 src_bgr = cv2.imread(src)
+# Dec 28 2026 (the independent panel's round 3): he pressed the PINK button, a colour the code doesn't have, and a sharp
+# child copies what Grandpa presses. The two dots swap colours in whole painted regions (advkit.edits.recolour_dot):
+# the one under his finger is red, the code's first colour, and the top-left one pink, so the panel keeps one button
+# per colour (in the attic's painting the two sit the other way round; they swap within the 1.8 s dissolve)
+sys.path.insert(0, os.path.join(SCN, '..', '..', 'tools'))
+from advkit.edits import recolour_dot
+_rgb = cv2.cvtColor(src_bgr, cv2.COLOR_BGR2RGB)
+_rgb, _f = recolour_dot(_rgb, (758, 404), (225, 252), 1, radius=14, min_sat=90, sat=1.45, val=1.15)    # pink -> red
+_rgb, _g = recolour_dot(_rgb, (718, 362), (0, 10), 238, radius=14, sat=0.7, val=0.97)                 # red -> pink
+print('pressed dot', _f, '-> red; top-left dot', _g, '-> pink')
+src_bgr = cv2.cvtColor(_rgb, cv2.COLOR_RGB2BGR)
 ref_bgr = cv2.imread(os.path.join(SCN, 'backgrounds', 'attic.webp'))
 lab = cv2.cvtColor(src_bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
 ref = cv2.cvtColor(ref_bgr, cv2.COLOR_BGR2LAB).astype(np.float32)

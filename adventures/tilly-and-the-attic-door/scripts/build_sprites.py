@@ -464,6 +464,29 @@ for j, k in enumerate(order):
         loop.paste(SWAYS[n_sway % 2], (j * FW_, 0)); n_sway += 1
     else:
         loop.paste(cells[k], (j * FW_, 0))
+# Dec 28 2026 (the independent panel's round 3: "the line starts at the crack's edge, 35 px below the yo-yo"): the
+# string Gemini drew is a pale tan, the planks' own colour, so over the floor it vanished and only showed against the
+# dark gap. Every thin run of the string (a run of at most 5 opaque pixels in a row, below her hand, left of her body)
+# is drawn in the yo-yo's dark wood with a darker edge either side, so it reads from her fingers down into the crack.
+# Done before the key and its twinkle go on, so the star's thin arms are never taken for string.
+STRING_CORE, STRING_EDGE = (122, 78, 48, 255), (48, 30, 20, 190)
+def dark_string(cell):
+    c = np.asarray(cell).copy(); a = c[..., 3] > 40
+    out = c.copy()
+    for y in range(125, c.shape[0]):
+        xs = np.where(a[y, :101])[0]
+        if not len(xs):
+            continue
+        for run in np.split(xs, np.where(np.diff(xs) > 1)[0] + 1):
+            if run.max() - run.min() > 4 or run.max() >= 100 or (run.max() + 1 < c.shape[1] and a[y, run.max() + 1]):
+                continue                                                      # the yo-yo, the magnet, her arm: not string
+            out[y, run] = STRING_CORE
+            for x in (run.min() - 1, run.max() + 1):
+                if 0 <= x < c.shape[1] and not a[y, x]:
+                    out[y, x] = STRING_EDGE
+    return Image.fromarray(out, 'RGBA')
+for j in range(len(order)):
+    loop.paste(dark_string(loop.crop((j * FW_, 0, (j + 1) * FW_, FH_))), (j * FW_, 0))
 # The key is small at her size, so it twinkles as it comes up: a four-point star over it from "CLINK!" on (raw frame
 # 2: the key on the magnet; raw frame 3: held up by her face), growing and shrinking step by step.
 def twinkle(im, cx, cy, r):
@@ -555,17 +578,24 @@ json.dump(specs, open('scripts/talk_overlays.json', 'w'), indent=1)
 # wrinkled raisins, drawn in code at 4x and brought down (smooth edges like the painting's), in a raisin's plum-brown
 # with a warm rim of the lantern's light so they read on the crack's dark; no new picture.
 def raisins():
-    K = 4; W_, H_ = 44, 24
-    im = Image.new('RGBA', (W_ * K, H_ * K), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    for cx, cy, rx, ry, rot in ((12, 15, 7.5, 5.0, -18), (25, 17, 7.0, 4.6, 12), (34, 11, 6.2, 4.2, -30)):
+    # Dec 28 2026 (the independent panel's round 3: "three dark rounded blobs" touching in a row): smaller, spaced apart,
+    # in a raisin's deep purple-brown, each with a lit rim, wrinkles drawn as a dark crease beside a lit ridge, and a
+    # bright speck of the lantern's light, so they read as raisins and as "something there" on the crack's dark
+    K = 4; W_, H_ = 50, 26
+    im = Image.new('RGBA', (W_ * K, H_ * K), (0, 0, 0, 0))
+    for cx, cy, rx, ry, rot in ((9, 16, 6.0, 4.2, -18), (25, 19, 5.6, 3.9, 12), (40, 11, 5.2, 3.7, -30)):
         blob = Image.new('RGBA', im.size, (0, 0, 0, 0)); bd = ImageDraw.Draw(blob)
         box = [(cx - rx) * K, (cy - ry) * K, (cx + rx) * K, (cy + ry) * K]
-        bd.ellipse(box, fill=(62, 34, 40, 255), outline=(34, 18, 22, 255), width=K)
-        bd.arc([(cx - rx + 1.2) * K, (cy - ry + 0.8) * K, (cx + rx - 1.6) * K, (cy + ry - 1.4) * K], 200, 290,
-               fill=(176, 120, 86, 255), width=K + 1)                                   # the lantern's warm rim
-        for k_ in (-0.45, 0.1, 0.55):                                                   # the wrinkles
+        bd.ellipse(box, fill=(92, 42, 72, 255), outline=(30, 14, 26, 255), width=K)
+        bd.arc([(cx - rx + 1.0) * K, (cy - ry + 0.7) * K, (cx + rx - 1.2) * K, (cy + ry - 1.0) * K], 190, 300,
+               fill=(196, 132, 120, 255), width=K + 1)                                  # the lantern's warm rim
+        for k_ in (-0.5, 0.0, 0.5):                                                     # the wrinkles: crease + ridge
             x = cx + k_ * rx
-            bd.line([(x * K, (cy - ry * 0.6) * K), ((x + 1.2) * K, (cy + ry * 0.55) * K)], fill=(38, 20, 26, 255), width=K)
+            bd.line([(x * K, (cy - ry * 0.65) * K), ((x + 1.4) * K, (cy + ry * 0.6) * K)], fill=(34, 14, 28, 255), width=K)
+            bd.line([((x + 0.9) * K, (cy - ry * 0.55) * K), ((x + 2.1) * K, (cy + ry * 0.45) * K)],
+                    fill=(140, 78, 104, 255), width=K // 2 + 1)
+        sx, sy = cx - rx * 0.35, cy - ry * 0.4                                          # the speck of light
+        bd.ellipse([(sx - 0.9) * K, (sy - 0.7) * K, (sx + 0.9) * K, (sy + 0.7) * K], fill=(250, 232, 210, 255))
         im.alpha_composite(blob.rotate(rot, resample=Image.BICUBIC, center=(cx * K, cy * K)))
     im.resize((W_, H_), Image.LANCZOS).save('sprites/old_raisins.png'); print('old_raisins', W_, 'x', H_)
 raisins()
