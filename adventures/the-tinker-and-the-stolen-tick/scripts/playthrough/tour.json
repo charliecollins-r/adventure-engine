@@ -292,6 +292,56 @@
   }
  },
  {
+  "name": "bridge-numb-seeds",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "bridge"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_troll",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_numb",
+    "value": "true"
+   },
+   {
+    "type": "hide_object",
+    "object": "troll"
+   },
+   {
+    "type": "show_object",
+    "object": "troll_numb"
+   },
+   {
+    "type": "add_item",
+    "item": "jar_seeds"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "troll_numb",
+    "verb": "use_item",
+    "item": "pliers"
+   }
+  ],
+  "clicks": true,
+  "wait": 1200,
+  "film": {
+   "every": 0.8,
+   "max": 14
+  },
+  "expect": {
+   "visible": [
+    "troll_free"
+   ]
+  }
+ },
+ {
   "name": "church-read",
   "effects": [
    {
@@ -347,8 +397,8 @@
   "clicks": true,
   "wait": 1200,
   "film": {
-   "every": 0.7,
-   "max": 12
+   "every": 0.6,
+   "max": 22
   },
   "expect": {
    "visible": [
@@ -401,8 +451,8 @@
   "clicks": true,
   "wait": 1200,
   "film": {
-   "every": 0.5,
-   "max": 9
+   "every": 0.7,
+   "max": 16
   },
   "expect": {
    "visible": [
@@ -448,7 +498,7 @@
   "wait": 1200,
   "film": {
    "every": 0.6,
-   "max": 12
+   "max": 20
   },
   "expect": {
    "visible": [
@@ -4620,7 +4670,7 @@
   "wait": 1200,
   "film": {
    "every": 0.6,
-   "max": 24
+   "max": 34
   },
   "expect": {
    "hidden": [

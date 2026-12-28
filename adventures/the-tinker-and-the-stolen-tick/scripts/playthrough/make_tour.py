@@ -73,17 +73,18 @@ stop('ladder-up', START, 'tower', do('ladder', 'move'), film={'every': 0.6, 'max
 stop('ladder-down', START, 'loft', do('hatch', 'move'), film={'every': 0.6, 'max': 9})
 stop('loft-trade', START, 'loft', use('gold_tooth', 'glint'), extra=[add('gold_tooth')], film={'every': 0.6, 'max': 14}, **shown('glint_near', filmed=True))
 # the churchyard, the crossroads, the bridge
+stop('bridge-numb-seeds', START, 'bridge', use('pliers', 'troll_numb'), extra=[flag('met_troll'), flag('troll_numb'), hide('troll'), show('troll_numb'), add('jar_seeds')], film={'every': 0.8, 'max': 14}, **shown('troll_free', filmed=True))
 stop('church-read', START, 'church', use('sand', 'stone'), extra=[add('sand')], film={'every': 0.8, 'max': 26}, **shown('ghost', filmed=True, expect={'visible': ['ghost', 'stone_clean']}))
-stop('cross-fetched', START, 'cross', use('ball', 'grisle'), extra=[add('ball')], film={'every': 0.7, 'max': 12}, **shown('grisle_sulk', filmed=True))
+stop('cross-fetched', START, 'cross', use('ball', 'grisle'), extra=[add('ball')], film={'every': 0.6, 'max': 22}, **shown('grisle_sulk', filmed=True))
 stop('bridge-grab', START, 'bridge', do('span', 'move'), film={'every': 0.5, 'max': 9})
-stop('bridge-numb', START, 'bridge', use('cloves', 'troll'), extra=[add('cloves')], film={'every': 0.5, 'max': 9}, **shown('troll_numb', filmed=True))
+stop('bridge-numb', START, 'bridge', use('cloves', 'troll'), extra=[add('cloves')], film={'every': 0.7, 'max': 16}, **shown('troll_numb', filmed=True))
 stop(
     'bridge-tooth',
     START,
     'bridge',
     use('pliers', 'troll_numb'),
     extra=[flag('met_troll'), flag('troll_numb'), hide('troll'), show('troll_numb')],
-    film={'every': 0.6, 'max': 12},
+    film={'every': 0.6, 'max': 20},
     **shown('troll_free', filmed=True),
 )
 stop('bridge-over', BRIDGE, 'bridge', do('span', 'move'), film={'every': 0.8, 'max': 7})
@@ -123,7 +124,7 @@ stop(
     do('garden_west', 'move'),
     use('skillet_bright', 'witch_hold'),
     extra=GOT_HIM,
-    film={'every': 0.6, 'max': 24},
+    film={'every': 0.6, 'max': 34},
     expect={'hidden': ['witch_hold', 'witch_horror']},
 )
 # the walk home
