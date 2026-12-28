@@ -110,7 +110,8 @@
   "expect": {
    "pose": "tilly_ride",
    "line": "Giddy-up, Pepper"
-  }
+  },
+  "clicks": true
  },
  {
   "name": "07-pose-ride-later",
@@ -136,7 +137,8 @@
   "expect": {
    "pose": "tilly_ride",
    "heroes": 1
-  }
+  },
+  "clicks": true
  },
  {
   "name": "08-pose-climb",
@@ -153,7 +155,8 @@
    "pose": "tilly_climb",
    "heroes": 1
   },
-  "capture": "on_expect"
+  "capture": "on_expect",
+  "clicks": true
  },
  {
   "name": "09-pose-sit",
@@ -168,7 +171,8 @@
   "wait": 3500,
   "expect": {
    "pose": "tilly_sit"
-  }
+  },
+  "clicks": true
  },
  {
   "name": "10-pose-climb-down",
@@ -180,12 +184,13 @@
     "verb": "hand"
    }
   ],
-  "wait": 10000,
+  "wait": 13000,
   "expect": {
    "pose": "tilly_climb_down",
    "heroes": 1
   },
-  "capture": "on_expect"
+  "capture": "on_expect",
+  "clicks": true
  },
  {
   "name": "11-pose-tug",
@@ -201,7 +206,8 @@
   "expect": {
    "pose": "tilly_tug",
    "line": "I tug the lid"
-  }
+  },
+  "clicks": true
  },
  {
   "name": "12-pose-fish-lowering",
@@ -241,7 +247,8 @@
   "expect": {
    "pose": "tilly_fish",
    "line": "I lower the magnet"
-  }
+  },
+  "clicks": true
  },
  {
   "name": "13-pose-fish-key-up",
@@ -283,7 +290,8 @@
    "hidden": [
     "key_glint"
    ]
-  }
+  },
+  "clicks": true
  },
  {
   "name": "13b-password-after-fishing",
@@ -325,7 +333,8 @@
     "key_glint"
    ],
    "heroes": 1
-  }
+  },
+  "clicks": true
  },
  {
   "name": "14-attic-key-in-hand",
@@ -495,7 +504,8 @@
     "obj": "round_door",
     "verb": "hand"
    }
-  ]
+  ],
+  "clicks": true
  },
  {
   "name": "18-attic-door-open",
@@ -752,7 +762,8 @@
    "pose": "tilly_raisin",
    "heroes": 1
   },
-  "capture": "on_expect"
+  "capture": "on_expect",
+  "clicks": true
  },
  {
   "name": "22-raisin-gag",
@@ -797,7 +808,8 @@
    "line": "Biscuit opens her eyes",
    "pose": "biscuit_peek"
   },
-  "capture": "on_expect"
+  "capture": "on_expect",
+  "clicks": true
  },
  {
   "name": "23-pose-pet",
@@ -815,7 +827,8 @@
    "line": "I scratch Biscuit",
    "heroes": 1
   },
-  "capture": "on_expect"
+  "capture": "on_expect",
+  "clicks": true
  },
  {
   "name": "24-pose-pet-laugh",
@@ -832,7 +845,8 @@
    "pose": "tilly_pet",
    "line": "tiny motorboat",
    "heroes": 1
-  }
+  },
+  "clicks": true
  },
  {
   "name": "25-pose-reach-shelf",
@@ -851,7 +865,8 @@
     "magnet_on_shelf"
    ],
    "heroes": 1
-  }
+  },
+  "clicks": true
  },
  {
   "name": "26-pose-reach-shelf-magnet",
@@ -870,7 +885,8 @@
     "magnet_on_shelf"
    ],
    "heroes": 1
-  }
+  },
+  "clicks": true
  },
  {
   "name": "27-reach-shelf-said",
@@ -889,6 +905,7 @@
     "magnet_on_shelf"
    ],
    "heroes": 1
-  }
+  },
+  "clicks": true
  }
 ]

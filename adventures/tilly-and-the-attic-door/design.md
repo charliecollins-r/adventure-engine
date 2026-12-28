@@ -7,15 +7,16 @@ turned the little round attic door into one of his puzzles, on purpose: whoever 
 He has hidden clues all over the attic. No danger, no deaths: a warm room, a few toys, a friendly first-person voice,
 and a cocoa ending in the kitchen at the bottom of the twisty stairs.
 
-The opening (about 22 s, `setting.intro_scenes`; Dec 16 2026, lengthened Dec 19 2026 to the platform's 20-30 s
-narrated intro) shows what happened before play in three shots of the attic painting with the room's own sprites (no
-new pictures), and the platform narrator, David, warm and gentle, reads four lines of back story (all recorded:
-`audio/voice/intro_narr_01`, `_02`, `_03b`, `_04`). Shot 1: close on the round window
+The opening (about 27 s, `setting.intro_scenes`; Dec 16 2026, lengthened Dec 19 2026 to the platform's 20-30 s
+narrated intro) shows what happened before play in three shots: the attic painting with the room's own sprites, and,
+since Dec 28 2026 (the owner's go), one new picture of Grandpa himself (`backgrounds/intro_grandpa_lock.webp`, one
+Gemini picture, `scripts/prompts/pictures.json`). The platform narrator, David, warm and gentle, reads four lines of back
+story (all recorded: `audio/voice/intro_narr_01`, `_02`, `_03b`, `_04`). Shot 1: close on the round window
 in the rain, drifting down over the patchwork chair to Biscuit asleep on her pouf ("A rainy evening at Grandpa's
-house." / "All week, Tilly has wondered what is behind the little round door in the attic."). A dissolve to shot 2: the
-round door as Grandpa's lock clicks shut and the colour buttons twinkle ("Click! The round door is locked, and Grandpa
-creaks off downstairs.", his steps creaking away; the line says what the shot shows, since no picture of Grandpa
-exists: Dec 27 2026). A cut on the same framing to shot 3: the camera pulls back to the whole
+house." / "All week, Tilly has wondered what is behind the little round door in the attic."). A dissolve to shot 2:
+Grandpa at the round door, a mug of cocoa in one hand, pressing a colour button as his lock clicks shut and the buttons
+twinkle ("Click! The round door is locked, and Grandpa creaks off downstairs.", his steps creaking away). A dissolve,
+onto the same door in the same place in the frame, to shot 3: the camera pulls back from the door to the whole
 attic as Tilly walks over from the window and stops where play starts her ("Now it's just Tilly, Biscuit, and the
 rain."). It cuts onto the room, and she says her three intro lines, all voiced (the first two hold clicks; the third
 plays while she can already click). The narrator also closes the win card, on his own line after hers ("And that is how
@@ -44,7 +45,8 @@ names the step.
 4. **The colour lock.** The door's panel has eight round buttons in eight colours, laid out on the lock as they are
    on the wall (red, orange / yellow, pink / green, blue / teal, purple; the painting came back with two yellows and
    two blues, and `build_paint_edits.py` recolours the second of each pink and teal with `advkit.edits.recolour_dot`,
-   round 12). The lock says "Copy Grandpa's balloons!". Press red, yellow, blue, green. Once she holds the drawing, the lock shows it from
+   round 12). A Hand, a Move or a Look on the locked door opens the lock (the Look and the Move after her line; Dec 28
+   2026: her Look ends on "I have to press four of them", so a child's first click opens it). The lock says "Copy Grandpa's balloons!". Press red, yellow, blue, green. Once she holds the drawing, the lock shows it from
    the first try (beside the keys on a landscape screen, so the whole panel fits a 1280x720 window). Wrong tries
    boop and reset, in a ladder: the first gets a word from her, the second (after the drawing) names the first
    balloon, the third points back up the chain, wherever she is in it; the ? climbs the same rungs before it gives
@@ -58,13 +60,15 @@ names the step.
    20 stars!" (`setting.max_score` 20), and the secrets on their own line. Grandpa's note is on the card only
    for a player who never turned the drawing over.
 
-**The secrets.** Two, as a kids' game has (owner, Dec 2026: one or two): galloping Pepper to the moon and eating the
-very old raisin, each a staged pose of her own off the winning route (`setting.secrets`, named by the deed, read from
-flags the game already sets, so nothing reads them). Each twinkles with a quiet toast ("A secret: Galloped to the
-moon"), the chip at the top left counts them once one is found ("Secrets: 1 of 2"), and the win card says
-"Secrets: 1 of 2" with the found one by title and the other `???`. No bonus points: the stars stay 20 of 20. The other
-funny extras (the armchair, petting Biscuit, the soldiers, showing Biscuit the drawing, Mr. Buttons's bedtime, the
-note on the back of the drawing) stay in the game, uncounted.
+**The secrets.** Two, as a kids' game has (owner, Dec 2026: one or two), both deeds a curious child has to look for,
+never on the winning route (Dec 28 2026, the independent panel: the gallop on Pepper, a second Hand once the yo-yo is
+off, was found on every first play; `metadata.lint.secrets_off_route` now fails route-check on one): saying "Night
+night" to Mr. Buttons a second time, which brings his whisper (Biscuit snoring), and eating the very old raisin from the
+emptied crack (`setting.secrets`, named by the deed, read from flags the game sets, so nothing reads them). Each twinkles
+with a quiet toast ("A secret: Heard Mr. Buttons whisper"), the chip at the top left counts them once one is found
+("Secrets: 1 of 2"), and the win card says "Secrets: 1 of 2" with the found one by title and the other `???`. No bonus
+points: the stars stay 20 of 20. The other funny extras (the gallop on Pepper, the armchair, petting Biscuit, the
+soldiers, showing Biscuit the drawing, the note on the back of the drawing) stay in the game, uncounted.
 
 **The passwords.** Two codes for a grown-up to type on the card's **Code** button or ☰ → Enter a code: PEPPER (the key
 fished out) and BISCUIT (the chest open, the drawing taken). Each shows once its moment is over (after Grandpa's
