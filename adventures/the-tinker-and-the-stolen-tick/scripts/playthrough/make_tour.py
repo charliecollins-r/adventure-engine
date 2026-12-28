@@ -128,8 +128,10 @@ stop(
     expect={'hidden': ['witch_hold', 'witch_horror']},
 )
 # the walk home
-for r, o in (('bridge', 'troll_free'), ('cross', 'grisle_sulk'), ('green', 'goose_free')):
-    stop(f'home-{r}', HOME, r, film={'every': 1.5, 'max': 9}, expect={'visible': [o]})
+# (Honoria is where the road from the crossroads would have left her)
+PROUD = [{'type': 'hide_object', 'object': 'goose_nap'}, {'type': 'show_object', 'object': 'goose_proud'}]
+for r, o in (('bridge', 'troll_free'), ('cross', 'grisle_sulk'), ('green', 'goose_proud')):
+    stop(f'home-{r}', HOME, r, extra=PROUD, film={'every': 1.5, 'max': 9}, expect={'visible': [o]})
 # every way to go
 death('beam', START, 'loft', do('beam'), extra=[flag('beam_warned')], reason='waiting to be asked')
 death('brambles', START, 'cross', do('brambles'), extra=[flag('bramble_warned')], reason='still a wolf')
@@ -145,6 +147,7 @@ stop(
     'tower',
     use('jar_tick', 'tock'),
     use('winding_key', 'keyhole'),
+    extra=PROUD,
     kind='win',
     film={'every': 1.5, 'max': 60},
     until_end_card=True,

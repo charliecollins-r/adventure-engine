@@ -5146,6 +5146,14 @@
    {
     "type": "set_view",
     "view": "bridge"
+   },
+   {
+    "type": "hide_object",
+    "object": "goose_nap"
+   },
+   {
+    "type": "show_object",
+    "object": "goose_proud"
    }
   ],
   "wait": 1200,
@@ -5574,6 +5582,14 @@
    {
     "type": "set_view",
     "view": "cross"
+   },
+   {
+    "type": "hide_object",
+    "object": "goose_nap"
+   },
+   {
+    "type": "show_object",
+    "object": "goose_proud"
    }
   ],
   "wait": 1200,
@@ -6002,6 +6018,14 @@
    {
     "type": "set_view",
     "view": "green"
+   },
+   {
+    "type": "hide_object",
+    "object": "goose_nap"
+   },
+   {
+    "type": "show_object",
+    "object": "goose_proud"
    }
   ],
   "wait": 1200,
@@ -6011,7 +6035,7 @@
   },
   "expect": {
    "visible": [
-    "goose_free"
+    "goose_proud"
    ]
   }
  },
@@ -8121,6 +8145,14 @@
    {
     "type": "set_view",
     "view": "tower"
+   },
+   {
+    "type": "hide_object",
+    "object": "goose_nap"
+   },
+   {
+    "type": "show_object",
+    "object": "goose_proud"
    }
   ],
   "steps": [

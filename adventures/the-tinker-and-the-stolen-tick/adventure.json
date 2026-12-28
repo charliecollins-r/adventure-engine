@@ -37671,7 +37671,7 @@
                         },
                         {
                           "sprite_set": "raise",
-                          "seconds": 14.0
+                          "seconds": 26.0
                         }
                       ],
                       "facing": "left"
@@ -40774,7 +40774,7 @@
                         },
                         {
                           "sprite_set": "raise",
-                          "seconds": 14.0
+                          "seconds": 26.0
                         }
                       ],
                       "facing": "left"
@@ -48608,7 +48608,7 @@
                         },
                         {
                           "sprite_set": "raise",
-                          "seconds": 14.0
+                          "seconds": 26.0
                         }
                       ],
                       "facing": "left"

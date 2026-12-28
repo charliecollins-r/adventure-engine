@@ -284,7 +284,7 @@ CLIMAX = SEQ(
         BURST_OUT,
         *SFX('ricochet'),
         CUE('flash', color=[190, 255, 160]),
-        POSE(STEP(RECOIL, 0.45), STEP('raise', 14.0), facing='left'),
+        POSE(STEP(RECOIL, 0.45), STEP('raise', 26.0), facing='left'),
         wait=0.4,
     ),
     # ...and what it found there: her own face, and the picture is all of it
