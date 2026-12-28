@@ -318,12 +318,24 @@ export const ONE_SHOT_FILES = ['README.md', 'ADVENTURE_BUILDER.md', 'CONTRIBUTIN
 /** Card words that open by crediting the AI alone ("Made by an AI agent: story, puzzles, code …"). Narrow on purpose:
  *  only the opening of a card string; say "An AI agent laid the foundation: …" and what people added instead. */
 export const AI_BOAST_OPENING = /^\s*Made\s+(?:entirely\s+)?by\s+(?:an?\s+)?AI\b/i;
+/** The maker line a card would show for metadata.made_by, as AdventureCard's makerLine() builds it ("Made by …"),
+ *  when that line opens by crediting the AI (Dec 28 2026, the independent panel: Tilly's About opened "Made by an AI
+ *  agent, plus some human love", which no string check caught because the "Made by" is added by the card). Null if
+ *  it is fine or there is none. */
+export function makerBoast(madeBy) {
+  const by = typeof madeBy === 'string' ? madeBy.trim() : '';
+  if (!by) return null;
+  const line = /^made\b/i.test(by) ? by : `Made by ${by}`;
+  return AI_BOAST_OPENING.test(line) ? line : null;
+}
 export function oneShotClaims({ root = ROOT, texts } = {}) {
   const out = [];
   const check = (where, text) => { for (const re of ONE_SHOT) { const m = text.match(re); if (m) { out.push(`${where}: claims a game from one prompt ("${m[0]}"): call the prompt the foundation, and say what people added`); return; } } };
   const docs = texts ?? Object.fromEntries(ONE_SHOT_FILES.filter((f) => existsSync(join(root, f))).map((f) => [f, readFileSync(join(root, f), 'utf8')]));
   for (const [f, text] of Object.entries(docs)) text.split('\n').forEach((line, i) => check(`${f}:${i + 1}`, line));
   const dir = join(root, 'adventures');
+  let shipped = new Set();
+  try { shipped = new Set(JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'))); } catch { /* no manifest */ }
   if (!texts && existsSync(dir)) for (const id of readdirSync(dir)) {
     const f = join(dir, id, 'adventure.json');
     if (!existsSync(f)) continue;
@@ -338,6 +350,8 @@ export function oneShotClaims({ root = ROOT, texts } = {}) {
       else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (k !== 'lint' && k !== 'made_prompt') walk(v, path ? `${path}.${k}` : k);
     };
     walk(md, '');
+    const boast = shipped.has(id) && makerBoast(md.made_by);
+    if (boast) out.push(`adventures/${id}: metadata.made_by makes the card's maker line "${boast}": drop made_by (the card reads "Made with Adventure Engine") and say what the agent and people did in the credits`);
   }
   return out;
 }
