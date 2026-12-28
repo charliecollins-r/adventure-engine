@@ -1,8 +1,8 @@
 {
   "file": "sprites/chandler.png",
-  "frame_width": 50,
+  "frame_width": 58,
   "frame_height": 48,
-  "columns": 2,
+  "columns": 4,
   "rows": 1,
   "frame_rate": 0,
   "scale": 2.0

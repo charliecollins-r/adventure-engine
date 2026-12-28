@@ -126,27 +126,13 @@ def stamp(f, g, x, y, only=None):
     """g's cells laid on f with g's top left at (x, y)."""
     for q, p in zip(*np.nonzero(g[..., 3])):
         if (only is None or only(x + p, y + q)): dot(f, x + p, y + q, g[q, p])
-def jam_jar(k):
-    """The Tick in the jam jar, corked: big enough to see who it is."""
-    W, H = 26, 34; f = blank(W, H)
-    for y in range(H):
-        for x in range(W):
-            half = 6 if y < 5 else 7 if y < 8 else 8 if y < 9 else 10 if y < 11 else 11; d = abs(x - 12.5)
-            if d > half or (y == H - 1 and d > 9): continue
-            if y < 5: c = (52, 30, 30) if d > half - 1 or y == 0 else (206, 152, 98) if y < 2 else (164, 112, 72)
-            elif d > half - 1 or y == H - 1: c = (58, 78, 96)
-            elif y < 8: c = (226, 240, 240)
-            else: g = max(0, 1 - np.hypot(x - 12.5, y - 20) / 13); c = np.array([104, 136, 150]) * (1 - g * .75) + np.array([255, 222, 140]) * g * .75
-            dot(f, x, y, tuple(int(v) for v in c))
-    stamp(f, tick_at(k), 13 - TW // 2, 6 + (k == 1), lambda x, y: 8 <= y < H - 1 and abs(x - 12.5) < 10)
-    for y in range(12, 26): dot(f, 4, y, (244, 252, 250))
-    return f
-put('jar_on_works', [jam_jar(0), jam_jar(1)], 224, 150 - 34, 4)
+JAR = np.array(Image.open('sprites/source/jam_jar.png').convert('RGBA')); jar_with = lambda k: JAR[:, k * 22:(k + 1) * 22]      # build_sprites.py draws it once, for his hands and the shelf alike
+put('jar_on_works', [jar_with(2), jar_with(3)], 207, 150 - 28, 4)
 # the winding key as it stands in its hole, seen end on: the clover bow, dark through its three rings, the lock still round it
 kf = blank(17, 17)
 for y in range(17):
     for x in range(17):
-        d = [math.hypot(x - a, y - b) for a, b in ((8, 4), (4, 10.4), (12, 10.4))]; m_ = min(d)
+        d = [math.hypot(x - 8 - 4.6 * math.sin(math.radians(a)), y - 8 + 4.6 * math.cos(math.radians(a))) for a in (0, 120, 240)]; m_ = min(d)
         if m_ <= 4.3: dot(kf, x, y, (54, 30, 28) if m_ > 3.5 or m_ < 1.1 else (255, 222, 122) if (x + y) < 12 else (206, 146, 50) if (x + y) < 20 else (150, 94, 36))
 for y in range(6, 11):
     for x in range(6, 11): dot(kf, x, y, (255, 222, 122) if x + y < 14 else (206, 146, 50))
@@ -241,22 +227,32 @@ put('bell_rest', swing(0), 113, 68); put('bell_swing', [swing(-7), swing(0), swi
 root = icon('mandrake', 26); put('source/mandrake_up', root, 196, 162)
 
 # ── the parlour ──────────────────────────────────────────────────────────────────────────────────────────────────────
+DG = {'o': (52, 70, 64), 'e': (150, 176, 152), 'g': (122, 144, 128), 'd': (98, 118, 110), 'h': (242, 248, 222), 'w': (240, 192, 100), 'c': (188, 204, 178)}
 def dome(lit, spark):
-    f = blank(26, 34)
-    for y in range(34):
+    """The bell jar, in the drawing's own glass (sprites/raw/tick_c.png): sage with a dark edge, a broad light down its left
+    shoulder, the fire's gold low on its right, a round knob, a walnut foot."""
+    f = blank(26, 34); cx, top = 12.5, 14
+    for y in range(3, 30):
         for x in range(26):
-            cx, hh = 12.5, 10.5; top = 14
-            inn = abs(x - cx) <= hh if y >= top else ((x - cx) / hh) ** 2 + ((y - top) / 11.5) ** 2 <= 1
-            if y > 29: continue
-            if inn:
-                e = abs(x - cx) > hh - 1 if y >= top else ((x - cx) / hh) ** 2 + ((y - top) / 11.5) ** 2 > .82
-                g = max(0, 1 - math.hypot(x - cx, y - spark[1]) / 13) if lit else 0; c = np.array([96, 92, 108]) * (1 - g) + np.array([255, 206, 96]) * g
-                f[y, x] = (*(np.array([196, 220, 226]) if e else c).astype(int), 255 if e or (x + y) % 2 == 0 or g > .45 else 150)
-    for y in range(6, 22): dot(f, 5, y, (244, 252, 255)); dot(f, 6, y, (214, 232, 238)) if y < 16 else None
-    for y in range(29, 33):
-        for x in range(1, 25): dot(f, x, y, (92, 54, 40) if y < 32 else (52, 30, 34))
-    for x, y in ((12, 1), (13, 1), (11, 0), (12, 0), (13, 0), (14, 0)): dot(f, x, y, (196, 220, 226))
+            q = abs(x - cx) / 10.8 if y >= top else math.hypot((x - cx) / 10.8, (y - top) / 11.2)
+            if q > 1: continue
+            q2 = abs(x - cx) / 9.8 if y >= top else math.hypot((x - cx) / 9.8, (y - top) / 10.2); q3 = abs(x - cx) / 8.6 if y >= top else math.hypot((x - cx) / 8.6, (y - top) / 9)
+            c = np.array(DG['o'] if q2 > 1 else DG['e'] if q3 > 1 and x < cx else DG['d'] if q3 > 1 else DG['g'], float)
+            if lit and q3 <= 1:
+                r_ = math.hypot(x - cx, y - spark[1]); c = np.array((232, 206, 122) if r_ < 7 else (190, 184, 122) if r_ < 10 or (r_ < 12 and (x + y) % 2) else DG['g'], float)
+            f[y, x] = (*c.astype(int), 255)
+    shine(f)
+    for x in range(3, 23): dot(f, x, 29, DG['o'])
+    for y in range(29, 34):
+        for x in range(1, 25): dot(f, x, y, (150, 96, 62) if y == 29 and 2 < x < 14 else (112, 66, 46) if y < 32 else (76, 44, 40) if y == 32 else (46, 26, 32))
+    for y, row in enumerate(('.oooo.', 'ohhceo', 'ohceeo', '.oeeo.')):
+        for x, c in enumerate(row):
+            if c != '.': dot(f, 10 + x, y, DG[c])
     return f
+def shine(f):
+    for y in range(8, 25): dot(f, 4 if y > 10 else 5 if y > 8 else 6, y, DG['h']); dot(f, 5 if y > 10 else 6 if y > 8 else 7, y, DG['h']) if y < 21 else None
+    for x, y in ((8, 6), (7, 7)): dot(f, x, y, DG['h'])
+    for y in range(20, 28): dot(f, 21, y, DG['w'])
 MT = 108                                                                   # the mantel's top row
 def hard(f):
     """Glass in whole pixels: what was half see-through becomes a dither, never a soft edge."""
@@ -265,14 +261,14 @@ _dome = dome
 def dome(*a): return hard(_dome(*a))
 def jarful(k, dx, dy):
     """The Tick under glass: the lit dome, then him, clipped to the inside of it, the light down the glass over him."""
-    f = dome(True, (12 + dx, 17 + dy)); stamp(f, tick_at(k), 13 - TW // 2 + dx, 4 + dy, lambda x, y: 4 < y < 29 and abs(x - 12.5) < 9.6)
-    for y in range(8, 20): dot(f, 4, y, (244, 252, 255))
+    f = dome(True, (12 + dx, 17 + dy)); stamp(f, tick_at(k), 13 - TW // 2 + dx, 5 + dy, lambda x, y: 4 < y < 29 and abs(x - 12.5) < 9.6)
+    shine(f)
     return f
 BASE_ROWS = 5
 def tilted(k):
     """The dome tipped up off its base by the near edge, him already half out of the gap, the roar coming out round him in
     stepped rays of green-gold light."""
-    d = _dome(True, (12, 22)); body = d.copy(); body[29:] = 0; W, H = 50, 46; f = blank(W, H); a = math.radians(-30); px, py = 23, 29; ox, oy = 38, 41      # hinged on its right foot
+    d = _dome(True, (12, 22)); body = d.copy(); body[29:] = 0; W, H = 50, 46; f = blank(W, H); a = math.radians(18); px, py = 23, 29; ox, oy = 38, 41      # hinged on its right foot
     for y in range(6, oy):
         for x in range(0, 40):
             t = math.atan2(oy - y, 38 - x); q = math.hypot(oy - y, 38 - x); far = 34 + 4 * math.sin(t * 19 + k * 2.1)
@@ -287,7 +283,7 @@ def tilted(k):
     stamp(f, hard(dm), 0, 0); stamp(f, tick_at((1, 2, 3)[k]), 14 - TW // 2, 41 - 25, lambda x, y: y < 41)
     f[41:46, 15:41] = 0; f[41:45, 15:41] = d[29:33]
     return f
-put('bell_jar', [jarful(0, 0, 2), jarful(1, -1, 0), jarful(2, 1, 2), jarful(3, 0, -1)], 176, MT - 33, 9)
+put('bell_jar', [jarful(0, 0, 1), jarful(1, -1, 0), jarful(2, 1, 1), jarful(3, 0, 0)], 176, MT - 33, 9)
 put('bell_jar_tilt', [tilted(k) for k in range(3)], 176 - 15, MT - 33 - 12, 10)
 em = dome(False, (0, 0)); aside = blank(66, 134); aside[29:33, 0:26] = em[29:33]; gl = em.copy(); gl[29:] = 0; stamp(aside, gl, 37, 134 - 30)            # its base bare on the mantel, the glass set down on the hearth's end
 put('bell_jar_empty', dome(False, (0, 0)), 176, MT - 33)
@@ -328,11 +324,54 @@ def bolt(k):
         for d, c in ((0, (238, 255, 214)), (1, (120, 236, 92)), (-1, (120, 236, 92)), (2, (44, 150, 62)), (-2, (44, 150, 62))): dot(f, x, y2 + d, c)
     return f
 put('curse_bolt', [bolt(k) for k in range(3)], 0, 0, 12)
+CORE, GLOW, EDGE = (244, 255, 226), (132, 240, 100), (40, 142, 62)
+def arc(f, a, b, k, thick=1, part=1.0):
+    """The curse from point a to point b, one crooked line of light, `part` of the way there; both its ends stay put."""
+    n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1]))); r = np.random.default_rng(40 + k); kn = [0] + [int(r.integers(-6, 7)) for _ in range(6)] + [0]; pts = []
+    for i in range(int(n * part) + 1):
+        t = i / n; u = t * 7; j = min(6, int(u)); pts.append((round(a[0] + (b[0] - a[0]) * t), round(a[1] + (b[1] - a[1]) * t + kn[j] + (kn[j + 1] - kn[j]) * (u - j))))
+    for w_, c in ((thick + 1, EDGE), (thick, GLOW), (max(0, thick - 1), CORE)):
+        for (x0_, y0_), (x1_, y1_) in zip(pts, pts[1:] + pts[-1:]):
+            for y in range(min(y0_, y1_), max(y0_, y1_) + 1):
+                for d in range(-w_, w_ + 1): dot(f, x0_, y + d, c)
+    return pts[-1]
+def splash(f, x, y, R_, k):
+    """Where it strikes: a star of light with ragged rays and drops thrown off it."""
+    for q in range(y - R_, y + R_ + 1):
+        for p in range(x - R_, x + R_ + 1):
+            d = math.hypot(p - x, q - y); a_ = math.atan2(q - y, p - x); ray_ = R_ * (.42 + .55 * abs(math.sin(a_ * 3.5 + k * .9)) ** 2)
+            if d <= ray_: dot(f, p, q, CORE if d < ray_ * .5 else GLOW if d < ray_ * .82 else EDGE)
+    r = np.random.default_rng(9 + k)
+    for _ in range(9): a_ = r.random() * 6.28; d = R_ * (.9 + r.random() * .5); dot(f, int(x + d * math.cos(a_)), int(y + d * math.sin(a_)), GLOW); dot(f, int(x + d * math.cos(a_)), int(y + d * math.sin(a_)) + 1, EDGE)
+def joined(name, a, b, thick=1, hit=9, fps=10):
+    """In the room's own place: out of a, all the way to b, and twice more striking it."""
+    pad = 18; x0_, y0_ = min(a[0], b[0]) - pad, min(a[1], b[1]) - pad; W, H = abs(a[0] - b[0]) + 2 * pad, abs(a[1] - b[1]) + 2 * pad; A, B = (a[0] - x0_, a[1] - y0_), (b[0] - x0_, b[1] - y0_); fr = []
+    for k, part in enumerate((.5, 1, 1, 1)):
+        f = blank(W, H); arc(f, A, B, k, thick, part); (k > 0) and splash(f, *B, hit + (k == 2) * 3 - (k == 3) * 2, k); (k == 0) and splash(f, *A, 6, k); fr.append(f)
+    put(name, fr, x0_, y0_, fps)
+_w = json.load(open('sprites/witch_cast.json')); _i = np.array(Image.open('sprites/witch_cast.png').convert('RGBA'))[:, _w['frame_width']:2 * _w['frame_width']]; _y, _x = np.nonzero(_i[..., 3]); _k = np.argmax(_x)
+NEEDLE = (196 - _w['frame_width'] // 2 + int(_x.max()), 232 - _w['frame_height'] + int(np.median(_y[_x == _x.max()])))          # her needle's point as she casts from (196, 232)
+PAN_AT, HER_NOSE = (327, 154), (196 - _w['frame_width'] // 2 + 62, 232 - _w['frame_height'] + 17)
+joined('curse_join', NEEDLE, PAN_AT); joined('curse_back', PAN_AT, HER_NOSE, 2, 12); joined('curse_hit', NEEDLE, (334, 176), 1, 11)
+print('the curse:', NEEDLE, '->', PAN_AT, '->', HER_NOSE)
 def thread(k):
+    """The spell's green thread: three pixels thick, its middle lit, its hooked end at the left."""
     f = blank(60, 22)
-    for x in range(60): y = 11 + math.sin(x * .22 + k * 1.3) * 5 * x / 60; dot(f, x, int(y), (168, 255, 132)); dot(f, x, int(y) + 1, (58, 170, 74)) if x % 3 else None
+    for w_, c in ((2, EDGE), (1, GLOW), (0, CORE)):
+        for x in range(60):
+            y = 11 + math.sin(x * .22 + k * 1.3) * 5 * x / 60; y2 = 11 + math.sin((x + 1) * .22 + k * 1.3) * 5 * (x + 1) / 60
+            for q in range(int(min(y, y2)), int(max(y, y2)) + 1):
+                for d in range(-w_, w_ + 1): dot(f, x, q + d, c) if w_ < 2 or (x + k) % 5 else None
+    for x, y in ((0, 12), (0, 13), (0, 14), (1, 15), (2, 16), (3, 16), (4, 15), (4, 14)): dot(f, x, y + 1, EDGE); dot(f, x, y, CORE)
     return f
 put('green_thread', [thread(k) for k in range(4)], 0, 0, 9)
+def stolen(k):
+    """The Tick on the end of it: hooked by the curl of his head, kicking all the way."""
+    T = np.array(Image.open('sprites/source/tick_hook.png').convert('RGBA'))[:, k * 30:(k + 1) * 30]; f = blank(96, 40); s = (0, 1, 0, -1)[k]
+    g = thread(k)[:, ::1]; stamp(f, g, 26, 1 + s); stamp(f, T, 11, 12 + s)
+    for y in range(9, 15): dot(f, 26, y + s, CORE); dot(f, 25, y + s, GLOW); dot(f, 27, y + s, GLOW)
+    return f
+put('tick_stolen', [stolen(k) for k in range(4)], 0, 0, 8)
 BOOT = ('.oooooo.....', '.ohbbbo.....', '.obbbbo.....', '.odbbbo.....', '.obbbbo.....', '.odbbbo.....', '.obbbbboo...', '.obbbbbbbooo', '.obbbbbbbbho', '.obddbbbbbbo', '.ooooooooooo', '.ooo...oooo.')
 def boot(kind, flip=False):
     """One lost boot, side on: brown and cracked, a lady's black buttoned one, a child's red one, a green one gone to moss."""
@@ -390,6 +429,21 @@ for y in range(60, 150):
         if -8 <= u <= 34 and v <= (1.7 if u < 26 else max(.5, 5 * (34 - u) / 8)): th[y, x] = (62, 36, 44)
 Image.fromarray(np.repeat(np.repeat(th, 4, 0), 4, 1)).save('backgrounds/loft_theft.webp', lossless=True)
 
+# ── two wingbeats of a pigeon, cut from the stopped fair's own painting: the one moving thing in a stopped picture ─────
+def flying():
+    sf = np.array(P.fit(P.read(P.load('backgrounds/raw/stopped_fair.png'))[0], (480, 270)))[107:152, 62:102, :3]; q = sf.astype(int)
+    sky = (q[..., 0] > 215) & (q[..., 1] > 150) & (q[..., 0] > q[..., 2] + 40) | (q.min(2) > 200) & (q[..., 0] > q[..., 2] + 14); lab, n = ndimage.label(~sky, np.ones((3, 3))); z = ndimage.sum(~sky, lab, range(1, n + 1)); m = ndimage.binary_fill_holes(lab == int(np.argmax(z)) + 1)
+    up = np.zeros((60, 40, 4), np.uint8); up[:45][m] = np.dstack([sf, np.full(m.shape, 255, np.uint8)])[m]; up = up[:, ::-1]
+    yy, xx = np.mgrid[0:60, 0:40]; x_ = 39 - xx; wing = (up[..., 3] > 0) & (x_ > 15) & (yy < 29 - (22 - x_).clip(0) * 1.0) & ~((x_ < 21) & (yy > 21))
+    dn = up.copy(); dn[wing] = 0; low_ = np.zeros_like(up)
+    for y, x in zip(*np.nonzero(wing)):
+        Y = 24 + int((27 - y) * .8)
+        if 0 <= Y < 60: low_[Y, x] = up[y, x]; low_[Y, x, :3] = np.clip(low_[Y, x, :3] * .86, 0, 255)
+    hole = ndimage.binary_closing(low_[..., 3] > 0) & (low_[..., 3] == 0); low_[hole] = (74, 72, 104, 255); stamp(dn, low_, 0, 0)
+    e = (dn[..., 3] > 0) & ndimage.binary_dilation(dn[..., 3] == 0); dn[e, :3] = (24, 18, 32)
+    return [up, dn]
+put('pigeon_fly', flying(), 0, 0, 7)
+
 # ── the death cards: each one's joke, lit and close, two screen cells to a game pixel ─────────────────────────────────
 def scene(name, room, x0, y0, figures, light=1.0, extra=None, k_=8):
     """1920/k_ by 1080/k_ game pixels of a room from (x0, y0) with (sheet, frame, x, y, flip) figures at their feet (None: its own
@@ -408,15 +462,16 @@ def scene(name, room, x0, y0, figures, light=1.0, extra=None, k_=8):
     if extra: extra(f)
     c = np.clip(f[y0:y0 + 1080 // k_, x0:x0 + 1920 // k_, :3] * light, 0, 255).astype(np.uint8)
     Image.fromarray(np.repeat(np.repeat(c, k_, 0), k_, 1)).save(f'backgrounds/death_{name}.webp', lossless=True)
-scene('hard_water', 'bridge', 240, 110, [('troll', 5, 306, 190, False), ('jory_flat', 0, 384, 226, False)])
-scene('a_shortcut_he_said', 'cross', 60, 88, [('boots_tunnel', 0, None, None, False), ('wolf_napkin', 0, 206, 212, False), ('boot_tossed', 0, 158, 206, False)])
+# the words and buttons stand over x 25-75%, y 34-66% of the frame (more on a phone): every joke is at a side, the head or the foot
+scene('hard_water', 'bridge', 262, 101, [('troll', 5, 306, 190, False), ('jory_flat', 0, 392, 227, False)])
+scene('a_shortcut_he_said', 'cross', 124, 86, [('boots_tunnel', 0, None, None, False), ('wolf_napkin', 0, 334, 205, False), ('boot_tossed', 0, 262, 206, False)])
 def rod(f):
     for i in range(17): dot(f, 401 - i, 194 - int(i * .9), (150, 104, 62) if i < 13 else (204, 160, 104))
     for y in range(180, 201): dot(f, 384, y, (226, 226, 236)) if y % 2 else None
     dot(f, 384, 201, (214, 60, 52)); dot(f, 384, 202, (250, 240, 226))
-scene('garden_variety', 'garden', 318, 126, [('gnomes', 0, 436, 203, False), ('jory_gnomed', 3, 405, 204, False)], 1.08, rod, 12)
-scene('root_cause', 'garden', 130, 125, [('jory_stiff', 0, 246, 226, False), ('source/mandrake_up', 0, 306, 224, True)], 1.05)
-scene('cuckoo', 'garden', 220, 125, [('jory_cuckooed', 2, 336, 232, False)], 1.05)
-scene('ding_dong_down', 'loft', 240, 135, [('beam_gone', 0, None, None, False), ('jory_fall', 0, 362, 262, False), ('magpie', 0, 418, 192, False)], 1.1)
-scene('old_before_his_time', 'parlour', 118, 150, [('fire', 0, None, None, False), ('sootkin', 0, 140, 109, False), ('bell_jar_empty', 0, None, None, False), ('jory_aging', 2, 204, 224, False)], 1.04, None, 12)
-scene('a_moments_refreshment', 'parlour', 190, 98, [('cauldron_bubbles', 2, None, None, False), ('jory_stone', 0, 250, 226, False)], 1.04, lambda f: stamp(f, np.array(Image.open('sprites/pigeon.png').convert('RGBA'))[:, :json.load(open('sprites/pigeon.json'))['frame_width']], 241, 226 - 93 - 13))
+scene('garden_variety', 'garden', 232, 78, [('gnomes', 0, 436, 203, False), ('jory_gnomed', 3, 405, 204, False)], 1.08, rod)
+scene('root_cause', 'garden', 120, 102, [('jory_stiff', 0, 236, 227, False), ('source/mandrake_up', 0, 330, 226, True)], 1.05)
+scene('cuckoo', 'garden', 128, 112, [('jory_cuckooed', 2, 336, 232, False)], 1.05)
+scene('ding_dong_down', 'loft', 240, 135, [('beam_gone', 0, None, None, False), ('jory_fall', 0, 290, 260, False), ('magpie', 0, 452, 186, False)], 1.1)
+scene('old_before_his_time', 'parlour', 60, 60, [('fire', 0, None, None, False), ('sootkin', 0, 140, 109, False), ('bell_jar_empty', 0, None, None, False), ('jory_aging', 2, 214, 226, False)], 1.04, None, 6)
+scene('a_moments_refreshment', 'parlour', 210, 106, [('cauldron_bubbles', 2, None, None, False), ('jory_stone', 0, 250, 226, False)], 1.04, lambda f: stamp(f, np.array(Image.open('sprites/pigeon.png').convert('RGBA'))[:, :json.load(open('sprites/pigeon.json'))['frame_width']], 241, 226 - 93 - 13))

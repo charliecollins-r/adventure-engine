@@ -1,0 +1,13 @@
+{
+  "file": "sprites/curse_back.png",
+  "frame_width": 152,
+  "frame_height": 53,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 10,
+  "scale": 2.0,
+  "anchor": [
+    538.0,
+    504.0
+  ]
+}

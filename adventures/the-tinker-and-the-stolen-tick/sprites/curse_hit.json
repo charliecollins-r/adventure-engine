@@ -1,0 +1,13 @@
+{
+  "file": "sprites/curse_hit.png",
+  "frame_width": 132,
+  "frame_height": 36,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 10,
+  "scale": 2.0,
+  "anchor": [
+    574.0,
+    517.3
+  ]
+}

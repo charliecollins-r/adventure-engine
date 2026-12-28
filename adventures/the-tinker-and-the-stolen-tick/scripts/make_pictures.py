@@ -60,6 +60,12 @@ PICTURES = {   # id: (output, [references in order], model, aspect)
     'witch_c': (f'{S}witch_c.png', [f'{S}witch.png'], P, '16:9'),
     'jory_poses_d': (f'{S}jory_poses_d.png', [J], P, '1:1'),
     'items': ('items/raw/items.png', [A], P, '4:3'),
+    # round 2's fixes
+    'tick_c': (f'{S}tick_c.png', [f'{S}wonders.png'], P, '16:9'),
+    **{k: (f'{S}{k}.png', [J], P, '1:1') for k in ('jory_poses_h', 'jory_poses_i')},
+    'folk_d': (f'{S}folk_d.png', [f'{S}folk_b.png', f'{S}folk_c.png', f'{S}folk_a.png'], P, '16:9'),
+    'portraits_c': (f'{S}portraits_c.png', [f'{S}portraits.png', f'{B}win_card.png'], P, '16:9'),
+    'troll_d': (f'{S}troll_d.png', [f'{S}troll_c.png'], P, '16:9'),
 }
 if __name__ == '__main__':
     os.chdir(SCN)

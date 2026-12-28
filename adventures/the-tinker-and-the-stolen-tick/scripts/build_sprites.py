@@ -400,6 +400,224 @@ def e_pan(f, i):
         X, Y = x - (p.shape[1] - f.shape[1]) // 2 - 1, H - h + y
         if 0 <= X < f.shape[1] and (f[Y, X, 3] == 0): f[Y, X] = p[y, x]
 redraw('sit_up', e_pan)
+# >>r2
+BR = {'o': (46, 24, 26), 'd': (128, 74, 42), 'm': (166, 104, 46), 'b': (212, 150, 58), 'l': (246, 198, 92), 'h': (255, 234, 160), 'i': (250, 232, 198), 'I': (255, 246, 224), 's': (230, 202, 170), 'S': (200, 164, 148), 'k': (44, 26, 36), 'n': (232, 128, 58), 'w': (110, 64, 42), 'W': (158, 98, 54)}
+def tick_draw(pose, dy=0, W=30, H=27):
+    """The Tick, Tock's small quick brother (sprites/raw/tick_c.png is the drawing of him): a bell-shaped brass case lit from
+    the low left as she is, a shaded ivory dial, dot eyes, an orange nose and a sly line of a mouth pushed up to one side,
+    a curl of wire on top. At this size every cell is set by hand, in that drawing's own colours."""
+    f = np.zeros((H, W, 4), np.uint8); cx, top = W // 2, 5 + dy; run = pose.startswith('run'); lean = {'squash': 1, 'hook': -1}.get(pose, 0)
+    def p(x, y, c, over=True):
+        x, y = cx + x, top + y
+        if 0 <= x < W and 0 <= y < H and (over or f[y, x, 3] == 0): f[y, x] = (*BR[c], 255)
+    def limb(pts, light='l', dark='m'):
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            n = max(abs(x1 - x0), abs(y1 - y0), 1)
+            for i in range(n + 1): x, y = round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n); p(x, y, light if x <= 0 else 'b'); p(x + (abs(y1 - y0) > abs(x1 - x0)), y + (abs(y1 - y0) <= abs(x1 - x0)), 'o', False)
+    legs = {'run1': ([(-3, 12), (-5, 14), (-8, 15)], [(3, 12), (6, 14), (9, 13)]), 'run2': ([(-1, 12), (-3, 15), (-3, 16)], [(2, 12), (4, 14), (2, 16)]), 'press': ([(-3, 12), (-3, 16)], [(3, 12), (3, 16)]), 'leap': ([(-3, 12), (-6, 14)], [(3, 12), (6, 14)]), 'squash': ([(-3, 12), (-3, 16)], [(3, 12), (6, 14)]), 'hook': ([(-3, 12), (-5, 15)], [(3, 12), (4, 14), (7, 14)]), 'hook2': ([(-3, 12), (-3, 14), (-6, 14)], [(3, 12), (5, 15)])}[pose]
+    arms = {'run1': ([(-6, 6), (-9, 8), (-10, 5)], [(7, 7), (9, 9), (10, 7)]), 'run2': ([(-6, 7), (-8, 9), (-10, 8)], [(7, 7), (9, 8), (10, 10)]), 'press': ([(-6, 7), (-8, 6), (-8, 4)], [(6, 7), (8, 6), (8, 4)]), 'leap': ([(-6, 5), (-9, 1)], [(6, 5), (9, 1)]), 'squash': ([(-6, 6), (-7, 9), (-5, 10)], [(7, 6), (9, 3)]), 'hook': ([(-6, 5), (-9, 2)], [(6, 6), (9, 8)]), 'hook2': ([(-6, 6), (-9, 8)], [(6, 5), (9, 2)])}[pose]
+    for a in legs:
+        limb(a); x, y = a[-1]; s = -1 if (run or x < 0) else 1
+        for i in range(3): p(x + s * i, y + 1, 'o'); p(x + s * i, y, 'W' if i else 'w')
+    HALF = (2, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 7)
+    for y, hw in enumerate(HALF):                                          # the case, dark all round, bright down its lit side
+        for x in range(-hw - 1, hw + 2):
+            x_ = x + (lean if y < 4 else 0); e = abs(x) > hw
+            p(x_, y, 'o' if e else ('h' if x == -hw + 1 and 2 < y < 11 else 'l' if x < -hw + 3 else 'b' if x < hw - 2 else 'm' if x < hw else 'd') if y < 10 else 'h' if x in (-5, -4) else 'l' if x < -1 else 'b' if x < 4 else 'm')
+    for x in range(-2, 3): p(x + lean, -1, 'o')
+    for x in range(-7, 8): p(x, 12, 'o', False)
+    dc = (-1 if run else 0) + lean
+    for y in range(-5, 6):
+        for x in range(-5, 6):
+            q = (x / 4.5) ** 2 + (y / 4.6) ** 2
+            if q <= 1.25 and q > .92: p(dc + x, 5 + y, 'd' if x + y > 0 else 'm')
+            elif q <= .92: t = x + y * .8; p(dc + x, 5 + y, 'I' if t < -3 else 'i' if t < 1.6 else 's' if t < 4 or (x + y) % 2 else 'S')
+    ex = (-2, 2) if not run else (-3, 1)
+    for i, x in enumerate(ex):
+        if pose == 'squash': p(dc + x, 4, 'k'); p(dc + x + (1 if i == 0 else -1), 4, 'k'); p(dc + x + (0 if i == 0 else 0), 3, 'k')
+        else: p(dc + x, 4, 'k'); p(dc + x, 3, 'k'); (i == 1 and not pose.startswith('hook')) and (p(dc + x, 1, 'w'), p(dc + x + 1, 2, 'w'))
+    m = -1 if run else 0; p(dc + m, 5, 'n')
+    for x, y in {'hook': ((0, 7), (1, 7), (0, 8), (1, 8)), 'hook2': ((0, 7), (1, 7), (0, 8), (1, 8)), 'squash': ((-1, 7), (0, 7), (1, 7))}.get(pose, ((-1, 7), (0, 7), (1, 7), (2, 6))): p(dc + m + x, y, 'k')
+    for a in arms:
+        limb(a); x, y = a[-1]
+        for u, v, c in ((0, 0, 'l'), (0, -1, 'l'), (1 if x < 0 else -1, -1, 'b')): p(x + u, y + v, c)
+    for x, y, c in ((0, -2, 'b'), (0, -3, 'l'), (1, -4, 'l'), (2, -4, 'b'), (3, -3, 'm')) if not pose.startswith('hook') else ((0, -2, 'b'), (0, -3, 'l'), (0, -4, 'l')): p(x + lean, y, c)
+    if run: [p(4 + a, 8 + b, c) for a, b, c in ((1, -1, 'd'), (0, 0, 'd'), (1, 0, 'l'), (2, 0, 'd'), (1, 1, 'd'))]      # one small wheel showing on his side
+    return f
+# ── round 2: hands where the deed is (the sheets jory_poses_h and _i) ────────────────────────────────────────────────
+KH, KI = 449 / HERO_H, 455 / HERO_H
+ph = lambda *b, **k: grab('jory_poses_h', b, KH, **k); pi_ = lambda *b, **k: grab('jory_poses_i', b, KI, **k)
+def px(f, pts, c):
+    for x, y in pts: f[y, x] = (*c, 255)
+def rgb_(f): return tuple(f[..., i].astype(int) for i in range(3))
+def skin_of(f, x0, y0, x1, y1, grow=True):
+    """A hand's own cells inside a box (its skin and the dark line round it), to lay back over what it holds."""
+    r, g, b = rgb_(f); z = np.zeros(f.shape[:2], bool); z[y0:y1, x0:x1] = True; m = z & (f[..., 3] > 0) & (r > 150) & (r > g + 22) & (r > b + 40)
+    return (ndimage.binary_dilation(m) & z & (f[..., 3] > 0) & ((r + g + b < 300) | m)) if grow else m
+def lay(f, g, m, dx=0, dy=0):
+    for y, x in zip(*np.nonzero(m)):
+        if 0 <= y + dy < f.shape[0] and 0 <= x + dx < f.shape[1]: f[y + dy, x + dx] = g[y, x]
+def room_(c, up=0, right=0, left=0, down=0): return np.pad(c, ((up, down), (left, right), (0, 0)))
+EYE, LASH, WHITE_, LIPS = (38, 24, 40), (92, 46, 36), (250, 246, 240), (168, 84, 74)
+def eyes(f, x, y, gap=5, brow=1):
+    """Both eyes from the outer corner of the left one, looking at us, and the lashes over them."""
+    px(f, ((x, y), (x + gap, y)), WHITE_); px(f, ((x + 1, y), (x + gap + 1, y)), EYE); px(f, [(x + i, y - brow) for i in (0, 1, gap, gap + 1)], LASH)
+def tall_stool(f, x0, y0, foot):
+    """Her high three-legged stool, the seat's top row y0, its feet on row `foot`: the same one he sets down and stands on."""
+    def leg(xa, xb, y1=0):
+        for y in range(y0 + 4, foot - y1):
+            x = round(xa + (xb - xa) * (y - y0 - 4) / max(1, foot - y0 - 5))
+            for d, k in ((0, 0), (1, 2), (2, 1), (3, 0)): px(f, ((min(f.shape[1] - 1, max(0, x + d)), y),), STOOL[k])
+    leg(x0 + 12, x0 + 12, 2); q = y0 + 4 + int((foot - y0) * .56)
+    if foot - y0 > 26:
+        for x in range(x0 + 3, x0 + 26): px(f, ((x, q), (x, q + 3)), STOOL[0]); px(f, ((x, q + 1),), STOOL[2]); px(f, ((x, q + 2),), STOOL[1])
+    leg(x0 + 4, x0 + 1); leg(x0 + 21, x0 + 24)
+    for y in range(y0, y0 + 5):
+        for x in range(28):
+            if y in (y0, y0 + 4) and x in (0, 1, 26, 27): continue
+            px(f, ((x0 + x, y),), STOOL[0 if y in (y0, y0 + 4) or x in (0, 27) else 3 if y == y0 + 1 else 2 if y == y0 + 2 else 1])
+HIGH = 44                                                                  # its seat above the hearth: his hand comes to the knob
+def up_high(c, m_):
+    """Him on the high stool: the frame's foot is the stool's own, on the hearth."""
+    f = room_(c, right=max(0, int(m_) + 16 - c.shape[1]), down=HIGH - 1); g = f.copy(); tall_stool(f, int(round(m_)) - 14, c.shape[0] - 3, f.shape[0]); lay(f, g, (g[..., 3] > 0) & (np.arange(f.shape[0])[:, None] < c.shape[0] - 1)); return f
+def no_blue(c, x0, y0, x1, y1, d=6):
+    """The glass knob Gemini drew in the key's own blue, and its thin lines: out."""
+    c = c.copy(); r, g, b = rgb_(c); z = np.zeros(r.shape, bool); z[y0:y1, x0:x1] = True; c[z & (b > r + d) & (r < 190), 3] = 0; return clean(c)
+l1 = no_blue(ph(20, 40, 340, 510), 41, 2, 49, 9); l2 = no_blue(ph(370, 40, 650, 510), 40, 2, 49, 9)
+LIFT_AT = (feet_mid(l1), feet_mid(l2)); lf = [up_high(l1, LIFT_AT[0]), up_high(l2, LIFT_AT[1]), up_high(l1, LIFT_AT[0])]
+hero('lift_dome', lf, at=[LIFT_AT[0], LIFT_AT[1] - 1, LIFT_AT[0]])
+st_ = ph(20, 560, 310, 1020); r_, g_, b_ = rgb_(st_); sk_ = skin_of(st_, 31, 41, 40, 50); bare_ = st_.copy(); wood_ = np.zeros(r_.shape, bool); wood_[40:64, 33:] = True; wood_[40:50, 33:36] = False; wood_ |= (np.arange(r_.shape[0])[:, None] >= 50) & (np.arange(r_.shape[0])[:, None] < 64) & (np.arange(r_.shape[1])[None] >= 31); bare_[wood_ & ~sk_, 3] = 0
+def carries(foot_up, seat):
+    f = room_(bare_, right=14); tall_stool(f, 35, seat, f.shape[0] - foot_up); lay(f, st_, sk_); return f
+hero('place_stool', [carries(4, 38), carries(0, 40)], at=[feet_mid(st_)] * 2, fps=0); hero('place_stool_low', [carries(22, 41), carries(14, 44)], at=[feet_mid(st_)] * 2, fps=0)
+for n_, h_ in (('stool_high', HIGH), ('stool_low', 18)): _s = np.zeros((h_ + 2, 30, 4), np.uint8); tall_stool(_s, 1, 0, h_ + 2); other(n_, [_s], box=False)
+# the key in the lock: his fist on the painted hole, the clover turning in it (the shaft goes away from us, into the works)
+def clover(t, W=17):
+    """The key's bow seen from behind it, `t` degrees round: build_props.py's key_in_works is the same at 0."""
+    f = np.zeros((W, W, 4), np.uint8); c = W // 2
+    for y in range(W):
+        for x in range(W):
+            d = [np.hypot(x - c - 4.6 * np.sin(np.radians(t + a)), y - c + 4.6 * np.cos(np.radians(t + a))) for a in (0, 120, 240)]; m_ = min(d)
+            if m_ <= 4.3: f[y, x] = (*((54, 30, 28) if m_ > 3.5 or m_ < 1.1 else (255, 222, 122) if x + y < W - 5 else (206, 146, 50) if x + y < W + 3 else (150, 94, 36)), 255)
+    for y in range(c - 2, c + 3):
+        for x in range(c - 2, c + 3): f[y, x] = (*((255, 222, 122) if x + y < 2 * c - 2 else (206, 146, 50)), 255)
+    return f
+wk = ph(740, 40, 1010, 510); r_, g_, b_ = rgb_(wk); hd = skin_of(wk, 36, 7, 43, 15); wb_ = wk.copy(); z_ = np.zeros(hd.shape, bool); z_[4:15, 29:] = True; wb_[z_ & ~hd & ~((np.arange(hd.shape[1])[None] < 31) & (b_ < 0)), 3] = 0
+WAT = feet_mid(wk); wf_ = []
+for t, dx, dy in ((0, 0, 0), (30, 1, 0), (60, 1, 1), (90, 0, 1)):
+    f = room_(wb_, up=4, right=6); g = room_(wk, up=4, right=6); m = np.pad(hd, ((4, 0), (0, 6))); f[m] = 0; k = clover(t)
+    for y, x in zip(*np.nonzero(k[..., 3])): f[2 + y, 32 + x] = k[y, x]
+    lay(f, g, m, dx, dy); wf_.append(f)
+hero('wind_key', wf_, fps=4, at=[WAT] * 4)
+# ── the jam jar with him in it, one size in his hands, on the shelf and on the works ─────────────────────────────────
+JG = {'o': (48, 62, 58), 'e': (112, 136, 116), 'g': (158, 178, 152), 'c': (206, 206, 176), 'h': (246, 248, 224), 'w': (240, 192, 100), 'r': (190, 206, 182), 'k': (164, 112, 72), 'K': (212, 160, 104), 'q': (92, 56, 44)}
+def big_jar(tick=None, cork=True, W=22, H=28):
+    """The jam jar (sprites/raw/tick_c.png draws it): thick pale green glass, a light down its left, the low sun in it at the
+    right, a rolled rim, a cork; the Tick inside at his own size."""
+    f = np.zeros((H, W, 4), np.uint8); cx = (W - 1) / 2; top = 0 if cork else 3
+    for y in range(top, H):
+        half = 6 if y < 3 else 8 if y < 6 else 7 if y == 6 else 9 if y == 7 else 10.5 if y < H - 2 else 9.5 if y == H - 2 else 8
+        for x in range(W):
+            d = abs(x - cx)
+            if d > half: continue
+            e = d > half - 1; l = x - cx
+            if y < 3: c = 'q' if e or y == 0 else 'K' if l < 1 else 'k'
+            elif y < 6: c = 'o' if e or (y == 3 and not cork) else 'h' if y == 4 and l < 3 else 'r' if y == 4 else 'e'
+            elif e or y == H - 1: c = 'o'
+            elif d > half - 2: c = 'e' if l > 0 else 'g'
+            else: c = 'c' if (l + y * .3) < 6 else 'g'
+            f[y, x] = (*JG[c], 255)
+    if tick:
+        yy, xx = np.mgrid[0:H, 0:W]; q = np.hypot(xx - cx, yy - 16); m = (f[..., 3] > 0) & (yy > 7) & (yy < H - 1) & (np.abs(xx - cx) < 9)
+        f[m & (q < 12), :3] = np.where(((xx + yy) % 2 == 0)[..., None], (150, 160, 118), (132, 150, 120))[m & (q < 12)]; f[m & (q < 8), :3] = (184, 180, 124)
+        T = tick_draw(tick); y0 = H - 24 - (tick == 'leap'); x0 = W // 2 - 15
+        for y, x in zip(*np.nonzero(T[..., 3])):
+            Y, X = y0 + y, x0 + x
+            if 7 < Y < H - 1 and 0 <= X < W and abs(X - cx) < 9.6: f[Y, X] = T[y, x]
+    for y in range(10, 20): f[y, 2] = (*JG['h'], 255)
+    for y in range(11, 16): f[y, 3] = (*JG['h'], 255)
+    if not tick:
+        for y in range(9, H - 3): f[y, 3] = f[y, 4] = (*JG['h'], 255)
+    for x, y in ((W - 4, H - 10), (W - 4, H - 9), (W - 4, H - 8), (W - 4, H - 7), (W - 5, H - 6), (W - 5, H - 5), (W - 6, H - 4)): f[y, x] = (*JG['w'], 255)
+    return f
+other('source/jam_jar', [big_jar(None, False), big_jar(None), big_jar('press'), big_jar('leap')], box=False)
+def over(f, g, x, y):
+    for q, p in zip(*np.nonzero(g[..., 3])):
+        if 0 <= y + q < f.shape[0] and 0 <= x + p < f.shape[1]: f[y + q, x + p] = g[q, p]
+sj = ph(360, 540, 670, 1020); hs = skin_of(sj, 42, 16, 55, 26); sb = sj.copy(); r_, g_, b_ = rgb_(sj); sb[10:25, 45:][~hs[10:25, 45:]] = 0; UP = 6
+def sets(tick, jar=True):
+    f = room_(sb, up=UP, right=14)
+    if jar: over(f, big_jar(tick), 46, UP + 25 - 28)
+    lay(f, room_(sj, up=UP, right=14), np.pad(hs, ((UP, 0), (0, 14)))); return f
+hero('set_jar', [sets('press'), sets(None, False)], at=[feet_mid(sj)] * 2)
+# ── what he has, held up to us ──────────────────────────────────────────────────────────────────────────────────────
+pan_ = pi_(90, 30, 335, 510); eyes(pan_, 13, 10); px(pan_, ((15, 15), (16, 15), (17, 15), (15, 16), (16, 16), (17, 16)), (238, 160, 122)); px(pan_, ((16, 15), (17, 15), (16, 16), (17, 16)), (92, 36, 40))
+r_, g_, b_ = rgb_(pan_); yy, xx = np.mgrid[0:pan_.shape[0], 0:pan_.shape[1]]; q_ = np.hypot(xx - 34.5, yy - 14.5)
+sil = (q_ < 7) & (b_ > r_ - 4) & (r_ + g_ + b_ > 420); t_ = (xx + yy).astype(int); pan_[sil, :3] = np.where(((t_ % 9) < 3)[..., None], (248, 252, 255), (196, 212, 228))[sil]; px(pan_, ((33, 15), (37, 15)), EYE); px(pan_, ((35, 19), (36, 19)), (120, 48, 48)); px(pan_, ((35, 17),), (214, 132, 100))
+pan2 = breath(pan_); glint_ = [(30, 9), (30, 10), (30, 11), (30, 12), (30, 13), (28, 11), (29, 11), (31, 11), (32, 11)]; px(pan2, glint_, (255, 255, 255)); hero('show_pan', [pan_, pan2], fps=1.2, directions=('down',), at=[16.5, 16.5])
+tk_ = pi_(390, 30, 620, 510); r_, g_, b_ = rgb_(tk_); near_, far_ = skin_of(tk_, 26, 20, 34, 29), skin_of(tk_, 33, 15, 38, 27)
+def holds_jar(tick, dy=0):
+    f = room_(tk_, right=14); wipe = np.zeros(f.shape[:2], bool); wipe[12:22, 27:36] = True; q = f[..., :3].astype(int); f[wipe & (q[..., 1] >= q[..., 0] - 14) & (f[..., 3] > 0)] = 0
+    over(f, big_jar(tick), 27, 11 + dy); g = room_(tk_, right=14); lay(f, g, np.pad(near_, ((0, 0), (0, 14))), 0, 10 + dy); lay(f, g, np.pad(far_, ((0, 0), (0, 14))), 11, 11 + dy); return f
+hero('show_tick', [holds_jar('press'), holds_jar('leap')], fps=2.4, directions=('down',), at=[feet_mid(tk_)] * 2); hero('show_jar', [holds_jar(None)], directions=('down',), at=[feet_mid(tk_)])
+sm = pi_(730, 30, 1000, 510); eyes(sm, 13, 10); px(sm, ((14, 16), (15, 17), (16, 17), (17, 17), (18, 16)), LIPS)
+def item_of(k, d):
+    b = {'jar_seeds': (516, 25, 684, 276), 'wax': (977, 64, 1180, 240), 'cloves': (16, 328, 224, 570), 'catmint': (980, 307, 1180, 582), 'key': (275, 607, 444, 884), 'ball': (40, 70, 200, 226), 'root': (999, 600, 1158, 890), 'sand': (249, 333, 470, 562)}[k]
+    c = grab('items', b, max(b[2] - b[0], b[3] - b[1]) / d)
+    if k.startswith('jar'): a = c[..., 3] > 0; h = ndimage.binary_fill_holes(a) & ~a; c[h] = (*JG['c'], 255)
+    a = c[..., 3] > 0; e = ndimage.binary_dilation(np.pad(a, 1)) & ~np.pad(a, 1); c = np.pad(c, ((1, 1), (1, 1), (0, 0))); c[e] = (*OUT, 255); return c
+TOOTH = ('.ooooo.', 'ohlllbo', 'ohllbbo', 'olllbdo', 'ollbbdo', '.obbdo.', '.obodo.', '.odobo.', '..o.o..')
+def tooth(rows=TOOTH):
+    f = np.zeros((len(rows), len(rows[0]), 4), np.uint8); C_ = {'o': (84, 44, 24), 'h': (255, 252, 214), 'l': (255, 220, 108), 'b': (228, 164, 46), 'd': (170, 106, 36)}
+    for y, r in enumerate(rows):
+        for x, c in enumerate(r):
+            if c != '.': f[y, x] = (*C_[c], 255)
+    return f
+STEEL = ((40, 38, 54), (120, 124, 146), (214, 218, 232))
+def pliers_tooth():
+    """The gold tooth in the pliers' jaws, point down, handles in the palm."""
+    f = np.zeros((20, 9, 4), np.uint8); over(f, tooth(), 1, 0)
+    for y in range(7, 20):
+        o = (2, 2, 1, 1, 1, 2, 2, 3, 3, 3, 3, 2, 2)[y - 7]
+        for s in (-1, 1): x = 4 + s * o; px(f, ((x, y),), STEEL[2] if s < 0 else STEEL[1]); (0 <= x + s < 9) and px(f, ((x + s, y),), STEEL[0])
+    px(f, ((4, 9), (4, 10), (4, 11)), STEEL[1]); return f
+PROPS = {'seeds': item_of('jar_seeds', 17), 'cloves': item_of('cloves', 14), 'wax': item_of('wax', 13), 'catmint': item_of('catmint', 17), 'tooth': pliers_tooth(), 'key': item_of('key', 18), 'sand': item_of('sand', 14)}
+def palm(base, g, x, y, up=10, right=10):
+    """A thing standing on his open palm at (x, y), the fingers' ends in front of it."""
+    f = room_(base, up=up, right=right); over(f, g, x - g.shape[1] // 2, up + y - g.shape[0] + 1); r, gg, b = rgb_(base); m = np.zeros(r.shape, bool); m[y - 1:y + 4, x - 7:x + 8] = True
+    lay(f, room_(base, up=up, right=right), np.pad(m & (base[..., 3] > 0), ((up, 0), (0, right)))); return f
+for n_, g in PROPS.items(): a_ = palm(sm, g, 40, 24); hero(f'show_{n_}', [a_, breath(a_)], fps=1.2, directions=('down',), at=[feet_mid(sm)] * 2)
+of_ = pi_(390, 530, 700, 1018)
+for n_, g in (('cloves', PROPS['cloves']), ('tooth', tooth()), ('key', PROPS['key'])): hero(f'offer_{n_}', [palm(of_, g, 51, 28)], at=[feet_mid(of_)])
+hero('offer_open', [of_], at=[feet_mid(of_)])
+hero('scrub_low', [pi_(700, 560, 1010, 1018), shift(pi_(700, 560, 1010, 1018), (38, 58), dx=-3, dy=-2)], fps=5, at=[feet_mid(pi_(700, 560, 1010, 1018))] * 2)
+ch_ = ph(715, 515, 1000, 1020); eyes(ch_, 25, 17); px(ch_, [(x, 21) for x in range(26, 32)], (250, 176, 130)); px(ch_, ((25, 21), (32, 21), (25, 22), (32, 22)), (122, 52, 50)); px(ch_, [(x, 22) for x in range(26, 32)], WHITE_); px(ch_, [(x, 23) for x in range(26, 32)], (150, 66, 62))
+hero('cheer', [ch_, shift(ch_, (0, 14), dx=1, dy=1)], fps=2.4, directions=('down',), at=[feet_mid(ch_)] * 2)
+# the brambles with his pack still on, the stems joined up and light enough to see
+th_ = pi_(20, 530, 365, 1018); r_, g_, b_ = rgb_(th_); a_ = th_[..., 3] > 0; stem = a_ & ~ndimage.binary_opening(a_, np.ones((4, 4))) & (g_ > r_ + 6) & (r_ + g_ + b_ < 330) & (g_ >= b_ - 6)
+free = ndimage.binary_closing(stem | (a_ & (g_ > r_ + 2) & (r_ + g_ + b_ < 260)), np.ones((3, 3))) & ~a_; yy, xx = np.mgrid[0:a_.shape[0], 0:a_.shape[1]]
+th_[free] = (44, 66, 52, 255); lit_ = stem & ~np.roll(stem, 1, 0); th_[stem, :3] = (66, 96, 62); th_[lit_, :3] = (104, 134, 78)
+hero('thorns', [th_], directions=('up',), at=[th_.shape[1] / 2 - 6])
+# the root still in his fist as he tips over; his own red hair as he lies there
+_t = np.array(Image.open('sprites/jory_tip.png').convert('RGBA')); _r = item_of('root', 26); _t = room_(_t, up=6); g = _t.copy(); m = skin_of(_t, 44, 13, 53, 20); over(_t, _r, 49 - _r.shape[1] // 2, 6 + 6); lay(_t, g, m); hero('tip', [_t], at=[_t.shape[1] / 2])
+_s = np.array(Image.open('sprites/jory_stiff.png').convert('RGBA')); r_, g_, b_ = rgb_(_s); m = np.zeros(r_.shape, bool); m[:, :24] = True; m[5:15, 9:24] = False; m[14:18, 15:24] = False; m &= (_s[..., 3] > 0) & (r_ + g_ + b_ > 130); _s[..., :3] = ramp(_s[..., :3], m, HAIR); hero('stiff', [_s], at=[_s.shape[1] / 2])
+def e_pull(f, i):
+    """Mossback's gold tooth in the jaws, plain to see."""
+    if i == 0: return
+    x = {1: 64, 2: 61, 3: 64}[i]
+    for d in range(7): px(f, ((x - 3 + d, 29), (x - 3 + d, 31)), STEEL[2] if d % 3 else STEEL[1]); px(f, ((x - 3 + d, 28), (x - 3 + d, 32)), STEEL[0]); px(f, ((x - 3 + d, 30),), STEEL[0] if d < 3 else STEEL[1])
+    over(f, tooth(), x + 2, 26)
+redraw('pull', e_pull)
+# the catch: the same jar, held up open under him, then corked in both hands
+def e_big_up():
+    f = np.array(Image.open('sprites/jory_jar_up.png').convert('RGBA')); g = f.copy(); hm = skin_of(f, 38, 9, 52, 22); f[:15, 36:][~hm[:15, 36:]] = 0; f = room_(f, up=14, left=8, right=8); g = room_(g, up=14, left=8, right=8)
+    over(f, big_jar(None, False), 8 + 45 - 11, 14 + 14 - 28); lay(f, g, np.pad(hm, ((14, 0), (8, 8)))); hero('jar_up', [f], at=[f.shape[1] / 2])
+e_big_up(); hero('jar_on', [holds_jar('press')], at=[feet_mid(tk_)])
+# where each hand is, measured on the drawing: the knob, the keyhole, the jar's foot, the palm, the cloth, the stool's feet
+MEASURED = {'lift_dome': [[round(44 - LIFT_AT[0]), 88 + HIGH - 1 - 6], [round(44 - LIFT_AT[1] + 1), 88 + HIGH - 1 - 6], [round(44 - LIFT_AT[0]), 88 + HIGH - 1 - 6]], 'wind_key': [[round(40 - WAT), wk.shape[0] - 6]] * 4, 'set_jar': [[round(56.5 - feet_mid(sj)), sj.shape[0] - 25]] * 2,
+            'scrub_low': [[round(50 - feet_mid(pi_(700, 560, 1010, 1018))), 36], [round(47 - feet_mid(pi_(700, 560, 1010, 1018))), 38]], 'place_stool': [[round(49 - feet_mid(st_)), 0]] * 2, 'place_stool_low': [[round(49 - feet_mid(st_)), 0]] * 2, **{f'offer_{k}': [[round(51 - feet_mid(of_)), of_.shape[0] - 28]] for k in ('cloves', 'tooth', 'key', 'open')}}
+for n_, g in (('cloves_twist', PROPS['cloves']), ('tooth_gold', tooth()), ('key_small', PROPS['key'])): other(n_, [np.pad(g, ((0, 0), (0, g.shape[1] % 2), (0, 0)))], box=False)   # the same things on their own, to pass from hand to hand
+# <<r2
 for _n in ('jar_up', 'jar_on'):                                            # the same two up on the stool, for the top of the mantel clock
     _f = np.array(Image.open(f'sprites/jory_{_n}.png').convert('RGBA')); _g = on_stool(S.crop_to_content(_f)); hero(_n + '_stool', [_g], at=[feet_mid(S.crop_to_content(_f))])
 # his mouth, drawn by code in the sheet's own colours (Ground Rule 27): the front of idle and walk, and each pose he may speak from
@@ -423,8 +641,18 @@ def side_mouth(c):
     return (best[1], best[2]) if best else (int(xs.max()) - 2, int(y1) - 3)
 for nm in ('lift', 'pull', 'scrub', 'hide', 'raise', 'raise_mid', 'gather', 'pour', 'mantel', 'heave_up', 'jar_up_stool', 'jar_on_stool', 'turn_key', 'sit_up', 'scour', 'snip', 'kneel', 'grey', 'pluck', 'throw', 'jar_up', 'jar_on', 'offer', 'startle'):
     j = JORY[nm]; sh = np.asarray(Image.open(j['file']).convert('RGBA')); W = j['frame_width']; mouth(nm, [side_mouth(sh[:, i * W:(i + 1) * W]) for i in range(j['columns'])], width=2, row=j['directions'][0])
+# >>r2m
+for nm in ('lift_dome', 'place_stool', 'place_stool_low', 'set_jar', 'offer_cloves', 'offer_tooth', 'offer_key', 'offer_open', 'scrub_low', 'show_tick', 'show_jar'):
+    j = JORY[nm]; sh = np.asarray(Image.open(j['file']).convert('RGBA')); W = j['frame_width']; mouth(nm, [side_mouth(sh[:88, i * W:(i + 1) * W]) for i in range(j['columns'])], width=2, row=j['directions'][0])
+def front_mouth(name, x, y, at, tall, moves):
+    """A face to camera: its lips at (x, y) of the drawing `tall` rows high, `moves` the frames' own shift down."""
+    j = JORY[name]; mouth(name, [(int(round(j['frame_width'] // 2 - at)) + x, j['frame_height'] - tall + y + d) for d in moves])
+front_mouth('show_pan', 16, 16, 16.5, pan_.shape[0], (0, -1)); front_mouth('cheer', 28, 22, feet_mid(ch_), ch_.shape[0], (0, 0))
+for n_ in PROPS: front_mouth(f'show_{n_}', 16, 16, feet_mid(sm), sm.shape[0], (0, -1))
+# <<r2m
 # where the hand is when the face is the furthest skin ahead: read off the frames (fists low on the leaves, the root's neck, the pan's face, the jar's mouth)
-for _n, _h in {'heave': [[17, 15]] * 4, 'heave_up': [[27, 42]], 'pour': [[23, 40]], 'raise': [[15, 66]], 'raise_mid': [[27, 70]], 'recoil': [[7, 66]], 'jar_up': [[17, 85]], 'jar_up_stool': [[17, 101]], 'jar_on': [[14, 58]], 'jar_on_stool': [[14, 75]]}.items(): JORY[_n]['hand'] = _h
+for _n, _h in {'heave': [[17, 15]] * 4, 'heave_up': [[27, 42]], 'pour': [[23, 40]], 'raise': [[15, 66]], 'raise_mid': [[27, 70]], 'recoil': [[7, 66]], 'jar_up': [[17, 104]], 'jar_up_stool': [[17, 120]], 'jar_on': [[21, 50]], 'jar_on_stool': [[21, 67]]}.items(): JORY[_n]['hand'] = _h
+for _n, _h in MEASURED.items(): JORY[_n]['hand'] = _h
 json.dump(JORY, open('sprites/jory.json', 'w'), indent=1)
 
 # ── the witch, the troll, the wolf ───────────────────────────────────────────────────────────────────────────────────
@@ -440,7 +668,12 @@ wal = [M(c) for c in gait]; bun = lambda c: float(np.nonzero(c[2:8, :, 3].any(0)
 a1 = [cnt1.shape[1] - feet_mid(cnt1, 12), cnt2.shape[1] - feet_mid(cnt2, 12)]
 other('witch_count_l', [M(cnt1), shift(M(cnt1), (0, 40), dx=1), M(cnt2), shift(M(cnt2), (0, 40), dx=1)], fps=1.2, at=[a1[0], a1[0], a1[1], a1[1]])
 other('witch_glare', [glare]); tip2 = hold.copy(); q_ = tip2.astype(int); lit_ = (q_[..., 3] > 0) & (q_[..., 1] > q_[..., 0] + 40) & (np.arange(tip2.shape[1])[None] > tip2.shape[1] * .6); tip2[lit_, :3] = np.minimum(255, tip2[lit_, :3].astype(int) + 60)
-other('witch_hold', [hold, tip2], fps=3); other('witch_wind', [wind_, shift(wind_, (0, 30), dx=-1)], fps=8); other('witch_cast', [cast]); other('witch_wind_l', [M(wind_), shift(M(wind_), (0, 30), dx=1)], fps=8); other('witch_cast_l', [M(cast)]); other('witch_horror', [horror, shift(horror, (0, 30), dx=1)], fps=4); other('witch_puff', [puff], at=[puff.shape[1] / 2])
+other('witch_hold', [hold, tip2], fps=3); other('witch_wind', [wind_, shift(wind_, (0, 30), dx=-1)], fps=8); q_ = cast[..., :3].astype(int); arm_ = (cast[..., 3] > 0) & (q_[..., 0] > 190) & (q_[..., 0] > q_[..., 2] + 40) & (np.arange(cast.shape[0])[:, None] < 28); hx = int(np.nonzero(arm_.any(0))[0].max()); hy = int(np.median(np.nonzero(arm_[:, hx - 3:hx + 1])[0]))
+spent = cast.copy(); spent[:, hx + 1:][(np.arange(cast.shape[0])[:, None] < 42) & (cast[:, hx + 1:, 3] > 0)] = 0      # the burst has left: the bare needle
+for x in range(hx + 1, min(cast.shape[1], hx + 15)):
+    for d, c_ in ((-1, OUT), (0, (236, 240, 246)), (1, (150, 156, 176)), (2, OUT)): spent[hy + d, x] = (*c_, 255)
+_l, _n = ndimage.label(spent[..., 3] > 0, np.ones((3, 3))); spent[_l != np.argmax(ndimage.sum(spent[..., 3] > 0, _l, range(1, _n + 1))) + 1] = 0
+other('witch_cast', [cast, spent], at=[feet_mid(cast)] * 2); other('witch_wind_l', [M(wind_), shift(M(wind_), (0, 30), dx=1)], fps=8); other('witch_cast_l', [M(cast), M(spent)], at=[cast.shape[1] - feet_mid(cast)] * 2); other('witch_horror', [horror, shift(horror, (0, 30), dx=1)], fps=4); other('witch_puff', [puff], at=[puff.shape[1] / 2])
 KT = 341 / 76
 tr = [grab('troll', b, KT) for b in ((4, 28, 340, 382), (348, 28, 684, 382), (690, 28, 1026, 382), (1033, 28, 1370, 382), (6, 415, 340, 768), (350, 415, 682, 768), (693, 415, 1030, 768))]
 mid_t = [c.shape[1] - 38 for c in tr]
@@ -449,19 +682,20 @@ def tr_(i, dy=None): return shift(tr[i], (14, 30), dy=dy) if dy else tr[i]
 order, opened = [0, 1, 3, 3, 4, 6, 5], [2, 1, 3, 3, 4, 5, 5]      # ache, wince, chew, chew, numb, calm, bliss
 tf = boxed([tr_(i, 1 if k == 3 else None) for k, i in enumerate(order)] + [tr_(i) for i in opened], [TA[i] for i in order + opened]); n = len(order)
 S.save_sheet(tf[:n], 'sprites/troll.png', frame_rate=0, scale=SCALE); S.save(np.vstack([np.hstack(tf[:n]), np.hstack(tf[n:]), np.hstack(tf[n:])]), 'sprites/troll_talk.png')
-def troll_reach(deg):
+def troll_reach(deg, sheet='troll_c'):
     """Mossback sitting as ever with one enormous arm out: the drawn arm turned `deg` further up about his shoulder on the
     raw sheet (whole raw pixels), his own body over its root. Drawn facing the other way, read back mirrored."""
-    rgb, mask = sheet_of('troll_c'); x0, y0, x1, y1 = 690, 150, 1376, 768; rgb = rgb[y0:y1, x0:x1].copy(); m = mask[y0:y1, x0:x1].copy()
+    rgb, mask = sheet_of(sheet); x0, y0, x1, y1 = 690, 150, 1376, 768; rgb = rgb[y0:y1, x0:x1].copy(); m = mask[y0:y1, x0:x1].copy()
     lab, n_ = ndimage.label(m, np.ones((3, 3))); z = ndimage.sum(m, lab, range(1, n_ + 1)); keep = lab[620 - y0, 800 - x0]; m = lab == keep
-    m[502 - y0:, 1283 - x0:1353 - x0] = False                              # what he pinches is Jory, not a string
+    if sheet == 'troll_c': m[502 - y0:, 1283 - x0:1353 - x0] = False                              # what he pinches is Jory, not a string
     yy, xx = np.mgrid[y0:y1, x0:x1]; arm = m & (xx > 938) & (yy < 575); body = m & ~((xx > 962) & (yy < 575))
     px, py = 940, 532; a = np.radians(deg); H, W = m.shape; dx, dy = xx - px, yy - py
     sx = np.round(px + dx * np.cos(a) - dy * np.sin(a)).astype(int) - x0; sy = np.round(py + dx * np.sin(a) + dy * np.cos(a)).astype(int) - y0
     ok = (sx >= 0) & (sx < W) & (sy >= 0) & (sy < H); out = np.zeros((H, W, 4), np.uint8); hit = np.zeros((H, W), bool); hit[ok] = arm[sy[ok], sx[ok]]
     out[hit, :3] = rgb[sy[hit], sx[hit]]; out[hit, 3] = 255; out[body, :3] = rgb[body]; out[body, 3] = 255
-    return M(clean(S.crop_to_content(P.cells(out, P.grid_of(sheet_of('troll_c')[0], KT), off=(y0, x0)))))
-tc = [troll_reach(32), troll_reach(13)]
+    return M(clean(S.crop_to_content(P.cells(out, P.grid_of(sheet_of(sheet)[0], KT), off=(y0, x0)))))
+tc = [troll_reach(32), troll_reach(13), troll_reach(13, 'troll_d')]
+other('troll_take', [M(grab('troll_d', (4, 28, 660, 382), KT))], at=[M(grab('troll_d', (4, 28, 660, 382), KT)).shape[1] - 38])       # his palm out for the twist
 other('troll_reach', tc, at=[c.shape[1] - 38 for c in tc])                 # 0 snatching, 1 holding him by the ankles
 KG = 380 / 84
 wo = lambda *b, fix=None: M(grab('wolf', b, KG, fix=fix))
@@ -474,18 +708,21 @@ other('wolf_shame', [shame]); other('wolf_sulk', [sulk, breath(sulk)], fps=0.9);
 # ── the frozen fair ──────────────────────────────────────────────────────────────────────────────────────────────────
 KF = 330 / 86
 fo = lambda b, k=KF: grab('folk_a', b, k)
-fc = lambda b, k=640 / 86: grab('folk_c', b, k, loose=False)
-other('juggler', [fo((20, 28, 272, 374)), fc((50, 40, 372, 712)), fc((350, 104, 712, 702))]); other('mayor', [fo((852, 30, 1050, 372)), fo((1080, 30, 1364, 372))])
-g1, g2 = fo((34, 438, 274, 744), 5.1), fo((303, 438, 476, 744), 5.1); other('dandelion_girl', [g1, g2], at=[feet_mid(g1), feet_mid(g2)])
+fc = lambda b, k=640 / 86: grab('folk_c', b, k, loose=False); fd = lambda b, k=7.36: grab('folk_d', b, k, loose=False)   # folk_d: alive again after seven
+other('juggler', [fo((20, 28, 272, 374)), fc((50, 40, 372, 712)), fc((350, 104, 712, 702)), fd((60, 0, 370, 722)), shift(fd((60, 0, 370, 722)), (0, 26), dx=-1)]); other('mayor', [fo((852, 30, 1050, 372)), fo((1080, 30, 1364, 372))])
+g1, g2 = fo((34, 438, 274, 744), 5.1), fo((303, 438, 476, 744), 5.1); g3 = M(fd((1130, 440, 1330, 744), 4.9)); other('dandelion_girl', [g1, g2, g3, shift(g3, (0, 16), dy=1)], at=[feet_mid(g) for g in (g1, g2, g3, g3)])
 other('farmer', [M(fo((527, 410, 712, 744))), fo((958, 400, 1180, 744))]); other('farmwife', [M(fo((728, 428, 910, 744))), fo((1178, 422, 1354, 744))])
 KS = 335 / 50
-def stall(b):
+def stall(b, sheet='folk_b', k_=None):
     """Cut at the counter: the thin line Gemini drew under them goes."""
-    c = grab('folk_b', b, KS); a = c[..., 3] > 0; wide = a.sum(1); k = c.shape[0]
+    c = grab(sheet, b, k_ or KS); a = c[..., 3] > 0; wide = a.sum(1); k = c.shape[0]
     while k > 5 and wide[k - 1] > wide[k - 4] + 4: k -= 1
     return S.crop_to_content(c[:k])
+def pat(c):
+    """The open hand lifted a finger's width off the board and down again."""
+    out = c.copy(); w = 16; arm = c[:, :w].copy(); out[:, :w] = 0; out[:-2, :w] = arm[2:]; return out
 KC2 = 342 / 58; cw = [grab('folk_c', (710, 36, 1056, 378), KC2), grab('folk_c', (1060, 82, 1356, 378), KC2)]; cw[0][37:42, 44:51] = 0; cw[0][37, 46] = cw[0][38, 46] = (250, 206, 110, 255)      # her pour hangs a hand short of the mug: stopped
-cw = [S.crop_to_content(M(c)) for c in cw]; other('ciderwife', cw, at=[c.shape[1] * f for c, f in zip(cw, (.34, .30))]); other('chandler', [stall((590, 62, 815, 380)), stall((580, 442, 822, 758))]); other('jamseller', [stall((915, 46, 1332, 380)), stall((964, 424, 1332, 758))])
+cw = [S.crop_to_content(M(c)) for c in cw]; sip_, mug_, wipe = [stall(b, 'folk_d', KC2 * 1.02)[:-5] for b in ((440, 40, 760, 386), (762, 40, 1016, 386), (1040, 40, 1332, 386))]; cw += [sip_, shift(sip_, (0, 30), dy=1), mug_, wipe, shift(wipe, (0, 26), dx=1)]; other('ciderwife', cw, at=[c.shape[1] * f for c, f in zip(cw, (.34, .30, .42, .42, .44, .56, .56))]); other('chandler', [stall((590, 62, 815, 380)), stall((580, 442, 822, 758)), *(lambda c: [c, shift(c, (0, 20), dy=1)])(stall((400, 425, 690, 750), 'folk_d'))]); other('jamseller', [stall((915, 46, 1332, 380)), stall((964, 424, 1332, 758)), *(lambda c: [c, pat(c)])(stall((705, 415, 1070, 750), 'folk_d'))])
 
 def red_ball(f, cx, cy, d=7):
     """One of the juggler's balls, as the ring has them, so an armful can be counted."""
@@ -493,9 +730,11 @@ def red_ball(f, cx, cy, d=7):
         for x in range(d):
             q = np.hypot(x - (d - 1) / 2, y - (d - 1) / 2); t = x + y - (d - 1)
             if q <= d / 2: f[cy - d // 2 + y, cx - d // 2 + x] = (*((58, 20, 34) if q > d / 2 - .9 else (246, 150, 130) if t < -1.6 else (128, 24, 44) if t > 2 else (204, 44, 50)), 255)
-_m = json.load(open('sprites/juggler.json')); _j = np.array(Image.open('sprites/juggler.png').convert('RGBA')); _w = _m['frame_width']
-for cx, cy in ((87, 31), (94, 30), (101, 30), (114, 23), (120, 20)): red_ball(_j, cx - 64 + _w, cy)                  # five
-for cx, cy in ((143, 36), (149, 36), (146, 30), (179, 36), (185, 36), (182, 30)): red_ball(_j, cx - 128 + 2 * _w, cy)  # six
+_m = json.load(open('sprites/juggler.json')); _j = np.array(Image.open('sprites/juggler.png').convert('RGBA')); _w = _m['frame_width']; _d = _m['frame_height'] - 89
+for cx, cy in ((87, 31), (94, 30), (101, 30), (114, 23), (120, 20)): red_ball(_j, cx - 64 + _w, cy + _d)                  # five
+for cx, cy in ((143, 36), (149, 36), (146, 30), (179, 36), (185, 36), (182, 30)): red_ball(_j, cx - 128 + 2 * _w, cy + _d)  # six
+for k_ in (3, 4):                                                          # five again, piled on his arm, and he looks under the other one
+    for cx, cy in ((27, 28), (34, 28), (23, 34), (30, 34), (37, 34)): red_ball(_j, cx + k_ * _w, cy + _m['frame_height'] - 97)
 S.save(_j, 'sprites/juggler.png')
 
 # ── animals and wonders ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -542,45 +781,20 @@ def bright(c):
     c = c.copy(); q = c[..., :3].astype(int); a = c[..., 3] > 0; iv = a & (q.min(2) > 150); e = a & ndimage.binary_dilation(~a); c[a, :3] = np.clip(q[a] * 1.22 + 10, 0, 255); c[iv, :3] = np.clip(q[iv] + 12, 0, 255); c[e & (q.sum(2) < 330), :3] = (34, 20, 28); return c
 tk = [bright(c) for c in tk]
 body = [87, 87, 87, 142]; tk_at = [(b - 4) * 34 / 226 for b in (94, 93, 95, 128)]; tfr = boxed(tk, tk_at); S.save_sheet([tfr[0], tfr[3]], 'sprites/tock.png', frame_rate=0, scale=SCALE); S.save(np.vstack([np.hstack([tfr[0], tfr[3]]), np.hstack([tfr[1], tfr[3]]), np.hstack([tfr[2], tfr[3]])]), 'sprites/tock_talk.png')
-BR = {'o': (62, 34, 34), 'd': (142, 84, 38), 'b': (206, 144, 48), 'l': (250, 212, 112), 'i': (252, 243, 218), 's': (218, 196, 164), 'k': (44, 26, 36), 'r': (184, 62, 58), 'w': (92, 56, 40)}
-def tick_draw(pose, dy=0, W=30, H=27):
-    """The Tick, Tock's small quick brother: a polished brass case with a flame-shaped tip, an ivory dial for a face, wire
-    limbs and brown shoes (sprites/raw/tick_b.png is the drawing of him). At this size every cell is set by hand."""
-    f = np.zeros((H, W, 4), np.uint8); cx, cy = W // 2, 12 + dy
-    def p(x, y, c):
-        if 0 <= x < W and 0 <= y < H: f[y, x] = (*BR[c], 255)
-    def limb(pts, c='b'):
-        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-            n = max(abs(x1 - x0), abs(y1 - y0), 1)
-            for i in range(n + 1): p(cx + round(x0 + (x1 - x0) * i / n), cy + round(y0 + (y1 - y0) * i / n), c)
-    def shoe(x, y, d): [p(cx + x + d * i, cy + y, 'w') for i in range(3)]; p(cx + x, cy + y - 1, 'w')
-    legs = {'run1': ([(-3, 6), (-6, 8), (-9, 8)], [(3, 6), (5, 9), (8, 11)]), 'run2': ([(-2, 6), (-1, 9), (-3, 11)], [(2, 6), (3, 9), (1, 11)]), 'press': ([(-3, 6), (-3, 12)], [(3, 6), (3, 12)]), 'leap': ([(-4, 6), (-7, 9)], [(4, 6), (7, 9)]), 'squash': ([(-3, 6), (-5, 9), (-3, 11)], [(3, 6), (5, 9), (4, 11)])}[pose]
-    arms = {'run1': ([(-6, 1), (-9, 3), (-11, 1)], [(6, 1), (9, 3), (10, 0)]), 'run2': ([(-6, 1), (-9, 4), (-9, 5)], [(6, 1), (9, 3), (11, 2)]), 'press': ([(-6, 2), (-9, 1), (-9, -2)], [(6, 2), (9, 1), (9, -2)]), 'leap': ([(-6, -1), (-9, -5)], [(6, -1), (9, -5)]), 'squash': ([(-6, 1), (-8, 4)], [(6, 1), (8, -3)])}[pose]
-    for a in (*legs, *arms): limb(a)
-    for a in arms: x, y = a[-1]; p(cx + x, cy + y, 'l'); p(cx + x, cy + y - 1, 'l')
-    for a in legs: x, y = a[-1]; shoe(x, y, -1 if x < 0 else 1)
-    rx = 6.4 if pose != 'squash' else 5.6
-    for y in range(-7, 8):
-        for x in range(-7, 8):
-            q = (x / rx) ** 2 + (y / 6.4) ** 2; e = (x / (rx - 1.9)) ** 2 + (y / 4.6) ** 2
-            if q <= 1.05: p(cx + x, cy + y, 'o' if q > .82 else 'i' if e <= 1.0 else ('l' if x + y < -2 else 'b' if x + y < 4 else 'd'))
-            if q <= .82 and e <= 1.0 and x + y > 5: p(cx + x, cy + y, 's')
-    for x, y, c in ((0, -10, 'l'), (0, -9, 'l'), (-1, -8, 'l'), (0, -8, 'b'), (1, -8, 'd'), (-1, -7, 'l'), (0, -7, 'b'), (1, -7, 'd'), (-2, -7, 'o'), (2, -7, 'o'), (0, -11, 'o')): p(cx + x, cy + y, c)
-    for x in (-2, 2):
-        if pose == 'squash': p(cx + x, cy - 1, 'k'); p(cx + x // 2, cy - 1, 'k')
-        else: p(cx + x, cy - 2, 'k'); p(cx + x, cy - 1, 'k')
-    for x, y, c in ((-2, 1, 'k'), (-1, 2, 'k'), (0, 2, 'r'), (1, 2, 'r'), (2, 2, 'k'), (3, 1, 'k'), (0, 3, 'k'), (1, 3, 'k')): p(cx + x, cy + y, c)
-    return f
 other('tick', [tick_draw('run1', 1), tick_draw('run2')], fps=8, box=False)
-other('source/tick_poses', [tick_draw('press'), tick_draw('leap', -1), tick_draw('squash', 1), tick_draw('leap', 1)], box=False)   # build_props.py puts these under glass
+other('source/tick_poses', [tick_draw('press'), tick_draw('leap', -1), tick_draw('squash'), tick_draw('leap', 0)], box=False); other('source/tick_hook', [tick_draw('hook'), tick_draw('hook2'), tick_draw('hook', 0), tick_draw('hook2', 1)], fps=7, box=False)   # build_props.py puts these under glass
 def ghost(c):
-    """The old sexton fades out below the knee in dithered steps, with no feet, and is lilac all through."""
-    c = np.array(c, copy=True); H, W = c.shape[:2]
-    for y in range(H):
-        k = (H - y) / H
-        for x in range(W):
-            if c[y, x, 3] and k < .30 and ((x + y) % 2 == 0 if k > .2 else (x % 2 == 0 and y % 2 == 0) if k > .1 else (x % 4 == 0 and y % 2 == 0)): pass
-            elif c[y, x, 3] and k < .30: c[y, x, 3] = 0
+    """The old sexton thins away below the knee: his cloth sinks step by step into the evening's own violet and ends in
+    ragged tails, no feet. Whole, opaque pixels: a fade told in colour, not in holes."""
+    c = np.array(c, copy=True); H, W = c.shape[:2]; dusk = np.array((92, 98, 124))
+    for x in range(W):
+        w = 3.4 * np.sin(x * .5 + .6) + 2.2 * np.sin(x * 1.25 + 1)
+        for y in range(H):
+            k = (H - y) / H + w * .35 / H
+            if not c[y, x, 3] or k > .40: continue
+            s = (.40 - k) / .075; n = int(s) + ((x + y) % 2 == 0 and s % 1 > .6); f = (0, .2, .4, .6, .76, .86)[min(5, n)]
+            c[y, x, :3] = c[y, x, :3] * (1 - f) + dusk * f
+            if H - y < 9 + w * 1.7: c[y, x, 3] = 0
     return c
 gh = [ghost(wd(b, 80, 261)) for b in ((72, 270, 206, 540), (338, 270, 508, 540), (700, 266, 898, 540), (964, 264, 1342, 540))]; gf = boxed(gh, [c.shape[1] * f for c, f in zip(gh, (.5, .5, .42, .5))]); S.save_sheet([gf[0], gf[1], gf[3]], 'sprites/ghost.png', frame_rate=0, scale=SCALE); S.save(np.vstack([np.hstack([gf[0], gf[1], gf[3]]), np.hstack([gf[0], gf[2], gf[3]]), np.hstack([gf[0], gf[2], gf[3]])]), 'sprites/ghost_talk.png')
 cats = [M(wd(b, 27, 148)) for b in ((36, 600, 272, 758), (300, 576, 594, 760), (618, 600, 918, 750))]; other('sootkin', [cats[0], shift(cats[0], (0, 9), dx=-1), cats[1], cats[2], shift(cats[2], (0, 10), dy=1)], at=[c.shape[1] / 2 for c in (cats[0], cats[0], cats[1], cats[2], cats[2])])
@@ -590,6 +804,17 @@ other('gnomes', [np.hstack([np.pad(c, ((27 - c.shape[0], 0), (1, 2), (0, 0))) fo
 for n_, head, dx, dy in (('crow', 8, 1, 0), ('pigeon', 7, 0, 1), ('sparrow', 5, 0, 1), ('rabbit', 9, 1, 0), ('squirrel', 8, 0, 1), ('frog', 6, 0, 1), ('hedgehog', 13, 1, 0), ('mouse', 6, 1, 0)):
     m = json.load(open(f'sprites/{n_}.json')); c = np.array(Image.open(f'sprites/{n_}.png').convert('RGBA'))[:, :m['frame_width']]
     S.save_sheet([c, shift(c, (0, head), dx=dx, dy=dy)], f'sprites/{n_}.png', frame_rate=3, scale=SCALE)
+
+def ball_of():
+    """The hedgehog rolled up: a ball of quills, lit from the low left, no face at all."""
+    f = np.zeros((13, 18, 4), np.uint8); r = np.random.default_rng(3)
+    for y in range(13):
+        for x in range(18):
+            q = np.hypot(x - 8.5, (y - 7) * 1.12); a = np.arctan2(y - 7, x - 8.5); R_ = 5.9 + .9 * (int((a + 9) * 5) % 2)
+            if q <= R_ and y < 13: t = (x - 8.5) - (y - 7); f[y, x] = (*((38, 24, 34) if q > R_ - 1 else [(196, 158, 116), (112, 76, 62)][(x + 2 * y) % 3 == 0] if t < -3 else [(138, 98, 76), (76, 50, 52)][(x + 2 * y) % 3 == 0] if t < 3 else [(92, 62, 60), (54, 36, 44)][(x + 2 * y) % 3 == 0]), 255)
+    return f
+_m = json.load(open('sprites/hedgehog.json')); _i = np.array(Image.open('sprites/hedgehog.png').convert('RGBA')); _fw, _fh = _m['frame_width'], _m['frame_height']; _b = np.zeros((_fh, _fw, 4), np.uint8); _q = ball_of(); over(_b, _q, (_fw - 18) // 2, _fh - 13)
+S.save_sheet([_i[:, :_fw], _i[:, _fw:2 * _fw], _b], 'sprites/hedgehog.png', frame_rate=3, scale=SCALE)
 
 # ── one frame alone, for whoever is stopped or caught in one pose: its box is the figure, not the widest frame ───────
 def alone(name, sheet_, frame, talk=False):
@@ -601,7 +826,7 @@ for n_ in ('juggler', 'mayor', 'dandelion_girl', 'farmer', 'farmwife', 'ciderwif
 alone('ghost_sulk', 'ghost', 0); alone('ghost_kind', 'ghost', 1, True); alone('ghost_joy', 'ghost', 2); alone('wolf_prick', 'wolf', 2); alone('magpie_key', 'magpie', 2)
 
 # ── mouths drawn by code on the poses whose sheet had none: a frame's lips, in cells from its top left ───────────────
-MOUTHS = {'witch_walk_l': [(22, 21), (23, 18), (24, 21), (24, 21)], 'witch_peer_l': [(14, 23)], 'witch_count_l': [(19, 26), (20, 26), (20, 22), (21, 22)], 'witch_glare': [(34, 23)], 'witch_hold': [(38, 17)] * 2, 'witch_wind': [(47, 28), (46, 28)], 'witch_cast': [(59, 17)], 'witch_cast_l': [(34, 17)], 'witch_wind_l': [(30, 28), (31, 28)], 'witch_horror': [(25, 21)] * 2,
+MOUTHS = {'witch_walk_l': [(22, 21), (23, 18), (24, 21), (24, 21)], 'witch_peer_l': [(14, 23)], 'witch_count_l': [(19, 26), (20, 26), (20, 22), (21, 22)], 'witch_glare': [(34, 23)], 'witch_hold': [(38, 17)] * 2, 'witch_wind': [(47, 28), (46, 28)], 'witch_cast': [(59, 17)] * 2, 'witch_cast_l': [(34, 17)] * 2, 'witch_wind_l': [(30, 28), (31, 28)], 'witch_horror': [(25, 21)] * 2,
           'ghost_sulk': [(26, 20)], 'wolf_sulk': [(8, 16)] * 2, 'wolf_napkin': [(25, 18)]}
 SPECS = {}
 for n_, pts in MOUTHS.items():
@@ -614,10 +839,10 @@ for f_ in ('ghost.png', 'ghost.json', 'ghost_talk.png'): os.remove(f'sprites/{f_
 
 # ── portraits ────────────────────────────────────────────────────────────────────────────────────────────────────────
 BACK = {'nettlebone': (58, 34, 66), 'mossback': (30, 52, 52), 'grisle': (44, 52, 44), 'absalom': (52, 48, 86), 'glint': (120, 92, 62), 'honoria': (86, 116, 76), 'tock': (52, 44, 62)}
-def shoulders(c, W):
+def shoulders(c, W, sides=(0, 1), who_=''):
     """A bust Gemini cut straight down the side carries on to the frame's edge: its own last columns turned back over, each
     a little lower than the last, as a shoulder falls."""
-    for side_ in (0, 1):
+    for side_ in sides:
         if side_: c = c[:, ::-1]
         c = c[:, 2:]; a = c[..., 3] > 0; H = c.shape[0]; run = 0         # its last column carries the key's fringe
         while run < H and a[H - 1 - run, 0]: run += 1
@@ -627,26 +852,29 @@ def shoulders(c, W):
             for k in range(1, pad + 1):
                 src = c[:, min(k + 1, c.shape[1] - 1)]; d = int(k * k / 22 + k * .35); top = H - run + d
                 if top >= H: break
-                src = src.copy(); q = src[:, :3].astype(int); src[(q[:, 0] > q[:, 1] + 90) & (q[:, 0] > q[:, 2] + 80) & (q[:, 0] > 170), :3] = (250, 246, 236)   # not a second rosette
+                src = src.copy(); q = src[:, :3].astype(int); src[(q[:, 0] > q[:, 1] + 34) & (q[:, 0] > q[:, 2] + 26) & (q[:, 2] > q[:, 1] - 24) & (who_ == 'honoria'), :3] = (250, 246, 236)   # not a second rosette
                 e[top:, pad - k] = src[H - run:H - run + (H - top)]; e[top:, pad - k, 3] = 255; e[top, pad - k, :3] = OUT
                 z = e[top:, pad - k]; z[src[H - run:H - run + (H - top), 3] == 0] = (*OUT, 255)
             c = np.concatenate([e, c], 1); 
         if side_: c = c[:, ::-1]
     return c
-def portrait(who, cell):
+def portrait(who, cell, sides=(0, 1)):
     """A head and shoulders on its own two-tone, dithered backdrop, 96x90 game pixels."""
     W, H = 96, 90; top = np.array(BACK[who.split('_')[0]]); f = np.zeros((H, W, 4), np.uint8); f[..., 3] = 255
     for y in range(H):
         for x in range(W):
             t = y / H * 3; k = int(t) + ((x + y) % 2 == 0 and t % 1 > .5); f[y, x, :3] = np.clip(top * (1.18 - .16 * k), 0, 255)
-    c = shoulders(cell, W)[:H - 3]; c = c[:, max(0, (c.shape[1] - W) // 2):][:, :W]
+    c = shoulders(cell, W, sides, who)[:H - 3]; c = c[:, max(0, (c.shape[1] - W) // 2):][:, :W]
     y0, x0 = H - c.shape[0], (W - c.shape[1]) // 2; m = c[..., 3] > 0; f[y0:, x0:x0 + c.shape[1]][m] = c[m]
     P.save(f, f'portraits/{who}.png')
 po = lambda b, tall, h=84: grab('portraits', b, tall / h)
 portrait('nettlebone', po((360, 8, 656, 364), 350)); portrait('mossback', po((692, 38, 1026, 364), 320)); portrait('grisle', po((1044, 18, 1346, 364), 339)); portrait('absalom', po((104, 410, 370, 714), 298)); portrait('glint', po((534, 455, 832, 714), 253, 78)); portrait('honoria', po((1028, 421, 1238, 714), 287))
 pb2 = lambda b, tall, h=84: grab('portraits_b', b, tall / h)
-portrait('mossback_numb', pb2((8, 36, 340, 360), 320)); portrait('mossback_gap', pb2((348, 36, 684, 360), 320)); portrait('honoria_free', M(pb2((746, 38, 972, 360), 315)))
+trim = lambda c: c[:-2]                                                      # the sheet's own bottom edge carries the key's blue
+portrait('mossback_numb', trim(pb2((8, 36, 340, 360), 320))); portrait('mossback_gap', trim(pb2((348, 36, 684, 360), 320))); portrait('honoria_free', M(pb2((746, 38, 972, 360), 315)))
 portrait('nettlebone_fury', pb2((100, 398, 405, 716), 350)); portrait('nettlebone_appalled', pb2((536, 398, 822, 716), 350)); portrait('absalom_sulk', pb2((998, 410, 1268, 716), 298))
+BACK['cuckoo'] = (58, 34, 66); pb3 = lambda b, tall, h=84: grab('portraits_c', b, tall / h, loose=False)
+portrait('cuckoo', pb3((30, 64, 488, 662), 592), (0,)); portrait('grisle_shamed', pb3((450, 112, 975, 662), 545, 78)); portrait('honoria', M(pb3((1010, 104, 1345, 662), 555)))
 t = grab('wonders', (26, 20, 200, 186), 160 / 80); portrait('tock', t[:int(t.shape[0])])
 
 # ── icons ────────────────────────────────────────────────────────────────────────────────────────────────────────────
