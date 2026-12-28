@@ -1,0 +1,57 @@
+{
+  "_note": "First-room panel round 4 (Dec 28 2026; the Critic, Player and Designer): lines written now, NOT wired into build_adventure.py yet. The ElevenLabs account has no credits until Dec 29 2026 and Follow the Water is 100% voiced, so no voiced line changes until these are recorded. On Dec 29: record each in Nell's voice (Eleven v4 through tools/advkit/voicegen.py, one generation each, never retried, no tag, as batch v12), install with tools/advkit/voice.py (add the takes to voice_takes.json), then wire them as `wire` says, rebuild, and check voice.py --report stays 100%. Lines that leave the game (the two lighter pool lines) lose nothing: their clips just go unused; delete them once the new takes are in, as the reworded lint will ask.",
+  "speaker": "nell",
+  "voice": {"name": "Jessica Anne Bogart", "voice_id": "lxYfHSkYm1EzQzGhdbfc", "tag": null},
+  "lines": [
+    {
+      "id": "crash_fire_pit_talk",
+      "new_clip": "audio/voice/nell_talk_fire_ring.mp3",
+      "replaces": {"clip": "audio/voice/nell_0dd9fd85.mp3", "text": "Hello? No. Nothing.", "how": "the setting.fallbacks talk pool answered the ring; the pool line stays for other scenery"},
+      "text": "Stones don't talk. Give them a fire and they'll crackle at me all night.",
+      "where": "crash: Talk on the fire ring (fire_pit), every state",
+      "wire": "build_adventure.py crash_objs, fire_pit: I('talk', SAY(<text>)) after its Hand lines"
+    },
+    {
+      "id": "crash_to_trail_talk",
+      "new_clip": "audio/voice/nell_talk_game_trail.mp3",
+      "replaces": {"clip": "audio/voice/nell_0dd9fd85.mp3", "text": "Hello? No. Nothing.", "how": "the talk pool answered the trail"},
+      "text": "Whatever wore this trail is up there somewhere. I'd rather it didn't answer.",
+      "where": "crash: Talk on the game trail (to_trail exit)",
+      "wire": "build_adventure.py crash_objs, exit_obj('to_trail', ...): add I('talk', SAY(<text>)) to its interactions"
+    },
+    {
+      "id": "crash_canopy_hole_talk",
+      "new_clip": "audio/voice/nell_talk_canopy_hole.mp3",
+      "replaces": {"clip": "audio/voice/nell_4e02f491.mp3", "text": "The jungle doesn't answer. Something in it might.", "how": "the talk pool answered the hole"},
+      "text": "Sorry about your roof. I was in a hurry coming down.",
+      "where": "crash: Talk on the hole in the canopy (canopy_hole)",
+      "wire": "build_adventure.py crash_objs, canopy_hole: I('talk', SAY(<text>))"
+    },
+    {
+      "id": "crash_lane_brush_talk",
+      "new_clip": "audio/voice/nell_talk_fallen_tops.mp3",
+      "replaces": {"clip": "audio/voice/nell_4e02f491.mp3", "text": "The jungle doesn't answer. Something in it might.", "how": "the talk pool answered the fallen tops"},
+      "text": "Shift, please. No? Then something sharper will have to ask.",
+      "where": "crash: Talk on the fallen tops (lane_brush), said at the top of the picture like its other lines (top_lines)",
+      "wire": "build_adventure.py crash_objs, top_lines(obj('lane_brush', ...)): I('talk', SAY(<text>)); works before and after the machete is taken"
+    },
+    {
+      "id": "lighter_pool_dry",
+      "new_clip": "audio/voice/nell_lighter_pool_watch.mp3",
+      "replaces": {"clip": "audio/voice/nell_883f288d.mp3", "text": "A spark needs something fine and dry to land on. That isn't it.", "how": "a line of ITEM_FALLBACK['lighter'], the lighter's catch-all pool on any thing without its own answer (the paths, scenery in every room)"},
+      "text": "I'd be lighting it for the pleasure of watching the spark go out.",
+      "where": "anywhere: the lighter used on a thing with no answer of its own (ITEM_FALLBACK['lighter'])",
+      "wire": "build_adventure.py ITEM_FALLBACK['lighter']: replace the old line in the pool"
+    },
+    {
+      "id": "lighter_pool_count",
+      "new_clip": "audio/voice/nell_lighter_pool_count.mp3",
+      "replaces": {"clip": "audio/voice/nell_d70da2d2.mp3", "text": "Scratch, spark, and nothing. Not there.", "how": "a line of ITEM_FALLBACK['lighter']"},
+      "text": "This lighter has a few hundred sparks left in it. I'm not throwing them at that.",
+      "where": "anywhere: the lighter's catch-all pool (ITEM_FALLBACK['lighter'])",
+      "wire": "build_adventure.py ITEM_FALLBACK['lighter']: replace the old line in the pool"
+    }
+  ],
+  "characters": 404,
+  "credits_estimate": "about 180 (Nell, no tag, at the 0.45 credits a character batch v12 billed)"
+}
