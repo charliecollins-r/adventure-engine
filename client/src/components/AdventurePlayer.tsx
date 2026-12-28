@@ -53,7 +53,7 @@ import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startin
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
 import { endBonusLine, secretToast, secretsTally } from '../scoreLines';
 import { SaveScreen } from './SaveScreen';
-import { latestSave, listSaves, recordFinish, recordSecrets, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
+import { latestSave, listSaves, recordFinish, recordSecrets, saveFits, saveReady, savesOn, writeSave, type SaveEntry } from '../saves';
 import { EndScreen } from './EndScreen';
 import { CoopSession, SUGGEST_MS, type Suggestion } from '../coop/session';
 import type { Transport } from '../coop/transport';
@@ -2638,6 +2638,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   /** A new game: from the start, or from a password's state (setting.passwords). */
   const restartFrom = useCallback((password: Password | null) => {
     undoRef.current = null;
+    saveDue.current = { auto: false, slot: null };   // a save due in the old game is not this one's
     cancelAnimationFrame(rafRef.current);
     walkRef.current = null;
     setPose(null);
@@ -2660,6 +2661,30 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     bump();
   }, [adventure, bump]);
   const handleRestart = useCallback(() => restartFrom(null), [restartFrom]);
+  // A save waits until the moment has played out (saves.ts saveReady, AdventureEngine.canSave): a snapshot holds the
+  // state, never the delays, beats, poses and cutscene still to come, and a restore drops them, so a save taken in the
+  // middle came back with nothing left to finish it (the Tinker's build, Dec 28 2026). The autosave and a ☰ Save made
+  // mid-moment are due here and written the first time the game is at rest; a restart, a restore or a death drops them.
+  const saveDue = useRef<{ auto: boolean; slot: number | null }>({ auto: false, slot: null });
+  const saveReadyNow = () => saveReady(engineRef.current, { busy: !!walkRef.current || !!exitRef.current || inputLockedRef.current || cinematicUp
+    || performance.now() < darkUntilRef.current, talking: talkingNow() });
+  const saveReadyRef = useRef(saveReadyNow);
+  saveReadyRef.current = saveReadyNow;
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      const due = saveDue.current;
+      if (!due.auto && due.slot === null) return;
+      if (engineRef.current.isGameOver()) { due.auto = false; due.slot = null; return; }
+      if (!saveReadyRef.current()) return;
+      if (due.auto) writeSave(adventure.metadata.id, saveEntryRef.current('auto'));
+      if (due.slot !== null) {
+        const slot = due.slot;
+        setCodeToast(writeSave(adventure.metadata.id, saveEntryRef.current(slot)) ? `Game saved · slot ${slot}` : 'The game could not be saved here');
+      }
+      due.auto = false; due.slot = null;
+    }, 250);
+    return () => window.clearInterval(t);
+  }, [adventure]);
   // the autosave: kept each time he enters a room (not the first room as the game opens, not in an opening or after
   // the end), so the card's Continue and ☰ Restore always have the last room
   const autosaveView = useRef<string | null>(null);
@@ -2669,7 +2694,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     if (autosaveView.current === viewNow) return;
     autosaveView.current = viewNow;
     if (!savesOn(adventure) || prologueActive || cinematicUp || e.isGameOver() || dev.isDev) return;
-    writeSave(adventure.metadata.id, saveEntry('auto'));
+    saveDue.current.auto = true;   // written once the moment has played out (saveReady)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewNow]);
   // and each time he scores (a one-room game has no room changes to autosave on)
@@ -2680,7 +2705,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     if (scoreNow <= autosaveScore.current) { autosaveScore.current = scoreNow; return; }
     autosaveScore.current = scoreNow;
     if (!savesOn(adventure) || prologueActive || cinematicUp || e.isGameOver() || dev.isDev) return;
-    writeSave(adventure.metadata.id, saveEntry('auto'));
+    saveDue.current.auto = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scoreNow]);
 
@@ -2689,7 +2714,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const e = engineRef.current;
     return { slot, room: e.getCurrentView().name, score: e.getScore(), ...(adventure.setting.max_score ? { maxScore: adventure.setting.max_score } : {}), at: new Date().toISOString(), snap: e.snapshot() };
   };
-  const saveTo = (slot: number) => writeSave(adventure.metadata.id, saveEntry(slot));
+  const saveEntryRef = useRef(saveEntry);
+  saveEntryRef.current = saveEntry;
+  /** ☰ Save game: written now if the game is at rest, else once the moment has played out ('later'). */
+  const saveTo = (slot: number): boolean | 'later' => {
+    if (saveReadyNow()) return writeSave(adventure.metadata.id, saveEntry(slot));
+    saveDue.current.slot = slot;
+    return 'later';
+  };
   /** ☰ Restore game: a new game put back exactly as saved (sounds, walks and poses of the old one stop). */
   const restoreSave = useCallback((entry: SaveEntry) => {
     restartFrom(null);
@@ -3830,7 +3862,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       {saveScreen && (
         <SaveScreen mode={saveScreen} adventure={adventure.metadata.title} saves={listSaves(adventure.metadata.id)}
           fits={(e) => saveFits(adventure, e)} onClose={() => setSaveScreen(null)}
-          onSave={(slot) => { const ok = saveTo(slot); if (ok) { setSaveScreen(null); setCodeToast(`Game saved · slot ${slot}`); } return ok; }}
+          onSave={(slot) => { const ok = saveTo(slot); if (ok) { setSaveScreen(null); setCodeToast(ok === 'later' ? `Saving to slot ${slot} once this moment is over` : `Game saved · slot ${slot}`); } return !!ok; }}
           onRestore={(e) => { setSaveScreen(null); restoreSave(e); coopResync(); }} />
       )}
       {testStartsOpen && testStarts && (

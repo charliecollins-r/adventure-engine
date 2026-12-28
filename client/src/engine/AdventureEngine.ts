@@ -2331,6 +2331,20 @@ export class AdventureEngine {
     return !this._dialoguePrompt && !this._activeWidgetId && !this._gameOver;
   }
 
+  /**
+   * May a saved game be taken now (setting.saves: the autosave and ☰ Save game)? A snapshot holds the state, never the
+   * timed work still to come: a delay's effects, a sequence's next beats, a pose's or walk's `then`, a cutscene's.
+   * restore() drops that work, so a save taken mid-moment comes back with the moment half played and nothing left to
+   * finish it (a climax with nothing to click, an item that was to land a beat later lost for good; the Tinker's
+   * build, Dec 28 2026). So a save waits until the game is at rest (isAtRest), no staged moment holds clicks
+   * (isLockedMoment), no pose plays and no timer the engine set is still to run (isBusy: delays, beats, walk ends,
+   * object runs), no conversation is waiting to come back (show_dialogue.return), and the game isn't over.
+   */
+  canSave(): boolean {
+    if (this._posing.size > 0 || (this._heroPose && this._heroPose.frame === undefined)) return false;   // a held last frame is state
+    return !this._gameOver && !this._dialogueReturn && this.isAtRest() && !this.isLockedMoment() && !this.isBusy();
+  }
+
   /** Is something staged being shown now: a pose in someone's place, one of the hero's own sets played on him, a
    *  traverse or walk-in the UI has still to take, a ride along a line, an object's run? Words and timers don't count.
    *  (Skip intro waits for it before it skips a locked line, so a line said under a pose is skipped where the pose
