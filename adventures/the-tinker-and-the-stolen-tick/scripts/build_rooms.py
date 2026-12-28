@@ -258,6 +258,7 @@ def parlour(low):
         for x, y in spots:
             low[y, x, :3] = (222, 214, 206)
             low[y + 1, x, :3] = (44, 26, 36)
+    pixgrid.save(low, os.path.join(SCN, 'backgrounds', 'source', 'parlour_bare.png'))  # the chair bare: what shows of it through her door
     # her knitting is where she threw it down: over the chair, cut from the view through her window
     w = np.array(pixgrid.fit(pixgrid.read(pixgrid.load(os.path.join(SCN, 'closeups/raw/window_clean.png')))[0], (480, 270)))[
         0:268, 72:408, :3

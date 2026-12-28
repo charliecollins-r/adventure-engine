@@ -582,7 +582,7 @@
             "fade": 0.2,
             "frames": [0, 1],
             "cue": "line:2",
-            "delay": 3.1
+            "delay": 1.9
           },
           {
             "file": "sprites/green_thread.png",
@@ -594,12 +594,12 @@
             "at": [840, 341],
             "fade": 0.1,
             "cue": "line:2",
-            "delay": 3.8,
+            "delay": 2.4,
             "move": {
               "to": [292, 272],
-              "seconds": 3.6
+              "seconds": 2.8
             },
-            "until": 7.4
+            "until": 5.2
           },
           {
             "file": "sprites/dial_glint.png",
@@ -621,8 +621,8 @@
               3
             ],
             "cue": "line:2",
-            "delay": 7.3,
-            "until": 8.5
+            "delay": 5.1,
+            "until": 6.2
           }
         ],
         "lines": [
@@ -2143,7 +2143,23 @@
               "scale": 2.0,
               "at": [284, 549],
               "fade": 0,
-              "flip": true
+              "flip": true,
+              "until": 1.0
+            },
+            {
+              "file": "sprites/jory_idle_grin.png",
+              "frame_width": 38,
+              "frame_height": 89,
+              "columns": 1,
+              "rows": 1,
+              "frame_rate": 0,
+              "frames": [
+                0
+              ],
+              "scale": 2.0,
+              "at": [284, 549],
+              "fade": 0,
+              "delay": 1.0
             },
             {
               "file": "sprites/goose_proud.png",
@@ -4938,7 +4954,23 @@
               "scale": 2.0,
               "at": [284, 549],
               "fade": 0,
-              "flip": true
+              "flip": true,
+              "until": 1.0
+            },
+            {
+              "file": "sprites/jory_idle_grin.png",
+              "frame_width": 38,
+              "frame_height": 89,
+              "columns": 1,
+              "rows": 1,
+              "frame_rate": 0,
+              "frames": [
+                0
+              ],
+              "scale": 2.0,
+              "at": [284, 549],
+              "fade": 0,
+              "delay": 1.0
             },
             {
               "file": "sprites/goose_proud.png",
@@ -20581,6 +20613,16 @@
                       "points": 2
                     },
                     {
+                      "type": "traverse",
+                      "path": [
+                        [340, 571]
+                      ],
+                      "seconds": 0.9,
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "from_here": true
+                    },
+                    {
                       "type": "message",
                       "text": "You. Are. Late.",
                       "speaker": "Tock",
@@ -20615,6 +20657,12 @@
                   "wait": 0.35,
                   "after_voice": true,
                   "effects": [
+                    {
+                      "type": "camera_zoom",
+                      "focus": [496, 341],
+                      "zoom": 1.3,
+                      "seconds": 2.4
+                    },
                     {
                       "type": "message",
                       "text": "Mother Nettlebone has taken the Tick out of the clock. She turned three hundred this evening, and she doesn't care to turn anything else.",
@@ -20651,6 +20699,12 @@
                   "wait": 0.35,
                   "after_voice": true,
                   "effects": [
+                    {
+                      "type": "camera_zoom",
+                      "focus": [496, 341],
+                      "zoom": 1,
+                      "seconds": 1.8
+                    },
                     {
                       "type": "message",
                       "text": "One warning. Don't open her jar with your ears open. A whole kingdom's ticking, all at once. It would age you to dust.",
@@ -21811,6 +21865,16 @@
                       "points": 2
                     },
                     {
+                      "type": "traverse",
+                      "path": [
+                        [340, 571]
+                      ],
+                      "seconds": 0.9,
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "from_here": true
+                    },
+                    {
                       "type": "message",
                       "text": "You. Are. Late.",
                       "speaker": "Tock",
@@ -21845,6 +21909,12 @@
                   "wait": 0.35,
                   "after_voice": true,
                   "effects": [
+                    {
+                      "type": "camera_zoom",
+                      "focus": [496, 341],
+                      "zoom": 1.3,
+                      "seconds": 2.4
+                    },
                     {
                       "type": "message",
                       "text": "Mother Nettlebone has taken the Tick out of the clock. She turned three hundred this evening, and she doesn't care to turn anything else.",
@@ -21881,6 +21951,12 @@
                   "wait": 0.35,
                   "after_voice": true,
                   "effects": [
+                    {
+                      "type": "camera_zoom",
+                      "focus": [496, 341],
+                      "zoom": 1,
+                      "seconds": 1.8
+                    },
                     {
                       "type": "message",
                       "text": "One warning. Don't open her jar with your ears open. A whole kingdom's ticking, all at once. It would age you to dust.",
@@ -50576,7 +50652,7 @@
         "y": 603,
         "facing": "right"
       },
-      "look_range": 240
+      "look_range": 340
     },
     {
       "id": "bubbles",

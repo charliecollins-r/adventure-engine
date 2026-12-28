@@ -719,7 +719,7 @@ parlour = [
             I('use_item', SAY("I'd have a pan that never burns, and never does anything else."), item='skillet'),
         ],
         walk_to=G(252, 226, 'right'),
-        look_range=240,
+        look_range=340,
     ),
     still('bubbles', 'Bubbles', 'cauldron_bubbles', layer='floor'),
     obj(

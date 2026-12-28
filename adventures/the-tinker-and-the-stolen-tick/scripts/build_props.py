@@ -432,7 +432,7 @@ purple = ndimage.binary_fill_holes(ndimage.binary_closing(purple, iterations=2))
 lab, n = ndimage.label(purple)
 sz = ndimage.sum(purple, lab, range(1, n + 1))
 purple = lab == int(np.argmax(sz)) + 1
-R = low('parlour')
+R = np.array(Image.open('backgrounds/source/parlour_bare.png').convert('RGB'))[:270, :480].copy()  # the chair with nothing thrown on it
 inside = R[84 : 84 + 2 * (dy1 - dy0) : 2, 330 : 330 + 2 * (dx1 - dx0) : 2].astype(float)
 inside = np.clip(
     inside * [0.92, 0.72, 0.66] + np.array([26, 11, 0]) * np.linspace(0.4, 1.4, dy1 - dy0)[:, None, None], 0, 255

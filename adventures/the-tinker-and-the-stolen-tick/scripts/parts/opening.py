@@ -134,7 +134,7 @@ INTRO = [
                 for q, at in enumerate(((78, 118), (156, 119), (58, 170)))
             ],
             placed('witch_smoke', None, frames=list(range(8)), frame_rate=6, cue='line:2', delay=0.2, fade=0.9),
-            placed('hut_glow', None, frames=[0, 1], frame_rate=3, cue='line:2', delay=3.1, fade=0.2),
+            placed('hut_glow', None, frames=[0, 1], frame_rate=3, cue='line:2', delay=1.9, fade=0.2),
             # and out it goes, for the tower
             fig(
                 'green_thread',
@@ -142,13 +142,13 @@ INTRO = [
                 None,
                 frame_rate=9,
                 cue='line:2',
-                delay=3.8,
-                move={'to': list(G(146, 102)[:2]), 'seconds': 3.6},
-                until=7.4,
+                delay=2.4,
+                move={'to': list(G(146, 102)[:2]), 'seconds': 2.8},
+                until=5.2,
                 fade=0.1,
             ),
             placed(
-                'dial_glint', None, frames=[0, 1, 2, 3, 2, 3, 2, 3], frame_rate=7, cue='line:2', delay=7.3, until=8.5, fade=0.1
+                'dial_glint', None, frames=[0, 1, 2, 3, 2, 3, 2, 3], frame_rate=7, cue='line:2', delay=5.1, until=6.2, fade=0.1
             ),  # and in at the clock
         ],
         'lines': [narr(0, 0.8), narr(1, 0.2)],
@@ -323,7 +323,10 @@ def SEVEN(all_six):
             L.append(JORY('cheer', (142, 206), frames=[0, 1], frame_rate=2.4))
         else:  # he looks from one to the next as they go
             set_, left = look.get(shot, ('idle', False))
-            L.append(JORY(set_, (142, 206), **({'flip': True} if left else {})))
+            turn = 1.0 if shot == 1 else None  # to the mayor for his word, and then to us
+            L.append(JORY(set_, (142, 206), **({'flip': True} if left else {}), **({'until': turn} if turn else {})))
+            if turn:
+                L.append(JORY('idle_grin', (142, 206), delay=turn))
         L.append(fig('goose_proud', (100, 242), None, frames=[0, 0, 1, 0, 0, 1, 1], frame_rate=2.4))
         L += two('mayor', 'mayor', (84, 212), 0.4)
         if shot == WAKES['mayor']:

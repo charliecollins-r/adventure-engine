@@ -45,24 +45,43 @@ TOCK_ASK = DLG(
     leave_label='"I\'ll fetch him home."',
 )
 
-QUEST = TALK(
-    BY(TOCK, "You. Are. Late."),
-    SAY("I'm the only one who isn't."),
-    BY(TOCK, "That is true. You have iron on you. Her spells slide off it. I beg your pardon. I am Tock. I'm half of myself."),
-    BY(
-        TOCK,
-        "Mother Nettlebone has taken the Tick out of the clock. She turned three hundred this evening, and she doesn't care to turn anything else.",
+WORKS = G(248, 128)[:2]
+_said = dict(after_voice=True, wait=0.35)
+QUEST = SEQ(  # the camera goes in on her for what has been taken, and comes back out for the warning
+    BEAT(
+        SF('met_tock'),
+        SCORE('met_tock', 2),
+        TRAVERSE([G(170, 214)], 0.9, 'walk', facing='right', from_here=True),
+        BY(TOCK, "You. Are. Late."),
     ),
-    BY(TOCK, "Bring my brother home. In something with a lid. And find the winding key. It went up to the loft. In a beak.", journal=True),
-    SAY("A tick and a key. I've had worse mending jobs. I once had a bishop's kettle."),
-    BY(TOCK, "One warning. Don't open her jar with your ears open. A whole kingdom's ticking, all at once. It would age you to dust.", journal=True),
-    deeds=[SF('met_tock'), SCORE('met_tock', 2)],
+    BEAT(SAY("I'm the only one who isn't."), **_said),
+    BEAT(BY(TOCK, "That is true. You have iron on you. Her spells slide off it. I beg your pardon. I am Tock. I'm half of myself."), **_said),
+    BEAT(
+        ZOOM(WORKS, 1.3, 2.4),
+        BY(
+            TOCK,
+            "Mother Nettlebone has taken the Tick out of the clock. She turned three hundred this evening, and she doesn't care to turn anything else.",
+        ),
+        **_said,
+    ),
+    BEAT(
+        BY(TOCK, "Bring my brother home. In something with a lid. And find the winding key. It went up to the loft. In a beak.", journal=True),
+        **_said,
+    ),
+    BEAT(SAY("A tick and a key. I've had worse mending jobs. I once had a bishop's kettle."), **_said),
+    BEAT(
+        ZOOM(WORKS, 1, 1.8),
+        BY(
+            TOCK,
+            "One warning. Don't open her jar with your ears open. A whole kingdom's ticking, all at once. It would age you to dust.",
+            journal=True,
+        ),
+        **_said,
+    ),
 )
 
 from .loft import UP
 from .opening import FINALE
-
-WORKS = G(248, 128)[:2]
 
 
 def winds(walk=None):
