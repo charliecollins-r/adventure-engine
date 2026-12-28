@@ -633,8 +633,13 @@
         "item": "warm_kipper"
       }
     ],
-    "wait": 3000,
-    "clicks": true
+    "wait": 8000,
+    "clicks": true,
+    "capture": "on_expect",
+    "expect": {
+      "line": "Eighteen pounds of cat"
+    },
+    "note": "first-room panel round 5: the landing line is said from the jump, so it is up while he is still in the air"
   },
   {
     "name": "cat-eating",
@@ -759,6 +764,24 @@
     },
     "clicks": true,
     "note": "his hands on the open box's lid, the wick coming out of it (polish round 1)"
+  },
+  {
+    "name": "stove-touch",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 8000,
+    "capture": "on_expect",
+    "expect": {
+      "sprite_set": "reach_low",
+      "line": "touched it anyway"
+    },
+    "note": "first-room panel round 5 (the Polish Lead): a half step in to STOVE_TOUCH, so the bare touch's fingertips land on the stove top's front right"
   },
   {
     "name": "matches-drying",

@@ -8,6 +8,24 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## The Light at Halfmoon Ledge: fixes for first-room panel round 5 (Dec 28 2026)
+
+First-room panel round 5 (at 9c8f7a9) scored the keeper's room 9.13, all five ready. Its small fixes, all in
+`scripts/build_adventure.py` (no Gemini, no ElevenLabs, no new line, no proof: nothing the search reads changed):
+
+- **The cat's landing line starts on the jump.** "Eighteen pounds of cat hits the floor…" was said from the thump, so
+  its caption was still up about the landing while Commodore was already eating; it now starts with the leap
+  (`CAT_MOMENT`), so "hits the floor" falls on the landing and only "like a dropped sea bag" runs on over the dish. The
+  tour's `cat-midair` stop expects the line in the air.
+- **No knot in the hook and line's catch-alls.** `LINE_MADE` is the combine's own line, so said on the stove or the coat
+  hook he seemed to tie the knot again; the pool is "Nothing to fish for there." and the shared line.
+- **The stove touch lands on the iron.** From `MATCHES_SPOT` (where his hands meet the matchbox at the top's back right)
+  the bare Hand's fingertips stopped in the air right of the top; he takes a half step in to `STOVE_TOUCH` (292, 683)
+  first, so they land on the top's front right. New tour stop `stove-touch`.
+- **No AI-maker line on the card.** `metadata.made_by` ("an AI agent, plus some human love") is gone, so the card says
+  "Made with Adventure Engine", as the Marguerite's does; the credits carry the disclosure. Follow the Water, the
+  Marguerite and Blackmarsh had none; Tilly still has it (its own fixer's file), as do the off-menu games.
+
 ## Tilly and the Attic Door: fixes for independent panel round 23 (Dec 28 2026)
 
 A fresh six-reviewer panel (review only, at 9c8f7a9) scored the whole game 8.82 and the first room 8.88, red against

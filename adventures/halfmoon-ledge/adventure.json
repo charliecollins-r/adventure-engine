@@ -70,7 +70,6 @@
     },
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
-    "made_by": "an AI agent, plus some human love",
     "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. The music was made for this game with ElevenLabs Music, from a direction a person chose: a keeper's sea-song, kept low. Its first version, one room on a 320x180 grid, was a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
@@ -4922,10 +4921,6 @@
           "voice": "audio/voice/amos_401.mp3"
         },
         {
-          "text": "Twine on the hook, a clinch knot. A hook and line, like a boy off the wharf.",
-          "voice": "audio/voice/amos_305.mp3"
-        },
-        {
           "text": "Not tonight. I've a lamp to light.",
           "voice": "audio/voice/amos_296.mp3"
         }
@@ -5602,24 +5597,35 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
+              "type": "traverse",
+              "path": [
+                [292, 683]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
               "facing": "left",
-              "steps": [
+              "then": [
                 {
-                  "sprite_set": "reach_low",
-                  "seconds": 0.45,
-                  "sound": "audio/hiss.mp3"
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "reach_low",
+                      "seconds": 0.45,
+                      "sound": "audio/hiss.mp3"
+                    },
+                    {
+                      "sprite_set": "idle",
+                      "seconds": 0.45
+                    }
+                  ]
                 },
                 {
-                  "sprite_set": "idle",
-                  "seconds": 0.45
+                  "type": "message",
+                  "text": "Hot. I knew it was hot. I touched it anyway.",
+                  "voice": "audio/voice/amos_074.mp3"
                 }
               ]
-            },
-            {
-              "type": "message",
-              "text": "Hot. I knew it was hot. I touched it anyway.",
-              "voice": "audio/voice/amos_074.mp3"
             }
           ]
         },
@@ -6255,6 +6261,12 @@
                       "seconds": 1.0,
                       "hide_at_end": true,
                       "fade_out": 0.05
+                    },
+                    {
+                      "type": "message",
+                      "text": "Eighteen pounds of cat hits the floor like a dropped sea bag.",
+                      "voice": "audio/voice/cat_jumps.mp3",
+                      "lock_input": true
                     }
                   ]
                 },
@@ -6268,12 +6280,6 @@
                     {
                       "type": "play_sound",
                       "sound": "audio/cat_thump.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Eighteen pounds of cat hits the floor like a dropped sea bag.",
-                      "voice": "audio/voice/cat_jumps.mp3",
-                      "lock_input": true
                     }
                   ]
                 }
