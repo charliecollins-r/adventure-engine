@@ -65,6 +65,16 @@ export function thingClickIsEmpty(now: { locked: boolean; coop: boolean; exit: b
   return now.locked && !now.coop && !now.exit && !now.opening;
 }
 
+/** Is a click on a thing made while a `lock_input` line is said (the picture's input lock takes the click) held too,
+ *  besides skipping the line? Only in the opening (no action of the player's has run yet, or a playable prologue still
+ *  plays), only on a thing of the room that isn't the hero himself, never in a shared game. Tilly's panel round 3
+ *  (Dec 28 2026): a click on the shelf during "Grandpa turned the attic door into a puzzle!" skipped the line and was
+ *  then lost for good, so a child's very first click did nothing; now it skips the line and is played once the opening's
+ *  staged moment is over, as a click in a pause between the locked lines already was (`thingClickIsEmpty`). */
+export function lockedLineHoldsClick(now: { objectId: string | null; heroObject?: string | null; opening: boolean; coop: boolean }): boolean {
+  return !now.coop && now.opening && !!now.objectId && now.objectId !== now.heroObject;
+}
+
 /** A held click waits at most this long (a long crossing, then a locked line) before it is let go. */
 export const HELD_CLICK_MS = 8000;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HELD_CLICK_MS, STAGED_CLICK_MS, heldClickTurn, heroClickIsEmpty, holdsForMoment, momentHoldsClick, thingClickIsEmpty } from './heldClick';
+import { HELD_CLICK_MS, STAGED_CLICK_MS, heldClickTurn, heroClickIsEmpty, holdsForMoment, lockedLineHoldsClick, momentHoldsClick, thingClickIsEmpty } from './heldClick';
 
 const held = { objectId: 'machete_tin', verb: 'hand', viewId: 'crash', at: 1000 };
 const now = { viewId: 'crash', gameOver: false, inputLocked: false, overlay: false, coop: false, walking: 'none' as const, ms: 2000 };
@@ -89,5 +89,23 @@ describe('thingClickIsEmpty', () => {
   it('not outside a moment, never in a shared game', () => {
     expect(thingClickIsEmpty({ ...base, locked: false })).toBe(false);
     expect(thingClickIsEmpty({ ...base, coop: true })).toBe(false);
+  });
+});
+
+describe('lockedLineHoldsClick', () => {
+  // Tilly's round 3 (Dec 28 2026): a click on the shelf while a lock_input line of the opening was said skipped the line
+  // and was lost; in the opening it is held as well, and played once the staged moment is over
+  it('holds a click on a thing in the opening', () => {
+    expect(lockedLineHoldsClick({ objectId: 'toy_shelf', heroObject: null, opening: true, coop: false })).toBe(true);
+  });
+  it('only skips the line once the player has acted (a locked line mid-game)', () => {
+    expect(lockedLineHoldsClick({ objectId: 'toy_shelf', heroObject: null, opening: false, coop: false })).toBe(false);
+  });
+  it('never holds a click on nothing or on the hero himself', () => {
+    expect(lockedLineHoldsClick({ objectId: null, opening: true, coop: false })).toBe(false);
+    expect(lockedLineHoldsClick({ objectId: 'nell', heroObject: 'nell', opening: true, coop: false })).toBe(false);
+  });
+  it('never in a shared game: the host orders the clicks', () => {
+    expect(lockedLineHoldsClick({ objectId: 'toy_shelf', opening: true, coop: true })).toBe(false);
   });
 });

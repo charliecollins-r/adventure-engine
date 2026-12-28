@@ -16,7 +16,7 @@ import { BackBar, GameView } from './GameView';
 import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick, moveOnThing } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
 import { TRAY_FOLD_START, trayFoldTurn } from '../trayFold';
-import { type HeldClick, heldClickTurn, heroClickIsEmpty, holdsForMoment, momentHoldsClick, thingClickIsEmpty } from '../heldClick';
+import { type HeldClick, heldClickTurn, heroClickIsEmpty, holdsForMoment, lockedLineHoldsClick, momentHoldsClick, thingClickIsEmpty } from '../heldClick';
 import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
 import { useCursors } from '../cursors';
 import { CursorPanel } from './CursorPanel';
@@ -1959,6 +1959,27 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       if (w?.locked && !held.staged) { w.held = held; return; }      // another crossing follows: it plays as that one ends
       window.setTimeout(() => playHeld(held), 120);
     }
+  };
+  /** A click on the picture's input lock (a `lock_input` line being said): the room's thing under it, if the opening
+   *  holds it (heldClick.ts `lockedLineHoldsClick`), is held as a staged click and played when the moment ends. */
+  const holdLockedClick = (x: number, y: number) => {
+    const e = engineRef.current;
+    if (typeof document.elementsFromPoint !== 'function') return;
+    let objectId: string | null = null;
+    for (const n of document.elementsFromPoint(x, y)) {
+      if ((n as HTMLElement).closest('[data-input-locked]')) continue;
+      if ((n as HTMLElement).closest('[data-character]')) continue;
+      const t = (n as HTMLElement).closest('[data-object-id], [data-object-hit-pad]');
+      objectId = t ? t.getAttribute('data-object-id') ?? t.getAttribute('data-object-hit-pad') : null;
+      break;
+    }
+    if (!lockedLineHoldsClick({ objectId, heroObject: e.getCharacterPlacement()?.object_id, coop: !!coopRef.current,
+      opening: !playerActedRef.current || prologueRef.current.active })) return;
+    const verb = activeVerb === 'auto' ? e.smartVerb(objectId!) : activeVerb;
+    const held: HeldClick = { objectId: objectId!, verb, item: selectedItem ?? undefined, viewId: e.getCurrentView().id,
+      at: performance.now(), staged: true };
+    stagedHeldRef.current = held;
+    playHeld(held);
   };
   /** Where a walk leaves him: its last point, facing its finalFacing or the way the last leg went. */
   const walkEndFacing = (job: WalkJob): Pt & { facing: Facing } => {
@@ -4273,7 +4294,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               data-hint-button data-hint-pulse={hintPulse && !cinematicUp ? '' : undefined}
               aria-label="Hint"
               title="Hint"
-              style={{ ...styles.hintTab, ...(hintPulse && !cinematicUp ? { animation: 'ae-hint-pulse 1.8s ease-in-out infinite', color: '#f0c040' } : {}) }}
+              style={{ ...styles.hintTab, ...(hintPulse && !cinematicUp ? { animation: 'ae-hint-pulse 1.8s ease-in-out infinite', color: '#f0c040' } : {}),
+                // faded with the room's name while a pose kneels in this corner (Tilly's petting, Dec 28 2026: her shoes
+                // beside the ?), back as the pose ends; a click during a pose is held anyway
+                ...(!nameLeft && cornerCovers(engine.getPoseFeet()) ? { opacity: 0, pointerEvents: 'none' as const, transition: 'opacity 0.3s' } : null) }}
               onClick={() => { setHintPulse(false); handleHint(); }}
               onMouseEnter={(e) => {
                 (e.target as HTMLElement).style.color = '#f0c040';
@@ -4302,6 +4326,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onClick={(e) => {
               e.preventDefault(); e.stopPropagation();
+              // in the opening a click on a thing is also held and played once the staged moment is over, never lost
+              // (heldClick.ts `lockedLineHoldsClick`; Tilly's round 3: the shelf clicked during her second line)
+              holdLockedClick(e.clientX, e.clientY);
               // a click skips the line being said (only the line: the staged moment carries on, and never the action)
               if (performance.now() - lastSayAt.current >= 300 && skipTalk(true)) return;
               // a click that can't act yet still gets an answer: a small "listening" ear where the player clicked

@@ -31,6 +31,10 @@
 // never answered (Follow the Water's round 29). A walk the moment plays itself (a traverse in its locked sequence:
 // Blackmarsh's Gus up off the bunk and over to the room's middle) is not the click slipping through: the held click
 // starts from where that walk ends (Blackmarsh's round 27). Frames in <out-dir>/shots.
+// --early-click <obj>:<verb>:line clicks while one of the opening's `lock_input` lines is being said (the picture's
+// input lock takes the click) instead of in a pause: the click skips that line and must still be held and played once
+// the moment is over (heldClick.ts lockedLineHoldsClick; Tilly's round 3 lost it). Verb `auto` presses no verb key
+// (a `setting.simple_verbs` game clicks with the thing's own verb).
 // The route format is documented in tools/playthrough/README.md; in short, a JSON list of steps:
 //   {"do": "interact", "obj": "toilet", "verb": "hand", "item": "styrofoam_cup"}   (item optional; verb use_item with an item)
 //   {"do": "choose", "label": "words from the choice"}                         a dialogue choice (exact label, else id, else
@@ -188,7 +192,10 @@ const USAGE = 'usage: node tools/playthrough/play.cjs <adventure-id> <out-dir> [
 
 /** --early-click: a click during the opening's staged moment is held, and the hero is drawn once, where he should be. */
 async function earlyClick(page, out, spec) {
-  const [obj, verb = 'hand'] = spec.split(':');
+  const [obj, verb0 = 'hand', mode = ''] = spec.split(':');
+  const duringLine = mode === 'line';
+  // `auto`: no verb key; the verb is the one the thing answers to (simple_verbs), read once the click is placed
+  let verb = verb0;
   const fails = [];
   // a walk the locked moment plays itself (a traverse inside the opening's sequence: Blackmarsh's Gus up off the bunk
   // and over to the room's middle) is the moment's own, not the held click's: every traverse the UI takes while the
@@ -220,14 +227,18 @@ async function earlyClick(page, out, spec) {
   for (let t = 0; t < 2400; t++) {
     const s = await sample();
     if (!s.wake && !first) first = s.set;   // how the room shows him as it comes up (sitting under the wing)
-    if ((s.locked || (process.env.EARLY_ANY && first && s.set === first)) && !s.inputLocked && !s.wake) {
-      if (!keyed) { await page.keyboard.press(String(['look', 'move', 'hand', 'talk'].indexOf(verb) + 1)); keyed = true; }
-      pt = await page.evaluate(reachPoint, obj);
+    const when = duringLine ? s.locked && s.inputLocked && !!s.line && !s.wake
+      : (s.locked || (process.env.EARLY_ANY && first && s.set === first)) && !s.inputLocked && !s.wake;
+    if (when) {
+      if (!keyed && verb !== 'auto') await page.keyboard.press(String(['look', 'move', 'hand', 'talk'].indexOf(verb) + 1));
+      keyed = true;
+      pt = await page.evaluate(reachPoint, [obj, duringLine]);
       if (pt.x !== undefined) { at = s; break; }
     }
     await page.waitForTimeout(30);
   }
   if (!at) return { fails: [`the opening never had a pause between locked lines where a real click reaches \`${obj}\` (${pt ? pt.blocked || 'not shown' : 'no staged moment?'})`], log: [] };
+  if (verb === 'auto') verb = await page.evaluate((o) => window.__engine.smartVerb(o), obj);
   const seat = at.set;
   let home = [at.x, at.y];
   const STANDING = new Set(['idle', 'standup', 'stand', '-']);
@@ -270,7 +281,7 @@ async function earlyClick(page, out, spec) {
   }, [obj, verb]);
   const startView = at.view;
   await page.mouse.click(pt.x, pt.y);
-  const log = [`clicked \`${obj}\` with ${verb} at ${Math.round(pt.x)},${Math.round(pt.y)} in a pause of the opening; the hero sat as \`${seat}\` at (${home})`];
+  const log = [`clicked \`${obj}\` with ${verb} at ${Math.round(pt.x)},${Math.round(pt.y)} ${duringLine ? `while the opening's locked line "${at.line}" was said` : 'in a pause of the opening'}; the hero sat as \`${seat}\` at (${home})`];
   let moved = false, k = 0, restFor = 0, answeredEarly = false, answered = false;
   const said = (s) => answer?.text && s.line && answer.text.startsWith(s.line.slice(0, 40));
   for (let t = 0; t < 600; t++) {
@@ -327,13 +338,18 @@ async function earlyClick(page, out, spec) {
 /** --mouse: where a real click on this object lands. Samples its hotspot elements' boxes (a 9x9 grid, nearest the
  *  middle first) and returns the first point whose top element (elementFromPoint: what a click would hit) is one of
  *  the object's own hotspots; else what takes the clicks at its middle. Runs in the page. */
-function reachPoint(obj) {
+function reachPoint(arg) {
+  // [obj, throughLock]: with throughLock the picture's input lock (a lock_input line's click catcher) is looked through
+  const [obj, throughLock] = Array.isArray(arg) ? arg : [arg, false];
+  const elementFromPoint = (x, y) => throughLock
+    ? document.elementsFromPoint(x, y).find((el) => !el.closest('[data-input-locked]')) || null
+    : document.elementFromPoint(x, y);
   const els = [...document.querySelectorAll('[data-object-hotspot]')].filter((el) => el.dataset.objectId === obj);
   if (!els.length) return { none: true };
   const owner = (el) => { const h = el && el.closest('[data-object-hotspot]'); return h ? h.dataset.objectId : null; };
   const isHero = (el) => !!(el && el.closest('[data-character]'));
   // what a click here would hit if the hero weren't standing on it
-  const beneath = (x, y) => document.elementsFromPoint(x, y).find((el) => !isHero(el)) || null;
+  const beneath = (x, y) => document.elementsFromPoint(x, y).find((el) => !isHero(el) && !el.closest('[data-input-locked]')) || null;
   const name = (el) => !el ? 'nothing' : owner(el) ? `\`${owner(el)}\`` : `<${el.tagName.toLowerCase()}${[...el.attributes].filter((a) => a.name.startsWith('data-')).map((a) => ' ' + a.name).join('')}>`;
   let middle = null, underHero = false;
   for (const el of els) {
@@ -346,7 +362,7 @@ function reachPoint(obj) {
     pts.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
     for (const [x, y] of pts) {
       if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
-      const top = document.elementFromPoint(x, y);
+      const top = elementFromPoint(x, y);
       if (owner(top) === obj && !isHero(top)) return { x, y };
       if (isHero(top) && owner(beneath(x, y)) === obj) underHero = true;
     }
