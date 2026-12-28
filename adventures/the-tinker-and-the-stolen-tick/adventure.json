@@ -26,6 +26,7 @@
     ],
     "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the picture prompts. Pictures made in Google Gemini. Voices, music and most sound effects by ElevenLabs (elevenlabs.io): Arthur as Jory, Leanne as Tock, Harriet as Mother Nettlebone, Gravel Midnight as Mossback, Lance Blackwood as Grisle, Alistair as Absalom, Peanut as Glint, Natalie as Honoria, Lord Alistair as the mayor, and David narrates. The smaller sounds are made in code.",
     "lint": {
+      "design_opening": true,
       "locale": "en-GB",
       "told_deed": true,
       "pickups": true,
@@ -52,6 +53,8 @@
         "nest": "out over the shaft: he cannot get nearer, and says so",
         "glint": "out over the shaft: he cannot get nearer, and says so",
         "beam": "out over the shaft: he cannot get nearer, and says so",
+        "talk:donkey_bunting": "the girl he would stop on is only there after seven, when nobody walks",
+        "talk:donkey_ears": "the girl he would stop on is only there after seven, when nobody walks",
         "look:grisle_dim": "there for under half a second, on his way into the tunnel",
         "look:grisle_dark": "there for under half a second, on his way into the tunnel",
         "bowl": "the prize goose is at his knee: it is that or stand behind the juggler",
@@ -8412,6 +8415,8 @@
         "goose_nap",
         "goose_proud",
         "donkey",
+        "donkey_bunting",
+        "donkey_ears",
         "cart",
         "green_sparrow",
         "green_sparrow2",
@@ -8830,6 +8835,32 @@
             }
           ],
           "nudge": "He's ticking fit to burst. Somebody's waiting for him."
+        },
+        {
+          "text": "Into the tower, and the key in the clock.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            }
+          ],
+          "nudge": "They're side by side in there. All it wants is winding."
+        },
+        {
+          "text": "Into the tower, and up the ladder. Glint has the key.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "winding_key"
+            }
+          ],
+          "nudge": "Tick, tock, and no key. Up. In a beak."
         }
       ],
       "look_range": 900,
@@ -9486,6 +9517,32 @@
             }
           ],
           "nudge": "I've somebody in a jar who's late."
+        },
+        {
+          "text": "Home, and the key in the clock.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            }
+          ],
+          "nudge": "They're side by side in there. All it wants is winding."
+        },
+        {
+          "text": "Home, and up the ladder. Glint has the key.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "winding_key"
+            }
+          ],
+          "nudge": "Tick, tock, and no key. Up. In a beak."
         }
       ],
       "sprite_filter": "brightness(0.94)",
@@ -9835,6 +9892,32 @@
             }
           ],
           "nudge": "His sister's waiting, one road over."
+        },
+        {
+          "text": "Home, and the key in the clock.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            }
+          ],
+          "nudge": "They're side by side in there. All it wants is winding."
+        },
+        {
+          "text": "Home, and up the ladder. Glint has the key.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "winding_key"
+            }
+          ],
+          "nudge": "Tick, tock, and no key. Up. In a beak."
         }
       ],
       "sprite_filter": "brightness(0.88)",
@@ -10265,6 +10348,32 @@
             }
           ],
           "nudge": "He wants his sister."
+        },
+        {
+          "text": "Home, and the key in the clock.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            }
+          ],
+          "nudge": "They're side by side in there. All it wants is winding."
+        },
+        {
+          "text": "Home, and up the ladder. Glint has the key.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "winding_key"
+            }
+          ],
+          "nudge": "Tick, tock, and no key. Up. In a beak."
         }
       ],
       "ambient_lighting": {
@@ -10672,6 +10781,32 @@
             }
           ],
           "nudge": "I've left him loose in there."
+        },
+        {
+          "text": "Home, and the key in the clock.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            }
+          ],
+          "nudge": "They're side by side in there. All it wants is winding."
+        },
+        {
+          "text": "Home, and up the ladder. Glint has the key.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "winding_key"
+            }
+          ],
+          "nudge": "Tick, tock, and no key. Up. In a beak."
         }
       ],
       "ambient_lighting": {
@@ -11077,6 +11212,32 @@
             }
           ],
           "nudge": "I've what I came for, and a door that's open."
+        },
+        {
+          "text": "Home, and the key in the clock.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            }
+          ],
+          "nudge": "They're side by side in there. All it wants is winding."
+        },
+        {
+          "text": "Home, and up the ladder. Glint has the key.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "winding_key"
+            }
+          ],
+          "nudge": "Tick, tock, and no key. Up. In a beak."
         }
       ],
       "fallbacks": {
@@ -11263,7 +11424,7 @@
         }
       ],
       "fallback": [
-        "I bounce it off that a time or two, and it comes back.",
+        "Not that. It'd only want fetching back.",
         "It'd roll away, and I promised I'd give it back.",
         "A ball's no help with that."
       ]
@@ -11410,7 +11571,7 @@
       ],
       "fallback": [
         "I'd only make it sandy.",
-        "That's clean enough already.",
+        "I'll save the sand for something that wants scouring.",
         "I'd be picking sand out of that till I'm forty."
       ]
     },
@@ -11972,6 +12133,17 @@
               "voice": "audio/voice/jory_766.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "winding_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Right clock, wrong side. The keyhole's indoors."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -12030,6 +12202,17 @@
               "type": "message",
               "text": "Go on. One more minute. You were so close.",
               "voice": "audio/voice/jory_769.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "winding_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Right clock, wrong side. The keyhole's indoors."
             }
           ]
         }
@@ -14799,6 +14982,22 @@
         },
         {
           "verb": "talk",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "jar_tick"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Snips first, boy. Then the kingdom.",
+              "speaker": "Honoria"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
           "when": [],
           "then": [
             {
@@ -16961,6 +17160,17 @@
           "Parsnip has never borrowed a thing in her life and doesn't mean to start now."
         ]
       },
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "toll_paid",
+          "value": "true"
+        },
+        {
+          "type": "not_has_item",
+          "item": "jar_tick"
+        }
+      ],
       "shadow": {
         "width": 80,
         "height": 9,
@@ -16969,6 +17179,279 @@
         "offset_y": -3
       },
       "talk_range": 4
+    },
+    {
+      "id": "donkey_bunting",
+      "name": "Parsnip",
+      "description": "Parsnip, with decorations.",
+      "position": {
+        "x": 900,
+        "y": 699
+      },
+      "size": {
+        "width": 120,
+        "height": 160
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Parsnip"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "There's a yard of the fair's bunting hanging out of her mouth. She's looking straight ahead, as if it were somebody else's."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "lift",
+                  "seconds": 1.6
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I give it a tug. She gives it a better one. It's her bunting now."
+                }
+              ]
+            },
+            {
+              "type": "play_animation",
+              "object": "donkey_bunting",
+              "frames": [
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "fps": 3
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/donkey.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Is that yours? She thinks about it, and swallows a flag."
+            },
+            {
+              "type": "play_animation",
+              "object": "donkey_bunting",
+              "frames": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "fps": 3
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 812,
+        "y": 701,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/donkey_bunting.png",
+        "frame_width": 68,
+        "frame_height": 63,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.6,
+        "scale": 2.0,
+        "pass_through": false,
+        "sequence": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "She looks at it, and at me, and keeps the expression.",
+          "Not for donkeys. She's not convinced."
+        ]
+      },
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "toll_paid",
+          "value": "true"
+        },
+        {
+          "type": "not_has_item",
+          "item": "jar_tick"
+        }
+      ],
+      "shadow": {
+        "width": 80,
+        "height": 9,
+        "color": "rgba(30,24,60,0.7)",
+        "opacity": 0.55,
+        "offset_y": -3
+      }
+    },
+    {
+      "id": "donkey_ears",
+      "name": "Parsnip",
+      "description": "Parsnip, all ears.",
+      "position": {
+        "x": 900,
+        "y": 699
+      },
+      "size": {
+        "width": 120,
+        "height": 160
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Parsnip"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Both her ears are up. I've not seen both at once since I've had her."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "lift",
+                  "seconds": 1.6
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "The bent one's standing up all by itself. I leave it be. It's having a day out."
+                }
+              ]
+            },
+            {
+              "type": "play_animation",
+              "object": "donkey_ears",
+              "frames": [
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "fps": 3
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/donkey.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "That's him, old girl. That's what all the fuss was. She listens to the jar, and then to me, and she prefers the jar."
+            },
+            {
+              "type": "play_animation",
+              "object": "donkey_ears",
+              "frames": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "fps": 3
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 812,
+        "y": 701,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/donkey_ears.png",
+        "frame_width": 56,
+        "frame_height": 65,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.6,
+        "scale": 2.0,
+        "pass_through": false,
+        "sequence": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "She looks at it, and at me, and keeps the expression.",
+          "Not for donkeys. She's not convinced."
+        ]
+      },
+      "visible_when": [
+        {
+          "type": "has_item",
+          "item": "jar_tick"
+        }
+      ],
+      "shadow": {
+        "width": 80,
+        "height": 9,
+        "color": "rgba(30,24,60,0.7)",
+        "opacity": 0.55,
+        "offset_y": -3
+      }
     },
     {
       "id": "cart",
@@ -20217,6 +20700,470 @@
         {
           "verb": "use_item",
           "item": "winding_key",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "add_score",
+              "id": "home",
+              "points": 1
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "wind_key",
+                          "seconds": 0.7,
+                          "sound": "audio/sfx/key_in.mp3"
+                        },
+                        {
+                          "sprite_set": "wind_key",
+                          "seconds": 2.67,
+                          "sound": "audio/sfx/ratchet.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "key_in_works"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 3.5,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Ready? After you.",
+                      "speaker": "Tock, winding",
+                      "lock_input": true,
+                      "position": "bottom",
+                      "voice": "audio/voice/tock_004.mp3"
+                    },
+                    {
+                      "type": "camera_zoom",
+                      "focus": [496, 341],
+                      "zoom": 1.4,
+                      "seconds": 1.6
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.25,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "works_going",
+                      "value": "true"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "jar_on_works",
+                      "frames": [
+                        0,
+                        1,
+                        0,
+                        1,
+                        0,
+                        1,
+                        0,
+                        1,
+                        0,
+                        1,
+                        0,
+                        1,
+                        0,
+                        1,
+                        0,
+                        1
+                      ],
+                      "fps": 5
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "tock_new",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1.4
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/tick_tock.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 2.7,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/tick_tock.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.5,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 0.45,
+                      "hold": 0.35,
+                      "fade_back": 0.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.5,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "seven",
+                      "value": "true"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "green",
+                      "at": {
+                        "x": 268,
+                        "y": 549
+                      },
+                      "walk_in": false,
+                      "sound": null
+                    },
+                    {
+                      "type": "set_character",
+                      "facing": "down"
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "ball_returned",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "play_cutscene",
+                          "cutscene": "seven_six",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "wait": 0.1,
+                                  "effects": [
+                                    {
+                                      "type": "move_object",
+                                      "object": "cuckoo_out",
+                                      "path": [
+                                        [304, 219],
+                                        [280, 277],
+                                        [228, 253]
+                                      ],
+                                      "seconds": 1.8
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/cuckoo.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.7,
+                                  "effects": [
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "cheer",
+                                          "seconds": 4.52
+                                        }
+                                      ],
+                                      "facing": "down",
+                                      "ends_with_line": true
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "Seven o'clock. Right on time.",
+                                      "lock_input": true,
+                                      "voice": "audio/voice/jory_008.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 1.6,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "win",
+                                      "title": "Seven O'Clock",
+                                      "reason": "The whole fair got its evening back, and I got a kettle to mend by eight.",
+                                      "image": "backgrounds/win_card.webp",
+                                      "celebrate": true,
+                                      "voice_parts": true,
+                                      "epilogue": [
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "The juggler caught all six, and nobody knows why he winked.",
+                                          "voice": "audio/voice/jory_010.mp3"
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "The juggler's still looking under things for the sixth.",
+                                          "voice": "audio/voice/jory_011.mp3"
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "good_boy",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "There's a wolf out at the crossroads who'd like it known he hasn't got it."
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "good_boy",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "There's a wolf out at the crossroads with nothing to chase, and he'd like it known he isn't looking."
+                                        },
+                                        {
+                                          "text": "Mossback waves every cart over free, and counts them, and likes it."
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "stone_read",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "And Absalom says the seven was a shade flat, and could he hear it again tomorrow."
+                                        },
+                                        {
+                                          "text": "As for Mother Nettlebone, she lives in the Great Clock now, and calls out every hour on the hour. She has never been so punctual, or so cross.",
+                                          "narrator": true,
+                                          "voice": "audio/voice/narr_006.mp3"
+                                        }
+                                      ],
+                                      "voice": "audio/voice/jory_009.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "lock_input": true,
+                              "in_view": false
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "play_cutscene",
+                          "cutscene": "seven",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "wait": 0.1,
+                                  "effects": [
+                                    {
+                                      "type": "move_object",
+                                      "object": "cuckoo_out",
+                                      "path": [
+                                        [304, 219],
+                                        [280, 277],
+                                        [228, 253]
+                                      ],
+                                      "seconds": 1.8
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/cuckoo.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.7,
+                                  "effects": [
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "cheer",
+                                          "seconds": 4.52
+                                        }
+                                      ],
+                                      "facing": "down",
+                                      "ends_with_line": true
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "Seven o'clock. Right on time.",
+                                      "lock_input": true,
+                                      "voice": "audio/voice/jory_008.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 1.6,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "win",
+                                      "title": "Seven O'Clock",
+                                      "reason": "The whole fair got its evening back, and I got a kettle to mend by eight.",
+                                      "image": "backgrounds/win_card.webp",
+                                      "celebrate": true,
+                                      "voice_parts": true,
+                                      "epilogue": [
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "The juggler caught all six, and nobody knows why he winked.",
+                                          "voice": "audio/voice/jory_010.mp3"
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "The juggler's still looking under things for the sixth.",
+                                          "voice": "audio/voice/jory_011.mp3"
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "good_boy",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "There's a wolf out at the crossroads who'd like it known he hasn't got it."
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "good_boy",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "There's a wolf out at the crossroads with nothing to chase, and he'd like it known he isn't looking."
+                                        },
+                                        {
+                                          "text": "Mossback waves every cart over free, and counts them, and likes it."
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "stone_read",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "And Absalom says the seven was a shade flat, and could he hear it again tomorrow."
+                                        },
+                                        {
+                                          "text": "As for Mother Nettlebone, she lives in the Great Clock now, and calls out every hour on the hour. She has never been so punctual, or so cross.",
+                                          "narrator": true,
+                                          "voice": "audio/voice/narr_006.mp3"
+                                        }
+                                      ],
+                                      "voice": "audio/voice/jory_009.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "lock_input": true,
+                              "in_view": false
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "winding_key",
           "when": [],
           "then": [
             {
@@ -20961,6 +21908,470 @@
               "text": "A dandelion clock. No relation.",
               "speaker": "Tock",
               "voice": "audio/voice/tock_021.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "winding_key",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "add_score",
+              "id": "home",
+              "points": 1
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "wind_key",
+                          "seconds": 0.7,
+                          "sound": "audio/sfx/key_in.mp3"
+                        },
+                        {
+                          "sprite_set": "wind_key",
+                          "seconds": 2.67,
+                          "sound": "audio/sfx/ratchet.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "key_in_works"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 3.5,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Ready? After you.",
+                      "speaker": "Tock, winding",
+                      "lock_input": true,
+                      "position": "bottom",
+                      "voice": "audio/voice/tock_004.mp3"
+                    },
+                    {
+                      "type": "camera_zoom",
+                      "focus": [496, 341],
+                      "zoom": 1.4,
+                      "seconds": 1.6
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.25,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "works_going",
+                      "value": "true"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "jar_on_works",
+                      "frames": [
+                        0,
+                        1,
+                        0,
+                        1,
+                        0,
+                        1,
+                        0,
+                        1,
+                        0,
+                        1,
+                        0,
+                        1,
+                        0,
+                        1,
+                        0,
+                        1
+                      ],
+                      "fps": 5
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "tock",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1.4
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/tick_tock.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 2.7,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/tick_tock.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.5,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 0.45,
+                      "hold": 0.35,
+                      "fade_back": 0.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.5,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "seven",
+                      "value": "true"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "green",
+                      "at": {
+                        "x": 268,
+                        "y": 549
+                      },
+                      "walk_in": false,
+                      "sound": null
+                    },
+                    {
+                      "type": "set_character",
+                      "facing": "down"
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "ball_returned",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "play_cutscene",
+                          "cutscene": "seven_six",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "wait": 0.1,
+                                  "effects": [
+                                    {
+                                      "type": "move_object",
+                                      "object": "cuckoo_out",
+                                      "path": [
+                                        [304, 219],
+                                        [280, 277],
+                                        [228, 253]
+                                      ],
+                                      "seconds": 1.8
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/cuckoo.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.7,
+                                  "effects": [
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "cheer",
+                                          "seconds": 4.52
+                                        }
+                                      ],
+                                      "facing": "down",
+                                      "ends_with_line": true
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "Seven o'clock. Right on time.",
+                                      "lock_input": true,
+                                      "voice": "audio/voice/jory_008.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 1.6,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "win",
+                                      "title": "Seven O'Clock",
+                                      "reason": "The whole fair got its evening back, and I got a kettle to mend by eight.",
+                                      "image": "backgrounds/win_card.webp",
+                                      "celebrate": true,
+                                      "voice_parts": true,
+                                      "epilogue": [
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "The juggler caught all six, and nobody knows why he winked.",
+                                          "voice": "audio/voice/jory_010.mp3"
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "The juggler's still looking under things for the sixth.",
+                                          "voice": "audio/voice/jory_011.mp3"
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "good_boy",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "There's a wolf out at the crossroads who'd like it known he hasn't got it."
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "good_boy",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "There's a wolf out at the crossroads with nothing to chase, and he'd like it known he isn't looking."
+                                        },
+                                        {
+                                          "text": "Mossback waves every cart over free, and counts them, and likes it."
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "stone_read",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "And Absalom says the seven was a shade flat, and could he hear it again tomorrow."
+                                        },
+                                        {
+                                          "text": "As for Mother Nettlebone, she lives in the Great Clock now, and calls out every hour on the hour. She has never been so punctual, or so cross.",
+                                          "narrator": true,
+                                          "voice": "audio/voice/narr_006.mp3"
+                                        }
+                                      ],
+                                      "voice": "audio/voice/jory_009.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "lock_input": true,
+                              "in_view": false
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "play_cutscene",
+                          "cutscene": "seven",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "wait": 0.1,
+                                  "effects": [
+                                    {
+                                      "type": "move_object",
+                                      "object": "cuckoo_out",
+                                      "path": [
+                                        [304, 219],
+                                        [280, 277],
+                                        [228, 253]
+                                      ],
+                                      "seconds": 1.8
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/cuckoo.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.7,
+                                  "effects": [
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "cheer",
+                                          "seconds": 4.52
+                                        }
+                                      ],
+                                      "facing": "down",
+                                      "ends_with_line": true
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "Seven o'clock. Right on time.",
+                                      "lock_input": true,
+                                      "voice": "audio/voice/jory_008.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 1.6,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "win",
+                                      "title": "Seven O'Clock",
+                                      "reason": "The whole fair got its evening back, and I got a kettle to mend by eight.",
+                                      "image": "backgrounds/win_card.webp",
+                                      "celebrate": true,
+                                      "voice_parts": true,
+                                      "epilogue": [
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "The juggler caught all six, and nobody knows why he winked.",
+                                          "voice": "audio/voice/jory_010.mp3"
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "The juggler's still looking under things for the sixth.",
+                                          "voice": "audio/voice/jory_011.mp3"
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "good_boy",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "There's a wolf out at the crossroads who'd like it known he hasn't got it."
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "good_boy",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "There's a wolf out at the crossroads with nothing to chase, and he'd like it known he isn't looking."
+                                        },
+                                        {
+                                          "text": "Mossback waves every cart over free, and counts them, and likes it."
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "stone_read",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "And Absalom says the seven was a shade flat, and could he hear it again tomorrow."
+                                        },
+                                        {
+                                          "text": "As for Mother Nettlebone, she lives in the Great Clock now, and calls out every hour on the hour. She has never been so punctual, or so cross.",
+                                          "narrator": true,
+                                          "voice": "audio/voice/narr_006.mp3"
+                                        }
+                                      ],
+                                      "voice": "audio/voice/jory_009.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "lock_input": true,
+                              "in_view": false
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
             }
           ]
         },
@@ -22211,6 +23622,17 @@
               "type": "message",
               "text": "I lean on the minute hand. It'd be cheating, and it doesn't budge. It isn't stuck. It just hasn't been told.",
               "voice": "audio/voice/jory_914.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "winding_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The hands are up here. The winding's done downstairs."
             }
           ]
         },
@@ -25108,6 +26530,78 @@
                     {
                       "type": "flag_not",
                       "flag": "witch_gone",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "witch_counting",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"I've a witch counting dandelion seed.\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I've a witch counting dandelion seed."
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "lore_seeds",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Counting? Every one? On her knees? Oh, I told them. A hundred years ago, I told them it was seeds.",
+                                      "speaker": "Absalom"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.35,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "She can't leave it till it's done. It's the way they're made. I do wish I could get over that wall.",
+                                      "speaker": "Absalom"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "witch_gone",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "witch_counting",
                       "value": "true"
                     }
                   ]
@@ -32832,6 +34326,48 @@
         },
         {
           "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "witch_gone",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "troll_quiet_1",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "troll_quiet_1",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "It's gone quiet, over there. I can hear my own river.",
+                  "speaker": "Mossback"
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "I ate a pear. I ate a pear on BOTH sides.",
+                  "speaker": "Mossback",
+                  "voice": "audio/voice/troll_036.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
           "when": [],
           "then": [
             {
@@ -37464,7 +39000,7 @@
           "then": [
             {
               "type": "message",
-              "text": "She'd have to look up, and she's on four thousand."
+              "text": "She'd have to look up for that, and she's lost in it."
             }
           ]
         },
@@ -44664,7 +46200,7 @@
           "then": [
             {
               "type": "message",
-              "text": "She's out there with her back to the house, counting. Four thousand and something."
+              "text": "She's out there with her back to the house, counting. She hasn't looked round once."
             }
           ]
         },
@@ -46161,6 +47697,17 @@
               "text": "It says something, but the big jar talks right over it."
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "winding_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Wrong clock. This key'd go in at the front of it and out at the back."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -47167,11 +48714,27 @@
         },
         {
           "verb": "talk",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_tock",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "message",
               "text": "Hold on, small friend. Your sister sent me. He goes faster."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Hold on, small friend. I don't know what you are, but I'd say you were wanted somewhere. He goes faster."
             }
           ]
         },
@@ -48018,11 +49581,27 @@
         },
         {
           "verb": "talk",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_tock",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "message",
               "text": "Your sister wants you. He stops. For one tick. Then he's off again, twice as fast."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Come on, you. There's a clock somewhere with nothing in it. He stops. For one tick. Then he's off again."
             }
           ]
         },
@@ -55402,6 +56981,51 @@
               "text": "Well? Wind it, boy. Some of us have a prize to collect.",
               "speaker": "Honoria",
               "voice": "audio/voice/goose_011.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home_green_tied",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "green"
+          },
+          {
+            "type": "has_item",
+            "item": "jar_tick"
+          },
+          {
+            "type": "flag_not",
+            "flag": "goose_free",
+            "value": "true"
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "delay_then",
+          "seconds": 1.4,
+          "effects": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "jar_on",
+                  "seconds": 4.6
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "message",
+              "text": "You have the clock's insides in a jam jar, and I am still tied to a cider stall. Consider your priorities.",
+              "speaker": "Honoria"
             }
           ]
         }

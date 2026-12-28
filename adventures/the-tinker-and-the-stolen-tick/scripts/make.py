@@ -97,7 +97,8 @@ def check(strict=False):
     run([sys.executable, 'tools/check-edge-copies.py', JSON])  # the rooms' edges are their own, not the anchor's
     run(['node', 'tools/playthrough/route-check.mjs', ID])
     run(['node', os.path.join(SCRIPTS, 'playthrough/hints.mjs')])  # no two rooms' hints point at each other
-    run(['node', os.path.join(SCRIPTS, 'playthrough/restores.mjs')])  # every autosave on the way can be finished from
+    run(['node', 'tools/playthrough/restores.mjs', os.path.join(SCN, 'adventure.json')])  # every autosave on the way can be finished from
+    run(['node', os.path.join(SCRIPTS, 'playthrough/black_pan.mjs')])  # and the one off the way: out to her with a black pan
     if strict:
         with tempfile.TemporaryDirectory() as tmp:
             t = os.path.join(tmp, 'adventure.json')

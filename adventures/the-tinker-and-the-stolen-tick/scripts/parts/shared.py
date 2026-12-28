@@ -220,6 +220,14 @@ def spr(name, **kw):
     return sheet(f'sprites/{name}.png', root=SCN, **kw), None
 
 
+def HE_IS_HOME(where):
+    """The Tick set down beside his sister, and the player out of the tower again before the winding: every room says so."""
+    return [
+        H(f"{where}, and the key in the clock.", [F('tick_home')], nudge="They're side by side in there. All it wants is winding."),
+        H(f"{where}, and up the ladder. Glint has the key.", [F('tick_home'), NHAS('winding_key')], nudge="Tick, tock, and no key. Up. In a beak."),
+    ]
+
+
 def still(id_, name, sheet_, at=None, visible=True, frame=None, layer=None, shadow=None, **kw):
     """A drawn thing with no clicks of its own."""
     extra = {k: kw.pop(k) for k in ('visible_with', 'visible_when', 'line') if k in kw}

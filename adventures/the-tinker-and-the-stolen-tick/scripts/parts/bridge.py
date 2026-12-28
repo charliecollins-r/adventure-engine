@@ -468,6 +468,15 @@ bridge = [
             I(
                 'talk',
                 ADVANCE(
+                    'troll_quiet',
+                    BY(TROLL, "It's gone quiet, over there. I can hear my own river."),
+                    BY(TROLL, "I ate a pear. I ate a pear on BOTH sides."),
+                ),
+                [F('witch_gone')],
+            ),
+            I(
+                'talk',
+                ADVANCE(
                     'troll_after',
                     BY(TROLL, "Go on over. Mind the step."),
                     BY(TROLL, "She's not a neighbour. She borrowed a cup of children once. Didn't bring it back."),
@@ -611,4 +620,5 @@ bridge_hints = [  # the last one that holds is the one said: in the order the ev
         nudge="I want something the size of an ear. Two of them.",
     ),
     H("West, and home, before he frets himself out of the jar.", [HAS('jar_tick'), F('witch_gone')], nudge="He wants his sister."),
+    *HE_IS_HOME("Home"),
 ]

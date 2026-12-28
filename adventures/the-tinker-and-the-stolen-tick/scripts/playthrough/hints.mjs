@@ -2,7 +2,7 @@
 /** The hint the game would give before every step of the route, and of a few orders a player really wanders into (the witch
  *  first, the wax forgotten, the cloves forgotten): read down it and see that each one points at the next thing to do.
  *
- *      node scripts/playthrough/hints.mjs [route|witch_first|lore_first|no_wax|no_cloves]     (none: all)
+ *      node scripts/playthrough/hints.mjs [route|witch_first|lore_first|no_wax|no_cloves|set_down]     (none: all)
  *
  *  At every step it also asks what the four rooms along the road would each say, and fails if one sends him east while a room
  *  further on sends him back west: two hints pointing at each other. */
@@ -35,6 +35,7 @@ const ORDERS = {
     { do: 'combine', a: 'skillet', b: 'sand' }, go('to_cross'), go('cross_east'), go('span'), use('jar_seeds', 'path'), use('snips', 'catmint'), hand('bell'), go('door'), use('catmint', 'cat'), go('parlour_out'), go('garden_west'), go('bridge_west'), go('cross_west'),
     hand('wax_slab'), go('to_cross'), go('cross_east'), go('span'), go('door'), use('wax', 'bell_jar'), go('parlour_out'), go('door'), use('jar', 'tick'), go('parlour_out'), use('skillet_bright', 'witch_hold'), go('garden_west'), go('bridge_west'), go('cross_west')],
 };
+ORDERS.set_down = [...ORDERS.route.slice(0, ORDERS.route.findIndex((s) => s.item === 'jar_tick') + 1), go('tower_out')];  // beside his sister, and out again unwound
 const ROAD = ['green', 'cross', 'bridge', 'garden'];
 const hintIn = (e, id) => { const h = adventure.views.find((v) => v.id === id).hints ?? []; return h[h.reduce((b, x, k) => (e.evaluateConditions(x.when) ? k : b), -1)]?.text ?? ''; };
 const EAST = /\beast\b|over the bridge|to the bridge|bridge road/i, WEST = /\bwest\b|at the fair|to the fair|in the churchyard/i;
@@ -62,6 +63,10 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : Object
       e.interact(s.obj, s.verb, s.item);
     } else if (s.do === 'combine') e.combineItems(s.a, s.b);
     else if (s.do === 'choose') { const d = e.getDialogue(); const k = [...d.choices.map((c) => c.label), d.leave].indexOf(s.label); if (k < 0) { console.log(`      !! no choice ${s.label}`); bad += 1; break; } e.selectDialogueChoice(k); }
+  }
+  if (name === 'set_down') for (const v of adventure.views) {
+    const t = hintIn(e, v.id);
+    if (v.id !== 'tower' && !/key/.test(t)) { console.log(`      !! he is home, and ${v.id} says "${t}"`); bad += 1; }
   }
 }
 process.exit(bad ? 1 : 0);

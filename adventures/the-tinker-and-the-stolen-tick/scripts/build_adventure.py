@@ -113,7 +113,7 @@ items = [
         'Red Ball',
         "Borrowed. I said I'd give it back.",
         "One juggler's ball, red leather, nicely round. Things like this want to be thrown. You can feel it.",
-        "I bounce it off that a time or two, and it comes back.",
+        "Not that. It'd only want fetching back.",
         "It'd roll away, and I promised I'd give it back.",
         "A ball's no help with that.",
     ),
@@ -170,7 +170,7 @@ items = [
         "Gritty. Good for scouring.",
         "River sand, sharp and sparkling. Good for scouring. It'd have the moss off a church or the soot off a chimney.",
         "I'd only make it sandy.",
-        "That's clean enough already.",
+        "I'll save the sand for something that wants scouring.",
         "I'd be picking sand out of that till I'm forty.",
     ),
     it(
@@ -868,6 +868,7 @@ adventure = {
         ],
         'credits': CREDITS,
         'lint': {
+            'design_opening': True,
             'locale': 'en-GB',
             'told_deed': True,
             'pickups': True,
@@ -889,6 +890,7 @@ adventure = {
                 k: w
                 for ks, w in (
                     (('great_bell', 'nest', 'glint', 'beam'), 'out over the shaft: he cannot get nearer, and says so'),
+                    (('talk:donkey_bunting', 'talk:donkey_ears'), 'the girl he would stop on is only there after seven, when nobody walks'),
                     (('look:grisle_dim', 'look:grisle_dark'), 'there for under half a second, on his way into the tunnel'),
                     (('bowl',), 'the prize goose is at his knee: it is that or stand behind the juggler'),
                     (('farmer',), 'only on the last crossing, with Honoria come to take his applause'),
@@ -968,6 +970,7 @@ adventure = {
         bridge.BRIDGE_ERRAND,
         bridge.BRIDGE_HOME,
         green.HOME_GREEN,
+        green.HOME_GREEN_TIED,
     ],
     'phases': [{'id': 'start', 'name': 'One minute to seven', 'on_enter': [ADD('pliers'), ADD('snips'), ADD('skillet'), opening.OPENING]}],
 }

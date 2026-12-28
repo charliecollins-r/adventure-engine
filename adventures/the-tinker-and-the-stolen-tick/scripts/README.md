@@ -23,5 +23,5 @@
 | `make.py` | | runs them in order, checks, proves, plays, captures and packs |
 | `playthrough/make_route.py` | | `playthrough/route.json`, the winning route (its `PASSWORD` notes mark where each code's state is taken) |
 | `playthrough/hints.mjs` | `adventure.json`, `route.json` | nothing: prints the hint the game gives before every step of the route and of three orders players wander into |
-| `playthrough/restores.mjs` | `adventure.json`, `route.json` | nothing: takes every autosave the route makes, at the moment it is made, and checks the game can be won from it (`make.py check` runs it) |
+| `playthrough/black_pan.mjs` | `adventure.json`, `route.json` | nothing: checks the game can be won from the Restore after walking out to the witch with a black pan (the route's own autosaves are the shared `tools/playthrough/restores.mjs`) |
 | `playthrough/make_tour.py` | `adventure.json` (the passwords' states) | `playthrough/tour.json`: a shot of every room, deed, death and the win |

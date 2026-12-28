@@ -227,7 +227,7 @@ parlour = [
         "The door, and the garden.",
         *BOX(16, 54, 82, 206),
         [
-            I('look', SAY("She's out there with her back to the house, counting. Four thousand and something."), [F('witch_counting')]),
+            I('look', SAY("She's out there with her back to the house, counting. She hasn't looked round once."), [F('witch_counting')]),
             I('look', SAY("There's nobody in the path now but the evening.")),
             *[I(v, OUT_TO_HER(*STANDOFF), [HAS('jar_tick'), F('witch_counting'), HAS('skillet_bright')]) for v in ('move', 'hand')],
             *[
@@ -368,6 +368,7 @@ parlour = [
             ),
             I('hand', SAY("It keeps good time, and I'll leave it to.")),
             I('talk', SAY("It says something, but the big jar talks right over it.")),
+            I('use_item', SAY("Wrong clock. This key'd go in at the front of it and out at the back."), item='winding_key'),
         ],
         walk_to=G(236, 224, 'left'),
     ),
@@ -478,7 +479,8 @@ parlour = [
             ),
             I('hand', NO_CAT, [NF('cat_happy')]),
             *WARNED('jar_warned', [SNATCH], [AGE], when=[F('cat_happy')], verb='hand'),
-            I('talk', SAY("Hold on, small friend. Your sister sent me. He goes faster.")),
+            I('talk', SAY("Hold on, small friend. Your sister sent me. He goes faster."), [F('met_tock')]),
+            I('talk', SAY("Hold on, small friend. I don't know what you are, but I'd say you were wanted somewhere. He goes faster.")),
             I('use_item', NO_CAT, [NF('cat_happy')], item='wax'),
             I('use_item', LIFT, item='wax'),
             I('use_item', SAY("I've to get him out of her jar before he can go in mine."), item='jar'),
@@ -540,7 +542,8 @@ parlour = [
                     PLAY_ANIM('tick', [0, 1, 0, 1, 0, 1], 9),
                 ],
             ),
-            I('talk', SAY("Your sister wants you. He stops. For one tick. Then he's off again, twice as fast.")),
+            I('talk', SAY("Your sister wants you. He stops. For one tick. Then he's off again, twice as fast."), [F('met_tock')]),
+            I('talk', SAY("Come on, you. There's a clock somewhere with nothing in it. He stops. For one tick. Then he's off again.")),
             I(
                 'use_item',
                 [
@@ -756,4 +759,5 @@ parlour_hints = [
     ),
     H("Out of the door, with the pan where I can reach it.", [F('have_tick'), HAS('skillet_bright')], nudge="I'm as ready as I'm going to be."),
     H("Nothing else in here is mine. Out, over the bridge, and home.", [F('witch_gone')], nudge="I've what I came for, and a door that's open."),
+    *HE_IS_HOME("Home"),
 ]

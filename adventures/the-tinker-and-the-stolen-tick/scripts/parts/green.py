@@ -121,6 +121,32 @@ goose_talk = DLG(
 )
 
 
+def parsnip(id_, desc, look, hand, talk, when):
+    return who(
+        id_,
+        'Parsnip',
+        desc,
+        (450, 262),
+        id_,
+        [
+            I('look', SAY(look)),
+            I('hand', [REACH('right', SAY(hand), set_='lift', seconds=1.6), PLAY_ANIM(id_, [1, 0, 1, 0, 1], 3), *SFX('donkey')]),
+            I('talk', [SAY(talk), PLAY_ANIM(id_, [1, 0, 1, 0], 3)]),
+        ],
+        size=(120, 160),
+        sprite_kw={'sequence': [0, 0, 0, 1, 0, 1, 0, 0], 'frame_rate': 1.6},
+        visible_when=when,
+        walk_to=EAR_AT,
+        shadow=SHADOW(80),
+        fallbacks={
+            'use_item': [
+                "She looks at it, and at me, and keeps the expression.",
+                "Not for donkeys. She's not convinced.",
+            ]
+        },
+    )
+
+
 def loose_goose(id_, desc, at, look, hand, stand, height, talk=None, light=0.9):
     b = {'filter': f'brightness({light}) sepia(0.06)', 'frame_rate': 0.8}
     if talk:
@@ -251,6 +277,7 @@ green = [
             I('look', SAY("The Great Clock of Brindlemarch. You can see it from three valleys off, and be late in all of them.")),
             I('hand', SAY("Good stone. Warm, too, on the sunny side. It's going to be warm a while.")),
             I('talk', SAY("It usually has more to say for itself.")),
+            I('use_item', SAY("Right clock, wrong side. The keyhole's indoors."), item='winding_key'),
         ],
         walk_to=G(112, 194, 'up'),
         look_range=False,
@@ -264,6 +291,7 @@ green = [
             I('look', SAY("One minute to seven, and not so much as a twitch from the hand. The clock's stopped, and it's taken everybody with it.")),
             I('hand', SAY("It's forty feet up. If it wants mending, it'll want mending from the inside.")),
             I('talk', SAY("Go on. One more minute. You were so close.")),
+            I('use_item', SAY("Right clock, wrong side. The keyhole's indoors."), item='winding_key'),
         ],
         walk_to=G(112, 194, 'up'),
         look_range=False,
@@ -755,6 +783,7 @@ green = [
                     *SFX('goose'),
                 ],
             ),
+            I('talk', BY(GOOSE, "Snips first, boy. Then the kingdom."), [HAS('jar_tick')]),
             I(
                 'talk',
                 ADVANCE(
@@ -914,6 +943,7 @@ green = [
         ],
         size=(120, 160),
         sprite_kw={'sequence': [0, 0, 0, 0, 0, 1, 2, 1, 2, 1, 2, 1], 'frame_rate': 1.6},
+        visible_when=[NF('toll_paid'), NHAS('jar_tick')],
         walk_to=EAR_AT,
         shadow=SHADOW(80),
         fallbacks={
@@ -923,6 +953,23 @@ green = [
                 "Parsnip has never borrowed a thing in her life and doesn't mean to start now.",
             ]
         },
+    ),
+    # she has an evening too: what she has got hold of by the time he is back from the bridge, and what she hears in the jar
+    parsnip(
+        'donkey_bunting',
+        "Parsnip, with decorations.",
+        "There's a yard of the fair's bunting hanging out of her mouth. She's looking straight ahead, as if it were somebody else's.",
+        "I give it a tug. She gives it a better one. It's her bunting now.",
+        "Is that yours? She thinks about it, and swallows a flag.",
+        [F('toll_paid'), NHAS('jar_tick')],
+    ),
+    parsnip(
+        'donkey_ears',
+        "Parsnip, all ears.",
+        "Both her ears are up. I've not seen both at once since I've had her.",
+        "The bent one's standing up all by itself. I leave it be. It's having a day out.",
+        "That's him, old girl. That's what all the fuss was. She listens to the jar, and then to me, and she prefers the jar.",
+        [HAS('jar_tick')],
     ),
     obj(
         'cart',
@@ -1024,6 +1071,20 @@ HOME_GREEN = {
         )
     ],
 }
+HOME_GREEN_TIED = {
+    'id': 'home_green_tied',
+    'trigger': ALL(INV('green'), HAS('jar_tick'), NF('goose_free')),
+    'one_shot': True,
+    'effects': [
+        DELAY(
+            1.4,
+            [
+                POSE(STEP('jar_on', 4.6), facing='left'),
+                BY(GOOSE, "You have the clock's insides in a jam jar, and I am still tied to a cider stall. Consider your priorities."),
+            ],
+        )
+    ],
+}
 LOOK_AT_WORKS = "The clock's stopped, and everyone with it. I'd best go in at the tower door and look at the works."
 green_hints = [  # the last one that holds is the one said: in the order the evening goes
     H(LOOK_AT_WORKS, nudge="It all went wrong at one minute to seven. Where would a minute go missing from?"),
@@ -1101,4 +1162,5 @@ green_hints = [  # the last one that holds is the one said: in the order the eve
         nudge="Not with my ears open, Tock said. What stops an ear?",
     ),
     H("Into the tower with him, and wind the clock.", [HAS('jar_tick')], nudge="He's ticking fit to burst. Somebody's waiting for him."),
+    *HE_IS_HOME("Into the tower"),
 ]

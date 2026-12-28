@@ -582,4 +582,5 @@ cross_hints = [  # the last one that holds is the one said: in the order the eve
         [HAS('jar_tick'), F('witch_gone')],
         nudge="His sister's waiting, one road over.",
     ),
+    *HE_IS_HOME("Home"),
 ]

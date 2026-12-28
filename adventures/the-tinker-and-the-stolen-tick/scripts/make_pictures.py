@@ -117,6 +117,8 @@ if __name__ == '__main__':
         for k, v in PICTURES.items():
             print(('made  ' if os.path.exists(v[0]) else 'to do ') + k)
     for k in sys.argv[1:]:
+        if k not in PICTURES:
+            sys.exit(f'no picture {k!r}; run it with no name for the list')
         out, refs, model, aspect = PICTURES[k]
         if os.path.exists(out):
             print(f'{k}: already made ({out})')

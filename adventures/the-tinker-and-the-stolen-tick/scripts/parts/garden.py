@@ -746,7 +746,7 @@ garden = [
             ),
             I('talk', counting),
             I('use_item', SAY("She'd have to look up. And there's no curse in it to send home yet."), [F('lore_mirror')], item='skillet_bright'),
-            I('use_item', SAY("She'd have to look up, and she's on four thousand."), item='skillet_bright'),
+            I('use_item', SAY("She'd have to look up for that, and she's lost in it."), item='skillet_bright'),
             I('use_item', BY(WITCH, "Put that filthy thing away, I'm counting."), item='skillet'),
             I('use_item', SAY("He's saving his voice. And she'd only tell him to hush, and he would."), item='mandrake'),
             I('use_item', BY(WITCH, "MORE? You wicked, wicked boy!"), item='jar_seeds'),
@@ -919,4 +919,5 @@ garden_hints = [
         [F('witch_counting'), F('jar_open'), NHAS('jar_tick')],
         nudge="I've left him loose in there.",
     ),
+    *HE_IS_HOME("Home"),
 ]

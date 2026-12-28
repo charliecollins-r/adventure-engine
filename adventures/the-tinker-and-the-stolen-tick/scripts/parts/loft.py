@@ -219,6 +219,7 @@ loft = [
                 ],
             ),
             I('hand', SAY("I lean on the minute hand. It'd be cheating, and it doesn't budge. It isn't stuck. It just hasn't been told.")),
+            I('use_item', SAY("The hands are up here. The winding's done downstairs."), item='winding_key'),
             I('talk', SAY("They say a stopped clock's right twice a day. They never tried to catch a coach by one.")),
         ],
         walk_to=G(214, 214, 'up'),

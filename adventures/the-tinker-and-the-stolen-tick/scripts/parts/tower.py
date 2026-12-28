@@ -235,6 +235,7 @@ tower = [
             ),
             I('use_item', BY(TOCK, "A lid. Good. Now put my brother in it."), item='jar'),
             I('use_item', BY(TOCK, "A dandelion clock. No relation."), item='jar_seeds'),
+            I('use_item', [SCORE('home', 1), WIND], [F('tick_home')], item='winding_key'),  # she asked for it: his hand does the rest
             I('use_item', BY(TOCK, "That is the one. Keep it safe. He first, then the key. It has always been that order."), item='winding_key'),
             I('use_item', BY(TOCK, "In your ears. Not mine. I like to hear myself coming."), item='wax'),
         ],

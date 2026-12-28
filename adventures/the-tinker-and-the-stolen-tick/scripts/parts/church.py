@@ -61,8 +61,20 @@ LORE = DLG(
                     BY(GHOST, "And don't go rushing off. There's a good deal more to know about her, and I've had time to get it in order."),
                 ),
             ],
-            [NF('witch_gone')],
+            [NF('witch_gone'), NF('witch_counting')],
             words="How do you get a witch out of her house?",
+        ),
+        CH(  # the lure sprung without him
+            '"I\'ve a witch counting dandelion seed."',
+            [
+                SF('lore_seeds'),
+                TALK(
+                    BY(GHOST, "Counting? Every one? On her knees? Oh, I told them. A hundred years ago, I told them it was seeds."),
+                    BY(GHOST, "She can't leave it till it's done. It's the way they're made. I do wish I could get over that wall."),
+                ),
+            ],
+            [NF('witch_gone'), F('witch_counting')],
+            words="I've a witch counting dandelion seed.",
         ),
         CH(
             '"What is a witch afraid of?"',
@@ -399,4 +411,5 @@ church_hints = [
         nudge="Seeds, mirrors, cats. In that order.",
     ),
     H("He'll keep till tomorrow. The tower, and the clock.", [F('witch_gone')], nudge="I've somebody in a jar who's late."),
+    *HE_IS_HOME("Home"),
 ]

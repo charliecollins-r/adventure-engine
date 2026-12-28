@@ -12,7 +12,7 @@ Brindlemarch, Midsummer evening, one minute to seven. Mother Nettlebone, out on 
 
 ## Opening
 
-About 27 s, 3 scenes, 5 narrator lines (David).
+About 30 s, 3 scenes, 5 narrator lines (David).
 
 1. The kingdom at Midsummer: a new picture (`intro_kingdom`), the valley at sunset, green smoke on the fen; swallows cross, the camera drifts toward the smoke. "Brindlemarch, Midsummer evening. The Great Clock was a minute from striking seven." / "Out on the fen, Mother Nettlebone turned three hundred, and decided that was quite enough birthdays."
 2. The theft: the back of the Great Clock's glass face (the Bell Loft painting). A green thread slips in, hooks a bright spark out and whips it away; the minute hand shudders and stops one notch short of seven on the word "stopped", as the music winds down. "So she took the Tick out of the clock." / "And everything that kept the hours stopped.", over a cut down to the fair as it stopped: the juggler laughing up at six balls under the clock (`stopped_fair`, the card's cover).

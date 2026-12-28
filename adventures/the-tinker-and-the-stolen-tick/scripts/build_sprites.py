@@ -2343,6 +2343,44 @@ talking('goose_free', [free, shift(free, (0, 14), dx=-1)], [honk_m, honk_m], at=
 plain = honk.copy()
 don1, don2 = an((590, 22, 890, 378), 62, 345), an((905, 130, 1190, 378), 62, 345)
 other('donkey', [M(don1), M(don2), shift(M(don2), (0, 26), dy=1)], at=[c.shape[1] * 0.5 for c in (don1, don2, don2)])
+
+
+def donkeys():
+    """Two more of her evening, drawn on her own head-up frame: a yard of bunting in her mouth, and the bent ear up."""
+    d = np.array(Image.open('sprites/donkey.png').convert('RGBA'))[:, :54]
+    ink = (44, 26, 44, 255)
+    out = []
+    for chew in (0, 1):
+        f = np.pad(d, ((0, 0), (6, 6), (0, 0)))
+        pts = [(9, 27 + chew), (8, 31), (9, 36), (7, 41), (8, 46), (11, 50), (16, 52)]
+        for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
+            for t in np.linspace(0, 1, 8):
+                f[int(round(y0 + (y1 - y0) * t)), int(round(x0 + (x1 - x0) * t))] = ink
+        for (x, y), c in zip(((8, 31), (8, 38), (8, 46)), ((206, 58, 56), (240, 224, 196), (206, 58, 56))):
+            for i in range(6):  # a pennant, on its side with the hang of the string
+                h = max(1, 6 - i)
+                for j in range(-(h // 2), h - h // 2):
+                    f[y + j + 1, x - 1 - i] = (*(int(v * (0.8 if j > 0 else 1)) for v in c), 255)
+                f[y + h - h // 2 + 1, x - 1 - i] = ink
+                f[y - h // 2, x - 1 - i] = ink
+            f[y + 1, x - 7] = ink
+        out.append(f)
+    other('donkey_bunting', out, at=[33, 33])
+    e = d.copy()
+    ear = d[0:10, 4:10].copy()
+    e[0:9, 12:] = 0
+    e = np.pad(e, ((2, 0), (0, 0), (0, 0)))
+    for y, x in zip(*np.nonzero(ear[..., 3])):
+        e[y + 2, 12 + (5 - x)] = ear[y, x]
+    flick = e.copy()  # one of them turns to the jar
+    top = e[0:7, 12:19].copy()
+    flick[0:7, 12:19] = 0
+    for y, x in zip(*np.nonzero(top[..., 3])):
+        flick[y, 12 + x - (1 if y < 4 else 0)] = top[y, x]
+    other('donkey_ears', [e, flick], at=[27, 27])
+
+
+donkeys()
 mag = [an(b, 26, 165) for b in ((6, 445, 199, 620), (198, 414, 384, 608), (346, 450, 546, 626))]
 mag = [biggest(c) for c in mag]
 talking(
