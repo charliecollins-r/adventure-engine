@@ -1,0 +1,13 @@
+{
+  "file": "sprites/hut_glow.png",
+  "frame_width": 64,
+  "frame_height": 44,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0,
+  "anchor": [
+    864.0,
+    450.7
+  ]
+}

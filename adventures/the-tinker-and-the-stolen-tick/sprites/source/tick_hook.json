@@ -1,0 +1,9 @@
+{
+  "file": "sprites/tick_hook.png",
+  "frame_width": 30,
+  "frame_height": 27,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 7,
+  "scale": 2.0
+}

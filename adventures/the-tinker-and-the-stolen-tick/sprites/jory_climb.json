@@ -1,0 +1,9 @@
+{
+  "file": "sprites/jory_climb.png",
+  "frame_width": 46,
+  "frame_height": 90,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}

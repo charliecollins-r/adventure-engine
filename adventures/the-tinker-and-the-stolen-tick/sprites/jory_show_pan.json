@@ -1,0 +1,9 @@
+{
+  "file": "sprites/jory_show_pan.png",
+  "frame_width": 56,
+  "frame_height": 90,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 1.2,
+  "scale": 2.0
+}

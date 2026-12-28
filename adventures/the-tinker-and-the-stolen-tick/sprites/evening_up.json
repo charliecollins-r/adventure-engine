@@ -1,0 +1,13 @@
+{
+  "file": "sprites/evening_up.png",
+  "frame_width": 124,
+  "frame_height": 120,
+  "columns": 7,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0,
+  "anchor": [
+    360.0,
+    544.0
+  ]
+}

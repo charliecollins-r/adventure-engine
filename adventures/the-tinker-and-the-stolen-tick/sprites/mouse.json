@@ -1,0 +1,9 @@
+{
+  "file": "sprites/mouse.png",
+  "frame_width": 18,
+  "frame_height": 12,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}

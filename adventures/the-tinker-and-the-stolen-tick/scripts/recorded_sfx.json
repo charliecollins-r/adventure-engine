@@ -1,0 +1,270 @@
+{
+ "about": "The effects that carry a moment, one ElevenLabs sound generation each (tools/advkit/soundgen.py, about 11 credits a second); make_audio.py trims and masters them. The rest are made in code.",
+ "sounds": [
+  {
+   "name": "slap",
+   "seconds": 0.7,
+   "lufs": -17,
+   "prompt": "A huge wet troll hand slapping down flat on a stone bridge. No music, no voices, clean, close."
+  },
+  {
+   "name": "hard_smack",
+   "seconds": 0.7,
+   "lufs": -17,
+   "prompt": "A body smacking flat on hard glassy ice, one blunt thud with a glassy ring. No music, no voices, clean, close."
+  },
+  {
+   "name": "tooth_creak",
+   "seconds": 1.0,
+   "lufs": -19,
+   "prompt": "A big tooth creaking and grinding as pliers twist it, wooden, comic. No music, no voices, clean, close."
+  },
+  {
+   "name": "tooth_pop",
+   "seconds": 0.6,
+   "lufs": -17,
+   "prompt": "A big cartoon cork-like pop as a giant tooth comes out. No music, no voices, clean, close."
+  },
+  {
+   "name": "scoop",
+   "seconds": 0.7,
+   "lufs": -20,
+   "prompt": "A hand scooping gritty sand into a cloth bag. No music, no voices, clean, close."
+  },
+  {
+   "name": "frog",
+   "seconds": 0.6,
+   "lufs": -21,
+   "prompt": "One single frog croak, dry, small. No music, no voices, clean, close."
+  },
+  {
+   "name": "munch",
+   "seconds": 1.3,
+   "lufs": -19,
+   "prompt": "A giant chewing something crunchy, slow wet munches. No music, no voices, clean, close."
+  },
+  {
+   "name": "scrub",
+   "seconds": 1.4,
+   "lufs": -20,
+   "prompt": "Scrubbing moss off a gravestone with handfuls of sand, gritty strokes. No music, no voices, clean, close."
+  },
+  {
+   "name": "crow",
+   "seconds": 1.0,
+   "lufs": -21,
+   "prompt": "One lazy crow caw, close. No music, no voices, clean, close."
+  },
+  {
+   "name": "whine",
+   "seconds": 1.1,
+   "lufs": -19,
+   "prompt": "A dog whining with longing, short, then a pant. No music, no voices, clean, close."
+  },
+  {
+   "name": "scrabble",
+   "seconds": 0.9,
+   "lufs": -19,
+   "prompt": "A dog's claws scrabbling on dirt as it bolts away. No music, no voices, clean, close."
+  },
+  {
+   "name": "brambles",
+   "seconds": 1.3,
+   "lufs": -18,
+   "prompt": "Someone crashing through dry brambles, twigs snapping. No music, no voices, clean, close."
+  },
+  {
+   "name": "gulp",
+   "seconds": 0.7,
+   "lufs": -17,
+   "prompt": "One big comic gulp and swallow. No music, no voices, clean, close."
+  },
+  {
+   "name": "gate_bell",
+   "seconds": 1.8,
+   "lufs": -18,
+   "prompt": "A small brass garden hand bell rung three times by its rope. No music, no voices, clean, close."
+  },
+  {
+   "name": "door",
+   "seconds": 1.0,
+   "lufs": -19,
+   "prompt": "A heavy old wooden cottage door creaking open. No music, no voices, clean, close."
+  },
+  {
+   "name": "mandrake_scream",
+   "seconds": 2.2,
+   "lufs": -16,
+   "prompt": "A small shrill furious creature screaming, piercing, rising, comic horror. No music, clean, close."
+  },
+  {
+   "name": "mandrake_whine",
+   "seconds": 1.2,
+   "lufs": -21,
+   "prompt": "A thin high muffled whine from under soil, rising. No music, no voices, clean, close."
+  },
+  {
+   "name": "cuckoo",
+   "seconds": 1.1,
+   "lufs": -18,
+   "prompt": "A cuckoo clock calling cuckoo twice, indignant, wooden. No music, no voices, clean, close."
+  },
+  {
+   "name": "snip",
+   "seconds": 0.5,
+   "lufs": -19,
+   "prompt": "One crisp snip of metal shears. No music, no voices, clean, close."
+  },
+  {
+   "name": "glass",
+   "seconds": 0.6,
+   "lufs": -20,
+   "prompt": "A glass jam jar set down gently on wood with a clink. No music, no voices, clean, close."
+  },
+  {
+   "name": "donkey",
+   "seconds": 1.5,
+   "lufs": -20,
+   "prompt": "A donkey giving a short, sleepy hee-haw. No music, no voices, clean, close."
+  },
+  {
+   "name": "goose",
+   "seconds": 1.0,
+   "lufs": -18,
+   "prompt": "A goose honking twice, bossy. No music, no voices, clean, close."
+  },
+  {
+   "name": "beam_creak",
+   "seconds": 1.3,
+   "lufs": -19,
+   "prompt": "An old rotten wooden beam creaking under weight. No music, no voices, clean, close."
+  },
+  {
+   "name": "beam_snap",
+   "seconds": 0.8,
+   "lufs": -16,
+   "prompt": "A thick rotten beam snapping in two. No music, no voices, clean, close."
+  },
+  {
+   "name": "ratchet",
+   "seconds": 1.8,
+   "lufs": -18,
+   "prompt": "A big clock being wound with a key: slow heavy ratchet clicks. No music, no voices, clean, close."
+  },
+  {
+   "name": "wings",
+   "seconds": 0.9,
+   "lufs": -20,
+   "prompt": "A magpie flapping its wings twice and landing. No music, no voices, clean, close."
+  },
+  {
+   "name": "yawn",
+   "seconds": 1.4,
+   "lufs": -20,
+   "prompt": "A young man yawning, waking up, sleepy. No music, clean, close."
+  },
+  {
+   "name": "snore",
+   "seconds": 1.5,
+   "lufs": -20,
+   "prompt": "One gentle comic snore, in and out, a young man asleep. No music, clean, close."
+  },
+  {
+   "name": "hiss",
+   "seconds": 0.9,
+   "lufs": -18,
+   "prompt": "A cat hissing, short and sharp. No music, no voices, clean, close."
+  },
+  {
+   "name": "purr",
+   "seconds": 1.8,
+   "lufs": -20,
+   "prompt": "A cat purring loudly, very happy. No music, no voices, clean, close."
+  },
+  {
+   "name": "scour",
+   "seconds": 1.3,
+   "lufs": -20,
+   "prompt": "Scouring an iron pan with sand, gritty circular scrubbing. No music, no voices, clean, close."
+  },
+  {
+   "name": "cork",
+   "seconds": 0.5,
+   "lufs": -18,
+   "prompt": "A cork pushed firmly into a glass jar, a squeak and a pop. No music, no voices, clean, close."
+  },
+  {
+   "name": "bubble",
+   "seconds": 1.2,
+   "lufs": -21,
+   "prompt": "A thick potion bubbling slowly in an iron cauldron. No music, no voices, clean, close."
+  },
+  {
+   "name": "slurp",
+   "seconds": 0.8,
+   "lufs": -19,
+   "prompt": "One small careful slurp from a ladle. No music, no voices, clean, close."
+  },
+  {
+   "name": "freeze",
+   "seconds": 1.3,
+   "lufs": -17,
+   "prompt": "Magical freezing, stone crackling over a body, ending in a dull stone knock. No music, no voices, clean, close."
+  },
+  {
+   "name": "ricochet",
+   "seconds": 1.0,
+   "lufs": -16,
+   "prompt": "A magic bolt ringing off a polished iron pan, a bright metallic ricochet. No music, no voices, clean, close."
+  },
+  {
+   "name": "zap",
+   "seconds": 0.7,
+   "lufs": -17,
+   "prompt": "A quick magic zap, sparkling, sharp. No music, no voices, clean, close."
+  },
+  {
+   "name": "poof",
+   "seconds": 0.7,
+   "lufs": -18,
+   "prompt": "A soft magical poof of feathers. No music, no voices, clean, close."
+  },
+  {
+   "name": "tick_tock",
+   "seconds": 3.0,
+   "lufs": -18,
+   "prompt": "A great tower clock starting again: deep slow wooden tick, tock, tick, tock. No music, no voices, clean, close."
+  },
+  {
+   "name": "tick_roar",
+   "seconds": 3.5,
+   "lufs": -16,
+   "prompt": "Thousands of clocks ticking all at once in a deafening rushing roar that swells and bursts away. No music, clean, close."
+  },
+  {
+   "name": "clock_stop",
+   "seconds": 1.4,
+   "lufs": -18,
+   "prompt": "A big clock's ticking slowing, one last tick, then a spring sagging to silence. No music, no voices, clean, close."
+  },
+  {
+   "name": "strike_seven",
+   "seconds": 4.5,
+   "lufs": -16,
+   "prompt": "A great bronze tower bell striking twice, deep and glorious, long ring. No music, no voices, clean, close."
+  },
+  {
+   "name": "crowd",
+   "seconds": 3.0,
+   "lufs": -18,
+   "prompt": "A small village fair crowd bursting into cheers, laughter and applause outdoors. No music, clean, close."
+  },
+  {
+   "name": "hearth",
+   "seconds": 15,
+   "lufs": -28,
+   "loop": true,
+   "prompt": "A steady log fire burning in a small brick hearth indoors, soft crackle and low flame, even level throughout, no pops louder than the rest, no music, no voices"
+  }
+ ]
+}

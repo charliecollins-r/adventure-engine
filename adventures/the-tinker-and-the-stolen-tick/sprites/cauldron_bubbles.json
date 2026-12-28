@@ -1,0 +1,13 @@
+{
+  "file": "sprites/cauldron_bubbles.png",
+  "frame_width": 44,
+  "frame_height": 12,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0,
+  "anchor": [
+    586.0,
+    418.7
+  ]
+}

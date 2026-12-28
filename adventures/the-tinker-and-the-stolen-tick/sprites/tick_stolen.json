@@ -1,0 +1,13 @@
+{
+  "file": "sprites/tick_stolen.png",
+  "frame_width": 96,
+  "frame_height": 40,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0,
+  "anchor": [
+    96.0,
+    106.7
+  ]
+}

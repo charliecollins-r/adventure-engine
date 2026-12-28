@@ -1,0 +1,13 @@
+{
+  "file": "sprites/key_in_works.png",
+  "frame_width": 18,
+  "frame_height": 17,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    592.0,
+    381.3
+  ]
+}

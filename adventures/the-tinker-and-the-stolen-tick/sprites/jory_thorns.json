@@ -1,0 +1,10 @@
+{
+  "file": "sprites/jory_thorns.png",
+  "frame_width": 82,
+  "frame_height": 92,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0,
+  "loop": false
+}

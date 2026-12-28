@@ -1,0 +1,9 @@
+{
+  "file": "sprites/jory_show_tick.png",
+  "frame_width": 62,
+  "frame_height": 90,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 2.4,
+  "scale": 2.0
+}

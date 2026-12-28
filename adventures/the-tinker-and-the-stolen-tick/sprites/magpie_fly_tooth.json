@@ -1,0 +1,9 @@
+{
+  "file": "sprites/magpie_fly_tooth.png",
+  "frame_width": 68,
+  "frame_height": 50,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 9,
+  "scale": 2.0
+}

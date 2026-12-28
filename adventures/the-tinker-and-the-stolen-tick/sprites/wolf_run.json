@@ -1,0 +1,9 @@
+{
+  "file": "sprites/wolf_run.png",
+  "frame_width": 72,
+  "frame_height": 54,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 7,
+  "scale": 2.0
+}

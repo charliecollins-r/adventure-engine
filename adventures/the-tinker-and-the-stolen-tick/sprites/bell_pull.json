@@ -1,0 +1,13 @@
+{
+  "file": "sprites/bell_pull.png",
+  "frame_width": 40,
+  "frame_height": 74,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 7,
+  "scale": 2.0,
+  "anchor": [
+    266.0,
+    378.7
+  ]
+}

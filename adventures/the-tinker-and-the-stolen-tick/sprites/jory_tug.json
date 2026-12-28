@@ -1,0 +1,9 @@
+{
+  "file": "sprites/jory_tug.png",
+  "frame_width": 88,
+  "frame_height": 89,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}

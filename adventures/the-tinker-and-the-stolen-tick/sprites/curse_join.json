@@ -1,0 +1,13 @@
+{
+  "file": "sprites/curse_join.png",
+  "frame_width": 124,
+  "frame_height": 58,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 10,
+  "scale": 2.0,
+  "anchor": [
+    566.0,
+    517.3
+  ]
+}

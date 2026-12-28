@@ -1,0 +1,13 @@
+{
+  "file": "sprites/pigeon_fly.png",
+  "frame_width": 40,
+  "frame_height": 60,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 7,
+  "scale": 2.0,
+  "anchor": [
+    40.0,
+    160.0
+  ]
+}

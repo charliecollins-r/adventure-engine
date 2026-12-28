@@ -1,0 +1,37 @@
+{
+ "takes": [
+  {
+   "take": "audio/voice/source/casting/jory_rory.mp3",
+   "clip": "jory_rory",
+   "text": "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at.",
+   "voice_id": "cfgXMWoeQsY6I5kM4gP3"
+  },
+  {
+   "take": "audio/voice/source/casting/jory_matthias.mp3",
+   "clip": "jory_matthias",
+   "text": "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at.",
+   "voice_id": "WEf7kjzKi6cxFyGIKpvg"
+  },
+  {
+   "take": "audio/voice/source/casting/ghost_alistair.mp3",
+   "clip": "ghost_alistair",
+   "text": "A hundred years, dear boy, and not a soul has read me. Ask me anything. I buried half this kingdom, and they do talk.",
+   "voice_id": "8JCUMl9Ev0c6NwL19LvI",
+   "tag": "[kindly, quavery]"
+  },
+  {
+   "take": "audio/voice/source/casting/ghost_ak.mp3",
+   "clip": "ghost_ak",
+   "text": "A hundred years, dear boy, and not a soul has read me. Ask me anything. I buried half this kingdom, and they do talk.",
+   "voice_id": "y0SYydk17lMbUIUvSf3N",
+   "tag": "[kindly, quavery]"
+  },
+  {
+   "take": "audio/voice/source/casting/glint_peanut.mp3",
+   "clip": "glint_peanut",
+   "text": "\"Chack. Well? Has it got anything? Has it got anything GOOD?\"",
+   "voice_id": "rBkiq5ZQ43ogwd6i4uIQ",
+   "tag": "[fast]"
+  }
+ ]
+}

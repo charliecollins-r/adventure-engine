@@ -1,0 +1,13 @@
+{
+  "file": "sprites/boots_tunnel.png",
+  "frame_width": 60,
+  "frame_height": 22,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    310.0,
+    453.3
+  ]
+}

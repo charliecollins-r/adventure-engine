@@ -1,0 +1,9 @@
+{
+  "file": "sprites/jam_jar.png",
+  "frame_width": 22,
+  "frame_height": 28,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0
+}
