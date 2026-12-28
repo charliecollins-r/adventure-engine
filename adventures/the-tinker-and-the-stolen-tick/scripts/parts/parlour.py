@@ -142,15 +142,21 @@ TICK_OUT = [
     *SFX('tick_zip'),
 ]
 WAX_LINE = "A thumb of wax in each ear first."
+OUT_IT_GOES, OUT_AT = (
+    "Out it all goes, up the chimney. I take the wax out. Tick, tick, tick, tick. Is that all you are?",
+    2.3,
+)  # to the end of 'chimney'
+MANTEL_AT = G(196, 128)[:2]
 LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
     BEAT(POSE(STEP('ears', clip_seconds(WAX_LINE, 0.4), sound='squish'), facing='left'), SAY(WAX_LINE)),
     BEAT(*CLIMB, after_voice=True, wait=0.1),
     BEAT(
+        ZOOM(MANTEL_AT, 1.4, 1.0),
         POSE(
             STEP('lift_dome_0', 0.8),
             STEP(
                 'lift_dome_1',
-                2.4,
+                1.4 + OUT_AT,
                 HIDE('bell_jar'),
                 SHOW('bell_jar_tilt'),
                 SF('jar_open'),
@@ -158,19 +164,28 @@ LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
                 SCORE('lift', 2),
                 CUE('flash', color=[255, 226, 130]),
                 CUE('shake', shake=4),
+                *SFX('tick_roar'),
             ),
-            STEP('lift_dome_2', 0.6, HIDE('bell_jar_tilt'), SHOW('bell_jar_empty'), SF('roaring', 'false'), *TICK_OUT, sound='glass'),
+            STEP('lift_dome_2', 0.5, HIDE('bell_jar_tilt'), SHOW('bell_jar_empty'), SF('roaring', 'false'), *TICK_OUT, sound='glass'),
             facing='left',
-            then=DOWN_AGAIN,
+            then=STOOL_AWAY(
+                'stool',
+                G(*UP_HERE),
+                G(241, 204),
+                'place_stool_0',
+                TRAVERSE([G(241, 204), G(243, 221)], 0.35, 'walk', facing='right', then=[POSE(STEP('ears', 1.1), facing='down', then=[FACE_US])]),
+            ),
         ),
         wait=CLIMB_SECS,
     ),
-    BEAT(*SFX('tick_roar'), wait=0.85),
-    BEAT(FACE_US, SAY("Out it all goes, up the chimney. I take the wax out. Tick, tick, tick, tick. Is that all you are?"), wait=5.3),
-    BEAT(POSE(STEP('ears', 1.3), facing='down'), at_voice=2.3),  # and out it comes
+    BEAT(SAY(OUT_IT_GOES), wait=2.2),  # said while it is still going, and the last of it dies on "chimney"
+    BEAT(ZOOM(MANTEL_AT, 1, 1.0), at_voice=OUT_AT),
+    BEAT(after_voice=True, wait=0.1),
     locked=True,
 )
 HISS = [PLAY_ANIM('cat', [2, 2, 2], 1.6), *SFX('hiss')]
+ONE_SNIFF = "One sniff, and over he goes, all four feet in the air. There's nobody guarding anything now but me."
+GOT_YOU = "Got you! In you go, and on with the lid. He looks at me through the glass, and he's grinning. I think that's his only face."
 NO_CAT = [
     SF('cat_met'),
     *HISS,
@@ -369,6 +384,7 @@ parlour = [
                                     SF('cat_happy'),
                                     SCORE('cat', 2),
                                     *SFX('purr'),
+                                    SAY(ONE_SNIFF),
                                     at_frame=1,
                                 ),
                                 facing='left',
@@ -378,7 +394,6 @@ parlour = [
                                     CAT_AT[:2],
                                     'place_stool_low_0',
                                     FACE_US,
-                                    SAY("One sniff, and over he goes, all four feet in the air. There's nobody guarding anything now but me."),
                                 ),
                             ),
                             wait=1.15,
@@ -524,6 +539,7 @@ parlour = [
                                     {'type': 'transform_item', 'item': 'jar', 'into': 'jar_tick'},
                                     SF('have_tick'),
                                     SCORE('tick', 1),
+                                    SAY(GOT_YOU),
                                     sound='cork',
                                 ),
                                 facing='left',
@@ -536,10 +552,7 @@ parlour = [
                                         facing='left',
                                         then=[
                                             HIDE('stool_clock'),
-                                            *SHOWS(
-                                                'show_tick',
-                                                "Got you! In you go, and on with the lid. He looks at me through the glass, and he's grinning. I think that's his only face.",
-                                            ),
+                                            POSE(STEP('show_tick', clip_seconds(GOT_YOU) - 0.6), facing='down', holds=True),
                                         ],
                                     ),
                                 ],

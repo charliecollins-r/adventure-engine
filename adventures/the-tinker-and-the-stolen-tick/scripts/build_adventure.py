@@ -11,6 +11,7 @@ import argparse, json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from PIL import Image
 from parts.shared import *
 from parts import green, tower, loft, church, cross, bridge, garden, parlour, opening
 
@@ -456,7 +457,7 @@ views = [
                     'angle': -96,
                     'spread': 24,
                     'speed': 190,
-                    'size': [4, 8],
+                    'size': [7, 14],
                     'grow': 1.8,
                     'color': c,
                     'opacity': 0.9,
@@ -464,6 +465,27 @@ views = [
                     'when': [F('roaring')],
                 }
                 for c in ([255, 214, 110], [255, 244, 200])
+            ],
+            # the kingdom's evening: down the front of the breast from the jar, and up the flue in the fire's own mouth
+            *[
+                {
+                    'kind': 'drift',
+                    'region': {'x': 286, 'y': y, 'width': 122, 'height': h},
+                    'shape': 'puff',
+                    'solid': True,
+                    'count': n,
+                    'angle': way,
+                    'spread': 16,
+                    'speed': 230,
+                    'size': [5, 11],
+                    'color': c,
+                    'opacity': 1,
+                    'period': [0.5, 1.0],
+                    'layer': 'front',
+                    'when': [F('roaring')],
+                }
+                for y, h, way, n in ((282, 60, 90, 26), (330, 150, -90, 34))
+                for c in ([255, 206, 84], [255, 240, 178])
             ],
             {'kind': 'sparks', 'region': {'x': 300, 'y': 500, 'width': 90, 'height': 30}, 'count': 5, 'every': [2, 5]},
         ],
@@ -660,6 +682,45 @@ def nearest_floor(view_id, x, y, far=30):
 
 
 AREA = {v['id']: v['walk_area'] for v in views}
+# ── pictures a cut lands on, fetched and decoded while the player is still in the room before it: one of each under
+#    the room's own things, too faint to see, so no cut, card or swapped figure ever waits on black ──────────────────────────────────────────
+READY = {
+    'green': ['backgrounds/win_card.webp'],
+    'tower': ['backgrounds/stopped_fair.webp', 'backgrounds/green.webp', 'backgrounds/green_dusk.webp', 'portraits/tock_glad.png'],
+    'loft': ['backgrounds/death_ding_dong_down.webp'],
+    'cross': ['backgrounds/death_a_shortcut_he_said.webp', 'portraits/grisle_shamed.png'],
+    'bridge': [
+        'backgrounds/death_hard_water.webp',
+        'sprites/troll.png',
+        'sprites/troll_talk.png',
+        'sprites/troll_reach.png',
+        'sprites/troll_take.png',
+        'portraits/mossback_numb.png',
+        'portraits/mossback_gap.png',
+    ],
+    'garden': [
+        'backgrounds/pan_face.webp',
+        'backgrounds/death_garden_variety.webp',
+        'backgrounds/death_root_cause.webp',
+        'backgrounds/death_cuckoo.webp',
+        'portraits/nettlebone_appalled.png',
+        'portraits/nettlebone_fury.png',
+        'portraits/cuckoo.png',
+    ],
+    'parlour': ['backgrounds/death_old_before_his_time.webp', 'backgrounds/death_a_moments_refreshment.webp'],
+}
+for v in views:
+    for n, file in enumerate(READY.get(v['id'], [])):
+        if file.startswith('sprites/') and have(file.replace('.png', '.json')):
+            b, _ = spr(file[8:-4])
+        else:
+            w, h = Image.open(os.path.join(SCN, file)).size
+            b = {'file': file, 'frame_width': w, 'frame_height': h, 'columns': 1, 'rows': 1, 'scale': 0.5 if w > 960 else SCALE}
+        b.update(filter='opacity(0.002)', pass_through=True)
+        o = prop(f"ready_{v['id']}_{n}", 'Ready', 480, 720, b, layer='floor')
+        o.update(look_range=False, talk_range=False)
+        objects.append(o)
+        v['objects'].append(o['id'])
 HOME = {o: v['id'] for v in views for o in v['objects']}
 
 
@@ -773,7 +834,7 @@ adventure = {
             'accept': {
                 'read-out-foley': {'count': 1, 'why': 'Honoria allows one pat, once: a joke about her, not the honk'},
                 'deed-before-its-pose': {
-                    'count': 25,
+                    'count': 26,
                     'why': 'one figure or prop swapped for another as the pose begins: the witch for the witch casting, Mossback for Mossback with his arm up, the curse, the stool he steps on and puts away',
                 },
                 'invisible-swap': {
@@ -781,7 +842,7 @@ adventure = {
                     'why': 'three frames of one sheet, his arm up, his arm down and the flick; the check reads only the first',
                 },
                 'sprite-not-lit-like-its-room': {
-                    'count': 10,
+                    'count': 12,
                     'why': 'a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms',
                 },
             },

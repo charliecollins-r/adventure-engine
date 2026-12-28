@@ -157,7 +157,8 @@ INTRO = [
         'music_volume': 0.42,
         'camera': {'from': {'zoom': 1.0, 'x': 0, 'y': 0}, 'to': {'zoom': 1.12, 'x': 0, 'y': -30}, 'seconds': 7},
         'sprites': [
-            placed('hand_minute', None, frames=[0, 1, 2, 3, 3, 3], frame_rate=4, loop=False, delay=3.4, until_cue='line:2', fade=0.5),
+            placed('hand_minute', None, frames=[0, 1, 2, 3, 3, 3], frame_rate=4, loop=False, delay=3.4, until_cue='line:2'),
+            placed('hand_minute', 3, delay=4.6, until_cue='line:2', fade=0.5),  # under the other: the one that goes with the picture
             placed('hand_minute', 0, until=3.4),
             fig('green_thread', (-30, 90), None, frame_rate=9, delay=0.6, move={'to': list(G(236, 104)[:2]), 'seconds': 1.7}, until=2.5, fade=0.1),
             fig('tick', (240, 106), None, frame_rate=8, delay=1.9, until=2.5),
@@ -434,19 +435,7 @@ def SEVEN(all_six):
 
 
 DUSK = 'backgrounds/green_dusk.webp' if have('backgrounds/green_dusk.webp') else None
-PAN_FACE = [  # the climax's one close shot: what she sees in it (garden.py CLIMAX)
-    {
-        'background': 'backgrounds/pan_face.webp',
-        'fade_in': 0,
-        'camera': {'from': {'zoom': 1.0, 'x': 0, 'y': 0}, 'to': {'zoom': 1.1, 'x': 0, 'y': 0}, 'seconds': 1.7},
-        'effects': [{'type': 'shake', 'amount': 3, 'delay': 0, 'until': 0.5}],
-        'lines': [],
-        'hold': 1.7,
-        'tail': 0,
-        'transition': 'cut',
-    }
-]
-CUTSCENES = {'seven': SEVEN(False), 'seven_six': SEVEN(True), 'pan_face': PAN_FACE}
+CUTSCENES = {'seven': SEVEN(False), 'seven_six': SEVEN(True)}
 
 # back on the green, everybody going: the last words are his, at the tower door, and the card comes up over the fair
 BEHIND = [SF('seven'), VIEW('green', at=G(134, 206)[:2], walk_in=False, sound=None), FACE_US]  # the room is up behind the film: it ends on it

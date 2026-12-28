@@ -75,7 +75,8 @@ WIND = SEQ(
         wait=0.25
     ),
     BEAT(*SFX('tick_tock'), wait=2.7),
-    BEAT(*FINALE(), wait=1.9),
+    BEAT(CUE('fade_to_black', seconds=0.45, hold=0.35, fade_back=0.2), wait=1.5),  # the film opens out of the dark
+    BEAT(*FINALE(), wait=0.5),
     locked=True,
 )
 tower = [

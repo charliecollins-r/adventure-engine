@@ -170,7 +170,7 @@ def POSE(*steps, facing=None, then=(), holds=False):
     return e
 
 
-def SHOWS(set_, line, spare=0.2, **say):
+def SHOWS(set_, line, spare=1.2, **say):
     """He turns to us with the thing in his hand for as long as he is talking about it."""
     return [POSE(STEP(set_, clip_seconds(line, spare)), facing='down', holds=True), SAY(line, **say)]
 

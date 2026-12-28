@@ -89,7 +89,7 @@
           "why": "Honoria allows one pat, once: a joke about her, not the honk"
         },
         "deed-before-its-pose": {
-          "count": 25,
+          "count": 26,
           "why": "one figure or prop swapped for another as the pose begins: the witch for the witch casting, Mossback for Mossback with his arm up, the curse, the stool he steps on and puts away"
         },
         "invisible-swap": {
@@ -97,7 +97,7 @@
           "why": "three frames of one sheet, his arm up, his arm down and the flick; the check reads only the first"
         },
         "sprite-not-lit-like-its-room": {
-          "count": 10,
+          "count": 12,
           "why": "a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms"
         }
       },
@@ -548,7 +548,7 @@
             "frame_rate": 4,
             "scale": 2.0,
             "at": [480, 317],
-            "fade": 0.5,
+            "fade": 0,
             "frames": [
               0,
               1,
@@ -559,6 +559,21 @@
             ],
             "loop": false,
             "delay": 3.4,
+            "until_cue": "line:2"
+          },
+          {
+            "file": "sprites/hand_minute.png",
+            "frame_width": 40,
+            "frame_height": 76,
+            "columns": 4,
+            "frame_rate": 0,
+            "scale": 2.0,
+            "at": [480, 317],
+            "fade": 0.5,
+            "frames": [
+              3
+            ],
+            "delay": 4.6,
             "until_cue": "line:2"
           },
           {
@@ -6047,37 +6062,6 @@
           "transition": "cut",
           "transition_seconds": 0.08
         }
-      ],
-      "pan_face": [
-        {
-          "background": "backgrounds/pan_face.webp",
-          "fade_in": 0,
-          "camera": {
-            "from": {
-              "zoom": 1.0,
-              "x": 0,
-              "y": 0
-            },
-            "to": {
-              "zoom": 1.1,
-              "x": 0,
-              "y": 0
-            },
-            "seconds": 1.7
-          },
-          "effects": [
-            {
-              "type": "shake",
-              "amount": 3,
-              "delay": 0,
-              "until": 0.5
-            }
-          ],
-          "lines": [],
-          "hold": 1.7,
-          "tail": 0,
-          "transition": "cut"
-        }
       ]
     },
     "wake": {
@@ -7562,7 +7546,8 @@
         "farmer_awake",
         "farmwife_awake",
         "juggler_awake",
-        "juggler_bow"
+        "juggler_bow",
+        "ready_green_0"
       ],
       "character": {
         "x": 264,
@@ -8020,7 +8005,11 @@
         "key_in_works",
         "tools",
         "barrel",
-        "tower_mouse"
+        "tower_mouse",
+        "ready_tower_0",
+        "ready_tower_1",
+        "ready_tower_2",
+        "ready_tower_3"
       ],
       "character": {
         "x": 124,
@@ -8203,7 +8192,8 @@
         "glint_gold",
         "glint_near",
         "beam_gone",
-        "beam_piece"
+        "beam_piece",
+        "ready_loft_0"
       ],
       "character": {
         "x": 380,
@@ -8562,7 +8552,9 @@
         "boot",
         "grisle_sulk",
         "cross_rabbit",
-        "cross_squirrel"
+        "cross_squirrel",
+        "ready_cross_0",
+        "ready_cross_1"
       ],
       "character": {
         "x": 80,
@@ -8921,7 +8913,14 @@
         "twist",
         "troll_down",
         "bridge_frog",
-        "cuckoo_over"
+        "cuckoo_over",
+        "ready_bridge_0",
+        "ready_bridge_1",
+        "ready_bridge_2",
+        "ready_bridge_3",
+        "ready_bridge_4",
+        "ready_bridge_5",
+        "ready_bridge_6"
       ],
       "character": {
         "x": 81,
@@ -9337,13 +9336,21 @@
         "witch_horror",
         "witch_puff",
         "witch_hold",
+        "pan_face",
         "curse_join",
         "curse_back",
         "curse_hit",
         "curse_hit_l",
         "cuckoo",
         "garden_frog",
-        "garden_moth"
+        "garden_moth",
+        "ready_garden_0",
+        "ready_garden_1",
+        "ready_garden_2",
+        "ready_garden_3",
+        "ready_garden_4",
+        "ready_garden_5",
+        "ready_garden_6"
       ],
       "character": {
         "x": 80,
@@ -9796,7 +9803,9 @@
         "armchair",
         "knitting",
         "dresser",
-        "rug"
+        "rug",
+        "ready_parlour_0",
+        "ready_parlour_1"
       ],
       "character": {
         "x": 112,
@@ -10039,7 +10048,7 @@
           "angle": -96,
           "spread": 24,
           "speed": 190,
-          "size": [4, 8],
+          "size": [7, 14],
           "grow": 1.8,
           "color": [
             255,
@@ -10069,7 +10078,7 @@
           "angle": -96,
           "spread": 24,
           "speed": 190,
-          "size": [4, 8],
+          "size": [7, 14],
           "grow": 1.8,
           "color": [
             255,
@@ -10078,6 +10087,130 @@
           ],
           "opacity": 0.9,
           "period": [0.6, 1.2],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "roaring",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 286,
+            "y": 282,
+            "width": 122,
+            "height": 60
+          },
+          "shape": "puff",
+          "solid": true,
+          "count": 26,
+          "angle": 90,
+          "spread": 16,
+          "speed": 230,
+          "size": [5, 11],
+          "color": [
+            255,
+            206,
+            84
+          ],
+          "opacity": 1,
+          "period": [0.5, 1.0],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "roaring",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 286,
+            "y": 282,
+            "width": 122,
+            "height": 60
+          },
+          "shape": "puff",
+          "solid": true,
+          "count": 26,
+          "angle": 90,
+          "spread": 16,
+          "speed": 230,
+          "size": [5, 11],
+          "color": [
+            255,
+            240,
+            178
+          ],
+          "opacity": 1,
+          "period": [0.5, 1.0],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "roaring",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 286,
+            "y": 330,
+            "width": 122,
+            "height": 150
+          },
+          "shape": "puff",
+          "solid": true,
+          "count": 34,
+          "angle": -90,
+          "spread": 16,
+          "speed": 230,
+          "size": [5, 11],
+          "color": [
+            255,
+            206,
+            84
+          ],
+          "opacity": 1,
+          "period": [0.5, 1.0],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "roaring",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 286,
+            "y": 330,
+            "width": 122,
+            "height": 150
+          },
+          "shape": "puff",
+          "solid": true,
+          "count": 34,
+          "angle": -90,
+          "spread": 16,
+          "speed": 230,
+          "size": [5, 11],
+          "color": [
+            255,
+            240,
+            178
+          ],
+          "opacity": 1,
+          "period": [0.5, 1.0],
+          "layer": "front",
           "when": [
             {
               "type": "flag_is",
@@ -10509,7 +10642,7 @@
               "steps": [
                 {
                   "sprite_set": "show_pan",
-                  "seconds": 10.44
+                  "seconds": 11.44
                 }
               ],
               "facing": "down",
@@ -11861,7 +11994,7 @@
                   "steps": [
                     {
                       "sprite_set": "show_cloves",
-                      "seconds": 8.09
+                      "seconds": 9.09
                     }
                   ],
                   "facing": "down",
@@ -12126,7 +12259,7 @@
                   "steps": [
                     {
                       "sprite_set": "show_wax",
-                      "seconds": 4.41
+                      "seconds": 5.41
                     }
                   ],
                   "facing": "down",
@@ -12385,7 +12518,7 @@
                   "steps": [
                     {
                       "sprite_set": "show_glass",
-                      "seconds": 6.65
+                      "seconds": 7.65
                     }
                   ],
                   "facing": "down",
@@ -13543,7 +13676,7 @@
                   "steps": [
                     {
                       "sprite_set": "show_seeds",
-                      "seconds": 6.65
+                      "seconds": 7.65
                     }
                   ],
                   "facing": "down",
@@ -13600,7 +13733,7 @@
                   "steps": [
                     {
                       "sprite_set": "show_seeds",
-                      "seconds": 5.42
+                      "seconds": 6.42
                     }
                   ],
                   "facing": "down",
@@ -16027,7 +16160,19 @@
                   ]
                 },
                 {
-                  "wait": 1.9,
+                  "wait": 1.5,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 0.45,
+                      "hold": 0.35,
+                      "fade_back": 0.2
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.5,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -19517,7 +19662,7 @@
                               "steps": [
                                 {
                                   "sprite_set": "show_key",
-                                  "seconds": 3.3
+                                  "seconds": 4.3
                                 }
                               ],
                               "facing": "down",
@@ -27426,7 +27571,7 @@
                   "steps": [
                     {
                       "sprite_set": "show_sand",
-                      "seconds": 5.29
+                      "seconds": 6.29
                     }
                   ],
                   "facing": "down",
@@ -28464,7 +28609,7 @@
                       "steps": [
                         {
                           "sprite_set": "show_tooth",
-                          "seconds": 3.33
+                          "seconds": 4.33
                         }
                       ],
                       "facing": "down",
@@ -30961,7 +31106,7 @@
                   "steps": [
                     {
                       "sprite_set": "show_mandrake",
-                      "seconds": 9.92
+                      "seconds": 10.92
                     }
                   ],
                   "facing": "down",
@@ -31197,7 +31342,7 @@
                   "steps": [
                     {
                       "sprite_set": "show_catmint",
-                      "seconds": 6.86
+                      "seconds": 7.86
                     }
                   ],
                   "facing": "down",
@@ -32301,7 +32446,7 @@
                   "steps": [
                     {
                       "sprite_set": "show_glass",
-                      "seconds": 9.01
+                      "seconds": 10.01
                     }
                   ],
                   "facing": "down",
@@ -33461,6 +33606,12 @@
                       "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_004.mp3"
+                    },
+                    {
+                      "type": "camera_zoom",
+                      "focus": [536, 469],
+                      "zoom": 1.5,
+                      "seconds": 1.0
                     }
                   ]
                 },
@@ -33494,260 +33645,256 @@
                       "object": "curse_join"
                     },
                     {
+                      "type": "show_object",
+                      "object": "curse_back"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
                       "type": "play_sound",
                       "sound": "audio/sfx/ricochet.mp3"
                     },
                     {
-                      "type": "play_cutscene",
-                      "cutscene": "pan_face",
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        190,
+                        255,
+                        160
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "recoil",
+                          "seconds": 0.45
+                        },
+                        {
+                          "sprite_set": "raise",
+                          "seconds": 14.0
+                        }
+                      ],
+                      "facing": "left"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.38,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_back"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "pan_face"
+                    },
+                    {
+                      "type": "camera_zoom",
+                      "focus": [536, 469],
+                      "zoom": 1.62,
+                      "seconds": 1.7
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.75,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "pan_face"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_cast"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_horror"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "shocked",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.7,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Oh. Oh, I've let myself go.",
+                      "speaker": "The witch",
+                      "position": "top",
+                      "voice": "audio/voice/witch_005.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.3,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_horror"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "witch_puff"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/poof.mp3"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "shake": 4,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "standoff",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "witch_gone",
+                      "value": "true"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "witch_counting",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "shocked",
+                      "value": "false"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "curse",
+                      "points": 2
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.0,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_puff"
+                    },
+                    {
+                      "type": "camera_zoom",
+                      "focus": [536, 469],
+                      "zoom": 1,
+                      "seconds": 1.3
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "cuckoo",
+                      "path": [
+                        [412, 533]
+                      ],
+                      "seconds": 0,
+                      "facing": "right"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "cuckoo"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "cuckoo",
+                      "path": [
+                        [428, 400],
+                        [536, 299],
+                        [460, 197],
+                        [320, 160],
+                        [230, 144]
+                      ],
+                      "seconds": 1.7,
+                      "facing": "right"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/cuckoo.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.6,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!",
+                      "speaker": "The cuckoo",
+                      "voice": "audio/voice/witch_006.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.1,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "move_object",
+                      "object": "cuckoo",
+                      "path": [
+                        [380, 80],
+                        [600, 43],
+                        [800, -107]
+                      ],
+                      "seconds": 1.7,
+                      "facing": "right",
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/wings.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.4,
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "raise_mid",
+                          "seconds": 0.45
+                        }
+                      ],
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "sequence",
-                          "beats": [
-                            {
-                              "effects": [
-                                {
-                                  "type": "show_object",
-                                  "object": "curse_back"
-                                },
-                                {
-                                  "type": "play_animation",
-                                  "object": "witch_cast",
-                                  "frames": [
-                                    1,
-                                    1,
-                                    1,
-                                    1,
-                                    1,
-                                    1
-                                  ],
-                                  "fps": 1
-                                },
-                                {
-                                  "type": "visual_cue",
-                                  "cue": "flash",
-                                  "color": [
-                                    190,
-                                    255,
-                                    160
-                                  ]
-                                },
-                                {
-                                  "type": "play_pose",
-                                  "steps": [
-                                    {
-                                      "sprite_set": "recoil",
-                                      "seconds": 0.45
-                                    },
-                                    {
-                                      "sprite_set": "raise",
-                                      "seconds": 14.0
-                                    }
-                                  ],
-                                  "facing": "left"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 0.5,
-                              "effects": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "curse_back"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "witch_cast"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "witch_horror"
-                                },
-                                {
-                                  "type": "camera_zoom",
-                                  "focus": [536, 469],
-                                  "zoom": 1.5,
-                                  "seconds": 0.9
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 0.7,
-                              "effects": [
-                                {
-                                  "type": "set_flag",
-                                  "flag": "shocked",
-                                  "value": "true"
-                                },
-                                {
-                                  "type": "message",
-                                  "text": "Oh. Oh, I've let myself go.",
-                                  "speaker": "The witch",
-                                  "position": "top",
-                                  "voice": "audio/voice/witch_005.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 0.3,
-                              "after_voice": true,
-                              "effects": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "witch_horror"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "witch_puff"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/poof.mp3"
-                                },
-                                {
-                                  "type": "visual_cue",
-                                  "cue": "shake",
-                                  "shake": 4,
-                                  "color": [
-                                    44,
-                                    28,
-                                    62
-                                  ]
-                                },
-                                {
-                                  "type": "camera_zoom",
-                                  "focus": [536, 469],
-                                  "zoom": 1,
-                                  "seconds": 1.2
-                                },
-                                {
-                                  "type": "set_flag",
-                                  "flag": "standoff",
-                                  "value": "false"
-                                },
-                                {
-                                  "type": "set_flag",
-                                  "flag": "witch_gone",
-                                  "value": "true"
-                                },
-                                {
-                                  "type": "set_flag",
-                                  "flag": "witch_counting",
-                                  "value": "false"
-                                },
-                                {
-                                  "type": "set_flag",
-                                  "flag": "shocked",
-                                  "value": "false"
-                                },
-                                {
-                                  "type": "add_score",
-                                  "id": "curse",
-                                  "points": 2
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 1.0,
-                              "effects": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "witch_puff"
-                                },
-                                {
-                                  "type": "move_object",
-                                  "object": "cuckoo",
-                                  "path": [
-                                    [412, 533]
-                                  ],
-                                  "seconds": 0,
-                                  "facing": "right"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "cuckoo"
-                                },
-                                {
-                                  "type": "move_object",
-                                  "object": "cuckoo",
-                                  "path": [
-                                    [428, 400],
-                                    [536, 299],
-                                    [460, 197],
-                                    [320, 160],
-                                    [230, 144]
-                                  ],
-                                  "seconds": 1.7,
-                                  "facing": "right"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/cuckoo.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 1.6,
-                              "effects": [
-                                {
-                                  "type": "message",
-                                  "text": "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!",
-                                  "speaker": "The cuckoo",
-                                  "voice": "audio/voice/witch_006.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 0.1,
-                              "after_voice": true,
-                              "effects": [
-                                {
-                                  "type": "move_object",
-                                  "object": "cuckoo",
-                                  "path": [
-                                    [380, 80],
-                                    [600, 43],
-                                    [800, -107]
-                                  ],
-                                  "seconds": 1.7,
-                                  "facing": "right",
-                                  "hide_at_end": true
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/wings.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 1.4,
-                              "effects": [
-                                {
-                                  "type": "play_pose",
-                                  "steps": [
-                                    {
-                                      "sprite_set": "raise_mid",
-                                      "seconds": 0.45
-                                    }
-                                  ],
-                                  "facing": "left",
-                                  "then": [
-                                    {
-                                      "type": "set_character",
-                                      "facing": "down"
-                                    },
-                                    {
-                                      "type": "message",
-                                      "text": "Gran always said that pan would save my life. She meant the breakfasts.",
-                                      "voice": "audio/voice/jory_022.mp3"
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ],
-                          "lock_input": true,
-                          "in_view": false
+                          "type": "set_character",
+                          "facing": "down"
+                        },
+                        {
+                          "type": "message",
+                          "text": "Gran always said that pan would save my life. She meant the breakfasts.",
+                          "voice": "audio/voice/jory_022.mp3"
                         }
                       ]
                     }
@@ -36066,6 +36213,36 @@
       }
     },
     {
+      "id": "pan_face",
+      "name": "What she sees",
+      "description": "What she sees.",
+      "position": {
+        "x": 536,
+        "y": 709
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/pan_face.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.3333333333333333,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
       "id": "curse_join",
       "name": "Curse",
       "description": "Curse.",
@@ -37880,7 +38057,7 @@
                   "steps": [
                     {
                       "sprite_set": "show_pan",
-                      "seconds": 7.93
+                      "seconds": 8.93
                     }
                   ],
                   "facing": "down",
@@ -38215,6 +38392,11 @@
                             {
                               "type": "play_sound",
                               "sound": "audio/sfx/purr.mp3"
+                            },
+                            {
+                              "type": "message",
+                              "text": "One sniff, and over he goes, all four feet in the air. There's nobody guarding anything now but me.",
+                              "voice": "audio/voice/jory_024.mp3"
                             }
                           ],
                           "at_frame": 1
@@ -38255,11 +38437,6 @@
                                 {
                                   "type": "set_character",
                                   "facing": "down"
-                                },
-                                {
-                                  "type": "message",
-                                  "text": "One sniff, and over he goes, all four feet in the air. There's nobody guarding anything now but me.",
-                                  "voice": "audio/voice/jory_024.mp3"
                                 }
                               ]
                             }
@@ -39177,6 +39354,12 @@
                   "wait": 1.75,
                   "effects": [
                     {
+                      "type": "camera_zoom",
+                      "focus": [392, 341],
+                      "zoom": 1.4,
+                      "seconds": 1.0
+                    },
+                    {
                       "type": "play_pose",
                       "steps": [
                         {
@@ -39185,7 +39368,7 @@
                         },
                         {
                           "sprite_set": "lift_dome_1",
-                          "seconds": 2.4,
+                          "seconds": 3.6999999999999997,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -39228,12 +39411,16 @@
                                 28,
                                 62
                               ]
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/sfx/tick_roar.mp3"
                             }
                           ]
                         },
                         {
                           "sprite_set": "lift_dome_2",
-                          "seconds": 0.6,
+                          "seconds": 0.5,
                           "sound": "audio/sfx/glass.mp3",
                           "effects": [
                             {
@@ -39333,7 +39520,25 @@
                                   ],
                                   "seconds": 0.35,
                                   "sprite_set": "walk",
-                                  "facing": "right"
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "ears",
+                                          "seconds": 1.1
+                                        }
+                                      ],
+                                      "facing": "down",
+                                      "then": [
+                                        {
+                                          "type": "set_character",
+                                          "facing": "down"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -39344,21 +39549,8 @@
                   ]
                 },
                 {
-                  "wait": 0.85,
+                  "wait": 2.2,
                   "effects": [
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/tick_roar.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 5.3,
-                  "effects": [
-                    {
-                      "type": "set_character",
-                      "facing": "down"
-                    },
                     {
                       "type": "message",
                       "text": "Out it all goes, up the chimney. I take the wax out. Tick, tick, tick, tick. Is that all you are?",
@@ -39370,16 +39562,17 @@
                   "at_voice": 2.3,
                   "effects": [
                     {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "ears",
-                          "seconds": 1.3
-                        }
-                      ],
-                      "facing": "down"
+                      "type": "camera_zoom",
+                      "focus": [392, 341],
+                      "zoom": 1,
+                      "seconds": 1.0
                     }
                   ]
+                },
+                {
+                  "wait": 0.1,
+                  "after_voice": true,
+                  "effects": []
                 }
               ],
               "lock_input": true,
@@ -39819,6 +40012,11 @@
                               "type": "add_score",
                               "id": "tick",
                               "points": 1
+                            },
+                            {
+                              "type": "message",
+                              "text": "Got you! In you go, and on with the lid. He looks at me through the glass, and he's grinning. I think that's his only face.",
+                              "voice": "audio/voice/jory_027.mp3"
                             }
                           ]
                         }
@@ -39848,16 +40046,11 @@
                               "steps": [
                                 {
                                   "sprite_set": "show_tick",
-                                  "seconds": 8.95
+                                  "seconds": 8.15
                                 }
                               ],
                               "facing": "down",
                               "ends_with_line": true
-                            },
-                            {
-                              "type": "message",
-                              "text": "Got you! In you go, and on with the lid. He looks at me through the glass, and he's grinning. I think that's his only face.",
-                              "voice": "audio/voice/jory_027.mp3"
                             }
                           ]
                         }
@@ -40395,6 +40588,777 @@
         "facing": "down"
       },
       "look_range": false
+    },
+    {
+      "id": "ready_green_0",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/win_card.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_tower_0",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/stopped_fair.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_tower_1",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/green.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_tower_2",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/green_dusk.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_tower_3",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "portraits/tock_glad.png",
+        "frame_width": 96,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "scale": 2.0,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_loft_0",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/death_ding_dong_down.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_cross_0",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/death_a_shortcut_he_said.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_cross_1",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "portraits/grisle_shamed.png",
+        "frame_width": 96,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "scale": 2.0,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_bridge_0",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/death_hard_water.webp",
+        "frame_width": 1744,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_bridge_1",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/troll.png",
+        "frame_width": 78,
+        "frame_height": 77,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "opacity(0.002)"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_bridge_2",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/troll_talk.png",
+        "frame_width": 546,
+        "frame_height": 231,
+        "columns": 1,
+        "rows": 1,
+        "scale": 2.0,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_bridge_3",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/troll_reach.png",
+        "frame_width": 202,
+        "frame_height": 122,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "opacity(0.002)"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_bridge_4",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/troll_take.png",
+        "frame_width": 202,
+        "frame_height": 76,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "opacity(0.002)"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_bridge_5",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "portraits/mossback_numb.png",
+        "frame_width": 96,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "scale": 2.0,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_bridge_6",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "portraits/mossback_gap.png",
+        "frame_width": 96,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "scale": 2.0,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_garden_0",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/pan_face.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_garden_1",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/death_garden_variety.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_garden_2",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/death_root_cause.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_garden_3",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/death_cuckoo.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_garden_4",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "portraits/nettlebone_appalled.png",
+        "frame_width": 96,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "scale": 2.0,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_garden_5",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "portraits/nettlebone_fury.png",
+        "frame_width": 96,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "scale": 2.0,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_garden_6",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "portraits/cuckoo.png",
+        "frame_width": 96,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "scale": 2.0,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_parlour_0",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/death_old_before_his_time.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "ready_parlour_1",
+      "name": "Ready",
+      "description": "Ready.",
+      "position": {
+        "x": 480,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "backgrounds/death_a_moments_refreshment.webp",
+        "frame_width": 1920,
+        "frame_height": 1080,
+        "columns": 1,
+        "rows": 1,
+        "scale": 0.5,
+        "filter": "opacity(0.002)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "look_range": false,
+      "talk_range": false
     }
   ],
   "character": {

@@ -31,7 +31,7 @@ def OUT_SHE_COMES(lines_first):
             *RUN(
                 'witch_walk', DOOR, [(330, 222), (246, 232)], 3.2, facing='right', then=[SHOW('witch_peer'), HIDE('witch_walk')]
             ),  # and stops, looking
-            wait=0.7
+            wait=0.7,
         ),
         BEAT(lines_first, {**START_HIDING, 'object': 'hide_low'}, wait=2.4),
     ]  # down to his hat as she comes past the beds
@@ -70,7 +70,7 @@ LURE = SEQ(
         after_voice=True,
         wait=0.4,
     ),
-    locked=True
+    locked=True,
 )
 EMPTY = SEQ(
     *OUT_SHE_COMES(BY(WITCH, "Who's there? Stand still, whoever you are. It'll save time.")),
@@ -80,10 +80,10 @@ EMPTY = SEQ(
         HIDE('witch_peer'),
         *RUN('witch_walk', (246, 232), [(330, 222), DOOR], 2.8, facing='left', hide_at_end=True, then=[HIDE('door_open'), *SFX('door')]),
         after_voice=True,
-        wait=0.2
+        wait=0.2,
     ),
     BEAT(dict(STOP_HIDING), FACE_US, SAY("She came out, she looked, she went in. She wants something to keep her."), wait=3.0),
-    locked=True
+    locked=True,
 )
 GNOMED = SEQ(
     *OUT_SHE_COMES(BY(WITCH, "Twice. Somebody has rung my bell twice.")),
@@ -106,7 +106,7 @@ GNOMED = SEQ(
         ),
         wait=0.3,
     ),
-    locked=True
+    locked=True,
 )
 
 SCREAM = SEQ(
@@ -155,7 +155,7 @@ def caught(*held):
             BEAT(TRAVERSE([G(*DOOR), G(*STAND_AT)], 0.9, 'walk', facing='left')),
             BEAT(BY(THREAT, "Nine thousand, and... THAT'S MINE.", position='top'), ZOOM(BETWEEN, 1.25, 1.6), wait=0.5),
             *held,
-            locked=True
+            locked=True,
         ),
     ]
 
@@ -212,28 +212,28 @@ POST, CUCKOO = (115, 54), 'The cuckoo'  # the top of the bell post; her voice, w
 # the pan goes up once and stays up till she has gone: half way, up, the blow of it, up again
 UP, RECOIL = drawn('raise_mid', 'raise'), drawn('recoil', 'raise')
 GOES_HOME = [
-    BEAT(SHOW('curse_back'), BURST_OUT, CUE('flash', color=[190, 255, 160]), POSE(STEP(RECOIL, 0.45), STEP('raise', 14.0), facing='left'), wait=0),
-    BEAT(HIDE('curse_back'), HIDE('witch_cast'), SHOW('witch_horror'), ZOOM(BETWEEN, 1.5, 0.9), wait=0.5),
-    BEAT(SF('shocked'), BY(THREAT, "Oh. Oh, I've let myself go.", position='top'), wait=0.7),
+    # and back to the two of them, closer still
+    BEAT(HIDE('pan_face'), HIDE('witch_cast'), SHOW('witch_horror'), SF('shocked'), wait=1.75),
+    BEAT(BY(THREAT, "Oh. Oh, I've let myself go.", position='top'), wait=0.7),
     BEAT(
         HIDE('witch_horror'),
         SHOW('witch_puff'),
         *SFX('poof'),
         CUE('shake', shake=4),
-        ZOOM(BETWEEN, 1, 1.2),
         SF('standoff', 'false'),
         SF('witch_gone'),
         SF('witch_counting', 'false'),
         SF('shocked', 'false'),
         SCORE('curse', 2),
         after_voice=True,
-        wait=0.3
+        wait=0.3,
     ),
     BEAT(
         HIDE('witch_puff'),
+        ZOOM(BETWEEN, 1, 1.3),  # and out, as she goes up
         *RUN('cuckoo', (206, 200), [(214, 150), (268, 112), (230, 74), (160, 60), POST], 1.7, facing='right'),
         *SFX('cuckoo'),
-        wait=1.0
+        wait=1.0,
     ),
     # up on the bell post to shout at him, under no face but her own new one, and away over the thatch when she has done
     BEAT(BY(CUCKOO, "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!"), wait=1.6),
@@ -241,7 +241,7 @@ GOES_HOME = [
         MOVE_OBJ('cuckoo', [G(*p)[:2] for p in ((190, 30), (300, 16), (400, -40))], 1.7, facing='right', hide_at_end=True),
         *SFX('wings'),
         after_voice=True,
-        wait=0.1
+        wait=0.1,
     ),
     BEAT(
         POSE(STEP(UP, 0.45), facing='left', then=[FACE_US, SAY("Gran always said that pan would save my life. She meant the breakfasts.")]),
@@ -251,11 +251,26 @@ GOES_HOME = [
 CLIMAX = SEQ(
     BEAT(STANCE),
     BEAT(
-        *WINDS_UP, POSE(STEP(UP, 0.35), STEP('raise', clip_seconds("Cuckoo.", 3.0)), facing='left'), BY(THREAT, "Cuckoo.", position='top'), wait=0.45
+        *WINDS_UP,
+        POSE(STEP(UP, 0.35), STEP('raise', clip_seconds("Cuckoo.", 3.0)), facing='left'),
+        BY(THREAT, "Cuckoo.", position='top'),
+        ZOOM(BETWEEN, 1.5, 1.0),
+        wait=0.45,
     ),
     BEAT(*CASTS, *SFX('zap'), SHOW('curse_join'), after_voice=True, wait=0.1),  # needle to pan, drawn whole
-    # what it finds there: her own face, and the picture is all of it; then home it goes
-    BEAT(HIDE('curse_join'), *SFX('ricochet'), CUTSCENE('pan_face', then=[SEQ(*GOES_HOME, locked=True)]), wait=0.4),
+    BEAT(  # back it comes off the iron...
+        HIDE('curse_join'),
+        SHOW('curse_back'),
+        BURST_OUT,
+        *SFX('ricochet'),
+        CUE('flash', color=[190, 255, 160]),
+        POSE(STEP(RECOIL, 0.45), STEP('raise', 14.0), facing='left'),
+        wait=0.4,
+    ),
+    # ...and what it found there: her own face, and the picture is all of it
+    # (a picture in the room, not a cutscene, which would open on black; hung so the camera, already in at 1.5, is filled by it)
+    BEAT(HIDE('curse_back'), SHOW('pan_face'), ZOOM(BETWEEN, 1.62, 1.7), wait=0.38),
+    *GOES_HOME,
     locked=True,
 )
 
@@ -278,7 +293,7 @@ garden = [
             I('talk', SAY("Anybody about? The fen says nothing, very close by.")),
         ],
         walk_to=False,
-        look_range=False
+        look_range=False,
     ),
     way_out(
         'garden_west',
@@ -306,7 +321,7 @@ garden = [
             I('talk', SAY("Knock knock.")),
         ],
         walk_to=G(130, 238, 'up'),
-        look_range=False
+        look_range=False,
     ),
     still('bell_still', 'Bell', 'bell_rest', layer='floor'),
     still('bell_swing', 'Bell', 'bell_swing', visible=False, layer='floor'),
@@ -327,7 +342,7 @@ garden = [
             I('use_item', SAY("Muffled with wax, it'd be a very quiet way of not getting an answer."), item='wax'),
         ],
         walk_to=BELL_SPOT,
-        look_range=False
+        look_range=False,
     ),
     obj(
         'woodpile',
@@ -339,7 +354,7 @@ garden = [
             I('hand', SAY("I'll hide when there's something to hide from. I'd feel daft.")),
             I('talk', SAY("You never saw me.")),
         ],
-        walk_to=G(160, 218, 'up')
+        walk_to=G(160, 218, 'up'),
     ),
     still('hide_pose', 'Jory hiding', 'jory_hide', at=HIDE_AT, visible=False),
     still('hide_low', 'Jory hiding', 'jory_hide_low', at=HIDE_AT, visible=False),
@@ -380,7 +395,7 @@ garden = [
             I('use_item', SAY("A trim won't hurt it. It's what it'd do to me."), item='snips'),
         ],
         walk_to=G(252, 216, 'left'),
-        look_range=220
+        look_range=220,
     ),
     obj(
         'catmint',
@@ -415,7 +430,7 @@ garden = [
             ),
         ],
         walk_to=G(318, 214, 'left'),
-        look_range=220
+        look_range=220,
     ),
     who(
         'gnomes',
@@ -459,7 +474,7 @@ garden = [
             I('talk', SAY("Nice thatch. I say it to be polite, and in case.")),
         ],
         walk_to=G(330, 220, 'right'),
-        look_range=False
+        look_range=False,
     ),
     obj(
         'window',
@@ -501,7 +516,7 @@ garden = [
             I('talk', SAY("I don't think I'll tap.")),
         ],
         walk_to=G(392, 216, 'right'),
-        look_range=300
+        look_range=300,
     ),
     still('door_open', 'Open Door', 'door_open', visible=False, layer='floor'),
     obj(
@@ -562,7 +577,7 @@ garden = [
         walk_to=G(372, 212, 'up'),
         look_range=False,
         exit_arrow='up',
-        exit_known=True
+        exit_known=True,
     ),
     obj(
         'path',
@@ -605,7 +620,7 @@ garden = [
             I('use_item', SAY("Not seed. She'd have a broom to that."), item='sand'),
         ],
         walk_to=G(262, 238, 'left'),
-        look_range=False
+        look_range=False,
     ),
     still('seeds_spilled', 'Spilled Seeds', 'seeds_spilled', visible=False, layer='floor'),
     obj(
@@ -626,7 +641,7 @@ garden = [
             I('use_item', SAY("I could pull the nails and have two halves of no use."), item='pliers'),
         ],
         walk_to=G(352, 236, 'right'),
-        look_range=260
+        look_range=260,
     ),
     # ── her ──
     still('witch_walk', 'Mother Nettlebone', 'witch_walk_l', at=DOOR, visible=False, **SHE),
@@ -728,6 +743,24 @@ garden = [
         look_range=False,
         talk_range=False,
         name_in_line='the witch',
+    ),
+    prop(
+        'pan_face',
+        'What she sees',
+        BETWEEN[0],
+        BETWEEN[1] + 240,
+        {
+            'file': 'backgrounds/pan_face.webp',
+            'frame_width': 1920,
+            'frame_height': 1080,
+            'columns': 1,
+            'rows': 1,
+            'scale': 1 / 3,
+            'pass_through': True,
+            'filter': 'none',
+        },
+        visible=False,
+        layer='front',
     ),
     # the curse itself, drawn from the needle's point to where it lands: to the pan, home to her face, or to him
     *[
