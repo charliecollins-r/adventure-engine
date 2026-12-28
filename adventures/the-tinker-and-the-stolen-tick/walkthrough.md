@@ -21,7 +21,7 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 ## Back on the green: borrowing
 
 - Walk to the **Way Out**.
-- Use the **Tinker's Snips** on the **Prize Goose**. *Dame Honoria. First prize, nine years running, and they tie me up like a common duck.*
+- Use the **Tinker's Snips** on the **Prize Goose**. *You can talk.*
 - Look at the **Painted Sign**. *That's a woman who knows her customers.*
 - Use your hand on the **Bowl of Cloves**. *A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself.*
 - Use your hand on the **Empty Jam Jar**. *Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it.*

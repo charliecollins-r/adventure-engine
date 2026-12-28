@@ -97,10 +97,13 @@ def LEAVE(*then):
 OUT = LEAVE(VIEW('garden', at=G(372, 214)[:2]))
 from .garden import STANDOFF, UNARMED
 
-DOORSTEP = TALK(
-    SAY("She'd not look up for me. She'll look up for that ticking."),
-    SAY("Iron only makes a curse slide off. I'd want it to go home, and there's no face in all this soot."),
-    deeds=[SF('door_warned'), FACE_US],
+_STEP = lambda why: TALK(
+    SAY("She'd not look up for me. She'll look up for that ticking."), SAY(why), deeds=[SF('door_warned'), FACE_US]
+)
+DOORSTEP = IF(  # what a face would do to her is Absalom's to tell
+    [F('lore_mirror')],
+    [_STEP("Iron only makes a curse slide off. I'd want it to go home, and there's no face in all this soot.")],
+    [_STEP("That's a witch with a grudge out there, and all I've got is a dirty pan. I'd not go out like this.")],
 )
 
 
@@ -184,9 +187,10 @@ TICK_OUT = [
 ]
 WAX_LINE = "A thumb of wax in each ear first."
 OUT_IT_GOES, OUT_AT = (
-    "Out it all goes, up the chimney. I take the wax out. Tick, tick, tick, tick. Is that all you are?",
+    "Out it all goes, up the chimney.",
     2.3,
 )  # to the end of 'chimney'
+WAX_OUT = "I take the wax out. Tick, tick, tick, tick. Is that all you are?"  # said with his fingers at his ears
 MANTEL_AT = G(196, 128)[:2]
 LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
     BEAT(POSE(STEP('ears', clip_seconds(WAX_LINE, 0.4), sound='squish'), facing='left'), SAY(WAX_LINE)),
@@ -223,14 +227,13 @@ LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
                 G(*UP_HERE),
                 G(241, 204),
                 'place_stool_0',
-                TRAVERSE([G(241, 204), G(243, 221)], 0.35, 'walk', facing='right', then=[POSE(STEP('ears', 1.1), facing='down', then=[FACE_US])]),
+                TRAVERSE([G(241, 204), G(243, 221)], 0.35, 'walk', facing='right', then=[POSE(STEP('ears', 1.3), facing='down', then=[FACE_US, SCORE('lift', 2)]), SAY(WAX_OUT)]),
             ),
         ),
         wait=CLIMB_SECS,
     ),
     BEAT(SAY(OUT_IT_GOES), wait=2.2),  # said while it is still going, and the last of it dies on "chimney"
-    BEAT(ZOOM(MANTEL_AT, 1, 1.0), at_voice=OUT_AT),
-    BEAT(SCORE('lift', 2), after_voice=True, wait=0.1),  # the points last: the game saves itself on them, and he must be there to catch
+    BEAT(ZOOM(MANTEL_AT, 1, 1.0), after_voice=True),  # the points last: the game saves itself on them, and he must be there to catch
     locked=True,
 )
 HISS = [PLAY_ANIM('cat', [2, 2, 2], 1.6), *SFX('hiss')]

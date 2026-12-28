@@ -95,6 +95,13 @@ def icon(k, d):
 
 
 j = np.array(Image.open('sprites/source/small_jar.png').convert('RGBA'))
+for y, x in zip(*np.nonzero(j[..., 3])):  # stood in the dark of the stall: the painting's own outline, and the dark through its glass
+    edge = any(not (0 <= y + q < j.shape[0] and 0 <= x + p < j.shape[1]) or j[y + q, x + p, 3] == 0 for q, p in ((0, 1), (0, -1), (1, 0), (-1, 0)))
+    v = j[y, x, :3].astype(float)
+    if edge:
+        j[y, x, :3] = (26, 24, 36)
+    elif y > 5 and 3 < x < 13 and v.min() > 120:
+        j[y, x, :3] = v * 0.66 + np.array((24, 18, 40)) * 0.34
 put('jar_stall', j, 320, 159 - j.shape[0])
 w_ = low('green')
 heap = blank(16, 7)  # cloves heaped in the cider-wife's bowl
@@ -131,22 +138,22 @@ def bow(f, x0, y0):
             c != '.' and dot(f, x0 + x, y0 + y, RED_[c])
 
 
-LX, LY = 170, 172
-lead = blank(44, 18)
-for x in range(0, 29):
-    y = 11 + round(1.6 * math.sin(math.pi * x / 28)) - round(6 * x / 28)
+LX, LY = 160, 172
+lead = blank(54, 18)
+for x in range(0, 39):
+    y = 11 + round(1.8 * math.sin(math.pi * x / 38)) - round(6 * x / 38)
     for d_, c in ((-1, 'o'), (0, 'l' if x % 7 < 3 else 'r'), (1, 'd'), (2, 'o')):
         dot(lead, x, y + d_, RED_[c])
-bow(lead, 25, 1)
+bow(lead, 35, 1)
 put('ribbon_lead', lead, LX, LY)
-cut = blank(44, 18)  # and after the snips: the bow still on its nail, a hand's length hanging off it
+cut = blank(54, 18)  # and after the snips: the bow still on its nail, a hand's length hanging off it
 for y in range(5, 16):
-    x = 27 - (y > 8) - (y > 12)
+    x = 37 - (y > 8) - (y > 12)
     for d_, c in ((-1, 'o'), (0, 'r'), (1, 'd'), (2, 'o')):
         dot(cut, x + d_, y, RED_[c])
 for d_ in range(-1, 3):
-    dot(cut, 25 + d_, 16 - (d_ > 0), RED_['o'])
-bow(cut, 25, 1)
+    dot(cut, 35 + d_, 16 - (d_ > 0), RED_['o'])
+bow(cut, 35, 1)
 put('ribbon_cut', cut, LX, LY)
 wx = patch('green', 272, 145, 292, 158)
 q = wx.astype(int)
@@ -205,7 +212,17 @@ pick = np.random.default_rng(5).permutation(len(ys))
 for f, k in ((s2, pick[:4]), (s3, pick[4:8])):
     for i in k:
         glint(f, xs[i], ys[i], False)
-put('seed_clock', [sd, s2, s3], 319, 172, 1.1, sequence=[0, 0, 1, 0, 0, 0, 2])
+s4, s5 = sd.copy(), sd.copy()  # and under his hand: the ones round his fingers part, and slide off them
+for f, d in ((s4, 2), (s5, 4)):
+    m = np.zeros(sd.shape[:2], bool)
+    m[8:34, 36:64] = True
+    was = np.where((m & (sd[..., 3] > 0))[..., None], sd, 0)
+    f[m] = 0
+    for y, x in zip(*np.nonzero(was[..., 3])):
+        yy, xx = y + d, x + (d // 2 if x > 50 else -(d // 2))
+        if 0 <= yy < f.shape[0] and 0 <= xx < f.shape[1]:
+            f[yy, xx] = was[y, x]
+put('seed_clock', [sd, s2, s3, s4, s5], 319, 172, 1.1, sequence=[0, 0, 1, 0, 0, 0, 2])
 board = patch('green', 176, 160, 208, 182)
 im = Image.fromarray(board)  # the sign: painted blank, lettered here
 im = np.array(im)
@@ -1052,19 +1069,19 @@ def hung_board(name, lines_):
         'obbbbbbo..',
         '.oooooo...',
     )
-    CLOVE = (
-        '.oo.oo.',
-        'obbobbo',
-        '.obrbo.',
-        'obbobbo',
-        '.oobbo.',
-        '..obo..',
-        '..obo..',
-        '..obo..',
-        '...o...',
-    )  # a nail with a four-petalled head
+    CLOVE = (  # one, lying at a slant: a nail, and four prongs round its bud
+        '.......o.o.',
+        '......obobo',
+        '.....oobrbo',
+        '....obbbbo.',
+        '...obbooobo',
+        '..obbo...o.',
+        '.obbo......',
+        'obbo.......',
+        '.oo........',
+    )
     tone = {'o': (62, 26, 34), 'w': (222, 206, 178), 'c': (210, 160, 96), 'f': (242, 214, 150), 'b': (150, 78, 44), 'r': (196, 112, 60)}
-    for art, x0, y0 in ((MUG, W - 58, T + 8), (CLOVE, W - 74, T + 33)):
+    for art, x0, y0 in ((MUG, W - 58, T + 8), (CLOVE, W - 78, T + 33)):
         for y_, row in enumerate(art):
             for x_, c in enumerate(row):
                 if c != '.':
@@ -1306,10 +1323,11 @@ for k in range(2):
     yy, xx = np.mgrid[0:44, 0:64]
     for x, y in ((38, 27), (24, 20)):
         d = np.hypot(xx - x, yy - y)
-        ring = (d < 6 + k * 1.5) & ((xx + yy) % 2 == 0) & (d > 3)
-        f[ring] = (84, 176, 92, 255)
-        f[(abs(xx - x) <= 2) & (abs(yy - y) <= 2)] = (206, 255, 156, 255)
-        f[(abs(xx - x) <= 1) & (abs(yy - y) <= 1)] = (250, 255, 226, 255)
+        ring = (abs(d - 4.2 - k) < 0.8) & ((xx + yy) % 2 == 0) & (yy >= y - 1)  # on the wall under the thatch, not a ball round it
+        f[ring] = (60, 128, 78, 255)
+        pane = (abs(xx - x) <= 1) & (abs(yy - y) <= 1)
+        f[pane] = (150, 232, 118, 255) if k else (132, 214, 108, 255)
+        f[(xx == x) & (abs(yy - y) <= 1)] = (56, 92, 62, 255)  # its bar
     _glow.append(f)
 put('hut_glow', _glow, 400, 125, 3)
 _gl = []  # her thread gone in at the far-off dial: one green glint on the glass, and out
@@ -1576,3 +1594,34 @@ for _i in range(5):  # its tail, down to his mouth
     _im.putpixel((12 - _i, _h + 9 + _i), (44, 28, 40, 255))
 pixfont.draw(_im, (6, 5), '...CLUSION!', fill=(60, 26, 40, 255))
 S.save_sheet([np.array(_im)], 'sprites/clusion.png', frame_rate=0, scale=2.0)
+
+# ── the crossroads' lowest board, wagging on its nail: nothing, a cell round, two cells round ─────────────────────────
+_c = low('cross')
+_x0, _y0, _x1, _y1 = 212, 108, 254, 138
+_yy, _xx = np.mgrid[_y0:_y1, _x0:_x1]
+_t = (_xx - 216) / 33
+_board = (_t >= 0) & (_t <= 1.03) & (_yy >= 118.5 - 7 * _t) & (_yy <= 134.5 - 5 * _t)
+_wag = [blank(_x1 - _x0, _y1 - _y0)]
+for _k in (1, 2):
+    _p = np.dstack([_c[_y0:_y1, _x0:_x1], np.zeros((_y1 - _y0, _x1 - _x0), np.uint8)])
+    _f = _p.copy()
+    for _y in range(_board.shape[0]):
+        _on = np.nonzero(_board[_y])[0]
+        if len(_on):
+            _f[_y, _on.min() : _on.min() + _k] = (*_p[_y, max(0, _on.min() - 2), :3], 255)
+    for _y, _x in zip(*np.nonzero(_board)):
+        _f[_y, _x + _k] = (*_p[_y, _x, :3], 255)
+    _wag.append(_f)
+put('sign_wag', _wag, _x0, _y0)
+
+# ── the loft ladder's rails, carried up to where his hands take hold as he comes off it ──────────────────────────────
+_c = low('loft')
+_r = blank(50, 30)
+for _y in range(184, 206):
+    for _foot, _cx in ((92.5, 101), (123.5, 131)):
+        _m = _cx - (_y - 185) * (_cx - _foot) / 44
+        for _x in range(round(_m) - 4, round(_m) + 4):
+            _v = _c[_y, _x].astype(int)
+            if _v.sum() < 90 or _v[0] > _v[2] + 34 and _v[0] > 90:
+                _r[_y - 184 + 1, _x + 2 - 94] = (*_c[_y, _x], 255)
+put('rail_tops', _r[:24], 94, 173)

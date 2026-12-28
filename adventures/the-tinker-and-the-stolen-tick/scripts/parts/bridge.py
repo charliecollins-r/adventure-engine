@@ -516,7 +516,16 @@ bridge = [
     ),
     still('troll_up', 'Troll', 'troll_reach', at=(306, 190), visible=False, frame=0, speaker=TROLL, filter='brightness(0.92)'),
     still('troll_flick', 'Troll', 'troll_reach', at=(306, 190), visible=False, frame=2, speaker=TROLL, filter='brightness(0.92)'),
-    still('troll_take', 'Troll', 'troll_take', at=(306, 190), visible=False, speaker=TROLL, filter='brightness(0.92)'),
+    still(
+        'troll_take',
+        'Troll',
+        'troll_take',
+        at=(306, 190),
+        visible=False,
+        speaker=TROLL,
+        filter='brightness(0.92)',
+        frame_when=[{'when': [F('toll_paid')], 'frame': 1}, {'when': [], 'frame': 0}],  # with the tooth, and shaking on it without
+    ),
     still('twist', 'Twist of Cloves', 'cloves_twist', at=(222, 161), visible=False, layer='front'),
     still('troll_down', 'Troll', 'troll_reach', at=(306, 190), visible=False, frame=1, speaker=TROLL, filter='brightness(0.92)'),
     *creature(
@@ -529,7 +538,7 @@ bridge = [
         [SAY("\"Croak.\" That's more than I got from the mayor."), *SFX('frog')],
         sheet('sprites/frog.png', root=SCN, sequence=IDLE_SEQ['frog'], pass_through=False, hit_min=34, flip=True),
         stateless=True,
-        flee=([G(116, 210), G(80, 232)], 0.8, 'right'),
+        flee=([G(116, 210), G(80, 232)], 0.8, 'left'),
         fly=sheet('sprites/frog_leap.png', root=SCN),
         size=(26, 24),
     ),
@@ -565,9 +574,14 @@ BRIDGE_HOME = {
                 wait=0.6
             ),
             BEAT(
-                POSE(STEP('jar_on', clip_seconds(OVER, 0.5)), facing='right', holds=True),
-                PLAY_ANIM('troll_free', [6, 6, 5], 1.5),
-                BY(TROLL, OVER),
+                IF(
+                    [INV('bridge')],
+                    [
+                        POSE(STEP('jar_on', clip_seconds(OVER, 0.5)), facing='right', holds=True),
+                        PLAY_ANIM('troll_free', [6, 6, 5], 1.5),
+                        BY(TROLL, OVER),
+                    ],
+                ),
                 wait=4.2,  # once he is over and has stopped
             ),
         )
@@ -592,12 +606,17 @@ bridge_hints = [  # the last one that holds is the one said: in the order the ev
         nudge="The way's open, and I don't know the first thing about who's at the end of it.",
     ),
     H(
+        "A gold tooth. That'll be worth something to somebody, and I've still not been up the clock tower.",
+        [F('toll_paid'), HAS('gold_tooth'), NF('met_glint')],
+        nudge="One gold tooth, and nobody to swap it with. Yet.",
+    ),
+    H(
         "A gold tooth. There's a thief up in the bell loft who likes things that shine.",
-        [F('toll_paid'), HAS('gold_tooth')],
+        [F('toll_paid'), HAS('gold_tooth'), F('met_glint')],
         nudge="One gold tooth. Who do I know with standards?",
     ),
     H(
-        "That sand's gritty enough for a gravestone, or a very sooty pan.",
+        "That's good gritty sand. You could bring anything up bright with that, even my pan.",
         [F('toll_paid'), NHAS('sand'), NHAS('skillet_bright')],
         nudge="There's something on that beach I'd be glad of later.",
     ),

@@ -102,8 +102,8 @@ def winds(walk=None):
             wait=0.25,
         ),
         BEAT(*SFX('tick_tock'), wait=2.7),
-        BEAT(CUE('fade_to_black', seconds=0.45, hold=0.35, fade_back=0.2), wait=1.5),  # the film opens out of the dark
-        BEAT(*FINALE(), wait=0.5),
+        BEAT(CUE('fade_to_black', seconds=0.12, hold=0.3, fade_back=0.12), wait=1.5),  # the film opens out of the dark
+        BEAT(*FINALE(), wait=0.14),
         locked=True,
     )
 
@@ -178,7 +178,7 @@ tower = [
         *BOX(108, 4, 200, 108),
         [
             I('look', SAY("Dust in a sunbeam, and not a speck of it falling. You could comb it.")),
-            I('hand', SAY("I put a hand in. It leaves a hand-shaped hole.")),
+            I('hand', REACH('left', SAY("I put a hand in. It leaves a hand-shaped hole."), set_='offer_open')),
             I('talk', SAY("As you were.")),
         ],
         walk_to=G(176, 218, 'up'),
@@ -196,14 +196,14 @@ tower = [
                 'look',
                 SAY("Oh, that's lovely work. Oak and brass, every tooth cut by hand. There's nothing broken. It's just got no reason to go round."),
             ),
-            I('hand', REACH('right', SAY("I give the big wheel a push. It gives me a look."), set_='lift', sound='tooth_creak')),
+            I('hand', REACH('right', SAY("I give the big wheel a push. It gives me a look."), set_='pluck', sound='tooth_creak')),
             I('talk', SAY("One minute to seven. I'd not get comfortable, friend."), [F('tick_home')]),
             I('talk', SAY("You and me both, friend. One minute to seven, and nowhere to be.")),
             *GIVEN,
             I('use_item', SAY("Nothing here wants pliers. Every tooth's sound."), item='pliers'),
             I('use_item', SAY("Wax won't make it go. It'd only go quietly."), item='wax'),
         ],
-        walk_to=G(212, 216, 'up'),
+        walk_to=SPOT('pluck', 188, 0, 'right', floor_y=216),  # the rim of the big wheel at his hand
         look_range=False,
     ),
     obj(
@@ -388,7 +388,7 @@ tower_hints = [
     ),
     H(
         "Up the ladder with the tooth. Whoever took that key likes things that shine.",
-        [HAS('gold_tooth')],
+        [HAS('gold_tooth'), F('met_tock')],
         nudge="I've something shiny in my pocket, and it isn't mine to keep.",
     ),
     H("Set the jar down beside Tock. They've waited long enough.", [HAS('jar_tick')], nudge="There's a space beside her just his size."),
