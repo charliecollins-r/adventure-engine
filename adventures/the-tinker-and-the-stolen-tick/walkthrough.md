@@ -62,7 +62,7 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 - Walk to the **Lych-Gate**.
 - Look at the **Mossy Headstone**. *Moss from top to toe, thick as a mattress. There's lettering under there somewhere, and it's been a long time since it saw a reader.*
 - Talk to the **Ghost**. *Don't mind me. Nobody has for a hundred years.*
-- Use the **Bag of River Sand** on the **Mossy Headstone**. *"Absalom Quill, Sexton. He Rang True."*
+- Use the **River Sand** on the **Mossy Headstone**. *"Absalom Quill, Sexton. He Rang True."*
 - Talk to **Absalom Quill**.
 - Say: *"How do you get a witch out of her house?"*
 - Say: *"What is a witch afraid of?"*
@@ -73,7 +73,7 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 
 - Walk to the **Lych-Gate**.
 - Use the **Empty Jam Jar** on the **Dandelion Seeds**. *One jar of o'clock, corked. There must be ten thousand in there, and I've hardly dented it.*
-- Combine the **Sooty Skillet** with the **Bag of River Sand**. *Sand and elbow, for as long as it takes when nothing takes any time, and there I am at the bottom of it, looking back at me.*
+- Combine the **Sooty Skillet** with the **River Sand**. *Sand and elbow, for as long as it takes when nothing takes any time, and there I am at the bottom of it, looking back at me.*
 
 ## The witch's garden
 
@@ -83,7 +83,7 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 - Look at the **Lit Window**. *There she is by the fire, knitting something with too many sleeves.*
 - Look at the **Rubbish Heap**. *Bones, bottles, a plate. And a hand mirror, thrown away face down, with some force. Now who throws out a good mirror?*
 - Use the **Tinker's Snips** on the **Catmint**. *One sprig of catmint. It's all over my hands now. I'm going to be very popular with somebody.*
-- Use the **Jar of Dandelion Clock** on the **Garden Path**. *There. A whole clock of seed, right where she'll put her foot. And one empty jar. I've a lodger in mind for it.*
+- Use the **Jar of Seeds** on the **Garden Path**. *There. A whole clock of seed, right where she'll put her foot. And one empty jar. I've a lodger in mind for it.*
 - Use your hand on the **Gate Bell**. *Who's that ringing at suppertime? If it's carol singers, I've still got the last lot.*
 
 ## The parlour
@@ -99,7 +99,7 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 
 - Walk to the **Way Out**. *She'd not look up for me. She'll look up for that ticking.*
 - Talk to **Mother Nettlebone**. *Can we talk about this?*
-- Use the **Mirror-Bright Skillet** on **Mother Nettlebone**. *Cuckoo.*
+- Use the **Bright Skillet** on **Mother Nettlebone**. *Cuckoo.*
 
 ## Home
 
