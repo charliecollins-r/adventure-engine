@@ -1547,6 +1547,19 @@ test('locale: inflected forms, hyphenated compounds, doubled l, -ise in en-US; o
   assert.deepEqual(find(sc).map((h) => [h.word, h.want]).sort(), [['center', 'centre'], ['color', 'colour'], ['traveled', 'travelled']]);
 });
 
+test('locale: puzzle widgets are read (title, prompt, prompt_variants, fail_text, key labels), not key values or colours', async () => {
+  const { find } = await import('../lint/locale.mjs');
+  const sc = clone(BASE);
+  sc.metadata.lint = { locale: 'en-US' };
+  sc.puzzle_widgets = [{ id: 'lock', widget_type: 'keypad', config: {
+    title: 'The grey lock', prompt: 'Four colours, in the right order.',
+    prompt_variants: [{ when: [], prompt: 'Copy the coloured balloons!' }],
+    fail_text: ['Wrong colour!'], keys: [{ value: 'Grey', label: 'Grey', color: '#888' }] } }];
+  assert.deepEqual(find(sc).map((h) => [h.word, h.want, h.count, h.where[0]]).sort(),
+    [['colour', 'color', 3, 'widget lock'], ['grey', 'gray', 2, 'widget lock']]);   // "coloured" counts under its stem
+  assert.deepEqual(find(sc, { prefix: 'room' }), []);                // a --views scope leaves widgets out, like items
+});
+
 test('item blurbs: a description that repeats its name or is a tag; item_blurbs accepts one', async () => {
   const { check, problem } = await import('../lint/item-blurbs.mjs');
   assert.match(problem({ name: 'Steel Mirror', description: 'Steel mirror: a steel mirror the size of a paperback.' }), /opens with its own name/);

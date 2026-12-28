@@ -1155,6 +1155,11 @@ export interface Effect {
   /** delay_then: a chained line. `true` cancels this delay if the room changes (any `set_view`) before it is due, or
    *  if a newer chained delay is scheduled, so a conversation's later lines never turn up in another room. Default false. */
   chain?: boolean;
+  /** delay_then: an ambient wait (a nudge, a sound that comes along later; not part of any action): `true` keeps
+   *  nothing busy while it waits, so an autosave, ☰ Save game, a reached code's banner and automated tests
+   *  (isBusy, canSave) don't wait out its seconds. A save taken meanwhile doesn't hold it, so a restore drops it:
+   *  use it only for words or sounds the game can do without. Ignored with `chain`. Default false. */
+  ambient?: boolean;
   /** play_pose: the poses played one after another (each `{object, seconds}`: a hidden pass_through sprite object shown
    *  in the hero's place, then put away as the next one shows). Instead of `object` + `seconds` for a single pose.
    *  start_hiding: the way into the hiding pose, the same shape (sit on the edge, swing the legs up): each shown in his

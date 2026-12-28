@@ -2322,12 +2322,13 @@ export class AdventureEngine {
     this.lockedTexts.clear();
     return false;
   }
-  /** setTimeout that isBusy() knows about. */
-  private timer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
-    this.pendingWork++;
+  /** setTimeout that isBusy() knows about (unless `ambient`: a delay_then marked ambient, a nudge that may come
+   *  later, which keeps nothing busy: saves, the code banner and automated tests don't wait for it). */
+  private timer(fn: () => void, ms: number, ambient = false): ReturnType<typeof setTimeout> {
+    if (!ambient) this.pendingWork++;
     const act = this.currentAction();
     const g = this.gate('later', () => {
-      this.pendingWork--;
+      if (!ambient) this.pendingWork--;
       const was = this.timerAction;
       this.timerAction = act;
       try { fn(); } finally { this.timerAction = was; }
@@ -3964,7 +3965,7 @@ export class AdventureEngine {
               this.inChain(talk, () => this.asTimed(chain !== null ? () => chain !== this.chainEpoch : null, () => this.applyEffects(delayedEffects)));
               this.checkGameEndConditions();
               this.changeListener?.();
-            }, delayMs);
+            }, delayMs, e.ambient === true && !e.chain);
           }
           break;
 
