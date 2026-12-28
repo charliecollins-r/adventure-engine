@@ -76,7 +76,7 @@ def person(id_, name, look, at, frame, acts, size, stand, sheet_=None, **kw):
 
 
 GLASS_LINE = "Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it."
-FREED = (194, 236)  # where she takes herself, once she can: out from under the stall
+FREED = (170, 241)  # where she takes herself, once she can: out from under the stall
 GOOSE_AT = SPOT('snip', 163, 0, 'right', floor_y=232)  # on her left, on the open grass: the ribbon at his snips
 CHAIN_AT = SPOT('pluck', 81, 0, 'left', floor_y=243)  # his medal, up from the grass before the crate
 CLOVES_AT = SPOT('lift', 221, 0, 'right', floor_y=205)  # the bowl, from its left
@@ -101,16 +101,10 @@ GOOSE_IS = {
 
 # At the cider stall he goes up to the counter for the deed and comes back out onto the open grass to talk about it: at the
 # counter he is behind the juggler, or in front of her.
-OUT_FRONT, PAST_HER = G(203, 234, 'up'), G(172, 236, 'up')  # between the goose and the juggler; and where she was, once she has the gap
-AND_BACK = lambda *then: [
-    IF(
-        GOOSE_IS['goose_free'],
-        [TRAVERSE([PAST_HER[:2]], 0.6, 'walk', facing='down', from_here=True, then=list(then))],
-        [TRAVERSE([OUT_FRONT[:2]], 0.5, 'walk', facing='down', from_here=True, then=list(then))],
-    )
-]
+OUT_FRONT = G(199, 248, 'up')  # between the goose, tied or loose, and the juggler, and a step nearer us than either
+AND_BACK = lambda *then: [TRAVERSE([OUT_FRONT[:2]], 0.5, 'walk', facing='down', from_here=True, then=list(then))]
 UP_TO = lambda spot, *then: TRAVERSE([spot[:2]], 0.55, 'walk', facing=spot[2], from_here=True, then=list(then))
-AT_STALL = dict(walk_to=OUT_FRONT, walk_to_variants=[{'when': GOOSE_IS['goose_free'], 'walk_to': dict(zip(('x', 'y', 'facing'), PAST_HER))}])
+AT_STALL = dict(walk_to=OUT_FRONT)
 
 
 goose_talk = DLG(
@@ -245,7 +239,7 @@ SNIP = I(
                     'snip',
                     0.7,
                     HIDE('goose'),
-                    *RUN('rosette', (170, 204), [(165, 209), (161, 216)], 0.4),
+                    *RUN('rosette', (170, 204), [(184, 205), (194, 215)], 0.4),
                     HIDE('ribbon'),
                     SF('goose_free'),
                     IF([NF('seeds_down')], [SF('goose_roams')]),
@@ -259,7 +253,7 @@ SNIP = I(
         ),
         # she shakes herself out, and walks off as far as she cares to
         BEAT(PLAY_ANIM('goose_free', [1, 0, 1, 0, 1, 0], 8), *SFX('goose'), wait=1.3),
-        BEAT(MOVE_OBJ('goose_free', [G(180, 224)[:2], G(*FREED)[:2]], 2.2), wait=0.8),
+        BEAT(MOVE_OBJ('goose_free', [G(173, 226)[:2], G(*FREED)[:2]], 2.2), wait=0.8),
         BEAT(SHOW('goose_there'), wait=2.1),  # under her as she stops, so no frame between the walk and the standing goose is empty
         BEAT(HIDE('goose_there'), *THANKED, wait=0.3),
         locked=True,
@@ -483,7 +477,6 @@ green = [
         ],
         (50, 128),
         OUT_FRONT,
-        walk_to_variants=AT_STALL['walk_to_variants'],
     ),
     still('sign_paint', 'Painted Sign', 'sign_cloves', layer='floor'),
     obj(
@@ -1021,7 +1014,7 @@ green = [
             'sequence': [0, 0, 0, 1, 0, 0, 0, 0, 1, 1],
             'frame_rate': 2,
         },
-        walk_to=SPOT('offer', 180, 0, 'right', floor_y=237),
+        walk_to=SPOT('offer', 157, 0, 'right', floor_y=240),
         talk_range=150,
         shadow=SHADOW(48),
         fallbacks={
@@ -1036,7 +1029,7 @@ green = [
         'rosette',
         'First-Prize Rosette',
         "The prize goose's rosette, on the grass.",
-        (161, 216),
+        (194, 215),
         'rosette',
         [
             I('look', SAY("First prize, face up in the grass. She hasn't looked down at it once.")),
@@ -1048,14 +1041,14 @@ green = [
         visible=False,
         layer='floor',
         visible_when=[NF('seven')],
-        walk_to=G(146, 232, 'right'),
+        walk_to=G(199, 248, 'up'),
         talk_range=False,
     ),
     still(  # and at seven, with the lanterns up, as dark as the grass it is on
         'rosette_dusk',
         'Rosette',
         'rosette',
-        at=(161, 216),
+        at=(194, 215),
         visible_when=[F('seven'), F('goose_free')],
         layer='floor',
         filter='brightness(0.5) saturate(0.7)',
@@ -1169,7 +1162,7 @@ green = [
         'green_sparrow',
         'Sparrow',
         "A sparrow, hopping about between everybody's boots.",
-        G(192, 240),
+        G(158, 256),
         "A sparrow, going in and out of the mayor's shadow. Birds don't keep the hours. They just keep turning up.",
         "Off it goes. It'll be back. There's a whole fair's crumbs, and no competition.",
         "You've the place to yourself. Make the most of it.",
@@ -1182,7 +1175,7 @@ green = [
         'green_sparrow2',
         'Sparrow',
         "A second sparrow, after crumbs.",
-        G(206, 254),
+        G(172, 260),
         "Another one. It's found a crumb of something with currants in.",
         "It hops exactly as far as my arm, and one hop more.",
         "Leave some for the wasps.",
@@ -1277,7 +1270,7 @@ HOME_GREEN_TIED = {
 }
 FIRST_PICKUP = {  # he starts with three things: the fourth is the first he has taken
     'id': 'first_pickup',
-    'trigger': ALL(ANY(F('took_cider'), F('took_wax'), F('took_jam'), F('ball_taken')), INV('green'), NF('toll_paid')),
+    'trigger': ANY(F('took_cider'), F('took_wax'), F('took_jam'), F('ball_taken')),
     'one_shot': True,
     'effects': [
         DELAY(

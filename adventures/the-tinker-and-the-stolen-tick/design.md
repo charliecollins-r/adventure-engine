@@ -181,6 +181,8 @@ The direct route finds none of them.
 
 ## Engine requests
 
+- A portrait line slid to the right of the hero (`subtitleBand.ts`, `right()`: x1 at most 0.965) ends 5 px over the hint button at 1920x1080, which `play.cjs` counts as a route error (the green's goose lines, with `subtitle_position: "bottom"`). 0.955 would clear it.
+- A `move_object` run's end leaves its object undrawn until the view's next render (a timer 20 ms after the end); on a loaded machine that was up to half a second (the freed goose). Worked round with a still under it; `ObjectRunner` could draw the end point until the object is back.
 - A cinematic scene that hands over by `cut` is drawn once more at its own time 0 before the next one shows (`IntroCinematic.tsx`: `sceneStart` is reset before React swaps the scene), so a figure snaps back to its first frame for an instant. The ending here uses a 0.08 s `dissolve` instead, whose held frame hides it.
 - The item tray, opened by a click on its tab, stayed over a staged moment for two reviewers in round 5 (the curse and Glint's trade, 1366x768 and 1280x720), though `trayFold.ts` folds it there. Not reproduced by script on the newer shared player.
 - A click on the Items tab after hovering it falls through to the room, because the open tray's header is shorter than the tab it replaces; on the left edge the tray's name tip runs off the screen.

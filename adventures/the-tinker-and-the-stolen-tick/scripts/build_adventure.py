@@ -910,7 +910,7 @@ adventure = {
                     (('great_bell', 'nest', 'glint', 'beam'), 'out over the shaft: he cannot get nearer, and says so'),
                     (('talk:donkey_bunting', 'talk:donkey_ears'), 'the girl he would stop on is only there after seven, when nobody walks'),
                     (('look:grisle_dim', 'look:grisle_dark'), 'there for under half a second, on his way into the tunnel'),
-                    (('ciderwife', 'sign', 'bowl'), 'he stands a step left of Honoria once she is there (walk_to_variants)'),
+                    (('talk:goose_proud',), 'the goose he would stop on is that goose: she is only ever in one of the two places'),
                     (('mayor', 'mayor_robe', 'talk:mayor'), 'he keeps back from the crate while Honoria has it (walk_to_variants)'),
                     (('farmer',), 'only on the last crossing, with Honoria come to take his applause'),
                     (('foxgloves',), 'the bed is behind the grass verge; he does not touch them'),

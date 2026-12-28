@@ -57,9 +57,7 @@
         "talk:donkey_ears": "the girl he would stop on is only there after seven, when nobody walks",
         "look:grisle_dim": "there for under half a second, on his way into the tunnel",
         "look:grisle_dark": "there for under half a second, on his way into the tunnel",
-        "ciderwife": "he stands a step left of Honoria once she is there (walk_to_variants)",
-        "sign": "he stands a step left of Honoria once she is there (walk_to_variants)",
-        "bowl": "he stands a step left of Honoria once she is there (walk_to_variants)",
+        "talk:goose_proud": "the goose he would stop on is that goose: she is only ever in one of the two places",
         "mayor": "he keeps back from the crate while Honoria has it (walk_to_variants)",
         "mayor_robe": "he keeps back from the crate while Honoria has it (walk_to_variants)",
         "talk:mayor": "he keeps back from the crate while Honoria has it (walk_to_variants)",
@@ -1076,7 +1074,7 @@
             "columns": 2,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [412, 677],
+            "at": [344, 693],
             "fade": 0,
             "frames": [
               0
@@ -1103,7 +1101,7 @@
             "columns": 2,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [384, 640],
+            "at": [316, 683],
             "fade": 0,
             "frames": [
               0
@@ -13310,65 +13308,19 @@
                   "facing": "left",
                   "then": [
                     {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "goose_free",
-                          "value": "true"
-                        },
-                        {
-                          "type": "any_of",
-                          "conditions": [
-                            {
-                              "type": "flag_not",
-                              "flag": "toll_paid",
-                              "value": "true"
-                            },
-                            {
-                              "type": "flag_not",
-                              "flag": "goose_roams",
-                              "value": "true"
-                            }
-                          ]
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [398, 661]
                       ],
+                      "seconds": 0.5,
+                      "sprite_set": "walk",
+                      "facing": "down",
+                      "from_here": true,
                       "then": [
                         {
-                          "type": "traverse",
-                          "path": [
-                            [344, 629]
-                          ],
-                          "seconds": 0.6,
-                          "sprite_set": "walk",
-                          "facing": "down",
-                          "from_here": true,
-                          "then": [
-                            {
-                              "type": "message",
-                              "text": "I wave a hand in front of her. She goes on smiling at seven o'clock.",
-                              "voice": "audio/voice/jory_781.mp3"
-                            }
-                          ]
-                        }
-                      ],
-                      "else": [
-                        {
-                          "type": "traverse",
-                          "path": [
-                            [406, 624]
-                          ],
-                          "seconds": 0.5,
-                          "sprite_set": "walk",
-                          "facing": "down",
-                          "from_here": true,
-                          "then": [
-                            {
-                              "type": "message",
-                              "text": "I wave a hand in front of her. She goes on smiling at seven o'clock.",
-                              "voice": "audio/voice/jory_781.mp3"
-                            }
-                          ]
+                          "type": "message",
+                          "text": "I wave a hand in front of her. She goes on smiling at seven o'clock.",
+                          "voice": "audio/voice/jory_781.mp3"
                         }
                       ]
                     }
@@ -13611,8 +13563,8 @@
         }
       ],
       "walk_to": {
-        "x": 406,
-        "y": 624,
+        "x": 398,
+        "y": 661,
         "facing": "up"
       },
       "sprite": {
@@ -13638,37 +13590,6 @@
           "type": "flag_not",
           "flag": "seven",
           "value": "true"
-        }
-      ],
-      "walk_to_variants": [
-        {
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "goose_free",
-              "value": "true"
-            },
-            {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "flag_not",
-                  "flag": "toll_paid",
-                  "value": "true"
-                },
-                {
-                  "type": "flag_not",
-                  "flag": "goose_roams",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "walk_to": {
-            "x": 344,
-            "y": 629,
-            "facing": "up"
-          }
         }
       ],
       "talk_range": 4
@@ -13787,41 +13708,10 @@
         }
       ],
       "walk_to": {
-        "x": 406,
-        "y": 624,
+        "x": 398,
+        "y": 661,
         "facing": "up"
       },
-      "walk_to_variants": [
-        {
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "goose_free",
-              "value": "true"
-            },
-            {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "flag_not",
-                  "flag": "toll_paid",
-                  "value": "true"
-                },
-                {
-                  "type": "flag_not",
-                  "flag": "goose_roams",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "walk_to": {
-            "x": 344,
-            "y": 629,
-            "facing": "up"
-          }
-        }
-      ],
       "look_range": 260,
       "fallbacks": {
         "use_item": [
@@ -13939,87 +13829,30 @@
                   "facing": "right",
                   "then": [
                     {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "goose_free",
-                          "value": "true"
-                        },
-                        {
-                          "type": "any_of",
-                          "conditions": [
-                            {
-                              "type": "flag_not",
-                              "flag": "toll_paid",
-                              "value": "true"
-                            },
-                            {
-                              "type": "flag_not",
-                              "flag": "goose_roams",
-                              "value": "true"
-                            }
-                          ]
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [398, 661]
                       ],
+                      "seconds": 0.5,
+                      "sprite_set": "walk",
+                      "facing": "down",
+                      "from_here": true,
                       "then": [
                         {
-                          "type": "traverse",
-                          "path": [
-                            [344, 629]
-                          ],
-                          "seconds": 0.6,
-                          "sprite_set": "walk",
-                          "facing": "down",
-                          "from_here": true,
-                          "then": [
+                          "type": "play_pose",
+                          "steps": [
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "show_cloves",
-                                  "seconds": 9.09
-                                }
-                              ],
-                              "facing": "down",
-                              "ends_with_line": true
-                            },
-                            {
-                              "type": "message",
-                              "text": "A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself.",
-                              "voice": "audio/voice/jory_004.mp3"
+                              "sprite_set": "show_cloves",
+                              "seconds": 9.09
                             }
-                          ]
-                        }
-                      ],
-                      "else": [
+                          ],
+                          "facing": "down",
+                          "ends_with_line": true
+                        },
                         {
-                          "type": "traverse",
-                          "path": [
-                            [406, 624]
-                          ],
-                          "seconds": 0.5,
-                          "sprite_set": "walk",
-                          "facing": "down",
-                          "from_here": true,
-                          "then": [
-                            {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "show_cloves",
-                                  "seconds": 9.09
-                                }
-                              ],
-                              "facing": "down",
-                              "ends_with_line": true
-                            },
-                            {
-                              "type": "message",
-                              "text": "A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself.",
-                              "voice": "audio/voice/jory_004.mp3"
-                            }
-                          ]
+                          "type": "message",
+                          "text": "A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself.",
+                          "voice": "audio/voice/jory_004.mp3"
                         }
                       ]
                     }
@@ -14053,8 +13886,8 @@
         }
       ],
       "walk_to": {
-        "x": 406,
-        "y": 624,
+        "x": 398,
+        "y": 661,
         "facing": "up"
       },
       "sprite": {
@@ -14066,38 +13899,7 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": false
-      },
-      "walk_to_variants": [
-        {
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "goose_free",
-              "value": "true"
-            },
-            {
-              "type": "any_of",
-              "conditions": [
-                {
-                  "type": "flag_not",
-                  "flag": "toll_paid",
-                  "value": "true"
-                },
-                {
-                  "type": "flag_not",
-                  "flag": "goose_roams",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "walk_to": {
-            "x": 344,
-            "y": 629,
-            "facing": "up"
-          }
-        }
-      ]
+      }
     },
     {
       "id": "chandler",
@@ -16580,8 +16382,8 @@
                               "type": "move_object",
                               "object": "rosette",
                               "path": [
-                                [330, 557],
-                                [322, 576]
+                                [368, 547],
+                                [388, 573]
                               ],
                               "seconds": 0.4
                             },
@@ -16665,8 +16467,8 @@
                                   "type": "move_object",
                                   "object": "goose_free",
                                   "path": [
-                                    [360, 597],
-                                    [388, 629]
+                                    [346, 603],
+                                    [340, 643]
                                   ],
                                   "seconds": 2.2
                                 }
@@ -17126,8 +16928,8 @@
                               "type": "move_object",
                               "object": "rosette",
                               "path": [
-                                [330, 557],
-                                [322, 576]
+                                [368, 547],
+                                [388, 573]
                               ],
                               "seconds": 0.4
                             },
@@ -17211,8 +17013,8 @@
                                   "type": "move_object",
                                   "object": "goose_free",
                                   "path": [
-                                    [360, 597],
-                                    [388, 629]
+                                    [346, 603],
+                                    [340, 643]
                                   ],
                                   "seconds": 2.2
                                 }
@@ -17595,8 +17397,8 @@
       "name": "Dame Honoria",
       "description": "The prize goose, at liberty.",
       "position": {
-        "x": 388,
-        "y": 629
+        "x": 340,
+        "y": 643
       },
       "size": {
         "width": 80,
@@ -17892,8 +17694,8 @@
         }
       ],
       "walk_to": {
-        "x": 308,
-        "y": 632,
+        "x": 262,
+        "y": 640,
         "facing": "right"
       },
       "sprite": {
@@ -17997,8 +17799,8 @@
       "name": "First-Prize Rosette",
       "description": "The prize goose's rosette, on the grass.",
       "position": {
-        "x": 322,
-        "y": 576
+        "x": 388,
+        "y": 573
       },
       "size": {
         "width": 44,
@@ -18043,9 +17845,9 @@
         }
       ],
       "walk_to": {
-        "x": 292,
-        "y": 619,
-        "facing": "right"
+        "x": 398,
+        "y": 661,
+        "facing": "up"
       },
       "sprite": {
         "file": "sprites/rosette.png",
@@ -18073,8 +17875,8 @@
       "name": "Rosette",
       "description": "Rosette.",
       "position": {
-        "x": 322,
-        "y": 576
+        "x": 388,
+        "y": 573
       },
       "size": {
         "width": 10,
@@ -18116,8 +17918,8 @@
       "name": "Dame Honoria",
       "description": "Dame Honoria.",
       "position": {
-        "x": 388,
-        "y": 629
+        "x": 340,
+        "y": 643
       },
       "size": {
         "width": 10,
@@ -19691,8 +19493,8 @@
       "name": "Sparrow",
       "description": "A sparrow, hopping about between everybody's boots.",
       "position": {
-        "x": 384,
-        "y": 640
+        "x": 316,
+        "y": 683
       },
       "size": {
         "width": 24,
@@ -19816,8 +19618,8 @@
       "name": "Sparrow",
       "description": "A second sparrow, after crumbs.",
       "position": {
-        "x": 412,
-        "y": 677
+        "x": 344,
+        "y": 693
       },
       "size": {
         "width": 24,
@@ -61309,40 +61111,26 @@
     {
       "id": "first_pickup",
       "trigger": {
-        "type": "all_of",
+        "type": "any_of",
         "conditions": [
           {
-            "type": "any_of",
-            "conditions": [
-              {
-                "type": "flag_is",
-                "flag": "took_cider",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "took_wax",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "took_jam",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "ball_taken",
-                "value": "true"
-              }
-            ]
+            "type": "flag_is",
+            "flag": "took_cider",
+            "value": "true"
           },
           {
-            "type": "view_is",
-            "view": "green"
+            "type": "flag_is",
+            "flag": "took_wax",
+            "value": "true"
           },
           {
-            "type": "flag_not",
-            "flag": "toll_paid",
+            "type": "flag_is",
+            "flag": "took_jam",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "ball_taken",
             "value": "true"
           }
         ]
