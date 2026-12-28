@@ -1160,6 +1160,10 @@ export interface Effect {
    *  (isBusy, canSave) don't wait out its seconds. A save taken meanwhile doesn't hold it, so a restore drops it:
    *  use it only for words or sounds the game can do without. Ignored with `chain`. Default false. */
   ambient?: boolean;
+  /** delay_then: once its seconds are up, wait until the game is at rest (no line said or queued, no pose, walk,
+   *  cutscene, puzzle widget or conversation open) before its effects run: a nudge that never talks over a puzzle.
+   *  Single player only (in co-op the host's timing decides, as ever). Ignored with `chain`. Default false. */
+  at_rest?: boolean;
   /** play_pose: the poses played one after another (each `{object, seconds}`: a hidden pass_through sprite object shown
    *  in the hero's place, then put away as the next one shows). Instead of `object` + `seconds` for a single pose.
    *  start_hiding: the way into the hiding pose, the same shape (sit on the edge, swing the legs up): each shown in his

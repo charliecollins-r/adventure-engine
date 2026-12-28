@@ -450,7 +450,7 @@ const MENU_SHELL_CSS = `
 .ae-carousel-arrow:active { transform: scale(0.97); }
 .ae-carousel:has([data-made-panel]) .ae-carousel-arrow { visibility: hidden; pointer-events: none; }
 .ae-carousel-prev { left: -2em; }
-.ae-carousel-next { right: calc(var(--w) * var(--peek) * 0.5 - 2em); }
+.ae-carousel-next { right: calc(var(--w) * var(--peek) * 0.22 - 2em); }
 .ae-carousel-dots { position: absolute; left: 0; right: 0; bottom: -1.05em; display: flex; justify-content: center; gap: 0.45em; pointer-events: none; }
 .ae-carousel-dots i { width: 0.42em; height: 0.42em; border-radius: 50%; background: rgba(242,200,107,0.28); transition: background-color 0.3s ease; }
 .ae-carousel-dots i[data-on] { background: #f2c86b; }

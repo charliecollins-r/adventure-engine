@@ -315,6 +315,17 @@ async function desktop(browser) {
     const before = await inView();
     check(before.length === 3, `three adventures in view, the next one faded (${before.length})`);
     check(!(await page.$('[data-carousel-prev]')), 'no ‹ arrow on the first page (first-room panel, Dec 27 2026)');
+    // the › arrow sits over the faded fourth card, never on a card in view (Tilly's independent panel, round 7: at
+    // 1920 it sat at the third card's edge)
+    const onCard = await page.evaluate(() => {
+      const a = document.querySelector('[data-carousel-next]')?.getBoundingClientRect();
+      if (!a) return 'no arrow';
+      return [...document.querySelectorAll('[data-carousel-slot]')].filter((e) => !e.inert).map((e) => {
+        const c = (e.querySelector('[data-adventure-card]') || e).getBoundingClientRect();
+        return c.right > a.left + 1 && c.left < a.right - 1 && c.bottom > a.top && c.top < a.bottom ? e.querySelector('[data-adventure-card]')?.getAttribute('data-adventure-card') : null;
+      }).filter(Boolean).join(', ');
+    });
+    check(!onCard, 'the › arrow is clear of the three cards in view', onCard);
     await page.click('[data-carousel-next]');
     await page.waitForTimeout(1500);
     const after = await inView();
