@@ -200,7 +200,9 @@ troll_kw = dict(
     talk_range=False,
     walk_to=PULL_AT,
     # the cloves are held out from further back, over the palm he puts out for them
-    walk_to_variants=[{'when': [HAS('cloves'), NF('troll_numb')], 'walk_to': dict(zip(('x', 'y', 'facing'), G(190, 212, 'right')))}],
+    walk_to_variants=[
+        {'when': [ANY(F('toll_paid'), ALL(HAS('cloves'), NF('troll_numb')))], 'walk_to': dict(zip(('x', 'y', 'facing'), G(190, 212, 'right')))}
+    ],  # and so is a hand to shake
 )
 bridge = [
     obj(
@@ -463,7 +465,16 @@ bridge = [
         'troll',
         [
             I('look', SAY("Mossback. There's a gap where that tooth was, and he's whistling through it.")),
-            I('hand', [REACH('right', SAY("We shake on it. I get my hand back, and all the fingers.")), PLAY_ANIM('troll_free', [6, 6, 5], 1.5)]),
+            I(
+                'hand',
+                POSE(
+                    STEP('offer_open', 0.5),
+                    STEP('offer_open', 0.3, HIDE('troll_free'), SHOW('troll_take')),
+                    STEP('offer_open', 1.1, sound='creak'),
+                    facing='right',
+                    then=[HIDE('troll_take'), SHOW('troll_free'), SAY("We shake on it. I get my hand back, and all the fingers.")],
+                ),
+            ),
             I(
                 'talk',
                 [
@@ -540,6 +551,7 @@ BRIDGE_ERRAND = {  # back with the wax: she is still counting
     'one_shot': True,
     'effects': [DELAY(1.2, [PLAY_ANIM('troll_free', [6, 6, 5], 1.5), BY(TROLL, "She's still at it. I can hear the sevens from here.")])],
 }
+OVER = "Something flew over. Shouting the time. Had the time WRONG. Off you go, tinker. Mind the step."
 BRIDGE_HOME = {
     'id': 'home_bridge',
     'trigger': ALL(INV('bridge'), F('witch_gone')),
@@ -553,10 +565,10 @@ BRIDGE_HOME = {
                 wait=0.6
             ),
             BEAT(
-                POSE(STEP('jar_on', 4.6), facing='right'),
+                POSE(STEP('jar_on', clip_seconds(OVER, 0.5)), facing='right', holds=True),
                 PLAY_ANIM('troll_free', [6, 6, 5], 1.5),
-                BY(TROLL, "Something flew over. Shouting the time. Had the time WRONG. Off you go, tinker. Mind the step."),
-                wait=1.8,
+                BY(TROLL, OVER),
+                wait=4.2,  # once he is over and has stopped
             ),
         )
     ],

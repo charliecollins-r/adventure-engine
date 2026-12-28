@@ -12,6 +12,14 @@ from advkit import voice as voicekit, floors, walk
 
 have = lambda rel: os.path.exists(os.path.join(SCN, rel))
 VOICES = json.load(open(os.path.join(SCN, 'audio/voice/voices.json'), encoding='utf-8')) if have('audio/voice/voices.json') else {}
+RETAKES = {r['new']: r['old'] for r in json.load(open(os.path.join(SCN, 'scripts/retakes.json'), encoding='utf-8'))}
+
+
+def RETAKE(line):
+    """A better line than the one on tape: said once it has its own take, the recorded one until then."""
+    return line if line in VOICES else RETAKES[line]
+
+
 MARKS = json.load(open(os.path.join(SCN, 'audio/voice/marks.json'), encoding='utf-8')) if have('audio/voice/marks.json') else {}
 NAV_COLOR = 'rgba(100,150,255,0.30)'
 PIXEL, SCALE = {'width': 480, 'height': 270}, 2.0
@@ -41,7 +49,34 @@ def CUE(cue, **kw):
 
 def SEQ(*beats, in_view=True, locked=False):
     """A locked moment can't be walked out of, so it is not tied to the room; an unlocked one is."""
-    return _SEQ(*beats, in_view=False if locked else in_view, locked=locked)
+    beats, kw = list(beats), dict(in_view=False if locked else in_view, locked=locked)
+    for i in range(len(beats) - 2, -1, -1):  # a beat timed to the end of a pose or a walk starts when it ends, however slow the machine
+        e = next((e for e in beats[i]['effects'] if e['type'] in ('play_pose', 'traverse') and not e.get('ends_with_line')), None)
+        nxt = beats[i + 1]
+        if not e or nxt.get('after_voice') or 'at_voice' in nxt:
+            continue
+        legs = _legs(e)
+        over = round(sum(legs) - nxt.get('wait', 0), 3)
+        if not -0.17 <= over <= 0.03:
+            continue
+        last = hung = json.loads(json.dumps(e))  # a copy: a climb is written once and used in many places
+        while _next_leg(last):
+            last = _next_leg(last)
+        rest = [{k: v for k, v in nxt.items() if k != 'wait'}, *beats[i + 2 :]]
+        last['then'] = [*last.get('then', []), _SEQ(*rest, **kw)]
+        beats = [*beats[:i], {**beats[i], 'effects': [x for x in beats[i]['effects'] if x is not e] + [hung]}]  # its own deeds first
+    return _SEQ(*beats, **kw)
+
+
+def _next_leg(e):
+    """The pose or walk that follows on from this one, if one does."""
+    return next((t for t in e.get('then', []) if t['type'] in ('play_pose', 'traverse')), None)
+
+
+def _legs(e):
+    """How long each pose or walk in a chain lasts."""
+    here = sum(s['seconds'] for s in e['steps']) if e['type'] == 'play_pose' else e.get('seconds', 0)
+    return [here, *(_legs(_next_leg(e)) if _next_leg(e) else [])]
 
 
 _DIE = DIE

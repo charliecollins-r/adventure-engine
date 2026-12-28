@@ -52,6 +52,8 @@ CUTS = {
     "Sand. I'll have a broom to that. After.": ('witch_036', 4.25),
     "That's MY catmint.": ('witch_037', 2.02),
     "What's all this on my nice clean... seeds.": ('witch_002', 3.3, 0.0, 'witch_002_a'),  # one take in two halves:
+    "Dame Honoria. First prize, nine years running, and they tie me up like a common duck.": ('goose_005', 5.95),
+    "That's a woman who knows her customers.": ('jory_786', None, 3.42, 'jory_786_b'),
     "SEEDS. Oh, no. Oh, you horrible little... no, no, no.": ('witch_002', None, 3.3, 'witch_002_b'),  # her portrait turns between them
 }
 S = json.load(open('adventure.json', encoding='utf-8'))
@@ -137,6 +139,8 @@ for v in S['views']:
     for h in v.get('hints', []):
         add(h.get('text') or h.get('message'), 'Jory', 5)
         add(h.get('nudge'), 'Jory', 5)
+for r in json.load(open('scripts/retakes.json', encoding='utf-8')):  # better words than the take in play (parts/shared.py RETAKE)
+    add(r['new'], r['who'], 0)
 P = 'scripts/voice_takes.json'
 old = json.load(open(P, encoding='utf-8')) if os.path.exists(P) else {'takes': []}
 for text, (clip, end, *more) in CUTS.items():
@@ -147,7 +151,7 @@ for text, (clip, end, *more) in CUTS.items():
                 'take': f'audio/voice/source/{clip.split("_")[0]}/{clip}.mp3',
                 'clip': name,
                 'text': text,
-                'voice_id': CAST['Mother Nettlebone'][0],
+                'voice_id': CAST[{'goose': 'Honoria', 'jory': 'Jory'}.get(clip.split('_')[0], 'Mother Nettlebone')][0],
                 **({'end': end} if end else {}),
                 **({'start': start} if start else {}),
             }

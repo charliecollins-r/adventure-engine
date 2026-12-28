@@ -403,3 +403,13 @@ tower_hints = [
         nudge="Tick, tock, and no key. Up. In a beak.",
     ),
 ]
+
+
+# with something for the clock in his hand he goes straight to where it is done, and not by way of a look at it
+for o in tower:
+    if o['id'] in ('tock', 'works', 'keyhole', 'jar_on_works'):
+        at = lambda *p: dict(zip(('x', 'y', 'facing'), G(*p)))
+        o['walk_to_variants'] = [
+            {'when': [HAS('jar_tick')], 'walk_to': at(183, 214, 'right')},
+            {'when': [F('tick_home'), HAS('winding_key')], 'walk_to': at(314, 213, 'left')},
+        ]

@@ -755,10 +755,10 @@ parlour = [
         *BOX(402, 170, 452, 244),
         [
             I('look', SAY("Green wool, a great deal of it, and one ball of grey. The grey's for the serious jumpers, I expect.")),
-            I('hand', SAY("Soft as anything. I put it back how it was. I hope that's how it was.")),
+            I('hand', REACH('right', SAY("Soft as anything. I put it back how it was. I hope that's how it was."), set_='lift', seconds=1.3)),
             I('talk', SAY("I tell the wool I'm sorry for its trouble.")),
         ],
-        walk_to=G(420, 256, 'up'),
+        walk_to=SPOT('lift', 414, 0, 'right', floor_y=256),
     ),
     obj(
         'dresser',

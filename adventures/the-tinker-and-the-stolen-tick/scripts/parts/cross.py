@@ -2,6 +2,8 @@
 
 from .shared import *
 
+IT_IS_ROUND = "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away."
+
 WOLF_AT, BALL_LAND = (330, 160), (412, 212)
 BALL_LEFT = (290, 226)  # at his feet, where he lets it go
 STOOP = SPOT('kneel', BALL_LEFT[0] - 3, BALL_LEFT[1] - 4, 'right', floor_y=230)
@@ -400,7 +402,7 @@ cross = [
             ),
             I(
                 'talk',
-                BY(WOLF, "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away."),
+                BY(WOLF, IT_IS_ROUND),
                 [HAS('jar_tick'), NF('grisle_heard')],
             ),
             I(
@@ -503,12 +505,12 @@ HOME_CROSS = [
                 [
                     SEQ(
                         BEAT(  # his ears are up before he can stop them...
-                            POSE(STEP('jar_on', 5.6), facing='right'),
+                            POSE(STEP('jar_on', clip_seconds(IT_IS_ROUND, 0.5)), facing='right', holds=True),
                             HIDE('grisle_sulk'),
                             SHOW('grisle_tempted'),
                             BY(
                                 WOLF,
-                                "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away.",
+                                IT_IS_ROUND,
                                 position='top',
                             ),
                         ),

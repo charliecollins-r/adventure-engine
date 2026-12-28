@@ -1,0 +1,13 @@
+{
+  "file": "sprites/thread_up.png",
+  "frame_width": 22,
+  "frame_height": 60,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 9,
+  "scale": 2.0,
+  "anchor": [
+    22.0,
+    160.0
+  ]
+}

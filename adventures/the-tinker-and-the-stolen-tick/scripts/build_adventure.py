@@ -588,7 +588,13 @@ FALL = {
     },
 }
 for v in views:  # who a click on him reaches, where nothing of the room is behind him
-    own = {'garden': garden.on_me(), 'parlour': parlour.jory_parlour}.get(v['id'], [I('use_item', SAY("Not yet. I'd miss things."), item='wax')])
+    own = {'garden': garden.on_me(), 'parlour': parlour.jory_parlour}.get(
+        v['id'],
+        [
+            I('use_item', SAY("Not yet. I'd miss things."), item='wax'),
+            I('use_item', SAY("It had my head in it all night. We've seen enough of each other."), item='skillet'),
+        ],
+    )
     me = himself(f"jory_{v['id']}", [I('look', SAY(FALL['self']['look'][len(v['id']) % 3])), *own])
     objects.append(me)
     v['character']['object_id'] = me['id']
@@ -613,6 +619,9 @@ SPEAKERS[GHOST]['variants'] = [{'when': [NF('stone_read')], 'portrait': {'image'
 SPEAKERS[TROLL]['variants'][0]['portrait']['image'] = face('mossback_gap', 'mossback')
 SPEAKERS[TROLL]['variants'].append({'when': [F('troll_numb')], 'portrait': {'image': face('mossback_numb', 'mossback'), 'name': 'The troll'}})
 SPEAKERS[GOOSE]['variants'][0]['portrait']['image'] = face('honoria_free', 'honoria')
+SPEAKERS[GOOSE]['variants'].append(
+    {'when': [F('goose_named'), NF('goose_free')], 'portrait': {'image': 'portraits/honoria.png', 'name': 'Dame Honoria'}}
+)
 SPEAKERS[WOLF]['variants'].insert(
     0, {'when': [F('wolf_fetched')], 'portrait': {'image': face('grisle_shamed', 'grisle'), 'name': 'Gentleman Grisle'}}
 )
@@ -896,7 +905,7 @@ adventure = {
                     (('great_bell', 'nest', 'glint', 'beam'), 'out over the shaft: he cannot get nearer, and says so'),
                     (('talk:donkey_bunting', 'talk:donkey_ears'), 'the girl he would stop on is only there after seven, when nobody walks'),
                     (('look:grisle_dim', 'look:grisle_dark'), 'there for under half a second, on his way into the tunnel'),
-                    (('bowl',), 'the prize goose is at his knee: it is that or stand behind the juggler'),
+                    (('mayor', 'talk:mayor'), 'he keeps back from the crate while Honoria has it (walk_to_variants)'),
                     (('farmer',), 'only on the last crossing, with Honoria come to take his applause'),
                     (('foxgloves',), 'the bed is behind the grass verge; he does not touch them'),
                     (('seed_clock', 'cart'), 'the seeds hang loose in the air round whoever stands there'),
@@ -923,13 +932,12 @@ adventure = {
             'item_promise': {'allow': ['parlour_out']},
             'edge_copies': {'garden|green': 'only the sky: one sunset, stopped, over both (the top 90 rows); the ground shares under 2%'},
             'accept': {
-                'read-out-foley': {'count': 1, 'why': 'Honoria allows one pat, once: a joke about her, not the honk'},
                 'invisible-swap': {
                     'count': 3,
                     'why': 'frames of one sheet, his arm up, his arm down and the flick, or leaning and amazed; the check reads only the first',
                 },
                 'sprite-not-lit-like-its-room': {
-                    'count': 13,
+                    'count': 12,
                     'why': 'fresh splintered wood, a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms',
                 },
             },

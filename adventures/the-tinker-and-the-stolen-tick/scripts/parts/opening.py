@@ -72,9 +72,7 @@ def moved(d, *steps, **kw):
 # ── everyone on the green, stopped: drawn in depth order, exactly as play finds them ─────────────────────────────────
 def crowd(goose=True, jar=True, ball=True, seeds=True):
     L = [
-        fig('ciderwife', (184, 157)),
-        fig('chandler', (264, 157)),
-        fig('jamseller', (348, 157)),
+        *[fig(n, (x, 157), filter='brightness(0.74) saturate(0.95)') for n, x in (('ciderwife', 184), ('chandler', 264), ('jamseller', 348))],
         placed('cloves_bowl'),
         fig('wax_slab', (282, 158)),
         placed('sign_cloves'),
@@ -82,7 +80,8 @@ def crowd(goose=True, jar=True, ball=True, seeds=True):
     if jar:
         L.append(placed('jar_stall'))
     L += [
-        fig('goose' if goose else 'goose_free', (174, 210)),
+        fig('goose' if goose else 'goose_free', (174, 210), filter='brightness(0.9)'),
+        placed('ribbon_lead' if goose else 'ribbon_cut'),
         fig('mayor', (84, 212)),
         fig('sparrow', (206, 254), flip=True),
         fig('dandelion_girl', (316, 236)),
@@ -133,7 +132,8 @@ INTRO = [
                 fig('cottage_smoke', at, None, frames=[(q + k) % 6 for k in range(6)], frame_rate=4)
                 for q, at in enumerate(((78, 118), (156, 119), (58, 170)))
             ],
-            placed('witch_smoke', None, frames=list(range(8)), frame_rate=6, cue='line:2', delay=0.2, fade=0.9),
+            placed('witch_smoke_up', None, frames=list(range(8)), frame_rate=6, loop=False, cue='line:2', delay=0.2, until=1.6, fade=0),
+            placed('witch_smoke', None, frames=list(range(8)), frame_rate=6, cue='line:2', delay=1.53, fade=0),
             placed('hut_glow', None, frames=[0, 1], frame_rate=3, cue='line:2', delay=1.9, fade=0.2),
             # and out it goes, for the tower
             fig(
@@ -208,20 +208,13 @@ INTRO = [
                 until=3.3,
                 fade=0.1,
             ),
-            fig(
-                'green_thread',
-                (136, 212),
-                None,
-                frame_rate=9,
-                flip=True,
-                delay=3.3,
-                move={'to': list(G(-40, 110)[:2]), 'seconds': 0.8},
-                until=4.1,
-                fade=0.1,
-            ),
+            # held there, point to iron, while it spits; and then away from him, straight up
+            fig('green_thread', (136, 212), None, frame_rate=16, flip=True, delay=3.3, until=3.66, fade=0),
+            placed('rim_spark', None, frame_rate=9, loop=False, delay=3.28, until=3.74, fade=0),
+            fig('thread_up', (110, 206), None, frame_rate=9, delay=3.64, move={'to': list(G(70, -8)[:2]), 'seconds': 0.75}, until=4.4, fade=0),
         ],
         'effects': [
-            {'type': 'sparks', 'at': list(G(108, 204)[:2]), 'color': [170, 255, 150], 'every': 9, 'delay': 3.25, 'until': 3.6},
+            {'type': 'sparks', 'at': list(G(108, 204)[:2]), 'color': [170, 255, 150], 'every': 9, 'delay': 3.25, 'until': 3.75},
             {'type': 'shake', 'amount': 1.5, 'delay': 3.25, 'until': 3.45},
         ],
         'sounds': sound('snore', 1.0, 0.45) + sound('ricochet', 3.25, 0.4) + sound('snore', 4.4, 0.45),
@@ -232,7 +225,11 @@ INTRO = [
     },
 ]
 
-WAKE = ([STEP('asleep', 0.9)] if 'asleep' in J else []) + [STEP('rub_eyes', 1.3, sound='yawn'), STEP('sit_up', 1.1)]
+WAKE = ([STEP('asleep', 0.9)] if 'asleep' in J else []) + [
+    STEP('rub_eyes', 1.3, sound='yawn'),
+    STEP('sit_up', 1.1),
+    STEP('rise', 0.5, sound='rustle'),
+]
 OPENING = SEQ(
     BEAT(
         POSE(
@@ -244,7 +241,9 @@ OPENING = SEQ(
                     BEAT(SAY("Is it me, or has the fair gone very polite?", lock=True)),
                     BEAT(
                         SAY(
-                            "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at.",
+                            RETAKE(
+                                "Not a soul moving. Only the birds, the donkey and that goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at."
+                            ),
                             position='bottom',
                         ),
                         after_voice=True,
@@ -419,7 +418,19 @@ def SEVEN(all_six):
             ],
             'sprites': [
                 *([] if all_six else [fig('fair_ball', (x, y + 9.5), 0) for x, y in BALLS[:5]]),  # the sixth is up there only if he gave it back
-                fig('pigeon_fly', (120, 96), None, frame_rate=7, move={'to': list(G(214, 74)[:2]), 'seconds': 1.6}),
+                *[  # right across, and again every six seconds: the film cuts away after one, the card's loop is six long
+                    fig(
+                        'pigeon_fly',
+                        (-14, 104),
+                        None,
+                        frame_rate=7,
+                        delay=6 * n,
+                        until=6 * n + 5.7,
+                        fade=0,
+                        move={'to': list(G(500, 44)[:2]), 'seconds': 5.6},
+                    )
+                    for n in range(8)
+                ],
             ],
             'sounds': sound('tick_tock', 0.2, 0.5),
             'lines': [],

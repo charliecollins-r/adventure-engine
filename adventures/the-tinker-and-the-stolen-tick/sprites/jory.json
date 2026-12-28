@@ -89,23 +89,23 @@
    ],
    [
     15,
+    34
+   ],
+   [
+    15,
+    37
+   ],
+   [
+    15,
+    38
+   ],
+   [
+    15,
+    37
+   ],
+   [
+    15,
     36
-   ],
-   [
-    15,
-    37
-   ],
-   [
-    15,
-    37
-   ],
-   [
-    15,
-    37
-   ],
-   [
-    15,
-    39
    ],
    [
     15,
@@ -126,7 +126,7 @@
    "frame_width": 3,
    "frame_height": 3,
    "shapes": 4,
-   "columns": 1,
+   "columns": 4,
    "anchor": [
     [
      23,
@@ -1316,6 +1316,36 @@
    ]
   ]
  },
+ "pluck_ball": {
+  "file": "sprites/jory_pluck_ball.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 66,
+  "frame_height": 90,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    29,
+    85
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_pluck_ball_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     37,
+     14
+    ]
+   ]
+  }
+ },
  "mantel": {
   "file": "sprites/jory_mantel.png",
   "columns": 2,
@@ -1662,11 +1692,11 @@
   "hand": [
    [
     29,
-    68
+    70
    ],
    [
     29,
-    69
+    71
    ]
   ],
   "talk_overlay": {
@@ -1776,11 +1806,11 @@
   "hand": [
    [
     29,
-    69
+    66
    ],
    [
     29,
-    70
+    67
    ]
   ],
   "talk_overlay": {
@@ -3077,5 +3107,35 @@
     33
    ]
   ]
+ },
+ "rise": {
+  "file": "sprites/jory_rise.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 74,
+  "frame_height": 66,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    34,
+    11
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_kneel_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     60,
+     21
+    ]
+   ]
+  }
  }
 }

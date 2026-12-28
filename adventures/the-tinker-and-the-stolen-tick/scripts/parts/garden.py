@@ -526,7 +526,11 @@ garden = [
             ),
             I('hand', SAY("Glazed, and cold. And the paint's still a little bit tacky on the last one.")),
             I('talk', SAY("Evening, gentlemen. ...I'm sorry for your trouble.")),
-            I('use_item', SAY("I hold the pan up to them. They look even more surprised. It's not helping."), item='skillet_bright'),
+            I(
+                'use_item',
+                REACH('right', SAY("I hold the pan up to them. They look even more surprised. It's not helping."), set_='raise', seconds=1.4),
+                item='skillet_bright',
+            ),
         ],
         size=(70, 70),
         sprite_kw={'filter': 'brightness(0.7)'},

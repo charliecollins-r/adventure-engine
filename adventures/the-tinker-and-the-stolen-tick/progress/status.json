@@ -137,6 +137,29 @@
    "scores": {
     "polish": 9.3
    }
+  },
+  {
+   "kind": "first-room",
+   "round": 7,
+   "commit": "2c41ac53",
+   "average": 8.95,
+   "scores": {
+    "critic": 9.1,
+    "player": 8.9,
+    "designer": 8.9,
+    "director": 8.9,
+    "builder": 9.2,
+    "polish": 8.7
+   }
+  },
+  {
+   "kind": "polish",
+   "round": 7,
+   "commit": "2c41ac53",
+   "average": 9.4,
+   "scores": {
+    "polish": 9.4
+   }
   }
  ],
  "next": "Push, then the first-room panel, a fresh Polish Lead and a fresh whole-game round",

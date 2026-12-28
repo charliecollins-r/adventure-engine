@@ -73,7 +73,7 @@ JX, JY = 237, 243  # the juggler's feet (game pixels)
 ball = disc(9, *RED)
 put('ball', [ball, *[(lambda f: (glint(f, 2, 2, False), f)[1])(ball.copy())]], JX + 19, JY - 86, 1.2, sequence=[0, 0, 0, 0, 0, 1])
 ring = blank(80, 40)
-for a in (-160, -128, -96, -64, -36):  # five of the six, stopped in their arc
+for a in (-144, -118, -92, -66, -40):  # five of the six, stopped in their arc
     x, y = int(40 + 24 * math.cos(math.radians(a))), int(38 + 33 * math.sin(math.radians(a)))
     b = disc(8, *RED)
     m = b[..., 3] > 0
@@ -95,20 +95,59 @@ def icon(k, d):
 
 
 j = np.array(Image.open('sprites/source/small_jar.png').convert('RGBA'))
-put('jar_stall', j, 322, 159 - j.shape[0])
+put('jar_stall', j, 320, 159 - j.shape[0])
 w_ = low('green')
-heap = blank(16, 5)  # cloves heaped in the cider-wife's bowl
+heap = blank(16, 7)  # cloves heaped in the cider-wife's bowl
 for x in range(16):
-    for y in range(5):
-        if y >= 4 - int(3.4 * math.sin(math.pi * (x + 0.5) / 16)):
-            dot(heap, x, y, [(58, 34, 30), (92, 56, 40), (40, 24, 28)][(x * 3 + y * 5) % 3])
+    for y in range(7):
+        if y >= 6 - int(5.6 * math.sin(math.pi * (x + 0.5) / 16)):
+            dot(heap, x, y, [(112, 68, 42), (166, 108, 62), (58, 32, 32), (84, 48, 38)][(x * 7 + y * 5 + x * y) % 4])
 bw = patch('green', 199, 143, 221, 158)
 q = bw.astype(int)
 keep = (q[..., 0] > q[..., 2] + 14) | ndimage.binary_dilation(q[..., 0] > q[..., 2] + 30)
 keep[:2] = False
 bw[~keep, 3] = 0
-bw[1:6, 3:19] = np.where(heap[..., 3:] > 0, heap, bw[1:6, 3:19])
-put('cloves_bowl', bw, 199, 143)
+bw = np.pad(bw, ((3, 0), (0, 0), (0, 0)))
+bw[1:8, 3:19] = np.where(heap[..., 3:] > 0, heap, bw[1:8, 3:19])
+put('cloves_bowl', bw, 199, 140)
+# the prize goose's lead: red satin from under her rosette, over her back, to a double bow on a nail in the stall's boards
+RED_ = {'o': (74, 16, 36), 'r': (190, 34, 50), 'l': (240, 92, 84), 'd': (138, 24, 44)}
+BOW = (
+    '.ooo...ooo.',
+    'olrro.orrlo',
+    'orrrdodrrro',
+    '.orrdrdrro.',
+    '..oodrdoo..',
+    '..ordodro..',
+    '.orro.orro.',
+    '.oro...oro.',
+    '..o.....o..',
+)
+
+
+def bow(f, x0, y0):
+    for y, row in enumerate(BOW):
+        for x, c in enumerate(row):
+            c != '.' and dot(f, x0 + x, y0 + y, RED_[c])
+
+
+LX, LY = 170, 172
+lead = blank(44, 18)
+for x in range(0, 29):
+    y = 11 + round(1.6 * math.sin(math.pi * x / 28)) - round(6 * x / 28)
+    for d_, c in ((-1, 'o'), (0, 'l' if x % 7 < 3 else 'r'), (1, 'd'), (2, 'o')):
+        dot(lead, x, y + d_, RED_[c])
+bow(lead, 25, 1)
+put('ribbon_lead', lead, LX, LY)
+cut = blank(44, 18)  # and after the snips: the bow still on its nail, a hand's length hanging off it
+for y in range(5, 16):
+    x = 27 - (y > 8) - (y > 12)
+    for d_, c in ((-1, 'o'), (0, 'r'), (1, 'd'), (2, 'o')):
+        dot(cut, x + d_, y, RED_[c])
+for d_ in range(-1, 3):
+    dot(cut, 25 + d_, 16 - (d_ > 0), RED_['o'])
+bow(cut, 25, 1)
+put('ribbon_cut', cut, LX, LY)
 wx = patch('green', 272, 145, 292, 158)
 q = wx.astype(int)
 keep = ndimage.binary_dilation((q[..., 0] > 150) & (q[..., 0] > q[..., 2] + 60))
@@ -783,6 +822,32 @@ print('the curse, leftward:', NEEDLE_L)
 print('the curse:', NEEDLE, '->', PAN_AT, '->', HER_NOSE)
 
 
+# where it meets the rim of a sleeping tinker's pan: a white-hot point, a star, and a ring going out
+_rs = []
+for k in range(4):
+    f = blank(34, 34)
+    yy, xx = np.mgrid[0:34, 0:34]
+    d_ = np.hypot(xx - 16.5, yy - 16.5)
+    if k:
+        f[(abs(d_ - (3 + k * 4)) < 0.9) & ((xx + yy) % (1 if k == 1 else 2) == 0)] = (*GLOW, 255)
+    for q in range((9, 11, 6, 0)[k]):
+        for x, y in (
+            (q, 0),
+            (-q, 0),
+            (0, q),
+            (0, -q),
+            (q * 2 // 3, q * 2 // 3),
+            (-q * 2 // 3, -q * 2 // 3),
+            (q * 2 // 3, -q * 2 // 3),
+            (-q * 2 // 3, q * 2 // 3),
+        ):
+            dot(f, 16 + x, 16 + y, (255, 255, 236) if q < 5 else (196, 255, 150))
+    if k < 2:
+        f[d_ < 3.6 - k] = (255, 255, 244, 255)
+    _rs.append(f)
+put('rim_spark', _rs, 108 - 17, 203 - 17, 9)
+
+
 def thread(k):
     """The spell's green thread: three pixels thick, its middle lit, its hooked end at the left."""
     f = blank(60, 22)
@@ -800,6 +865,7 @@ def thread(k):
 
 
 put('green_thread', [thread(k) for k in range(4)], 0, 0, 9)
+put('thread_up', [np.transpose(thread(k), (1, 0, 2)) for k in range(4)], 0, 0, 9)
 
 
 def stolen(k):
@@ -916,7 +982,100 @@ def plaque(name, lines_, wood=((150, 104, 66), (126, 84, 56), (92, 58, 46)), ink
     P.save(np.array(im), f'closeups/{name}.png')
 
 
-plaque('sign_cloves', ['CIDER, HOT', 'CLOVES FOR THE', 'TOOTHACHE'])
+def hung_board(name, lines_):
+    """The cider stall's own sign, close to: two planks on a rope, honey going to moss at the foot, chipped where the cart
+    has caught it, lettered with a brush, and her mug and a twist of cloves painted either side of the last word."""
+    W, H, T = 196, 112, 24
+    f = blank(W, H)
+    r = np.random.default_rng(11)
+    chip = lambda n, amp: np.repeat(r.integers(0, amp + 1, n // 9 + 2), 9)[:n]
+    top, bot = T + chip(W, 2) + (np.arange(W) < 60), H - 4 - chip(W, 2) - (np.arange(W) > 120) * 2
+    lft, rgt = 4 + chip(H, 1) + (np.arange(H) > 70), W - 5 - chip(H, 1) - (np.arange(H) < 60) * 2
+    HONEY, MOSS = np.array((158, 108, 68)), np.array((122, 112, 82))
+    streaks = [(int(r.integers(8, W - 40)), int(r.integers(T + 6, H - 8)), int(r.integers(10, 38))) for _ in range(46)]
+    seam = T + 42
+    for y in range(T, H):
+        for x in range(4, W - 4):
+            if not (top[x] <= y <= bot[x] and lft[y] <= x <= rgt[y]):
+                continue
+            t = (y - T) / (H - T) + 0.05 * math.sin(x * 0.045)
+            step = 0 if t < 0.36 else 0.34 if t < 0.55 else 0.67 if t < 0.78 else 1  # in four flat steps, as the room's is
+            c = HONEY * (1 - step) + MOSS * step
+            if y in (top[x], bot[x]) or x in (lft[y], rgt[y]):
+                c = np.array(OUT)
+            elif y <= top[x] + 2 or x <= lft[y] + 2:
+                c = np.array((214, 164, 122)) if y < 70 else np.array((172, 146, 112))
+            elif y >= bot[x] - 2 or x >= rgt[y] - 1:
+                c = c * 0.72
+            elif abs(y - seam) < 1:
+                c = np.array((70, 42, 40))
+            elif y == seam + 1:
+                c = c * 1.14
+            f[y, x] = (*np.clip(c, 0, 255).astype(np.uint8), 255)
+    for x0, y, n in streaks:
+        for x in range(x0, min(x0 + n, W - 9)):
+            if f[y, x, 3] and abs(y - seam) > 2 and x > 9:
+                f[y, x, :3] = (f[y, x, :3] * 0.84).astype(np.uint8)
+    for kx, ky in ((26, T + 14), (W - 30, T + 50)):  # two knots
+        for y in range(-3, 4):
+            for x in range(-5, 6):
+                q = math.hypot(x / 1.5, y)
+                q < 3.4 and dot(f, kx + x, ky + y, (92, 58, 44) if q < 1.4 or q > 2.5 else (134, 88, 58))
+    for side in (-1, 1):  # the rope, twisted, over its nail and through a hole at each end
+        for k in range(47):
+            x, y = W // 2 + side * k, 3 + round(k * 26 / 46)
+            for d in range(3):
+                dot(f, x, y + d, ((232, 210, 170), (186, 156, 116), (96, 68, 60))[d] if k % 4 else (128, 96, 74))
+        for y in range(-2, 4):
+            for x in range(-2, 3):
+                abs(x) + abs(y) < 4 and dot(f, W // 2 + side * 47 + x, 30 + y, (58, 34, 36))
+    for y in range(5):
+        for x in range(5):
+            abs(x - 2) + abs(y - 2) < 4 and dot(f, W // 2 - 2 + x, 1 + y, (206, 206, 214) if x + y < 3 else (104, 98, 112))
+    im = Image.fromarray(f)
+    y = T + 20
+    for i, (t, sc) in enumerate(lines_):
+        for dx, dy, c in ((1, 1, (196, 146, 96)), (0, 0, (62, 26, 34)), (0, -1, (92, 40, 42))) if sc > 1 else ((0, 0, (62, 26, 34)),):
+            pixfont.draw(im, (W // 2 + dx, y + dy), t, fill=c, scale=sc, anchor='mm')
+        y += 24
+    f = np.array(im)
+    MUG = (
+        '...w..w...',
+        '..w..w....',
+        '...w..w...',
+        '.oooooo...',
+        'ocffffco..',
+        'obbbbbbooo',
+        'obrbbrbo.o',
+        'obrbbrbo.o',
+        'obrbbrbooo',
+        'obbbbbbo..',
+        '.oooooo...',
+    )
+    CLOVE = (
+        '..o..o....',
+        '.obo.bo...',
+        '..obbo.o..',
+        'oo.bb.obo.',
+        'obbbbbbo..',
+        '.oobboo...',
+        '...bb..o..',
+        '..obboobo.',
+        '...bbbbo..',
+        '...bo.....',
+        '...o......',
+    )
+    tone = {'o': (62, 26, 34), 'w': (222, 206, 178), 'c': (210, 160, 96), 'f': (242, 214, 150), 'b': (150, 78, 44), 'r': (196, 112, 60)}
+    for art, x0 in ((MUG, 24), (CLOVE, W - 46)):
+        for y_, row in enumerate(art):
+            for x_, c in enumerate(row):
+                if c != '.':
+                    for q in range(4):
+                        dot(f, x0 + x_ * 2 + q % 2, H - 31 + y_ * 2 + q // 2 - 2, tone[c])
+    P.save(f, f'closeups/{name}.png')
+
+
+hung_board('sign_cloves', [('CIDER, HOT', 2), ('CLOVES FOR THE', 2), ('TOOTHACHE', 2)])
 plaque('label_mandrake', ['MANDRAKE.', 'DO NOT PULL.', '(YOU KNOW WHY.)'])
 plaque('label_catmint', ['CATMINT', '(NOT FOR SOOTKIN)'])
 PAPER = ((232, 214, 176), (220, 198, 158), (204, 180, 142))
@@ -1062,12 +1221,15 @@ def evening():
             for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)) if off % 3 else ((0, 0), (0, 1)):
                 if 0 <= x + dx < W and 0 <= y + dy < H:
                     f[y + dy, x + dx] = (*((255, 252, 224) if (s + k) % 2 else (255, 214, 110)), 255)
-        tongues = [(146 + i * 7.5, 20 + 15 * abs(math.sin(i * 1.9 + k * 1.05)) + (13 if i in (3, 4, 5) else 0)) for i in range(9)]
-        for x in range(140, 214):  # the fire jumping up round the foot of it
+        foot = lambda x: 187 + int(
+            2.4 * math.sin(x * 0.74 + k * 0.6) + 1.8 * math.sin(x * 0.31 + 1.7)
+        )  # it burns off the logs, not off a line
+        tongues = [(143 + i * 7.4, 20 + 15 * abs(math.sin(i * 1.9 + k * 1.05)) + (13 if i in (3, 4, 5) else 0)) for i in range(1, 8)]
+        for x in range(147, 198):  # the fire jumping up round the foot of it
             sway = lambda h: 1.6 * math.sin(h * 0.22 + k * 1.05)
             for h in range(0, 50):
                 e = max(((top - h) - abs(x + sway(h) - bx) * (top / 7.5)) / top for bx, top in tongues)
-                y = 196 - h - Y0
+                y = foot(x) - h - Y0
                 if e > 0 and 0 <= y < H and 0 <= x - X0 < W and g[y, x - X0] < 2:
                     f[y, x - X0] = (*((255, 250, 214) if e > 0.52 else (255, 214, 96) if e > 0.2 else (242, 146, 50)), 255)
         for n_, hour in enumerate(('7', '3', '12', '9')):  # and the hours themselves, going by in it
@@ -1085,12 +1247,17 @@ def evening():
     for k in range(7):
         f = blank(W, H)
         gone = max(0, k - 3) / 3.5
-        for x in range(142, 212):
-            for y in range(140, 196):
-                u = (196 - y) / 56  # 0 at the logs, 1 at the lintel
-                wide = 33 * (1 - 0.52 * u) * (1 - 0.75 * gone)
+        for x in range(147, 198):
+            foot = (
+                188
+                + int(2.4 * math.sin(x * 0.74 + k * 0.6) + 1.8 * math.sin(x * 0.31 + 1.7))
+                - int(26 * gone + 9 * gone * abs(math.sin(x * 0.52 + k * 1.3)))
+            )
+            for y in range(135, foot + 1):
+                u = (194 - y) / 59  # 0 at the logs, 1 at the underside of the arch
+                wide = 27 * (1 - 0.4 * u) * (1 - 0.7 * gone)
                 e = 1 - abs(x - 177 - 3 * math.sin(y * 0.16 + k * 1.7)) / max(1, wide)
-                e -= 0.28 * abs(math.sin(x * 0.45 + y * 0.09 + k * 2.1)) + (0.9 * gone if u < gone else 0)
+                e -= 0.28 * abs(math.sin(x * 0.45 + y * 0.09 + k * 2.1)) + 0.5 * gone * abs(math.sin(y * 0.33 + x * 0.2 + k))
                 if e > 0.04:
                     f[y - Y0, x - X0] = (*((255, 250, 214) if e > 0.52 else (255, 214, 96) if e > 0.24 else (242, 146, 50)), 255)
         for n_ in range(16):  # sparks with it
@@ -1106,7 +1273,7 @@ evening()
 
 
 # ── the opening's kingdom, alive: her green smoke standing over the fen, her windows, and suppers cooking in the village ──
-def smoke(w, h, n, tones, lean, wide, seed):
+def smoke(w, h, n, tones, lean, wide, seed, grows=False):
     """n frames of a column of round puffs in stepped tones, rising from the frame's foot at its middle."""
     N = 17
     fr = []
@@ -1114,6 +1281,8 @@ def smoke(w, h, n, tones, lean, wide, seed):
         f = blank(w, h)
         yy, xx = np.mgrid[0:h, 0:w]
         for t in sorted(((i + k / n) / N for i in range(N)), reverse=True):
+            if grows and t > (k + 1) / n:
+                continue  # still on its way up
             y = h - 2 - (h - wide - 3) * t**0.9
             side = math.sin(t * 13 + seed) + 0.6 * math.sin(t * 29 + seed * 2)
             x = w / 2 + lean * t**1.5 + side * wide * 0.34 * t
@@ -1130,6 +1299,9 @@ def smoke(w, h, n, tones, lean, wide, seed):
 
 
 put('witch_smoke', smoke(76, 88, 8, ((52, 112, 78), (96, 168, 96), (164, 220, 124)), -24, 13, 3), 425 - 38, 133 - 88, 6)
+put(
+    'witch_smoke_up', smoke(76, 88, 8, ((52, 112, 78), (96, 168, 96), (164, 220, 124)), -24, 13, 3, grows=True), 425 - 38, 133 - 88, 6
+)  # once, out of her chimney
 _glow = []
 for k in range(2):
     f = blank(64, 44)

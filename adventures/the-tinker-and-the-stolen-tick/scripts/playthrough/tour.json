@@ -533,6 +533,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "goose_named",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -728,6 +733,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "goose_named",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -915,6 +925,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -1107,6 +1122,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -1322,6 +1342,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -1674,6 +1699,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "goose_named",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -2022,6 +2052,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -2383,6 +2418,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -2753,6 +2793,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -3136,6 +3181,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -3531,6 +3581,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -3937,6 +3992,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -4353,6 +4413,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -4782,6 +4847,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "goose_named",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -4977,6 +5047,10 @@
    },
    {
     "type": "show_object",
+    "object": "feathers"
+   },
+   {
+    "type": "show_object",
     "object": "ghost"
    },
    {
@@ -5026,6 +5100,14 @@
    {
     "type": "show_object",
     "object": "stone_clean"
+   },
+   {
+    "type": "hide_object",
+    "object": "stool_cat"
+   },
+   {
+    "type": "show_object",
+    "object": "stool_clock"
    },
    {
     "type": "hide_object",
@@ -5211,6 +5293,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "goose_named",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -5406,6 +5493,10 @@
    },
    {
     "type": "show_object",
+    "object": "feathers"
+   },
+   {
+    "type": "show_object",
     "object": "ghost"
    },
    {
@@ -5455,6 +5546,14 @@
    {
     "type": "show_object",
     "object": "stone_clean"
+   },
+   {
+    "type": "hide_object",
+    "object": "stool_cat"
+   },
+   {
+    "type": "show_object",
+    "object": "stool_clock"
    },
    {
     "type": "hide_object",
@@ -5640,6 +5739,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "goose_named",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -5835,6 +5939,10 @@
    },
    {
     "type": "show_object",
+    "object": "feathers"
+   },
+   {
+    "type": "show_object",
     "object": "ghost"
    },
    {
@@ -5884,6 +5992,14 @@
    {
     "type": "show_object",
     "object": "stone_clean"
+   },
+   {
+    "type": "hide_object",
+    "object": "stool_cat"
+   },
+   {
+    "type": "show_object",
+    "object": "stool_clock"
    },
    {
     "type": "hide_object",
@@ -6157,6 +6273,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "goose_named",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -6359,6 +6480,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -6571,6 +6697,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -6963,6 +7094,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "goose_named",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -7334,6 +7470,11 @@
    {
     "type": "set_flag",
     "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_named",
     "value": "true"
    },
    {
@@ -7765,6 +7906,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "goose_named",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -7960,6 +8106,10 @@
    },
    {
     "type": "show_object",
+    "object": "feathers"
+   },
+   {
+    "type": "show_object",
     "object": "ghost"
    },
    {
@@ -8009,6 +8159,14 @@
    {
     "type": "show_object",
     "object": "stone_clean"
+   },
+   {
+    "type": "hide_object",
+    "object": "stool_cat"
+   },
+   {
+    "type": "show_object",
+    "object": "stool_clock"
    },
    {
     "type": "hide_object",

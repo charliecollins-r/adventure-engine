@@ -3,14 +3,6 @@
 
 from .shared import *
 
-FROZEN = {
-    'use_item': [
-        "No blink. No thank you, either.",
-        "I could stand here holding it out till my arm stopped as well.",
-        "Nobody's hands are free, what with all the holding still.",
-    ]
-}
-
 
 def sorry(flag, before, after, again, early=None):
     """Talk to someone he has borrowed from: the first time after the borrowing is an apology (a secret counts the four)."""
@@ -22,15 +14,47 @@ def sorry(flag, before, after, again, early=None):
     ]
 
 
-OWN_NO = {  # what each of them would say to being handed something, if anybody could say anything
-    'mayor': "I'd be interrupting. He's been building up to that word all day.",
-    'farmwife': "She'd only fold it and put it in her basket.",
-    'farmer': "He'd want to know what I'd want for it, and we'd be here till eight.",
-    'chandler': "She'd have to weigh it first. She weighs everything.",
-    'ciderwife': "She'd have it in a mug and mulled before I'd finished asking.",
-    'jamseller': "He'd find a lid for it. He's that sort of man.",
-    'dandelion_girl': "She'd blow on it. She's blowing on everything today.",
-    'juggler': "One more thing for him to keep in the air? I haven't the heart.",
+OWN_NO = {  # what each of them would say to being handed something, if anybody could say anything: their own lines, nobody else's
+    'mayor': [
+        "I'd be interrupting. He's been building up to that word all day.",
+        "He'd have to thank the committee for it, and then there'd be another speech.",
+        "He's one hand up and one on his hip. There's nowhere to put it but the hat.",
+    ],
+    'farmwife': [
+        "She'd only fold it and put it in her basket.",
+        "She'd want to know if it's clean, and who I've been sitting next to.",
+        "Both hands busy, and neither of them for me.",
+    ],
+    'farmer': [
+        "He'd want to know what I'd want for it, and we'd be here till eight.",
+        "He'd say his father had a better one.",
+        "If I put it between those hands, seven o'clock's going to flatten it.",
+    ],
+    'chandler': [
+        "She'd have to weigh it first. She weighs everything.",
+        "She's a candle in one hand and her opinion in the other.",
+        "She doesn't look up. She didn't when she could.",
+    ],
+    'ciderwife': [
+        "She'd have it in a mug and mulled before I'd finished asking.",
+        "A jug up here and a mug down there. That's all the hands she's got.",
+        "I'd not risk it. One nudge, and that cider remembers what it was doing.",
+    ],
+    'jamseller': [
+        "He'd boil it with sugar and see if it set. He's that sort of man.",
+        "It's not what he's reaching for. You can tell by the fingers.",
+        "I put it an inch from his hand, for company. No. That's just cruel.",
+    ],
+    'dandelion_girl': [
+        "She'd blow on it. She's blowing on everything today.",
+        "She's only the one thing on her mind, and it's mostly in the air.",
+        "My mother said never hand a child anything you want back.",
+    ],
+    'juggler': [
+        "One more thing for him to keep in the air? I haven't the heart.",
+        "He'd throw it up with the rest, and then where would I be?",
+        "Not till he's looking. He's got enough coming down on him.",
+    ],
 }
 
 
@@ -44,18 +68,24 @@ def person(id_, name, look, at, frame, acts, size, stand, sheet_=None, **kw):
         acts,
         size=size,
         sprite_kw={'filter': 'brightness(0.74) saturate(0.95)'} if at[1] == 157 else {},
-        walk_to=G(*stand),
-        fallbacks={'use_item': [OWN_NO[id_], *FROZEN['use_item']]} if id_ in OWN_NO else FROZEN,
+        walk_to=stand if stand in (CHAIN_AT, WAVE_AT, SHAKE_AT) else G(*stand),
+        fallbacks={'use_item': OWN_NO[id_]},
         visible_when=[NF('seven')],
         **kw,
     )
 
 
+FREED = (199, 222)  # where she takes herself, once she can: out from under the stall
 GOOSE_AT = SPOT('snip', 166, 0, 'right', floor_y=232)  # on her left, on the open grass: the ribbon at his snips
+CHAIN_AT = SPOT('pluck', 81, 0, 'left', floor_y=243)  # his medal, up from the grass before the crate
+WAVE_AT = SPOT('pluck', 195, 0, 'left', floor_y=201)  # her face, from the bowl's end of the counter
+SHAKE_AT = SPOT('lift', 320, 0, 'right', floor_y=197)  # the jam-seller's hand, in his
 BALL_AT = (260.5, 163)
 EAR_AT = SPOT('lift', 431, 208, 'right')  # Parsnip's bent ear, with her head up
 PLUCK = SPOT('pluck', 260, 162, 'left')
-ball_deed = lambda *d: TAKE('pluck', 'left', HIDE('low_ball'), ADD('ball'), *d, seconds=1.1, sound='pluck')
+ball_deed = lambda *d: POSE(  # and it stays in his hand while he says sorry for it
+    STEP('pluck', 0.35), STEP('pluck_ball', 1.5, HIDE('low_ball'), ADD('ball'), *d, sound='pluck'), facing='left', holds=True
+)
 
 # where she is follows from how far he has got, and is only ever looked at (visible_when), so the soft-lock search never
 # sees her move. She roams if she was loose before the seeds went down; cut free later than that, she stays by the stall.
@@ -87,7 +117,9 @@ goose_talk = DLG(
             [
                 BY(
                     GOOSE,
-                    "I saw a green thread come in off the fen, thin as spite, and go up the tower. Then the band stopped, and the mayor stopped, and I thought: well, that's an improvement.",
+                    RETAKE(
+                        "I saw a green thread come in off the fen, thin as spite, and go up the tower. Then the juggler stopped, and the mayor stopped, and I thought: well, that's an improvement."
+                    ),
                 )
             ],
             words="Did you see what happened?",
@@ -174,6 +206,18 @@ def loose_goose(id_, desc, at, look, hand, stand, height, talk=None, light=0.9):
 HER_THANKS = [
     BY(GOOSE, "At last. I shall tell you something for that, as you seem the sort who needs telling."),
     BY(GOOSE, "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat."),
+    *[
+        BY(GOOSE, t) for t in ("And if you want to know who did this, ask. I was the only one looking.",) if t in VOICES
+    ],  # scripts/retakes.json: once she has said it
+]
+WHO_SHE_IS = [BY(GOOSE, "Dame Honoria. First prize, nine years running, and they tie me up like a common duck.")]  # if he cut first and asked nothing
+AND_SO = [SAY("So I've found. He's asked me not to mention it."), BY(GOOSE, "Then I shall have to.")]
+THANKED = [
+    IF(
+        [NF('goose_named')],
+        [SF('goose_named'), IF([F('wolf_fetched')], [TALK(*WHO_SHE_IS, *HER_THANKS, *AND_SO)], [TALK(*WHO_SHE_IS, *HER_THANKS)])],
+        [IF([F('wolf_fetched')], [TALK(*HER_THANKS, *AND_SO)], [TALK(*HER_THANKS)])],
+    )
 ]
 SNIP = I(
     'use_item',
@@ -191,24 +235,16 @@ SNIP = I(
                     IF([NF('seeds_down')], [SF('goose_roams')]),
                     SF('heard_wolf'),
                     SCORE('goose', 2),
+                    MOVE_OBJ('goose_free', [G(174, 210)[:2]], 0),
                     sound='snip',
                 ),
                 facing='right',
-                then=[
-                    IF(
-                        [F('wolf_fetched')],
-                        [
-                            TALK(
-                                *HER_THANKS,
-                                SAY("So I've found. He's asked me not to mention it."),
-                                BY(GOOSE, "Then I shall have to."),
-                            )
-                        ],
-                        [TALK(*HER_THANKS)],
-                    )
-                ],
             )
         ),
+        # she shakes herself out, and walks off as far as she cares to
+        BEAT(PLAY_ANIM('goose_free', [1, 0, 1, 0, 1, 0], 8), *SFX('goose'), wait=1.3),
+        BEAT(MOVE_OBJ('goose_free', [G(186, 217)[:2], G(*FREED)[:2]], 1.7), wait=0.8),
+        BEAT(*THANKED, wait=1.8),
         locked=True,
     ),  # nobody asks her anything with the snips at her neck
     item='snips',
@@ -251,6 +287,7 @@ green = [
             I('look', SAY("Every flag's caught mid-flap. You could hang a hat on that breeze.")),
             I('hand', SAY("Stiff as toast. I could snap one off and butter it.")),
             I('talk', SAY("Very festive. At ease.")),
+            I('use_item', SAY("I'm not cutting the bunting. It took the whole village a week to untangle it."), item='snips'),
         ],
         walk_to=False,
         look_range=False,
@@ -274,10 +311,10 @@ green = [
         "The tower of the Great Clock, honey stone from top to toe.",
         *BOX(78, 0, 158, 184),
         [
-            I('look', SAY("The Great Clock of Brindlemarch. You can see it from three valleys off, and be late in all of them.")),
-            I('hand', SAY("Good stone. Warm, too, on the sunny side. It's going to be warm a while.")),
-            I('talk', SAY("It usually has more to say for itself.")),
-            I('use_item', SAY("Right clock, wrong side. The keyhole's indoors."), item='winding_key'),
+            I('look', SAY("The Great Clock of Brindlemarch. You can see it from three valleys off, and be late in all of them.", position='bottom')),
+            I('hand', SAY("Good stone. Warm, too, on the sunny side. It's going to be warm a while.", position='bottom')),
+            I('talk', SAY("It usually has more to say for itself.", position='bottom')),
+            I('use_item', SAY("Right clock, wrong side. The keyhole's indoors.", position='bottom'), item='winding_key'),
         ],
         walk_to=G(112, 194, 'up'),
         look_range=False,
@@ -288,10 +325,16 @@ green = [
         "The Great Clock: one minute to seven.",
         *BOX(86, 12, 139, 65),
         [
-            I('look', SAY("One minute to seven, and not so much as a twitch from the hand. The clock's stopped, and it's taken everybody with it.")),
-            I('hand', SAY("It's forty feet up. If it wants mending, it'll want mending from the inside.")),
-            I('talk', SAY("Go on. One more minute. You were so close.")),
-            I('use_item', SAY("Right clock, wrong side. The keyhole's indoors."), item='winding_key'),
+            I(
+                'look',
+                SAY(
+                    "One minute to seven, and not so much as a twitch from the hand. The clock's stopped, and it's taken everybody with it.",
+                    position='bottom',
+                ),
+            ),
+            I('hand', SAY("It's forty feet up. If it wants mending, it'll want mending from the inside.", position='bottom')),
+            I('talk', SAY("Go on. One more minute. You were so close.", position='bottom')),
+            I('use_item', SAY("Right clock, wrong side. The keyhole's indoors.", position='bottom'), item='winding_key'),
         ],
         walk_to=G(112, 194, 'up'),
         look_range=False,
@@ -302,9 +345,12 @@ green = [
         "A tiny shut door under the clock face.",
         *BOX(103, 70, 125, 97),
         [
-            I('look', SAY("A little door under the clock, painted shut. Folk say there was a cuckoo once, but it left over the hours.")),
-            I('hand', SAY("Not without a ladder and a cuckoo.")),
-            I('talk', SAY("Vacancy, by the look of it.")),
+            I(
+                'look',
+                SAY("A little door under the clock, painted shut. Folk say there was a cuckoo once, but it left over the hours.", position='bottom'),
+            ),
+            I('hand', SAY("Not without a ladder and a cuckoo.", position='bottom')),
+            I('talk', SAY("Vacancy, by the look of it.", position='bottom')),
         ],
         walk_to=G(112, 194, 'up'),
         look_range=False,
@@ -369,7 +415,15 @@ green = [
                     "She's pouring from a height, for show, and it's stopped just short of the mug. A rope of cider, hanging there. I know people who'd weep."
                 ),
             ),
-            I('hand', SAY("I wave a hand in front of her. She goes on smiling at seven o'clock.")),
+            I(
+                'hand',
+                [
+                    POSE(
+                        STEP('pluck', 0.3), STEP('offer_open', 0.25), STEP('pluck', 0.3), STEP('offer_open', 0.25), STEP('pluck', 0.5), facing='left'
+                    ),
+                    SAY("I wave a hand in front of her. She goes on smiling at seven o'clock."),
+                ],
+            ),
             I(
                 'talk',
                 [SF('sorry_cider'), SAY("Sorry about the cloves, missus. They went to a good home. A big, wet one.")],
@@ -392,9 +446,17 @@ green = [
                 "I'll bring you a pan-mending, for the cloves. I've not forgotten.",
             ),
             I('use_item', SAY("There'd be a charge for the mug, and another for looking."), item='jar'),
+            I(
+                'use_item',
+                SAY("They're hers by rights. But she's no hand free to take them, and I know somebody who'll have more use for them."),
+                [F('met_troll')],
+                item='cloves',
+            ),
+            I('use_item', SAY("They're hers by rights. But she's no hand free to take them, and I'm not putting them down her neck."), item='cloves'),
+            I('use_item', SAY("You can't get a grip on cider. Better folk than me have tried."), item='pliers'),
         ],
         (50, 128),
-        (144, 198, 'right'),
+        WAVE_AT,
     ),
     still('sign_paint', 'Painted Sign', 'sign_cloves', layer='floor'),
     obj(
@@ -408,7 +470,7 @@ green = [
                 [
                     SF('read_sign'),
                     CLOSEUP('closeups/sign_cloves.png'),
-                    SAY("\"Cider, hot. Cloves for the toothache.\" That's a woman who knows her customers.", position='bottom'),
+                    SAY("That's a woman who knows her customers.", position='bottom'),
                 ],
             ),
             I('hand', SAY("It's hung square. I like that in a sign.")),
@@ -432,7 +494,7 @@ green = [
                 [
                     TAKE(
                         'lift',
-                        'right',
+                        'left',
                         ADD('cloves'),
                         SF('took_cider'),
                         SCORE('cloves', 1),
@@ -448,7 +510,7 @@ green = [
             I('talk', SAY("I'll come back for you when there's a pudding.")),
         ],
         size=(44, 40),
-        walk_to=SPOT('lift', 217, 0, 'right', floor_y=205),  # from between the sign and the juggler, in the open
+        walk_to=SPOT('lift', 213, 0, 'left', floor_y=203),  # from the chandler's side, so the cider-wife and the goose are both still seen
     ),
     person(
         'chandler',
@@ -508,16 +570,19 @@ green = [
         [
             I('look', SAY("He's reaching for the empty jar, and he's an inch off it."), [NF('took_jam')]),
             I('look', SAY("Still reaching. There's nothing there now but the inch.")),
-            I('hand', SAY("A firm handshake, and all of it mine.")),
+            I('hand', REACH('right', SAY("A firm handshake, and all of it mine."), set_='lift', seconds=1.3)),
             *sorry(
                 'jam',
                 "Do you do a plum? You think about it.",
                 "Sorry about the jar, sir. You weren't quick enough, and I'm not proud of it.",
                 "You'll have it back washed. That's more than most folk do.",
             ),
+            I('use_item', SAY("It's his, and it's still only an inch off his hand. He can have it back when I'm done being sorry."), item='jar'),
+            I('use_item', SAY("He's never sold one of those. Dandelion's a wine, not a jam."), item='jar_seeds'),
+            I('use_item', SAY("He'd be after it for the strawberries, and I'd never get the pips out."), item='skillet'),
         ],
         (60, 128),
-        (306, 197, 'right'),
+        SHAKE_AT,
     ),
     who(
         'jar_stall',
@@ -560,11 +625,17 @@ green = [
                 'look',
                 SAY("\"And in con...\" by the shape of his mouth. He's been about to finish for some time. It's the best speech he's ever given."),
             ),
-            I('hand', REACH('left', SAY("I straighten his chain. He'd want to look his best for the end of the sentence."), set_='lift')),
+            I('hand', SAY("There's a goose in the way, and she's not a goose you lean over."), GOOSE_IS['goose_proud']),
+            I(
+                'hand',
+                REACH('left', SAY("I straighten his chain. He'd want to look his best for the end of the sentence."), set_='pluck', seconds=1.4),
+            ),
             I('talk', SAY("In conclusion? In your own time, your worship.")),
+            I('use_item', SAY("I could cut it short for him. He'd never forgive me, and everybody else would."), item='snips'),
         ],
         (70, 230),
-        (132, 214, 'left'),
+        CHAIN_AT,
+        walk_to_variants=[{'when': GOOSE_IS['goose_proud'], 'walk_to': dict(zip(('x', 'y', 'facing'), G(132, 214, 'left')))}],
     ),
     person(
         'farmer',
@@ -724,7 +795,7 @@ green = [
                     SAY(
                         "They slip through my fingers. All those little parasols, and not one of them wants holding. You'd need to scoop them up in something."
                     ),
-                    set_=GATHER,
+                    set_='offer_open',
                 ),
             ),
             I('talk', SAY("Hush. She's counting on you.")),
@@ -778,13 +849,16 @@ green = [
             ),
             I(
                 'hand',
-                [
-                    SAY("I put out a hand. She looks at it the way the chandler's looking at that wick."),
+                REACH(
+                    'right',
                     PLAY_ANIM('goose', [1, 0, 1, 0], 4),
                     *SFX('goose'),
-                ],
+                    SAY("I put out a hand. She looks at it the way the chandler's looking at that wick."),
+                    set_='offer',
+                    seconds=1.0,
+                ),
             ),
-            I('talk', BY(GOOSE, "Snips first, boy. Then the kingdom."), [HAS('jar_tick')]),
+            I('talk', [SET_CHAR(facing='right'), BY(GOOSE, "Snips first, boy. Then the kingdom.")], [HAS('jar_tick')]),
             I(
                 'talk',
                 ADVANCE(
@@ -798,10 +872,14 @@ green = [
                             BY(GOOSE, "I can always talk. It's generally the listening that lets people down."),
                         ),
                     ],
-                    BY(
-                        GOOSE,
-                        "Dame Honoria. First prize, nine years running, and they tie me up like a common duck. You've snips in your apron, boy.",
-                    ),
+                    [
+                        SET_CHAR(facing='right'),
+                        SF('goose_named'),
+                        BY(
+                            GOOSE,
+                            "Dame Honoria. First prize, nine years running, and they tie me up like a common duck. You've snips in your apron, boy.",
+                        ),
+                    ],
                 ),
             ),
             SNIP,
@@ -825,29 +903,42 @@ green = [
             ]
         },
     ),
-    obj(
+    who(
         'ribbon',
         'Ribbon',
         "The ribbon that ties the goose to the cider stall.",
-        *BOX(160, 172, 172, 192),
+        (192, 190),
+        'ribbon_lead',
         [
             I('look', SAY("Red satin, tied to the stall in a double bow. Whoever did that had been pecked and was hurrying.")),
             I('hand', SAY("It's pulled tight as a drum. It wants cutting, not untying.")),
             I('talk', SAY("Hold still. No, you're very good at it.")),
             SNIP,
         ],
-        line={'from': list(G(165, 176)), 'to': list(G(168, 190)), 'sag': 8, 'width': 2, 'color': [200, 40, 60], 'outline': [60, 16, 36]},
+        size=(88, 48),
+        sprite_kw={'hit_min': 30},
         walk_to=GOOSE_AT,
+    ),
+    still('ribbon_cut', 'Cut Ribbon', 'ribbon_cut', at=(192, 190), layer='floor', visible_when=[F('goose_free'), NF('seven')]),
+    still(
+        'ribbon_cut_dusk',
+        'Cut Ribbon',
+        'ribbon_cut',
+        at=(192, 190),
+        layer='floor',
+        visible_when=[F('goose_free'), F('seven')],
+        filter='brightness(0.5) saturate(0.7)',
     ),
     who(
         'goose_free',
         'Dame Honoria',
         "The prize goose, at liberty.",
-        (174, 210),
+        FREED,
         'goose_free',
         [
-            I('look', SAY("Dame Honoria, at large. She's had a turn round the green and found it all much as she expected.")),
-            I('hand', [SAY("She allows it. Once."), PLAY_ANIM('goose_free', [1, 0], 3), *SFX('goose')]),
+            I('look', SAY("Dame Honoria, at large. She's had a turn round the green and found it all much as she expected."), [F('toll_paid')]),
+            I('look', SAY("Dame Honoria, at large. Six feet from where she was tied, and every inch of it on principle.")),
+            I('hand', REACH('right', PLAY_ANIM('goose_free', [1, 0], 3), SAY("She allows it. Once."), set_='offer', seconds=1.0)),
             I('talk', [SET_CHAR(facing='right'), goose_talk]),
             I('use_item', SAY("I've done my snipping. She'll keep the feathers."), item='snips'),
         ],
@@ -860,7 +951,7 @@ green = [
             'sequence': [0, 0, 0, 1, 0, 0, 0, 0, 1, 1],
             'frame_rate': 2,
         },
-        walk_to=GOOSE_AT,
+        walk_to=SPOT('offer', 184, 0, 'right', floor_y=234),
         talk_range=150,
         shadow=SHADOW(48),
         fallbacks={
@@ -871,7 +962,25 @@ green = [
             ]
         },
     ),
-    still('rosette', 'Rosette', 'rosette', at=(168, 216), visible=False, layer='floor', visible_when=[NF('seven')]),
+    who(
+        'rosette',
+        'Cut Ribbon',
+        "The prize goose's ribbon, cut, on the grass.",
+        (168, 216),
+        'rosette',
+        [
+            I('look', SAY("First prize, in two pieces. She hasn't looked down at it once.")),
+            I('hand', SAY("I'll leave it lie. She may want it for evidence.")),
+            I('talk', SAY("You held on. Nobody can say you didn't.")),
+        ],
+        size=(44, 24),
+        sprite_kw={'hit_min': 30},
+        visible=False,
+        layer='floor',
+        visible_when=[NF('seven')],
+        walk_to=G(146, 232, 'right'),
+        talk_range=False,
+    ),
     still(  # and at seven, with the lanterns up, as dark as the grass it is on
         'rosette_dusk',
         'Rosette',
@@ -1065,7 +1174,7 @@ HOME_GREEN = {
         DELAY(
             1.4,
             [
-                POSE(STEP('jar_on', 3.6), facing='left'),
+                POSE(STEP('jar_on', clip_seconds("Well? Wind it, boy. Some of us have a prize to collect.", 0.5)), facing='left', holds=True),
                 PLAY_ANIM('goose_proud', [1, 0, 1], 3),
                 BY(GOOSE, "Well? Wind it, boy. Some of us have a prize to collect."),
             ],
@@ -1080,7 +1189,16 @@ HOME_GREEN_TIED = {
         DELAY(
             1.4,
             [
-                POSE(STEP('jar_on', 4.6), facing='left'),
+                POSE(
+                    STEP(
+                        'jar_on',
+                        clip_seconds(
+                            "You have the clock's insides in a jam jar, and I am still tied to a cider stall. Consider your priorities.", 0.5
+                        ),
+                    ),
+                    facing='left',
+                    holds=True,
+                ),
                 BY(GOOSE, "You have the clock's insides in a jam jar, and I am still tied to a cider stall. Consider your priorities."),
             ],
         )
@@ -1159,3 +1277,66 @@ green_hints = [  # the last one that holds is the one said: in the order the eve
     H("Into the tower with him, and wind the clock.", [HAS('jar_tick')], nudge="He's ticking fit to burst. Somebody's waiting for him."),
     *HE_IS_HOME("Into the tower"),
 ]
+
+
+# what he starts with, on what is in front of him: a tinker has a reason for each
+WATCHED = "He's watching my hands. He's met tinkers before."
+TOOLS = {
+    'cart': {
+        'pliers': "I've had those nails out twice this year. They're tired, and so am I.",
+        'snips': "Nothing on her wants trimming but the price.",
+        'skillet': "It hangs on the third hook. It can ride with me today.",
+    },
+    'green_sparrow': {
+        'pliers': WATCHED,
+        'snips': "Not a feather of him. He's half the company I've got.",
+        'skillet': "He's looking at it as if I meant it.",
+    },
+    'green_sparrow2': {
+        'pliers': WATCHED,
+        'snips': "Not a feather of him. He's half the company I've got.",
+        'skillet': "He's looking at it as if I meant it.",
+    },
+    'tower_wall': {'pliers': "It's stood three hundred years without me. I'd only find something."},
+    'cottages': {'skillet': "I could knock on a door with it. Then I'd be the only noise in Brindlemarch, and rude."},
+    'sky': {'skillet': "I hold it up. The sun's the same size as the egg I'd put in it."},
+    'clock_face': {
+        'pliers': "Not with pliers, and not from down here. Whatever's wrong with it is on the inside.",
+        'snips': "I could trim a minute off it. That's just what somebody's done.",
+        'skillet': "If I throw it, that's a skillet and a clock gone.",
+    },
+    'little_door': {'pliers': "It's painted shut, and it's forty feet up. They're good pliers. They're not that good."},
+    'sign': {
+        'pliers': "The nails are sound. It's the spelling I came to look at, and that's sound as well.",
+        'snips': "It's the only thing on this stall that isn't in the middle of something. Leave it hang.",
+    },
+    'bowl': {'skillet': "Toasted cloves. Any other day, I'd charge for that."},
+    'wax_slab': {
+        'snips': "It wants a thumb, not a blade.",
+        'skillet': "Hot wax in a pan. That's how my uncle lost his eyebrows.",
+    },
+    'jar_stall': {'pliers': "A cork wants a thumb. Pliers, and it's a jar with half a cork in it."},
+    'ciderwife': {
+        'skillet': "I hold the pan under it. It stays where it is. So do I, for a bit.",
+        'snips': "I can't cut cider. It closes up behind you.",
+    },
+    'farmer': {'pliers': "I'll not take pliers to a man's applause."},
+    'low_ball': {
+        'snips': "I feel about for the string. There isn't one. That's worse.",
+        'pliers': "It's a wooden ball, not a tooth. It'll come if it's asked.",
+        'skillet': "I could bat it over the tower. Then there'd be two of us in trouble.",
+    },
+    'ring_box': {
+        'snips': "No strings. I've looked. That's what's worrying me.",
+        'skillet': "I could bat one over the tower. Then there'd be two of us in trouble.",
+    },
+    'seed_clock': {
+        'snips': "Cut them loose? They've never been looser.",
+        'pliers': "One at a time, with pliers? There's ten thousand. I'd be done by Lammas.",
+        'skillet': "I get a panful, and I lose a panful. It wants a lid.",
+    },
+}
+for o in green:
+    for item, line in TOOLS.get(o['id'], {}).items():
+        if not any(i['verb'] == 'use_item' and i.get('item') == item for i in o['interactions']):
+            o['interactions'].append(I('use_item', SAY(line), item=item))

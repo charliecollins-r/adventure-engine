@@ -24,7 +24,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 from advkit import pixgrid as P, sprites as S
-from walk_legs import swap_legs, far_pass, mirror_legs, swing_hand, lift
+from walk_legs import swap_legs, far_pass, mirror_legs, swing_hand, lift, bob
 
 os.chdir(SCN)
 HERO_H, SCALE, OUT = 88, 2.0, (24, 20, 30)
@@ -386,8 +386,17 @@ f1 = legs_under(front, (55, 200))
 f3 = legs_under(front, (445, 590))
 b1 = legs_under(back, (1010, 1140), hem=398)
 b3 = legs_under(back, (1010, 1140), hem=398, flip=True)
-down = [swing_hand(f1, 'right', 1), front, swing_hand(f3, 'left', 1), front]
-up = [swing_hand(b1, 'left', -1), back, swing_hand(b3, 'right', -1), back]
+
+
+def tread(c, fore, d, lean):
+    """A stride to or from us: one hand swung toward us, the other away, the hips a row low, the shoulders over the standing leg."""
+    c = swing_hand(swing_hand(c, fore, d), 'left' if fore == 'right' else 'right', -d)
+    c = bob(c, -1)
+    return shift(np.pad(c, ((0, 0), (1, 1), (0, 0))), (0, int(c.shape[0] * 0.5)), dx=lean)
+
+
+down = [tread(f1, 'right', 2, -1), front, tread(f3, 'left', 2, 1), front]
+up = [tread(b1, 'right', 2, -1), back, tread(b3, 'left', 2, 1), back]
 mid = lambda c: feet_mid(c, rows=3)
 
 
@@ -663,17 +672,46 @@ redraw('jar_on', e_on)
 
 def e_gather(f, i):
     bluish(f, 66, 12, f.shape[1], 36)
-    jar_at(f, 72, 25, 62)
+    jar_at(f, 74, 24, 62, k=1.35)
     fingers(f, ((68, 22), (69, 22), (69, 25), (70, 25), (68, 27), (69, 27)))
 
 
 redraw('gather', e_gather)
 
 
+def e_tuck(f, i):
+    """The arm he isn't reaching with, in against his apron: slid in by whole pixels, further the lower it hangs."""
+    H = f.shape[0]
+    arm = f[34:60, 17:27].copy()
+    f[36:60, 17:26] = 0
+    for y in range(2, 26):
+        dx = min(7, 1 + y // 3)
+        for x in range(10):
+            if arm[y, x, 3] and (x < 9 or y < 8):
+                f[34 + y, 17 + x + dx] = arm[y, x]
+
+
+redraw('pluck', e_tuck)
+# and the same reach with the juggler's ball in it
+JORY['pluck_ball'] = {**json.loads(json.dumps(JORY['pluck'])), 'file': 'sprites/jory_pluck_ball.png'}
+_pb = np.array(Image.open(JORY['pluck']['file']).convert('RGBA'))
+for _y in range(9):
+    for _x in range(9):
+        _q = float(np.hypot(_x - 4, _y - 4))
+        if _q <= 4.4 and not (_x < 3 and _y > 6):
+            _pb[_y, 56 + _x] = (
+                *(OUT if _q > 3.5 else (246, 150, 130) if _x + _y < 6 else (128, 24, 44) if _x + _y > 10 else (196, 44, 48)),
+                255,
+            )
+for _x, _y in ((57, 6), (57, 7), (58, 7), (59, 7), (59, 8), (60, 8), (61, 8), (56, 5), (57, 5), (56, 6)):
+    _pb[_y, _x] = (*SKIN, 255)
+S.save(_pb, JORY['pluck_ball']['file'])
+
+
 def e_pour(f, i):
     bluish(f, 59, 34, f.shape[1], 52)
     f[34:52, 66:] = 0
-    jar_at(f, 65, 45, 128, 'seeds')
+    jar_at(f, 67, 46, 128, 'seeds', k=1.35)
     fingers(f, ((61, 41), (62, 41), (62, 44), (63, 44), (61, 46), (62, 46)))
     r_ = np.random.default_rng(4)
     for _ in range(64):
@@ -1236,9 +1274,13 @@ SMALL_JAR = (
 )
 
 
+SMALL_JAR = [''.join(r[i] for i in (0, 1, 2, 3, 3, 4, 4, 5, 6, 7, 7, 8, 8, 9, 10, 11)) for r in SMALL_JAR]  # as wide as in his hands
+SMALL_JAR = [SMALL_JAR[i] for i in (0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 9, 9, 10, 11, 11, 12, 13, 13, 14, 15, 16)]
+
+
 def small_jar():
     """The jam-seller's empty jar as it stands on the counter: the big one's glass and cork, at arm's length."""
-    f = np.zeros((len(SMALL_JAR), 12, 4), np.uint8)
+    f = np.zeros((len(SMALL_JAR), 16, 4), np.uint8)
     for y, r in enumerate(SMALL_JAR):
         for x, c in enumerate(r):
             if c != '.':
@@ -1277,11 +1319,23 @@ def pliers_tooth():
     return f
 
 
+def pinch():
+    """A thumb's worth of wax, pressed flat where the thumb was."""
+    t = {'o': (92, 58, 40), 'h': (255, 236, 150), 'y': (244, 196, 74), 'a': (204, 138, 48)}
+    rows = ('..ooooo..', '.ohhhyyo.', 'ohhyyyyao', 'oyyyayaao', '.oaaaaao.', '..ooooo..')
+    f = np.zeros((6, 9, 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != '.':
+                f[y, x] = (*t[c], 255)
+    return f
+
+
 PROPS = {
     'glass': small_jar(),
-    'seeds': item_of('jar_seeds', 17),
+    'seeds': item_of('jar_seeds', 21),
     'cloves': item_of('cloves', 14),
-    'wax': item_of('wax', 13),
+    'wax': pinch(),
     'catmint': item_of('catmint', 17),
     'tooth': pliers_tooth(),
     'key': item_of('key', 18),
@@ -1588,6 +1642,7 @@ for nm in (
     'kneel',
     'grey',
     'pluck',
+    'pluck_ball',
     'throw',
     'jar_up',
     'jar_on',
@@ -1673,6 +1728,23 @@ _grey = ndimage.binary_dilation(_pan, iterations=2) & (np.maximum(np.maximum(_r,
 _grey[:49] = False
 _grey[:54, 6:15] = False  # his cuff
 _b[_grey] = 0
+_quilt = np.array(Image.open('sprites/jory_asleep.png').convert('RGBA'))[17:46, 56:92]  # his blanket's foot
+
+
+def blanketed(name, x0, y0):
+    """Sat up in it: the blanket he slept under is down round his shins, its thrown-back edge in a fold."""
+    f = np.array(Image.open(JORY[name]['file']).convert('RGBA'))
+    for y in range(_quilt.shape[0]):
+        edge = 3 + abs(y - 12) // 3 + (y % 5 == 0)
+        for x in range(edge, _quilt.shape[1]):
+            if _quilt[y, x, 3] and y0 + y < f.shape[0] and x0 + x < f.shape[1]:
+                d = x - edge
+                f[y0 + y, x0 + x] = (
+                    (*OUT, 255) if d == 0 else (196, 148, 104, 255) if d < 3 else (92, 56, 56, 255) if d == 3 else _quilt[y, x]
+                )
+    S.save(f, JORY[name]['file'])
+
+
 for y, x0, x1 in ((49, 20, 36), (50, 21, 36), (51, 22, 36), (52, 24, 35), (53, 26, 33)):  # the seat of his trousers, on the ground
     for x in range(x0, x1):
         if _b[y, x, 3] == 0 or _pan[y, x] or _b[y, x, :3].sum() < 90:
@@ -2019,6 +2091,21 @@ def contact(name, up=12, dark=(66, 74, 44)):
     json.dump(m, open(f'sprites/jory_{name}.json', 'w'), indent=1)
 
 
+blanketed('rub_eyes', 37, 33)
+blanketed('sit_up', 35, 31)
+# and up: one knee, his pack back on, the pan off the grass in his hand
+JORY['rise'] = {**json.loads(json.dumps(JORY['kneel'])), 'file': 'sprites/jory_rise.png'}
+_k = np.array(Image.open(JORY['kneel']['file']).convert('RGBA'))
+_p = np.array(Image.open('sprites/jory_rub_eyes.png').convert('RGBA'))[50:63, :36][:, ::-1]
+_h = _k[48:58, 42:53].copy()
+for _y, _x in zip(*np.nonzero(_p[..., 3])):
+    _q = _p[_y, _x, :3].astype(int)
+    if _q.max() - _q.min() < 34 and 53 + _y < _k.shape[0]:
+        _k[53 + _y, 13 + _x] = _p[_y, _x]
+_m = (_h[..., 3] > 0) & (_h[..., 0] > 140)
+_k[48:58, 42:53][_m] = _h[_m]  # his fingers over the handle
+S.save(_k, JORY['rise']['file'])
+
 contact('asleep')
 contact('rub_eyes')
 json.dump(JORY, open('sprites/jory.json', 'w'), indent=1)
@@ -2272,8 +2359,8 @@ other('mayor', [fo((852, 30, 1050, 372)), fo((1080, 30, 1364, 372))])
 g1, g2 = fo((34, 438, 274, 744), 5.1), fo((303, 438, 476, 744), 5.1)
 g3 = M(fd((1130, 440, 1330, 744), 4.9))
 other('dandelion_girl', [g1, g2, g3, shift(g3, (0, 16), dy=1)], at=[feet_mid(g) for g in (g1, g2, g3, g3)])
-other('farmer', [M(fo((527, 410, 712, 744))), fo((958, 400, 1180, 744))])
-other('farmwife', [M(fo((728, 428, 910, 744))), fo((1178, 422, 1354, 744))])
+other('farmer', [fo((527, 410, 712, 744)), fo((958, 400, 1180, 744))])
+other('farmwife', [fo((728, 428, 910, 744)), fo((1178, 422, 1354, 744))])
 KS = 335 / 50
 
 
@@ -2303,6 +2390,14 @@ cw = [grab('folk_c', (710, 36, 1056, 378), KC2), grab('folk_c', (1060, 82, 1356,
 cw[0][37:42, 44:51] = 0
 cw[0][37, 46] = cw[0][38, 46] = (250, 206, 110, 255)  # her pour hangs a hand short of the mug: stopped
 cw = [S.crop_to_content(M(c)) for c in cw]
+for _y in range(32, cw[0].shape[0]):  # and the pour ends in a drip, a clear hand's breadth of air over the mug
+    for _x in range(1, 8):
+        _q = cw[0][_y, _x].astype(int)
+        if _y < 45 and _q[3] and _q[0] > 180 and _q[0] > _q[2] + 60:
+            cw[0][_y, _x] = 0
+cw[0][32:35, 3:6] = (250, 206, 110, 255)
+cw[0][35, 4] = (226, 150, 52, 255)
+cw[0][-3:, 19:34] = 0  # the end of her apron, that lay over the counter like a dropped cloth
 sip_, mug_, wipe = [stall(b, 'folk_d', KC2 * 1.02)[:-5] for b in ((440, 40, 760, 386), (762, 40, 1016, 386), (1040, 40, 1332, 386))]
 cw += [sip_, shift(sip_, (0, 30), dy=1), mug_, wipe, shift(wipe, (0, 26), dx=1)]
 other('ciderwife', cw, at=[c.shape[1] * f for c, f in zip(cw, (0.34, 0.30, 0.42, 0.42, 0.44, 0.56, 0.56))])
@@ -2351,22 +2446,7 @@ an = lambda b, h, tall: grab('animals', b, tall / h)
 goose, honk = an((20, 24, 284, 376), 42, 342), an((304, 22, 570, 376), 42, 342)
 
 
-def rosette(c, src=goose):
-    """The rosette from the first goose, pinned on the honking one."""
-    r, g, b = (src[..., i].astype(int) for i in range(3))
-    m = (src[..., 3] > 0) & (r > g + 55) & (b > g - 25) & (r > 80)
-    m[:12] = False
-    ys, xs = np.nonzero(m)
-    out = c.copy()
-    dx = -2
-    for y, x in zip(ys, xs):
-        if 0 <= x + dx < c.shape[1]:
-            out[y, x + dx] = src[y, x]
-    return out
-
-
-goose_m, honk_m = M(goose), M(honk)
-honk_r = M(rosette(honk))
+goose_m = M(goose)
 
 
 def no_rosette(c):
@@ -2400,28 +2480,27 @@ def talking(name, columns, opens, fps=0, at=None, **kw):
     S.save(np.vstack([np.hstack(base), np.hstack(op), np.hstack(op)]), f'sprites/{name}_talk.png')
 
 
-BEAK = ('.hhoooo', 'hoooood', '.dddkkk', '...kkkk', '.ookkkk', 'ooooook', '.dddooo')
+SPOKEN = ('.....h', '...hho', '.hhooo', 'hooood', '.ddkkk', '..kkkk', '..okkk', '..oooo', '...ddo')
 
 
-def beaked(c, flip=False):
-    """Her open beak in her own orange, both halves of it, with the dark only between them."""
-    c = c.copy() if not flip else M(c)
-    r, g, b = (c[..., i].astype(int) for i in range(3))
-    white = (c[:8, :, 3] > 0) & ((r + g + b)[:8] > 560)
-    x1 = int(np.nonzero(white.sum(0) > 2)[0].min())
-    c[:9, :x1] = 0
-    for y, row in enumerate(BEAK):
+def speaks(c):
+    """The same goose with her bill open: two tapering halves on one hinge, the rest of her as she stands."""
+    c = c.copy()
+    r, g, b = rgb_(c)
+    head = np.zeros(r.shape, bool)
+    head[1:10, :6] = True
+    c[head & (r + g + b < 560)] = 0
+    for y, row in enumerate(SPOKEN):
         for x, q in enumerate(row):
-            if q != '.' and x1 - 7 + x >= 0:
-                c[y + 1, x1 - 7 + x] = (*{'h': (255, 190, 110), 'o': (236, 128, 52), 'd': (176, 78, 40), 'k': (74, 26, 34)}[q], 255)
-    return M(c) if flip else c
+            if q != '.':
+                c[y + 1, x] = (*{'h': (255, 190, 110), 'o': (236, 128, 52), 'd': (176, 78, 40), 'k': (74, 26, 34)}[q], 255)
+    return c
 
 
-honk_m, honk_r = beaked(honk_m), beaked(honk_r)
 mg = lambda c: c.shape[1] * 0.5
-talking('goose', [goose_m, shift(goose_m, (0, 14), dx=-1)], [honk_r, honk_r], at=[mg(goose_m)] * 2)
+talking('goose', [goose_m, shift(goose_m, (0, 14), dx=-1)], [speaks(goose_m)] * 2, at=[mg(goose_m)] * 2)
 free = no_rosette(goose_m)
-talking('goose_free', [free, shift(free, (0, 14), dx=-1)], [honk_m, honk_m], at=[mg(goose_m)] * 2)
+talking('goose_free', [free, shift(free, (0, 14), dx=-1)], [speaks(free)] * 2, at=[mg(goose_m)] * 2)
 plain = honk.copy()
 don1, don2 = an((590, 22, 890, 378), 62, 345), an((905, 130, 1190, 378), 62, 345)
 other('donkey', [M(don1), M(don2), shift(M(don2), (0, 26), dy=1)], at=[c.shape[1] * 0.5 for c in (don1, don2, don2)])
@@ -2923,6 +3002,9 @@ for k, b in ICON.items():
             Y, X = cy - 12 + y_, cx - 15 + x_
             if xx.min() + 2 < X < xx.max() - 2 and Y < yy.max() - 1:
                 c[Y, X] = T[y_, x_]
+    if k == 'skillet':  # soot on a dark tray: the worn rim catches a light along its top
+        a = c[..., 3] > 0
+        c[a & ~ndimage.binary_erosion(a) & ~np.roll(a, 1, 0), :3] = (158, 164, 180)
     q = int(200 // max(c.shape[:2]))
     big = np.repeat(np.repeat(c, q, 0), q, 1)
     f = np.zeros((224, 224, 4), np.uint8)
