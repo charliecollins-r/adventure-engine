@@ -71,6 +71,7 @@ ALIAS = {
     'The witch': 'Mother Nettlebone',
     'The cuckoo': 'Mother Nettlebone',
     'Tock, winding': 'Tock',
+    'Dame Honoria, waiting': 'Dame Honoria',
 }  # the same voices, spoken with no portrait up
 
 
