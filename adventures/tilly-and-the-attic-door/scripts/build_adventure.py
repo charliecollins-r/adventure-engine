@@ -334,6 +334,7 @@ REACH_UP_S = round(6 / REACH["fps"], 2)                         # frames 0-5: up
 # full sheet's, her right hand closed round the magnet from frame 2, where it leaves the shelf
 REACH_UP = {"frame_height": REACH["frame_height"] + 14, "columns": 6, "grab_frame": 2}
 HOLD_S = round(mp3_seconds(os.path.join(VOICE_DIR, "toy_shelf_1.mp3")) + 0.6, 2)
+TOP_REACH_S = 1.2            # the reach up to the top: frames 0-1 at 2 fps (the spin starts on frame 1), then down
 TAKE_MAGNET = [play_pose(steps=[("tilly_reach_shelf", REACH_UP_S), ("tilly_reach_hold", HOLD_S)]),
                SS("toy_shelf", "empty")]
 TAKE_MAGNET[0]["steps"][0].update(at_frame=REACH_UP["grab_frame"],
@@ -353,8 +354,14 @@ toy_shelf = obj(
         I("hand", TAKE_MAGNET,
            [ST("toy_shelf", "has_magnet")]),
         # round 22 (the Polish Lead): the top is seen to spin (top_spin, build_top_spin.py: its rings smear, then settle)
-        I("hand", [SAY("I spin the top. Wheee! Okay, back to work.", "toy_shelf_2"), SOUND("audio/sfx/top_spin.mp3"),
-                   SHOW("top_spin"), DELAY(1.6, [HIDE("top_spin")])]),
+        # Dec 28 2026 (the independent panel's round 9 polish lead: it spun by itself while she stood on the floor, though
+        # the magnet on the same shelf took a climb onto the chest): up on the chest as for the magnet, her hands up at
+        # the top (the reach's open-handed frames, tilly_reach_top), it spins as her hand flicks it, then she is down
+        # again saying it with her own mouth while it still spins; the top put back once it has settled
+        I("hand", [play_pose(steps=[{"object": "tilly_reach_top", "seconds": TOP_REACH_S, "at_frame": 1,
+                                     "effects": [SOUND("audio/sfx/top_spin.mp3"), SHOW("top_spin")]}],
+                             then=[SAY("I spin the top. Wheee! Okay, back to work.", "toy_shelf_2"),
+                                   DELAY(1.2, [HIDE("top_spin")])])]),
         I("talk", SAY("\"At ease, soldiers.\" They look very relieved.")),
         # round 12: its line promised the magnet and didn't give it; now the yo-yo held up to it is the Hand, line and
         # all (her recorded line: a payoff where points are scored is voiced)
@@ -370,7 +377,10 @@ toy_shelf = obj(
 
 rocking_horse = obj(
     "rocking_horse", "Rocking Horse", "A dappled wooden rocking horse. A yo-yo hangs from its nose strap.",
-    520, 290, 220, 232, color="rgba(230, 200, 150, 0.3)", label="Horse", state="has_yoyo", interactions=[
+    # Dec 28 2026 (the independent panel's round 9 polish lead: she got on and off Pepper from in front of her legs):
+    # the ride starts and ends at the rocker's front tip, where she unhooks the yo-yo
+    520, 290, 220, 232, color="rgba(230, 200, 150, 0.3)", label="Horse", state="has_yoyo", walk_to=UNHOOK_AT,
+    interactions=[
         I("look", SAY("Pepper, the rocking horse! My yo-yo is hanging off her nose strap. It has a super long string.",
                        "rocking_horse_1n"), [ST("rocking_horse", "has_yoyo")]),
         I("look", SAY("Pepper, the rocking horse. She's the fastest horse that never goes anywhere.")),
@@ -398,9 +408,14 @@ rocking_horse = obj(
         U("grandpas_drawing", SAY("Pepper looks at the balloons. Pepper is a horse. Pepper can't read.")),
     ])
 
+# the fishing kneel's knees on its last frame (sprites/tilly_fish.png at (423, 627), scale 0.29: the knees' bottom row
+# 64 units over the sheet's foot, 4 units right of its centre): where she stands up after it
+FISH_AT = (427, 563)
+RAISIN_AT = (432, 575)                                          # the raisin kneel's knees on its last frame
+CRACK_SPOT = (470, 627)                                         # the crack's stand spot (its walk_to)
 floor_crack = obj(
     "floor_crack", "Crack in the Floor", "A gap between two floorboards. Something shiny is down there.",
-    330, 560, 130, 158, color="rgba(255, 220, 100, 0.35)", label="Crack", state="key_inside", walk_to=(470, 627),
+    330, 560, 130, 158, color="rgba(255, 220, 100, 0.35)", label="Crack", state="key_inside", walk_to=CRACK_SPOT,
     look_range=110, interactions=[
         I("look", [SAY("Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, "
                         "though.", "floor_crack_1"), SF("crack_seen")], [ST("floor_crack", "key_inside")]),
@@ -411,9 +426,13 @@ floor_crack = obj(
         # disgust (tilly_raisin, 7 steps at 2 fps); the sad trombone when her line ends, then Biscuit's verdict, which
         # the picture shows: she lifts her head off the loaf, looks and settles again (biscuit_peek). The sequence
         # follows her (in_view False), like the fishing: the peek always puts the loaf back
+        # Dec 28 2026 (the pose-end lint, round 9: the kneel ended 65 units up and left of where she stood up): she steps
+        # to the kneel's knees first and back to her spot after, as for the fishing
         I("hand", SEQ(BEAT(SAY("Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.",
                                "raisin_1", lock=True),
-                           play_pose("tilly_raisin", 7.0)),
+                           TRAVERSE([RAISIN_AT], from_here=True, facing="left", then=[
+                               play_pose("tilly_raisin", 7.0, then=[TRAVERSE([CRACK_SPOT], from_here=True,
+                                                                             facing="down")])])),
                       # Dec 28 2026 (the independent panel's round 7: the secret's toast came up on "Ooh, a raisin!",
                       # before she had eaten it): found once her line, crunch and all, is said, with the trombone
                       BEAT([SOUND("audio/wah_wah.mp3"), SF("raisin_eaten"), GIGGLE("raisin")], after_voice=True),
@@ -432,11 +451,16 @@ floor_crack = obj(
         # the recording, audio/voice/marks.json): the glint goes out and the clink sounds right then. Round 13: the key
         # reaches her Items only when the pose ends and she has it in her hand (the pose's then), not before the CLINK.
         # The sequence follows her (in_view False): the key must arrive even if the close-up opens meanwhile.
-        U("magnet_on_string", SEQ(
+        # Dec 28 2026 (the independent panel's round 9 polish lead: at the pose's end she popped from kneeling to
+        # standing about 45 units right and down, at the crack's stand spot): she steps up to the crack's lip first
+        # (FISH_AT, the kneel's own knees on its last frame), kneels and fishes there, stands up in the same place,
+        # and steps back to her spot, as at Biscuit's pouf. The moment starts once she is there.
+        U("magnet_on_string", TRAVERSE([FISH_AT], from_here=True, facing="left", then=[SEQ(
             BEAT(SAY("I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
                      "floor_crack_4", lock=True),
                  play_pose("tilly_fish", 7.2, then=[SS("floor_crack", "empty"), ADD("little_key"),
-                                                    SCORE("key", 3)]),
+                                                    SCORE("key", 3),
+                                                    TRAVERSE([CRACK_SPOT], from_here=True, facing="down")]),
                  SF("fishing"), REM("magnet_on_string")),
             # Biscuit wakes for the CLINK: her head comes up, a sleepy "mrrp", and she settles again (no line: every
             # line on the winning route is voiced)
@@ -447,7 +471,7 @@ floor_crack = obj(
             BEAT(WARMER, wait=0.6),
             # the moment is over once he has said it: the PEPPER code is shown after this (reveal_when key_caught)
             AFTER(WARMER, SF("key_caught")),
-            in_view=False), [ST("floor_crack", "key_inside")]),
+            in_view=False)]), [ST("floor_crack", "key_inside")]),
         U("magnet_on_string", SAY("I fish again. I catch the raisin. I put the raisin back.", "floor_crack_5")),
         # a first try at the crack with the magnet or the yo-yo lets her have the fishing-rod idea (event combine_idea)
         U("magnet", [SAY("The magnet can't reach. If only it was on a long string...", "floor_crack_6"),
@@ -597,8 +621,10 @@ SWAY_SOFT = [0, 13, 14, 15, 16, 17, 18, 19, 20]                # the last, small
 lantern = obj(
     "lantern", "Hanging Lantern", "An old oil lantern hanging from the rafters.",
     # round 5 (the independent panel's polish lead: from the floor point nearest it, (408, 515), she stood on the round
-    # door's bottom rim): as far down the floor as it goes under the lantern, the floor crack's lip (536)
-    370, 22, 76, 150, color="rgba(255, 200, 100, 0.25)", label="Lantern", walk_to=(408, 536, "down"), interactions=[
+    # door's bottom rim): as far down the floor as it goes under the lantern, the floor crack's lip (536); Dec 28 2026
+    # (round 9's polish lead: her raised right hand landed on the door's brass knob): 20 units left, still under the
+    # lantern, both hands up over the door's planks, clear of the knob
+    370, 22, 76, 150, color="rgba(255, 200, 100, 0.25)", label="Lantern", walk_to=(388, 532, "down"), interactions=[
         I("look", SAY("Grandpa's old lantern. It makes the whole attic glow like honey.")),
         # Dec 28 2026 (round 4: the tiptoes were told, never shown): she goes up on her tiptoes under it, arms high,
         # and the lantern sways in the air she stirs; then she says it, down again, to us
@@ -671,11 +697,16 @@ attic_art = [
     # only at that scale and at x = painting x * 0.703125 - 3.75; at art()'s 0.6977 both cut-outs sat about 2 px small
     # and 1 px left of the painted Pepper. The ride is drawn as painted (grain=False: build_sprites.py bakes the warm
     # filter into Tilly alone)
+    # Dec 28 2026 (the independent panel's round 9 polish lead: hard cuts onto and off the horse): the ride fades in
+    # once her standing figure has faded out, and the Pepper-less floor with it (a pose's `also` fades with its figure,
+    # GameView), so the painted Pepper never blinks off; it ends on its resting frame (the loop turned to start one
+    # frame in and end on frame 0), so as it fades out it lies exactly over the painted Pepper coming back
     prop("pepper_gone", "The empty spot where Pepper stands", PEPPER_X, 543.8, visible=False,
-         spr=art("pepper_gone", 347, 295, grain=False, scale=PAINT_SCALE), layer="floor"),
+         spr=art("pepper_gone", 347, 295, grain=False, scale=PAINT_SCALE, fade_in=0.25, fade_out=0.25), layer="floor"),
     # Tilly's poses (build_sprites.py): each is drawn where it happens, in her place while she hides
     prop("tilly_ride", "Tilly riding Pepper", PEPPER_X, 600.0, visible=False,
-         spr=art("tilly_ride", 467, 415, 12, 6, scale=PAINT_SCALE, grain=False, talk_overlay=MOUTHS["tilly_ride"])),
+         spr=art("tilly_ride", 467, 415, 12, 6, scale=PAINT_SCALE, grain=False, talk_overlay=MOUTHS["tilly_ride"],
+                 sequence=list(range(1, 12)) + [0], fade_in=0.25, fade_out=0.25)),
     # her size is build_walkout_poses.py's (the trot starts from this loaf frame). Rounds 18-19 (Art and Sound): the
     # loaf plays without its half-blink (frames 14-15 read as a cross stare at this size), so she sleeps content
     # all game; her one look up is the peek
@@ -701,6 +732,10 @@ attic_art = [
          spr=art("tilly_reach_shelf", REACH["frame_width"], REACH_UP["frame_height"], REACH_UP["columns"], REACH["fps"],
                  scale=REACH["scale"], loop=False, fade_in=0.35)),
     # the reach's grin frames, the magnet held to her chest, with her talking mouth (build_pose_talk.py)
+    # the reach's first two frames (both hands up and open, before the magnet is in one): spinning the top
+    prop("tilly_reach_top", "Tilly on the toy chest, spinning the top", *REACH["position"], visible=False,
+         spr=art("tilly_reach_shelf", REACH["frame_width"], REACH_UP["frame_height"], REACH_UP["columns"], REACH["fps"],
+                 scale=REACH["scale"], loop=False, sequence=[0, 1], fade_in=0.35, fade_out=0.35)),
     prop("tilly_reach_hold", "Tilly on the toy chest, holding the magnet", *REACH["position"], visible=False,
          spr=art("tilly_reach_hold", REACH["frame_width"], REACH["frame_height"], 3, REACH["fps"],
                  scale=REACH["scale"], fade_out=0.35, talk_overlay=MOUTHS["tilly_reach_hold"])),
@@ -711,15 +746,21 @@ attic_art = [
          shadow={"width": 50, "height": 9, "opacity": 0.75, "color": "rgba(45,25,30,0.8)", "offset_y": -2}),
     prop("tilly_sit", "Tilly sitting in the armchair", 812, 510, visible=False,
          spr=art("tilly_sit", 366, 592, 11, 2, scale=0.215, talk_overlay=MOUTHS["tilly_sit"], fade_in=0.25, fade_out=0.25)),
+    # Dec 28 2026 (round 9's polish lead: no shadow under her feet, and a pop from side-on to facing us as it ended): her
+    # own contact shadow (the hero's, at her depth by the chest), and she fades out side-on before she fades back in
+    # facing us (one figure at a time, GameView), never a cut between the two
     prop("tilly_tug", "Tilly tugging at the chest", 256, 559, visible=False,
-         spr=art("tilly_tug", 340, 561, 18, 3, scale=0.231, talk_overlay=MOUTHS["tilly_tug"])),   # build_pose_talk.py
+         spr=art("tilly_tug", 340, 561, 18, 3, scale=0.231, talk_overlay=MOUTHS["tilly_tug"], fade_out=0.25),
+         shadow={"width": 44, "height": 9, "opacity": 0.8, "color": "rgba(66,36,24,0.75)", "offset_y": -3}),   # build_pose_talk.py
     # the yo-yo off Pepper's nose: the tug sheet's reach (frame 0) and its lift (frame 3), turned to face the horse, her
     # hands (measured on the frames: x 4, y 125 and 74) on the yo-yo's disc at (561, 428), her feet on the floor's edge
     prop("tilly_unhook", "Tilly unhooking the yo-yo", *UNHOOK_AT, visible=False,
          spr=art("tilly_tug", 340, 561, 18, 2, scale=UNHOOK_SCALE, flip=True, sequence=[0, 3], loop=False,
                  talk_overlay=MOUTHS["tilly_tug"])),
     prop("tilly_fish", "Tilly fishing in the crack", 423, 627, visible=False,   # the magnet over the dark gap
-         spr=art("tilly_fish", 295, 499, 21, 3, scale=0.29)),
+         # played once and held on its last frame (the key held up): looped, its 21 frames at 3 fps ran out 0.2 s
+         # before the 7.2 s step and flashed the first frame, the magnet back down the crack (the pose-end lint)
+         spr=art("tilly_fish", 295, 499, 21, 3, scale=0.29, loop=False)),
     prop("tilly_raisin", "Tilly fishing the raisin out of the crack", 413.9, 576.7, visible=False,
          spr=art("tilly_raisin", 386, 332, 7, 2, scale=0.29, loop=False)),
     *[prop(TROT_SEGS[i], "Biscuit trotting after Tilly", *seg["position"], visible=False,
@@ -731,10 +772,12 @@ attic_art = [
     prop("tilly_climb", "Tilly climbing into the armchair", 783.0, 598.6, visible=False,
          # Dec 28 2026 (the independent panel's round 7: three frames popped by in the first 0.6 s): 4 fps fills the
          # step's 1 s, and each change on the chair fades one figure out before the next fades in (GameView, 0.25 s)
-         spr=art("tilly_climb", 519, 703, 4, 4, scale=0.274, loop=False,
-                 frame_sounds={"3": "audio/sfx/cushion.mp3"}, fade_out=0.25)),   # the cushion as she lands on it
+         # Dec 28 2026 (round 9's polish lead: from the knee up to the seat she jumped most of a body): two in-betweens
+         # drawn from her own frames (build_sprites.py), six frames at 6 fps in the same 1 s
+         spr=art("tilly_climb", 519, 703, 6, 6, scale=0.274, loop=False,
+                 frame_sounds={"5": "audio/sfx/cushion.mp3"}, fade_out=0.25)),   # the cushion as she lands on it
     prop("tilly_climb_down", "Tilly climbing down from the armchair", 783.0, 598.6, visible=False,
-         spr=art("tilly_climb_down", 519, 703, 4, 5, scale=0.274, loop=False, fade_in=0.25)),
+         spr=art("tilly_climb_down", 519, 703, 6, 7.5, scale=0.274, loop=False, fade_in=0.25)),
 ]
 
 
@@ -893,7 +936,11 @@ color_lock = {
         "fail_sound": "audio/sfx/boop_wrong.mp3",
         # with the drawing in her items, the lock shows it above the keys from the first try: the puzzle is finding
         # the drawing and reading it left to right, not remembering four colours (round 10)
-        "reference": {"image": "items/grandpas_drawing.png", "when": [HAS("grandpas_drawing")]},
+        "reference": {"image": "items/grandpas_drawing.png", "when": [HAS("grandpas_drawing")],
+                      # the red balloon, leftmost (its centre in items/grandpas_drawing.png, 256x188: (60, 65)), until
+                      # the second miss names it red
+                      "marks": [{"at": [0.235, 0.35], "radius": 0.1,
+                                 "when": [F("lock_pointed"), NF("lock_missed2")]}]},
     },
     "on_solve": [
         SOUND("audio/door_creak.mp3"), SS("round_door", "unlocked"), SHOW("door_open"),
@@ -911,7 +958,9 @@ color_lock = {
                 IF([NF("lock_tried")],
                    # round 13: with the drawing held, its picture sits beside the keys: the line points at it
                    [IF([F("drawing_seen"), HAS("grandpas_drawing")],
-                       [SAY("Hmm... Grandpa's balloons, left to right. The first one is...")],
+                       # Dec 28 2026 (the independent panel's round 9: the line read as cut off): the drawing beside
+                       # the keys rings its first balloon as she says it (reference.marks, on lock_pointed)
+                       [SAY("Hmm... Grandpa's balloons, left to right. The first one is..."), SF("lock_pointed")],
                     [IF([F("drawing_seen")],
                        [SAY("Hmm... I'll go one balloon at a time, starting on the left!")],
                        [SAY("Hmm. I don't know the colors yet. Grandpa hid a clue somewhere!")])]),
@@ -965,7 +1014,7 @@ attic = {
     "objects": ["round_door", "toy_shelf", "rocking_horse", "floor_crack", "toy_chest", "biscuit_cat", "round_window",
                 "armchair", "window_rain", "yoyo_on_horse", "door_open", "top_spin", "magnet_on_shelf", "key_glint", "old_raisins", "chest_open", "lid_drawing_room",
                 "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_unhook", "tilly_fish",
-                "tilly_climb", "tilly_climb_down", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
+                "tilly_climb", "tilly_climb_down", "tilly_reach_top", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
                 "lantern", "lantern_sway", "wall_lamp", "biscuit_peek", "biscuit_peek_slow", "biscuit_yawn", "tilly_pet", "tilly_reach_shelf",
                 "tilly_reach_hold"],
     # A ladder: each state's first ask is a nudge, the next one the answer (nudge=). The crack comes first: until
@@ -1129,8 +1178,11 @@ metadata = {
     "made_stats": [
         {"n": "1", "label": "attic, one round door"},
         {"n": "VOICED", "label": "lines, every one voiced"},
-        {"n": "2", "label": "voices: Tilly and Grandpa"},
-        {"n": str(_gemini_pictures()), "label": "pictures a person made in Gemini"},
+        # Dec 28 2026 (the independent panel's round 9: the count left out the agent's own Gemini pictures, the opening's
+        # Grandpa at the lock among them, and the narrator's voice): every picture drawn in Gemini, whoever made it
+        {"n": "3", "label": "voices: Tilly, Grandpa and the narrator"},
+        {"n": str(_gemini_pictures() + len(_agent_pictures())),
+         "label": f"pictures drawn in Gemini ({len(_agent_pictures())} of them by the agent)"},
         {"n": "2", "label": "songs made for it"},
         {"n": str(len(SECRETS)), "label": "secrets to find"},
     ],
@@ -1166,15 +1218,21 @@ metadata = {
              # down are silent (her line starts on tilly_sit's step), so only they are allowed
              "pose_mouth": {"allow": ["tilly_climb", "tilly_climb_down"]},
              "climax_hold": True,   # the walk-out is a locked moment
+             # Dec 28 2026 (round 9): every pose ends with her feet where she stands after it (tools/lint/pose-end.mjs)
+             "pose_end": True,
              # Dec 28 2026 (the independent panel's player): Look on the locked door opens the lock once her line is
              # said ("I have to press four of them"), as Move does; a child's first click on it should open it
              "widget_verb": {"round_door": "her Look ends on pressing the buttons, so the lock opens after her line"},
              # both secrets are deeds a curious player looks for, never on the winning route (route-check fails one)
              "secrets_off_route": True,
+             # the crack's lip, where she kneels to fish, is cut out of the floor: she steps 77 units up from her spot
+             "walk_shuffle": {"floor_crack": "the fishing kneel is on the crack's lip, off the floor; she steps there and back (FISH_AT)"},
              "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
-        "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
+        "tilly_fish": "kneels at the crack's lip; the floor is cut away there, so she steps up from her walk_to to the kneel's knees (FISH_AT, a from_here traverse), kneels, stands up in the same place and steps back",
         "tilly_reach_shelf": "stands on the closed toy chest under the shelf: her feet on the lid, above her walk_to on the floor in front of it, at her size there (true-size reference)",
+        "tilly_reach_top": "the reach's first two frames, both hands up at the top, up on the same chest at the reach's own anchor",
+        "tilly_ride": "the ride is the whole horse with her on it, drawn over the painted Pepper (taller than she is); she fades into it from the rocker's front tip",
         "tilly_reach_hold": "the reach's last frames, the magnet held to her chest, up on the same chest at the reach's own anchor",
         "tilly_pet": "kneels against the pouf's front (shorter than standing); the floor stops at the pouf's left side, so she steps right from her walk_to to the kneel's feet (a from_here traverse) and kneels where her hand reaches Biscuit's ear",
         "tilly_climb": "climbs onto the armchair: the frame holds her reach up the seat, anchored at the chair, off the floor",
@@ -1578,7 +1636,7 @@ adventure = {
     "setting": setting,
     "views": [attic, chest_closeup],
     "flags": {"drawing_seen": "false", "lock_missed": "false", "lock_missed2": "false", "chest_visited": "false",
-              "teddy_said_night": "false", "walking_out": "false", "crack_seen": "false", "lock_tried": "false",
+              "teddy_said_night": "false", "walking_out": "false", "crack_seen": "false", "lock_tried": "false", "lock_pointed": "false",
               "magnet_tried_crack": "false", "yoyo_tried_crack": "false", "idea_said": "false",
               "raisin_eaten": "false",
               "drawing_turned": "false", "fishing": "false", "asking_grandpa": "false", "sparkle_due": "false", "sparkle_said": "false", "key_caught": "false", "drawing_taken": "false", **{f"giggle_{g}": "false" for g in GIGGLES}},

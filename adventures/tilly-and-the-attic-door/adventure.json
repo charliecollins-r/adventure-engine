@@ -39,12 +39,12 @@
         "label": "lines voiced (of 218)"
       },
       {
-        "n": "2",
-        "label": "voices: Tilly and Grandpa"
+        "n": "3",
+        "label": "voices: Tilly, Grandpa and the narrator"
       },
       {
-        "n": "24",
-        "label": "pictures a person made in Gemini"
+        "n": "29",
+        "label": "pictures drawn in Gemini (5 of them by the agent)"
       },
       {
         "n": "2",
@@ -98,14 +98,20 @@
         ]
       },
       "climax_hold": true,
+      "pose_end": true,
       "widget_verb": {
         "round_door": "her Look ends on pressing the buttons, so the lock opens after her line"
       },
       "secrets_off_route": true,
+      "walk_shuffle": {
+        "floor_crack": "the fishing kneel is on the crack's lip, off the floor; she steps there and back (FISH_AT)"
+      },
       "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
-        "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
+        "tilly_fish": "kneels at the crack's lip; the floor is cut away there, so she steps up from her walk_to to the kneel's knees (FISH_AT, a from_here traverse), kneels, stands up in the same place and steps back",
         "tilly_reach_shelf": "stands on the closed toy chest under the shelf: her feet on the lid, above her walk_to on the floor in front of it, at her size there (true-size reference)",
+        "tilly_reach_top": "the reach's first two frames, both hands up at the top, up on the same chest at the reach's own anchor",
+        "tilly_ride": "the ride is the whole horse with her on it, drawn over the painted Pepper (taller than she is); she fades into it from the rocker's front tip",
         "tilly_reach_hold": "the reach's last frames, the magnet held to her chest, up on the same chest at the reach's own anchor",
         "tilly_pet": "kneels against the pouf's front (shorter than standing); the floor stops at the pouf's left side, so she steps right from her walk_to to the kneel's feet (a from_here traverse) and kneels where her hand reaches Biscuit's ear",
         "tilly_climb": "climbs onto the armchair: the frame holds her reach up the seat, anchored at the chair, off the floor",
@@ -1179,6 +1185,7 @@
         "tilly_fish",
         "tilly_climb",
         "tilly_climb_down",
+        "tilly_reach_top",
         "tilly_raisin",
         "biscuit_trot_a",
         "biscuit_trot_b",
@@ -1764,6 +1771,7 @@
     "walking_out": "false",
     "crack_seen": "false",
     "lock_tried": "false",
+    "lock_pointed": "false",
     "magnet_tried_crack": "false",
     "yoyo_tried_crack": "false",
     "idea_said": "false",
@@ -2613,25 +2621,39 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I spin the top. Wheee! Okay, back to work.",
-              "voice": "audio/voice/toy_shelf_2.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/sfx/top_spin.mp3"
-            },
-            {
-              "type": "show_object",
-              "object": "top_spin"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.6,
-              "effects": [
+              "type": "play_pose",
+              "steps": [
                 {
-                  "type": "hide_object",
-                  "object": "top_spin"
+                  "object": "tilly_reach_top",
+                  "seconds": 1.2,
+                  "at_frame": 1,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/top_spin.mp3"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "top_spin"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I spin the top. Wheee! Okay, back to work.",
+                  "voice": "audio/voice/toy_shelf_2.mp3"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "top_spin"
+                    }
+                  ]
                 }
               ]
             }
@@ -2983,7 +3005,11 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 524.8,
+        "y": 549
+      }
     },
     {
       "id": "floor_crack",
@@ -3081,9 +3107,29 @@
                       "lock_input": true
                     },
                     {
-                      "type": "play_pose",
-                      "object": "tilly_raisin",
-                      "seconds": 7.0
+                      "type": "traverse",
+                      "path": [
+                        [432, 575]
+                      ],
+                      "from_here": true,
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "object": "tilly_raisin",
+                          "seconds": 7.0,
+                          "then": [
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [470, 627]
+                              ],
+                              "from_here": true,
+                              "facing": "down"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -3186,113 +3232,131 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "path": [
+                [427, 563]
+              ],
+              "from_here": true,
+              "facing": "left",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "message",
-                      "text": "I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
-                      "voice": "audio/voice/floor_crack_4.mp3",
-                      "lock_input": true
-                    },
-                    {
-                      "type": "play_pose",
-                      "object": "tilly_fish",
-                      "seconds": 7.2,
-                      "then": [
-                        {
-                          "type": "set_state",
-                          "object": "floor_crack",
-                          "state": "empty"
-                        },
-                        {
-                          "type": "add_item",
-                          "item": "little_key"
-                        },
-                        {
-                          "type": "add_score",
-                          "id": "key",
-                          "points": 3
-                        }
-                      ]
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "fishing",
-                      "value": "true"
-                    },
-                    {
-                      "type": "remove_item",
-                      "item": "magnet_on_string"
-                    }
-                  ]
-                },
-                {
-                  "at_voice": 4.7,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "key_glint"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/clink.mp3"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 0.4,
                       "effects": [
                         {
+                          "type": "message",
+                          "text": "I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
+                          "voice": "audio/voice/floor_crack_4.mp3",
+                          "lock_input": true
+                        },
+                        {
                           "type": "play_pose",
-                          "steps": [
+                          "object": "tilly_fish",
+                          "seconds": 7.2,
+                          "then": [
                             {
-                              "object": "biscuit_peek",
-                              "seconds": 3.0
+                              "type": "set_state",
+                              "object": "floor_crack",
+                              "state": "empty"
+                            },
+                            {
+                              "type": "add_item",
+                              "item": "little_key"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "key",
+                              "points": 3
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [470, 627]
+                              ],
+                              "from_here": true,
+                              "facing": "down"
                             }
-                          ],
-                          "instead_of": [
-                            "biscuit_loaf"
-                          ],
-                          "hide_player": false
+                          ]
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "fishing",
+                          "value": "true"
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "magnet_on_string"
+                        }
+                      ]
+                    },
+                    {
+                      "at_voice": 4.7,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "key_glint"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/clink.mp3"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.4,
+                          "effects": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "object": "biscuit_peek",
+                                  "seconds": 3.0
+                                }
+                              ],
+                              "instead_of": [
+                                "biscuit_loaf"
+                              ],
+                              "hide_player": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.25,
+                      "effects": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/sparkle.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Did I hear something go clink up there? Getting warmer!",
+                          "speaker": "Grandpa",
+                          "voice": "audio/voice/grandpa_warmer.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.4,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "key_caught",
+                          "value": "true"
                         }
                       ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.25,
-                  "effects": [
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/sparkle.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.6,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Did I hear something go clink up there? Getting warmer!",
-                      "speaker": "Grandpa",
-                      "voice": "audio/voice/grandpa_warmer.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.4,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "key_caught",
-                      "value": "true"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -4329,8 +4393,8 @@
         }
       ],
       "walk_to": {
-        "x": 408,
-        "y": 536,
+        "x": 388,
+        "y": 532,
         "facing": "down"
       }
     },
@@ -5322,6 +5386,8 @@
         "scale": 0.703125,
         "pass_through": true,
         "grain": false,
+        "fade_in": 0.25,
+        "fade_out": 0.25,
         "filter": "none"
       },
       "initial_state": "default",
@@ -5375,6 +5441,22 @@
             [254, 65]
           ]
         },
+        "sequence": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          0
+        ],
+        "fade_in": 0.25,
+        "fade_out": 0.25,
         "filter": "none"
       },
       "initial_state": "default",
@@ -5601,6 +5683,39 @@
       "initially_visible": false
     },
     {
+      "id": "tilly_reach_top",
+      "name": "Tilly on the toy chest, spinning the top",
+      "description": "Tilly on the toy chest, spinning the top.",
+      "position": {
+        "x": 185.4,
+        "y": 404.6
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_reach_shelf.png",
+        "frame_width": 297,
+        "frame_height": 621,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.2364,
+        "pass_through": true,
+        "loop": false,
+        "sequence": [0, 1],
+        "fade_in": 0.35,
+        "fade_out": 0.35
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "tilly_reach_hold",
       "name": "Tilly on the toy chest, holding the magnet",
       "description": "Tilly on the toy chest, holding the magnet.",
@@ -5781,10 +5896,18 @@
             [76, 127],
             [76, 127]
           ]
-        }
+        },
+        "fade_out": 0.25
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "shadow": {
+        "width": 44,
+        "height": 9,
+        "opacity": 0.8,
+        "color": "rgba(66,36,24,0.75)",
+        "offset_y": -3
+      }
     },
     {
       "id": "tilly_unhook",
@@ -5869,7 +5992,8 @@
         "rows": 1,
         "frame_rate": 3,
         "scale": 0.29,
-        "pass_through": true
+        "pass_through": true,
+        "loop": false
       },
       "initial_state": "default",
       "initially_visible": false
@@ -6020,14 +6144,14 @@
         "file": "sprites/tilly_climb.png",
         "frame_width": 519,
         "frame_height": 703,
-        "columns": 4,
+        "columns": 6,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 6,
         "scale": 0.274,
         "pass_through": true,
         "loop": false,
         "frame_sounds": {
-          "3": "audio/sfx/cushion.mp3"
+          "5": "audio/sfx/cushion.mp3"
         },
         "fade_out": 0.25
       },
@@ -6054,9 +6178,9 @@
         "file": "sprites/tilly_climb_down.png",
         "frame_width": 519,
         "frame_height": 703,
-        "columns": 4,
+        "columns": 6,
         "rows": 1,
-        "frame_rate": 5,
+        "frame_rate": 7.5,
         "scale": 0.274,
         "pass_through": true,
         "loop": false,
@@ -6186,6 +6310,24 @@
             {
               "type": "has_item",
               "item": "grandpas_drawing"
+            }
+          ],
+          "marks": [
+            {
+              "at": [0.235, 0.35],
+              "radius": 0.1,
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "lock_pointed",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "lock_missed2",
+                  "value": "true"
+                }
+              ]
             }
           ]
         }
@@ -6336,6 +6478,11 @@
                   "type": "message",
                   "text": "Hmm... Grandpa's balloons, left to right. The first one is...",
                   "voice": "audio/voice/b5_lock.mp3"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "lock_pointed",
+                  "value": "true"
                 }
               ],
               "else": [

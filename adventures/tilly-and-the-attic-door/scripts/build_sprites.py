@@ -20,8 +20,8 @@
                    rocked about the rockers: a 12-step loop; tilly_ride_talk.png has the same columns with 4 rows
                    (closed, oo, oh, ah) so her mouth follows the voice (sprite.talk)
   tilly_fish.png   kneeling by the crack, lowering the magnet, wiggling, the key on it, holding it up (21 steps)
-  tilly_climb.png  climbing into the armchair (reach, knee up, kneeling, sitting), each frame drawn where it happens
-                   in one shared box; tilly_climb_down.png the same frames the other way
+  tilly_climb.png  climbing into the armchair (reach, knee up, two in-betweens, kneeling, sitting), each frame drawn
+                   where it happens in one shared box; tilly_climb_down.png the same frames the other way
   old_raisins.png  a clump of three very old raisins on the crack's splinter, drawn in code (the raisin secret's seen cue)
 Run from the adventure folder: python3 scripts/build_sprites.py (needs Pillow, NumPy)."""
 import numpy as np
@@ -589,8 +589,18 @@ CLIMB_AT = [(736, 448), (742, 448), (790, 368)]
 _sit = Image.open('sprites/tilly_sit.png'); _sit = _sit.crop((0, 0, _sit.width // 11, _sit.height))
 _hx, _hy = top_anchor(_sit)
 SIT_HEAD = (812 + (_hx - _sit.width / 2) * 0.215, 510 * 0.75 - (_sit.height - _hy) * 0.215)   # tilly_sit at (812, 510), scale 0.215
-def place(frames, anchors, targets, s, out):
+def place(frames, anchors, targets, s, out, tween=None):
     tl = [(tx / s - ax, ty / s - ay) for (ax, ay), (tx, ty) in zip(anchors, targets)]
+    if tween is not None:
+        # Dec 28 2026 (the independent panel's round 9 polish lead: from the knee up on the floor to the knees on the
+        # seat she jumped most of a body in one frame): two in-betweens from her own pixels, the frame before the jump
+        # carried a third of the way toward the next and the frame after it held back a third, so she is seen to
+        # scramble up (or down) instead of popping
+        i = tween
+        (x0_, y0_), (x1_, y1_) = tl[i], tl[i + 1]
+        d = ((x1_ - x0_) / 3, (y1_ - y0_) / 3)
+        frames = frames[:i + 1] + [frames[i], frames[i + 1]] + frames[i + 1:]
+        tl = tl[:i + 1] + [(x0_ + d[0], y0_ + d[1]), (x1_ - d[0], y1_ - d[1])] + tl[i + 1:]
     x0 = min(x for x, _ in tl); y0 = min(y for _, y in tl)
     x1 = max(x + f.width for (x, _), f in zip(tl, frames)); y1 = max(y + f.height for (_, y), f in zip(tl, frames))
     W, H = int(np.ceil(x1 - x0)) + 2, int(np.ceil(y1 - y0)) + 2
@@ -602,9 +612,9 @@ def place(frames, anchors, targets, s, out):
     return sh, W, H
 anc = [feet(f) for f in climb[:3]] + [top_anchor(climb[3])]
 tgt = CLIMB_AT + [SIT_HEAD]
-place(climb, anc, tgt, CLIMB_S, 'tilly_climb')
+place(climb, anc, tgt, CLIMB_S, 'tilly_climb', tween=1)          # 6 frames: the knee up, two in-betweens, the seat
 # ...and back down: the same frames the other way, from sitting to her feet on the floor
-place(climb[::-1], anc[::-1], tgt[::-1], CLIMB_S, 'tilly_climb_down')
+place(climb[::-1], anc[::-1], tgt[::-1], CLIMB_S, 'tilly_climb_down', tween=1)
 
 # The ride's and the chair's talking frames as mouth-only patches (sprite.talk_overlay): the full talk sheets (written
 # to sprites/source/ above) are cut down to the mouth around each frame, and the spec (patch size, one anchor per

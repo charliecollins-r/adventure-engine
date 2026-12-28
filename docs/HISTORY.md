@@ -8,6 +8,22 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Tilly and the Attic Door: fixes for the independent panel's round 9 (Dec 28 2026)
+
+The independent panel at d2db2709 scored the whole game 9.15 (the Polish Lead 8.9), the first room 9.17 and polish 8.9. Its staging finds, fixed without a picture or a credit spent, each filmed frame by frame with `play.cjs --film`:
+
+- **The fishing stand-up.** The kneel ended about 45 units left of and above where she stood up, so she popped across the floor. She now steps from the crack's stand spot to the kneel's knees (`FISH_AT`, a `from_here` traverse with the pose in its `then`), kneels, stands up in the same place and steps back (`CRACK_SPOT`). The kneel is played once and held (`loop: false`): looped, its 21 frames ran out 0.2 s before the 7.2 s step and flashed the magnet back down the crack. The raisin kneel got the same walk there and back (`RAISIN_AT`).
+- **Pepper's ride.** It cut on and off. She now stands at the rocker's front tip (`walk_to` the unhook spot), and the ride fades in and out one figure at a time. The ride loop ends on its rest frame. A `play_pose`'s `also` objects now fade in with the pose's figure, after the hero has faded out (engine `getPoseAlsoShown()`, GameView), so the painting without Pepper (`pepper_gone`) no longer blinks the horse away before the ride's own horse is there.
+- **The top spinning by itself.** Her second Hand on the shelf now plays a reach on the chest (`tilly_reach_top`, the shelf reach's first two frames, fading in and out). The top starts spinning on her hands' frame (`at_frame` 1), and it stops in the pose's `then`.
+- **The lantern reach.** Her stand spot moved to (388, 532), so her tiptoe hands no longer land on the round door's knob.
+- **The armchair climb.** It jumped from the floor to the seat in one frame. `build_sprites.py` `place(tween=1)` now adds two in-betweens cut from her own pixels (each frame moved a third of the way toward the next), so the climb up and the climb down have six frames each.
+- **The tug at the chest.** It has a contact shadow, and it fades out (0.25 s) instead of popping to her side-on stand.
+- **The lock's line.** "Hmm... Grandpa's balloons, left to right. The first one is..." read as if it had been cut off. The drawing beside the keys now rings its first, red balloon as she says it, until the second miss names it red. This uses a new keypad feature, `reference.marks`: pulsing rings over spots of the reference picture while their own `when` holds (`KeypadWidget` `referenceMarks`; ADVENTURE_SCHEMA → Puzzle Widgets). No line was reworded.
+- **Honest numbers.** The card's About counts every picture drawn in Gemini, the agent's five included ("29, 5 of them by the agent"), and three voices (the narrator too). CLAUDE.md now gives Tilly's voiced count as 214 of 218: the four reworded lines are captions until the Dec 29 batch.
+- **A lint for the builder.** `tools/lint/pose-end.mjs` (with `pose_end.py`) warns when a hero `play_pose` ends with the feet on its last frame more than 30 units from where he stands after it: the stand spot, the end of the walk it follows, or the first point of a walk its own `then` sets him down on. A last step that fades out is skipped. It is advisory unless `metadata.lint.pose_end` is set, and it is on for Tilly. On the other shipped games it notes Follow the Water's bamboo chop, three of Halfmoon's kneels and two of Blackmarsh's poses, for their own rounds.
+
+Skipped, as the brief said: a third secret and Grandpa's masked edit. Checks: `make.py check --strict`, the validator `--showcase --strict`, `route-check.mjs` on all five shipped games, `restores.mjs`, `play.cjs --mouse`, the early-click and click-during runs, the whole tour, `intro.cjs`, `footsteps.cjs`, `make-build-clips.mjs --check`, `check-docs.mjs`, the tool tests, `tsc -b` and Vitest.
+
 ## Tilly and the Attic Door: fixes for the independent panel's round 8 (Dec 28 2026)
 
 An independent review-only panel at 2859493c scored the whole game 9.20, the first room 9.27 (its bar met) and the polish pass 9.0 (the Polish Lead not ready). Its fixes, no Gemini, no ElevenLabs, no proof (no condition a move reads changed: a sprite's `visible_when`, a line's words, staging and timing only):
