@@ -78,7 +78,10 @@ LARDER = SEQ(
             0.8,
             'walk',
             facing='up',
-            then=[TRAVERSE([G(155, 196), G(154, 166)], 1.5, 'thorns', facing='up', hide_at_end=True, fade_out=0.2), *SFX('brambles')],  # in, and darker as he goes
+            then=[
+                TRAVERSE([G(155, 196), G(154, 166)], 1.5, 'thorns', facing='up', hide_at_end=True, fade_out=0.2),
+                *SFX('brambles'),
+            ],  # in, and darker as he goes
         )
     ),
     BEAT(HIDE('grisle'), SHOW('grisle_napkin'), BY(WOLF, "One does so hate to eat alone.", position='top'), wait=2.6),

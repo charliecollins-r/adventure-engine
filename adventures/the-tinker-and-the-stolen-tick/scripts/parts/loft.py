@@ -181,7 +181,12 @@ loft = [
         "Slats, with the sunset cut into slices.",
         *BOX(20, 18, 74, 176),
         [
-            I('look', SAY("The whole evening, in slices. I can hear a goose down there, putting somebody right.")),
+            I(
+                'look',
+                SAY("The whole evening, in slices. I can hear a goose down there, putting somebody right."),
+                [F('goose_free'), NF('seeds_down')],
+            ),
+            I('look', SAY("The whole evening, in slices, and not a sound out of any of them.")),
             I('hand', SAY("They don't open. They just let the bells out.")),
             I('talk', SAY("Halloo down there! ...They'd wave if they could.")),
         ],
@@ -198,8 +203,18 @@ loft = [
                 'look',
                 [
                     SF('saw_view'),
-                    SAY(
-                        "The big hand, one hair short of the top. Out past the bell I can see the fen, and one thread of green smoke. It's the only thing out there that's moving."
+                    IF(
+                        [F('witch_gone')],
+                        [
+                            SAY(
+                                "The big hand, one hair short of the top. Out past the bell there's the fen, and one small bird going round and round it, complaining."
+                            )
+                        ],
+                        [
+                            SAY(
+                                "The big hand, one hair short of the top. Out past the bell I can see the fen, and one thread of green smoke. It's the only thing out there that's moving."
+                            )
+                        ],
                     ),
                 ],
             ),

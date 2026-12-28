@@ -8404,12 +8404,12 @@
         "dandelion_girl",
         "seed_clock",
         "goose",
+        "ribbon",
         "goose_free",
         "rosette",
         "goose_nibble",
         "goose_nap",
         "goose_proud",
-        "ribbon",
         "donkey",
         "cart",
         "green_sparrow",
@@ -14358,6 +14358,27 @@
               "type": "flag_is",
               "flag": "took_seeds",
               "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "met_tock",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'll think of something to do with them. I generally do."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "took_seeds",
+              "value": "true"
             }
           ],
           "then": [
@@ -14872,32 +14893,95 @@
                       "facing": "right",
                       "then": [
                         {
-                          "type": "sequence",
-                          "beats": [
+                          "type": "conditional_effect",
+                          "when": [
                             {
-                              "effects": [
-                                {
-                                  "type": "message",
-                                  "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
-                                  "speaker": "Honoria",
-                                  "voice": "audio/voice/goose_001.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 0.35,
-                              "after_voice": true,
-                              "effects": [
-                                {
-                                  "type": "message",
-                                  "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
-                                  "speaker": "Honoria",
-                                  "voice": "audio/voice/goose_002.mp3"
-                                }
-                              ]
+                              "type": "flag_is",
+                              "flag": "wolf_fetched",
+                              "value": "true"
                             }
                           ],
-                          "in_view": true
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
+                                      "speaker": "Honoria",
+                                      "voice": "audio/voice/goose_001.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.35,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
+                                      "speaker": "Honoria",
+                                      "voice": "audio/voice/goose_002.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.35,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "So I've found. He's asked me not to mention it."
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.35,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Then I shall have to.",
+                                      "speaker": "Honoria"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
+                                      "speaker": "Honoria",
+                                      "voice": "audio/voice/goose_001.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.35,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
+                                      "speaker": "Honoria",
+                                      "voice": "audio/voice/goose_002.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
                         }
                       ]
                     }
@@ -14990,6 +15074,271 @@
         "opacity": 0.55,
         "offset_y": -3
       }
+    },
+    {
+      "id": "ribbon",
+      "name": "Ribbon",
+      "description": "The ribbon that ties the goose to the cider stall.",
+      "position": {
+        "x": 320,
+        "y": 459
+      },
+      "size": {
+        "width": 24,
+        "height": 53
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Ribbon"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Red satin, tied to the stall in a double bow. Whoever did that had been pecked and was hurrying.",
+              "voice": "audio/voice/jory_857.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's pulled tight as a drum. It wants cutting, not untying.",
+              "voice": "audio/voice/jory_858.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Hold still. No, you're very good at it.",
+              "voice": "audio/voice/jory_859.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "snips",
+          "when": [],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "snip",
+                          "seconds": 0.6
+                        },
+                        {
+                          "sprite_set": "snip",
+                          "seconds": 0.7,
+                          "sound": "audio/sfx/snip.mp3",
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "goose"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "rosette",
+                              "path": [
+                                [340, 544]
+                              ],
+                              "seconds": 0
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "rosette"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "rosette",
+                              "path": [
+                                [338, 557],
+                                [336, 576]
+                              ],
+                              "seconds": 0.4
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "ribbon"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "goose_free",
+                              "value": "true"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "seeds_down",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "goose_roams",
+                                  "value": "true"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "heard_wolf",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "goose",
+                              "points": 2
+                            }
+                          ]
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "wolf_fetched",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
+                                      "speaker": "Honoria",
+                                      "voice": "audio/voice/goose_001.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.35,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
+                                      "speaker": "Honoria",
+                                      "voice": "audio/voice/goose_002.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.35,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "So I've found. He's asked me not to mention it."
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.35,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Then I shall have to.",
+                                      "speaker": "Honoria"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
+                                      "speaker": "Honoria",
+                                      "voice": "audio/voice/goose_001.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.35,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
+                                      "speaker": "Honoria",
+                                      "voice": "audio/voice/goose_002.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 270,
+        "y": 619,
+        "facing": "right"
+      },
+      "line": {
+        "from": [330, 469],
+        "to": [336, 507],
+        "sag": 8,
+        "width": 2,
+        "color": [
+          200,
+          40,
+          60
+        ],
+        "outline": [
+          60,
+          16,
+          36
+        ]
+      },
+      "talk_range": false
     },
     {
       "id": "goose_free",
@@ -16328,94 +16677,6 @@
       "talk_range": 4
     },
     {
-      "id": "ribbon",
-      "name": "Ribbon",
-      "description": "The ribbon that ties the goose to the cider stall.",
-      "position": {
-        "x": 320,
-        "y": 459
-      },
-      "size": {
-        "width": 24,
-        "height": 53
-      },
-      "visual": {
-        "color": "rgba(180,160,120,0.35)",
-        "label": "Ribbon"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Red satin, tied to the stall in a double bow. Whoever did that had been pecked and was hurrying.",
-              "voice": "audio/voice/jory_857.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "It's pulled tight as a drum. It wants cutting, not untying.",
-              "voice": "audio/voice/jory_858.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Hold still. No, you're very good at it.",
-              "voice": "audio/voice/jory_859.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "snips",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "From the goose's end. If I snip it here she'll wear the rest of it, and I'll hear about it.",
-              "voice": "audio/voice/jory_860.mp3"
-            }
-          ]
-        }
-      ],
-      "walk_to": {
-        "x": 270,
-        "y": 619,
-        "facing": "right"
-      },
-      "line": {
-        "from": [330, 469],
-        "to": [336, 507],
-        "sag": 8,
-        "width": 2,
-        "color": [
-          200,
-          40,
-          60
-        ],
-        "outline": [
-          60,
-          16,
-          36
-        ]
-      },
-      "talk_range": false
-    },
-    {
       "id": "donkey",
       "name": "Parsnip",
       "description": "Parsnip, my donkey.",
@@ -16495,9 +16756,27 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Mind the cart, old girl. If anyone asks, I'm saving the kingdom. She has some more grass.",
-              "voice": "audio/voice/jory_863.mp3"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "met_tock",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Mind the cart, old girl. If anyone asks, I'm saving the kingdom. She has some more grass.",
+                  "voice": "audio/voice/jory_863.mp3"
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "Mind the cart, old girl. I'm off to see about that clock. She has some more grass."
+                }
+              ]
             },
             {
               "type": "play_animation",
@@ -21685,12 +21964,33 @@
       "interactions": [
         {
           "verb": "look",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "goose_free",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "seeds_down",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "message",
               "text": "The whole evening, in slices. I can hear a goose down there, putting somebody right.",
               "voice": "audio/voice/jory_910.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The whole evening, in slices, and not a sound out of any of them."
             }
           ]
         },
@@ -21753,9 +22053,27 @@
               "value": "true"
             },
             {
-              "type": "message",
-              "text": "The big hand, one hair short of the top. Out past the bell I can see the fen, and one thread of green smoke. It's the only thing out there that's moving.",
-              "voice": "audio/voice/jory_913.mp3"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "witch_gone",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "The big hand, one hair short of the top. Out past the bell there's the fen, and one small bird going round and round it, complaining."
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "The big hand, one hair short of the top. Out past the bell I can see the fen, and one thread of green smoke. It's the only thing out there that's moving.",
+                  "voice": "audio/voice/jory_913.mp3"
+                }
+              ]
             }
           ]
         },
@@ -25064,9 +25382,27 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Seen a tick about? Caw, it says. That's a no, or a very rude yes.",
-              "voice": "audio/voice/jory_976.mp3"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "met_tock",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Seen a tick about? Caw, it says. That's a no, or a very rude yes.",
+                  "voice": "audio/voice/jory_976.mp3"
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "What's the time? Caw, it says. It's as good an answer as any I've had."
+                }
+              ]
             },
             {
               "type": "play_sound",
@@ -29323,11 +29659,6 @@
               "value": "true"
             },
             {
-              "type": "set_flag",
-              "flag": "met_troll",
-              "value": "true"
-            },
-            {
               "type": "sequence",
               "beats": [
                 {
@@ -29715,11 +30046,6 @@
             {
               "type": "set_flag",
               "flag": "span_warned",
-              "value": "true"
-            },
-            {
-              "type": "set_flag",
-              "flag": "met_troll",
               "value": "true"
             },
             {
@@ -30257,11 +30583,6 @@
               "value": "true"
             },
             {
-              "type": "set_flag",
-              "flag": "met_troll",
-              "value": "true"
-            },
-            {
               "type": "sequence",
               "beats": [
                 {
@@ -30649,11 +30970,6 @@
             {
               "type": "set_flag",
               "flag": "span_warned",
-              "value": "true"
-            },
-            {
-              "type": "set_flag",
-              "flag": "met_troll",
               "value": "true"
             },
             {

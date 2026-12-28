@@ -331,7 +331,14 @@ church = [
         G(112, 143),
         "A crow on the churchyard wall, like a nephew waiting for the will.",
         "It goes off over the corn, in no hurry, with a remark.",
-        [SAY("Seen a tick about? Caw, it says. That's a no, or a very rude yes."), *SFX('crow')],
+        [
+            IF(
+                [F('met_tock')],
+                [SAY("Seen a tick about? Caw, it says. That's a no, or a very rude yes.")],
+                [SAY("What's the time? Caw, it says. It's as good an answer as any I've had.")],
+            ),
+            *SFX('crow'),
+        ],
         sheet('sprites/crow.png', root=SCN, sequence=IDLE_SEQ['crow'], pass_through=False, hit_min=36),
         stateless=True,
         flee=([G(70, 90), G(-20, 50)], 1.6, 'right'),

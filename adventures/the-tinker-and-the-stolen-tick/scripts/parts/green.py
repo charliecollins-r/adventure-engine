@@ -12,10 +12,11 @@ FROZEN = {
 }
 
 
-def sorry(flag, before, after, again):
+def sorry(flag, before, after, again, early=None):
     """Talk to someone he has borrowed from: the first time after the borrowing is an apology (a secret counts the four)."""
     return [
         I('talk', [SF(f'sorry_{flag}'), SAY(after)], [F(f'took_{flag}'), NF(f'sorry_{flag}')]),
+        *([I('talk', SAY(early), [F(f'took_{flag}'), NF('met_tock')])] if early else []),  # before he knows what it is for
         I('talk', SAY(again), [F(f'took_{flag}')]),
         I('talk', SAY(before)),
     ]
@@ -131,6 +132,49 @@ def loose_goose(id_, desc, at, look, hand, stand, height, talk=None, light=0.9):
         fallbacks={'use_item': ["She's a goose of independent means now. She wants for nothing."]},
     )
 
+
+HER_THANKS = [
+    BY(GOOSE, "At last. I shall tell you something for that, as you seem the sort who needs telling."),
+    BY(GOOSE, "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat."),
+]
+SNIP = I(
+    'use_item',
+    SEQ(
+        BEAT(
+            POSE(
+                STEP('snip', 0.6),
+                STEP(
+                    'snip',
+                    0.7,
+                    HIDE('goose'),
+                    *RUN('rosette', (170, 204), [(169, 209), (168, 216)], 0.4),
+                    HIDE('ribbon'),
+                    SF('goose_free'),
+                    IF([NF('seeds_down')], [SF('goose_roams')]),
+                    SF('heard_wolf'),
+                    SCORE('goose', 2),
+                    sound='snip',
+                ),
+                facing='right',
+                then=[
+                    IF(
+                        [F('wolf_fetched')],
+                        [
+                            TALK(
+                                *HER_THANKS,
+                                SAY("So I've found. He's asked me not to mention it."),
+                                BY(GOOSE, "Then I shall have to."),
+                            )
+                        ],
+                        [TALK(*HER_THANKS)],
+                    )
+                ],
+            )
+        ),
+        locked=True,
+    ),  # nobody asks her anything with the snips at her neck
+    item='snips',
+)
 
 green = [
     # ── far and painted ──
@@ -613,6 +657,7 @@ green = [
                 "What's it say? One o'clock? Two?",
                 "Sorry, sweetheart. I've borrowed your o'clock. There's plenty more hanging.",
                 "It's for a good cause. It's for a horrible old woman, but it's a good cause.",
+                "I'll think of something to do with them. I generally do.",
             ),
         ],
         (44, 150),
@@ -717,37 +762,7 @@ green = [
                     ),
                 ),
             ),
-            I(
-                'use_item',
-                SEQ(
-                    BEAT(
-                        POSE(
-                            STEP('snip', 0.6),
-                            STEP(
-                                'snip',
-                                0.7,
-                                HIDE('goose'),
-                                *RUN('rosette', (170, 204), [(169, 209), (168, 216)], 0.4),
-                                HIDE('ribbon'),
-                                SF('goose_free'),
-                                IF([NF('seeds_down')], [SF('goose_roams')]),
-                                SF('heard_wolf'),
-                                SCORE('goose', 2),
-                                sound='snip',
-                            ),
-                            facing='right',
-                            then=[
-                                TALK(
-                                    BY(GOOSE, "At last. I shall tell you something for that, as you seem the sort who needs telling."),
-                                    BY(GOOSE, "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat."),
-                                )
-                            ],
-                        )
-                    ),
-                    locked=True,
-                ),  # nobody asks her anything with the snips at her neck
-                item='snips',
-            ),
+            SNIP,
         ],
         size=(80, 110),
         sprite_kw={
@@ -767,6 +782,20 @@ green = [
                 RE("She turns her beak up. There's a lot of it to turn."),
             ]
         },
+    ),
+    obj(
+        'ribbon',
+        'Ribbon',
+        "The ribbon that ties the goose to the cider stall.",
+        *BOX(160, 172, 172, 192),
+        [
+            I('look', SAY("Red satin, tied to the stall in a double bow. Whoever did that had been pecked and was hurrying.")),
+            I('hand', SAY("It's pulled tight as a drum. It wants cutting, not untying.")),
+            I('talk', SAY("Hold still. No, you're very good at it.")),
+            SNIP,
+        ],
+        line={'from': list(G(165, 176)), 'to': list(G(168, 190)), 'sag': 8, 'width': 2, 'color': [200, 40, 60], 'outline': [60, 16, 36]},
+        walk_to=GOOSE_AT,
     ),
     who(
         'goose_free',
@@ -831,20 +860,6 @@ green = [
         height=120,
         talk=talk_sheet('goose_proud'),
     ),
-    obj(
-        'ribbon',
-        'Ribbon',
-        "The ribbon that ties the goose to the cider stall.",
-        *BOX(160, 172, 172, 192),
-        [
-            I('look', SAY("Red satin, tied to the stall in a double bow. Whoever did that had been pecked and was hurrying.")),
-            I('hand', SAY("It's pulled tight as a drum. It wants cutting, not untying.")),
-            I('talk', SAY("Hold still. No, you're very good at it.")),
-            I('use_item', SAY("From the goose's end. If I snip it here she'll wear the rest of it, and I'll hear about it."), item='snips'),
-        ],
-        line={'from': list(G(165, 176)), 'to': list(G(168, 190)), 'sag': 8, 'width': 2, 'color': [200, 40, 60], 'outline': [60, 16, 36]},
-        walk_to=GOOSE_AT,
-    ),
     who(
         'donkey',
         'Parsnip',
@@ -867,7 +882,11 @@ green = [
             I(
                 'talk',
                 [
-                    SAY("Mind the cart, old girl. If anyone asks, I'm saving the kingdom. She has some more grass."),
+                    IF(
+                        [F('met_tock')],
+                        [SAY("Mind the cart, old girl. If anyone asks, I'm saving the kingdom. She has some more grass.")],
+                        [SAY("Mind the cart, old girl. I'm off to see about that clock. She has some more grass.")],
+                    ),
                     PLAY_ANIM('donkey', [0, 1, 2, 1, 2], 3),
                 ],
             ),
