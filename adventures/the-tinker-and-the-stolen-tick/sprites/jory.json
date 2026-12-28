@@ -2195,6 +2195,86 @@
    ]
   ]
  },
+ "climb_up": {
+  "file": "sprites/jory_climb_up.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 62,
+  "frame_height": 88,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    28,
+    73
+   ]
+  ]
+ },
+ "step_off": {
+  "file": "sprites/jory_step_off.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 44,
+  "frame_height": 89,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    19,
+    43
+   ]
+  ]
+ },
+ "over_pile": {
+  "file": "sprites/jory_over_pile.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 70,
+  "frame_height": 86,
+  "directions": [
+   "down"
+  ],
+  "hand": [
+   [
+    11,
+    36
+   ]
+  ]
+ },
+ "walk_stool": {
+  "file": "sprites/jory_walk_stool.png",
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 5.6,
+  "frame_width": 102,
+  "frame_height": 90,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    38,
+    16
+   ],
+   [
+    38,
+    17
+   ],
+   [
+    38,
+    16
+   ],
+   [
+    38,
+    17
+   ]
+  ]
+ },
  "jar_up_stool": {
   "file": "sprites/jory_jar_up_stool.png",
   "columns": 1,

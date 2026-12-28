@@ -114,7 +114,14 @@ q = wx.astype(int)
 keep = ndimage.binary_dilation((q[..., 0] > 150) & (q[..., 0] > q[..., 2] + 60))
 keep[11:] = False
 wx[~keep, 3] = 0
-put('wax_slab', wx, 272, 145)
+bit = wx.copy()  # and with a thumb's worth pinched off its end
+_c = np.nonzero(bit[..., 3].any(0))[0]
+for y, n_ in enumerate((7, 6, 5, 4, 4, 3, 3, 2)):
+    row = np.nonzero(bit[..., 3].any(1))[0].min() + y
+    if row < bit.shape[0] - 3:
+        bit[row, _c.max() - 1 - n_ :, 3] = 0
+        bit[row, _c.max() - 2 - n_, :3] = (150, 92, 40)
+put('wax_slab', [wx, bit], 272, 145)
 # a moth at the witch's lit window: two wingbeats, drawn in code
 mo = []
 for up in (0, 1):
@@ -343,7 +350,17 @@ beam = ndimage.binary_dilation(ndimage.binary_fill_holes(beam), iterations=1)
 bm = blank(bx1 - bx0, by1 - by0)
 bm[beam, :3] = L[by0:by1, bx0:bx1][beam]
 bm[beam, 3] = 255
-put('beam_piece', bm, bx0, by0)
+# what drops is only what is missing: the middle of it, torn at both ends
+mid_b = bm[:, 62:120].copy()
+_r = np.random.default_rng(4)
+for y in range(mid_b.shape[0]):
+    a_, b_ = 6 + int(abs((y * 5) % 9 - 4)), 6 + int(abs((y * 7 + 3) % 9 - 4))
+    for x in range(58):
+        if x < a_ or x >= 58 - b_:
+            mid_b[y, x, 3] = 0
+        elif (x < a_ + 5 or x >= 58 - b_ - 5) and mid_b[y, x, 3]:
+            mid_b[y, x, :3] = ((232, 196, 150), (196, 150, 108))[int(_r.integers(0, 2))]
+put('beam_piece', mid_b, bx0 + 62, by0)
 LB = np.array(P.fit(P.read(P.load('backgrounds/raw/loft_beam.png'))[0], (480, 270)))[
     ..., :3
 ]  # the loft once it has snapped: only where the beam was
@@ -385,7 +402,7 @@ wob = 3.2 * np.sin(xx_ * 0.55 + yy_ * 0.3) + 2.4 * np.sin(yy_ * 0.8 - xx_ * 0.23
 dist = np.hypot((xx_ - mid_ + 2) / 1.0, (yy_ - 42) / 1.45) + wob * 0.8
 rub = (dist < 19) & ch
 edge_ = rub & (dist > 16.5)
-hf = np.dstack([np.where(rub[..., None], CC[y0:y1, x0:x1], C[y0:y1, x0:x1]), np.where(rub, 255, 0).astype(np.uint8)])
+hf = np.dstack([np.where(rub[..., None], face, C[y0:y1, x0:x1]), np.where(rub, 255, 0).astype(np.uint8)])
 hf[edge_, :3] = (hf[edge_, :3] * 0.74).astype(np.uint8)
 for p in (mid_ - 12, mid_ - 3, mid_ + 5, mid_ + 11):
     q0 = int(np.nonzero(rub[:, p])[0].max())
@@ -576,7 +593,7 @@ BASE_ROWS = 5
 
 def tilted(k):
     """The dome tipped up off its base by the near edge, him already half out of the gap, the roar coming out round him in
-    stepped rays of green-gold light."""
+    stepped rays of the evening's own gold."""
     d = _dome(True, (12, 22))
     body = d.copy()
     body[29:] = 0
@@ -592,8 +609,8 @@ def tilted(k):
             far = 34 + 4 * math.sin(t * 19 + k * 2.1)
             if 0.02 < t < 0.62 and q < far:
                 ray_ = math.sin(t * 26 + k * 2.1)
-                c = (255, 252, 214) if q < 15 or ray_ > 0.55 else (232, 240, 138) if ray_ > -0.3 else (158, 222, 112)
-                if q < far - 9 or (x + y) % 2 == 0:
+                c = (255, 252, 214) if q < 15 or ray_ > 0.55 else (255, 226, 126) if ray_ > -0.3 else (244, 178, 76)
+                if q < far - 6 - 3 * math.sin(t * 40 + k):
                     f[y, x] = (*c, 255)
     dm = blank(W, H)
     for y in range(H):
@@ -618,7 +635,11 @@ aside[29:33, 0:26] = em[29:33]
 gl = em.copy()
 gl[29:] = 0
 stamp(aside, gl, 37, 134 - 30)  # its base bare on the mantel, the glass set down on the hearth's end
-put('bell_jar_empty', dome(False, (0, 0)), 176, MT - 33)
+clear = dome(False, (0, 0))  # with nobody in it you can see through it: the boards behind, tinted
+_room = low('parlour')[MT - 33 : MT - 33 + clear.shape[0], 176 : 176 + clear.shape[1], :3].astype(float)
+_g = (np.abs(clear[..., :3].astype(int) - np.array(DG['g'])).sum(2) < 20) & (clear[..., 3] > 0)
+clear[_g, :3] = (_room[_g] * 0.62 + np.array(DG['g']) * 0.38).astype(np.uint8)
+put('bell_jar_empty', clear, 176, MT - 33)
 fire = low('parlour')[134:196, 146:200]
 ff = []
 
@@ -1121,6 +1142,14 @@ for k in range(2):
         f[(abs(xx - x) <= 1) & (abs(yy - y) <= 1)] = (250, 255, 226, 255)
     _glow.append(f)
 put('hut_glow', _glow, 400, 125, 3)
+_gl = []  # her thread gone in at the far-off dial: one green glint on the glass, and out
+for r_ in (2, 5, 3, 1):
+    f = blank(22, 22)
+    for q in range(-r_, r_ + 1):
+        for x, y in ((11 + q, 11), (11, 11 + q)):
+            f[y, x] = (*((236, 255, 214) if abs(q) < 2 else (120, 226, 110)), 255)
+    _gl.append(f)
+put('dial_glint', _gl, 100, 88, 7)
 put('cottage_smoke', smoke(26, 40, 6, ((196, 132, 112), (236, 176, 138), (252, 214, 170)), 7, 5.5, 8), 0, 0, 4)
 
 
@@ -1291,7 +1320,7 @@ scene(
         ('door_open', 0, None, None, False),
         ('seeds_spilled', 0, None, None, False),
         ('witch_cast', 0, 196, 232, False),
-        ('jory_cuckooed', 2, 290, 244, False),
+        ('jory_cuckooed', 2, 304, 244, False),
     ],
     1.05,
 )

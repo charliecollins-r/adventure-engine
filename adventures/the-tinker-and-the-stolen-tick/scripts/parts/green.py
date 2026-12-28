@@ -496,6 +496,7 @@ green = [
             I('talk', SAY("Buzz. No? It was worth a try.")),
         ],
         size=(40, 36),
+        sprite_kw={'frame_when': [{'when': [F('took_wax')], 'frame': 1}, {'when': [], 'frame': 0}]},
         walk_to=SPOT('lift', 282, 0, 'left', floor_y=207),
     ),
     person(

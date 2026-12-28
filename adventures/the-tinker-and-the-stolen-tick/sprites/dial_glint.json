@@ -1,0 +1,13 @@
+{
+  "file": "sprites/dial_glint.png",
+  "frame_width": 22,
+  "frame_height": 22,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 7,
+  "scale": 2.0,
+  "anchor": [
+    222.0,
+    293.3
+  ]
+}

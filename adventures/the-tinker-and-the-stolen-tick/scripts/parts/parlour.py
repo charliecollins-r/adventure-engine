@@ -10,24 +10,38 @@ CAT_AT, CLOCK_AT = (CAT_UP[0] + 52, CAT_UP[1], 'left'), G(278, 226, 'left')
 CATCH = (252 - J['jar_up_stool']['hand'][0][0], 224 - J['jar_up_stool']['hand'][0][1] + 6)  # inside the jar's mouth
 
 
+STOOL_AT = (250, 206)  # where the one stool stands when he isn't on it: by the fire's right side (at first, by its left)
+UP_ON = lambda stool, up: POSE(  # a boot on the bar and up
+    STEP('climb_up', 0.4), facing='left', then=[TRAVERSE([list(up)], 0.12, 'climb_up', facing='left', from_here=True, then=[HIDE(stool)])]
+)
+
+
 def SHORT_STOOL(stool, up):
+    """The stool set down a pace ahead of him, and up."""
     return POSE(
-        STEP('place_stool_low_0', 0.4),
+        STEP('place_stool_low_0', 0.4, HIDE('stool_rest')),
         STEP('place_stool_low_1', 0.35, sound='boot_drop'),
         facing='left',
-        then=[SHOW(stool), TRAVERSE([list(up)], 0.35, 'walk', facing='left', from_here=True, then=[HIDE(stool)])],
+        then=[SHOW(stool), UP_ON(stool, up)],
     )
 
 
 def STOOL_AWAY(stool, up, back, set_, *then):
-    """Down off it, and he takes it up again before he says a word."""
+    """Down off it, and back where it stood, before he says a word."""
     return [
         SHOW(stool),
-        TRAVERSE([list(up), list(back)], 0.4, 'walk', facing='left', then=[POSE(STEP(set_, 0.4, HIDE(stool)), facing='left', then=list(then))]),
+        TRAVERSE(
+            [list(up), list(back)],
+            0.4,
+            'step_off',
+            facing='left',
+            route_facing='left',
+            then=[POSE(STEP(set_, 0.4, HIDE(stool)), facing='left', then=[SHOW('stool_rest'), *then])],
+        ),
     ]
 
 
-JAR_AT, UP_HERE = G(243, 221, 'left'), (215, 201)  # by the hearth, and up on the tall stool he sets on it
+JAR_AT, UP_HERE = G(243, 221, 'left'), (215, 201)  # by the hearth, and up on the stool he sets on it
 ON_RUG = (208, 234)
 CLIMB = [
     TRAVERSE(
@@ -38,16 +52,42 @@ CLIMB = [
         from_here=True,
         then=[
             POSE(
-                STEP('place_stool_0', 0.4),
+                STEP('place_stool_0', 0.4, HIDE('stool_rest')),
                 STEP('place_stool_1', 0.4, sound='boot_drop'),
                 facing='left',
-                then=[SHOW('stool'), TRAVERSE([G(241, 204), G(*UP_HERE)], 0.4, 'walk', facing='left', then=[HIDE('stool')])],
+                then=[SHOW('stool'), UP_ON('stool', G(*UP_HERE)[:2])],
             )
         ],
     )
 ]
-CLIMB_SECS = 1.75
+CLIMB_SECS = 1.9
 DOWN_AGAIN = STOOL_AWAY('stool', G(*UP_HERE), G(241, 204), 'place_stool_0', TRAVERSE([G(241, 204), G(243, 221)], 0.35, 'walk', facing='right'))
+# after the cat: he takes it round to the other side of the fire, where the jar is
+ROUND = [
+    SHOW('stool_cat'),
+    TRAVERSE(
+        [list(CAT_UP), list(CAT_AT[:2])],
+        0.4,
+        'step_off',
+        facing='left',
+        route_facing='left',
+        then=[
+            POSE(
+                STEP('place_stool_low_0', 0.35, HIDE('stool_cat')),
+                facing='left',
+                then=[
+                    TRAVERSE(
+                        [list(CAT_AT[:2]), G(276, 212)[:2]],
+                        1.3,
+                        'walk_stool',
+                        facing='right',
+                        then=[POSE(STEP('place_stool_low_1', 0.35, sound='boot_drop'), facing='left', then=[SHOW('stool_rest'), FACE_US])],
+                    )
+                ],
+            )
+        ],
+    ),
+]
 
 
 def LEAVE(*then):
@@ -219,6 +259,27 @@ jory_parlour = [
     I('use_item', SAY("They're clean enough now."), [F('jar_open')], item='wax'),
     I('use_item', LIFT, item='wax'),
 ]
+
+
+def stool(id_, at, **kw):
+    return who(
+        id_,
+        'Stool',
+        "A tall stool by the fire.",
+        at,
+        'stool_low',
+        [
+            I('look', SAY("A stool by the fire, with boot marks on the seat. She's shorter than her shelves.")),
+            I('hand', SAY("I'd want it if I'd something to reach up there for.")),
+            I('talk', SAY("Evening. No, don't get up.")),
+        ],
+        size=(52, 110),
+        walk_to=False,
+        look_range=False,
+        layer='floor',
+        **kw,
+    )
+
 
 parlour = [
     obj(
@@ -392,7 +453,7 @@ parlour = [
                 'use_item',
                 [
                     SEQ(
-                        BEAT(SHORT_STOOL('stool_cat', CAT_UP)),
+                        BEAT(UP_ON('stool_cat', CAT_UP)),  # it stands there already
                         BEAT(
                             POSE(
                                 STEP(
@@ -408,15 +469,9 @@ parlour = [
                                     at_frame=1,
                                 ),
                                 facing='left',
-                                then=STOOL_AWAY(
-                                    'stool_cat',
-                                    CAT_UP,
-                                    CAT_AT[:2],
-                                    'place_stool_low_0',
-                                    FACE_US,
-                                ),
+                                then=ROUND,
                             ),
-                            wait=1.15,
+                            wait=0.6,
                         ),
                         locked=True,
                     )
@@ -513,8 +568,9 @@ parlour = [
     ),  # all of it, off the shelf and up the flue
     still('evening_up', 'The evening', 'evening_up', visible=False, layer='front', filter='none', loop=False),
     still('bell_jar_tilt', 'Bell Jar', 'bell_jar_tilt', visible=False, filter='none'),
-    still('stool_cat', 'Stool', 'stool_low', at=(CAT_UP[0] / 2, CAT_UP[1] * 3 / 8), visible=False),
-    still('stool_clock', 'Stool', 'stool_low', at=(252, 224), visible=False, fade_out=0.5),
+    stool('stool_cat', (CAT_UP[0] / 2, CAT_UP[1] * 3 / 8)),
+    stool('stool_rest', STOOL_AT, visible=False),
+    still('stool_clock', 'Stool', 'stool_low', at=(252, 224), visible=False, layer='floor'),
     still('stool', 'Stool', 'stool_high', at=UP_HERE, visible=False),
     still('tick_run', 'The Tick', 'tick', at=(189, 100), visible=False, layer='front', filter='none'),
     who(
@@ -577,7 +633,6 @@ parlour = [
                                         'walk_jar',  # with him in both arms, and never out of them
                                         facing='left',
                                         then=[
-                                            HIDE('stool_clock'),
                                             TRAVERSE(  # on to the rug, clear of the cauldron's light
                                                 [list(CLOCK_AT[:2]), G(*ON_RUG)[:2]],
                                                 0.75,
@@ -597,7 +652,7 @@ parlour = [
                                     ),
                                 ],
                             ),
-                            wait=1.15,
+                            wait=1.3,
                         ),
                         locked=True,
                     )

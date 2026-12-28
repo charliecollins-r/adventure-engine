@@ -259,7 +259,9 @@ def parlour(low):
             low[y, x, :3] = (222, 214, 206)
             low[y + 1, x, :3] = (44, 26, 36)
     # her knitting is where she threw it down: over the chair, cut from the view through her window
-    w = np.array(pixgrid.fit(pixgrid.read(pixgrid.load(os.path.join(SCN, 'closeups/raw/window_clean.png')))[0], (480, 270)))[0:268, 72:408, :3].astype(int)
+    w = np.array(pixgrid.fit(pixgrid.read(pixgrid.load(os.path.join(SCN, 'closeups/raw/window_clean.png')))[0], (480, 270)))[
+        0:268, 72:408, :3
+    ].astype(int)
     box = np.zeros(w.shape[:2], bool)
     box[150:240, 203:274] = True
     green = box & (w[..., 1] > w[..., 0] + 8) & (w[..., 1] > w[..., 2] + 4)

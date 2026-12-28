@@ -1,0 +1,11 @@
+Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game, drawn with exactly the same large, hard square pixels, palette and outlines as the attached picture: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: exactly the same upright grey wolf in the red waistcoat with a white napkin tucked in at his neck as in the attached picture, drawn identically and at the same size, standing on his two hind legs, seen from the side facing RIGHT, both hands clasped behind his back, an easy pleased smile, tail out behind him.
+
+Layout: one row of four figures of the same wolf, evenly spaced, all the same height with their heads level: a leisurely after-dinner stroll in four frames of one walk cycle, legs that are plainly different in every frame. His head, chest, waistcoat, napkin and arms are the same in all four; only the legs, and the tail a little, change:
+figure 1, a long stride: the NEAR hind leg stretched forward with its heel just touching the ground, the FAR hind leg stretched out behind on its toes;
+figure 2, passing: the NEAR leg straight under him carrying his weight, the FAR leg lifted with the knee bent, swinging past it;
+figure 3, the opposite long stride: the FAR hind leg stretched forward with its heel just touching the ground, the NEAR hind leg stretched out behind on its toes;
+figure 4, passing the other way: the FAR leg straight under him carrying his weight, the NEAR leg lifted with the knee bent, swinging past it.
+
+Lit like the attached picture: warm golden sunset light from the low left, long blue-violet shadows on the shaded side. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on them, wide clear blue space between all figures, no figure touching another or the edge, no shadow on the ground, no floor, no scenery. No text, no letters, numbers, captions or labels.

@@ -134,9 +134,22 @@ INTRO = [
                 for q, at in enumerate(((78, 118), (156, 119), (58, 170)))
             ],
             placed('witch_smoke', None, frames=list(range(8)), frame_rate=6, cue='line:2', delay=0.2, fade=0.9),
-            placed('hut_glow', None, frames=[0, 1], frame_rate=3, cue='line:2', delay=3.6, fade=0.2),
+            placed('hut_glow', None, frames=[0, 1], frame_rate=3, cue='line:2', delay=3.1, fade=0.2),
             # and out it goes, for the tower
-            fig('green_thread', (420, 128), None, frame_rate=9, cue='line:2', delay=4.4, move={'to': list(G(250, 84)[:2]), 'seconds': 2.6}, fade=0.2),
+            fig(
+                'green_thread',
+                (420, 128),
+                None,
+                frame_rate=9,
+                cue='line:2',
+                delay=3.8,
+                move={'to': list(G(146, 102)[:2]), 'seconds': 3.6},
+                until=7.4,
+                fade=0.1,
+            ),
+            placed(
+                'dial_glint', None, frames=[0, 1, 2, 3, 2, 3, 2, 3], frame_rate=7, cue='line:2', delay=7.3, until=8.5, fade=0.1
+            ),  # and in at the clock
         ],
         'lines': [narr(0, 0.8), narr(1, 0.2)],
         'hold': 9.0,
@@ -154,10 +167,11 @@ INTRO = [
             placed('hand_minute', None, frames=[0, 1, 2, 3, 3, 3], frame_rate=4, loop=False, delay=3.4, until_cue='line:2'),
             placed('hand_minute', 3, delay=4.6, until_cue='line:2', fade=0.5),  # under the other: the one that goes with the picture
             placed('hand_minute', 0, until=3.4),
-            fig('green_thread', (-30, 90), None, frame_rate=9, delay=0.6, move={'to': list(G(236, 104)[:2]), 'seconds': 1.7}, until=2.5, fade=0.1),
+            # in past the great bell, from the fen's side of the tower, and back the way it came
+            fig('green_thread', (530, 96), None, frame_rate=9, delay=0.6, move={'to': list(G(272, 104)[:2]), 'seconds': 1.7}, until=2.5, fade=0.1),
             fig('tick', (240, 106), None, frame_rate=8, delay=1.9, until=2.5),
             # out he goes, legs last, at the end of her thread
-            fig('tick_stolen', (212, 112), None, flip=True, frame_rate=8, delay=2.5, move={'to': list(G(-60, 66)[:2]), 'seconds': 1.0}, until=3.5),
+            fig('tick_stolen', (268, 112), None, frame_rate=8, delay=2.5, move={'to': list(G(540, 78)[:2]), 'seconds': 1.0}, until=3.5),
             placed('fair_balls', None, frames=[0, 1, 2, 3] * 3, frame_rate=11, loop=False, cue='line:2', delay=0, fade=0),
             # and down in the fair the birds never noticed: they don't keep the hours
             fig('pigeon_fly', (-20, 118), None, frame_rate=7, cue='line:2', delay=0.3, move={'to': list(G(300, 62)[:2]), 'seconds': 4.6}),
@@ -306,14 +320,14 @@ def SEVEN(all_six):
         L += [placed('cloves_bowl'), fig('wax_slab', (282, 158)), placed('sign_cloves')]
         look = {1: ('idle_side', True), 2: ('idle_side', False), 3: ('idle_grin', False), 4: ('idle_side', False), 5: ('idle_grin', False)}
         if shot == 6:
-            L.append(JORY('cheer', (134, 206), frames=[0, 1], frame_rate=2.4))
+            L.append(JORY('cheer', (142, 206), frames=[0, 1], frame_rate=2.4))
         else:  # he looks from one to the next as they go
             set_, left = look.get(shot, ('idle', False))
-            L.append(JORY(set_, (134, 206), **({'flip': True} if left else {})))
+            L.append(JORY(set_, (142, 206), **({'flip': True} if left else {})))
         L.append(fig('goose_proud', (100, 242), None, frames=[0, 0, 1, 0, 0, 1, 1], frame_rate=2.4))
         L += two('mayor', 'mayor', (84, 212), 0.4)
         if shot == WAKES['mayor']:
-            L.append(fig('clusion', (124, 128), delay=0.45, fade=0.05))
+            L.append(fig('clusion', (112, 128), delay=0.45, fade=0.05))
         L += two('girl', 'dandelion_girl', (316, 236), 0.5)
         ring = shot < 5
         L += [placed('balls_ring')] if ring else []
@@ -473,7 +487,11 @@ DUSK = 'backgrounds/green_dusk.webp' if have('backgrounds/green_dusk.webp') else
 CUTSCENES = {'seven': SEVEN(False), 'seven_six': SEVEN(True)}
 
 # back on the green, everybody going: the last words are his, at the tower door, and the card comes up over the fair
-BEHIND = [SF('seven'), VIEW('green', at=G(134, 206)[:2], walk_in=False, sound=None), FACE_US]  # the room is up behind the film: it ends on it
+BEHIND = [
+    SF('seven'),
+    VIEW('green', at=G(142, 206)[:2], walk_in=False, sound=None),
+    SET_CHAR(sprite_set='cheer', facing='down'),
+]  # the room is up behind the film: it ends on it
 AFTER = [
     SEQ(
         BEAT(MOVE_OBJ('cuckoo_out', [G(152, 82)[:2], G(140, 104)[:2], G(114, 95)[:2]], 1.8), *SFX('cuckoo'), wait=0.1),

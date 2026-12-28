@@ -1439,6 +1439,46 @@ def walks_with(top):
 
 _wj = walks_with(np.array(Image.open('sprites/jory_jar_on.png').convert('RGBA')))
 hero('walk_jar', _wj, fps=5.6, directions=('right',), at=[4 + feet_mid(tk_)] * 4)
+
+# up on a stool, down off it, over the woodpile; and the stool carried across the room
+KJ = 7.68
+pj = lambda *b: grab('jory_poses_j', b, KJ)
+low_foot = lambda c: float(np.nonzero(c[-5:, :, 3].any(0))[0].mean())
+_cu, _so, _op = pj(40, 60, 420, 760), pj(530, 60, 870, 760), pj(925, 60, 1300, 760)
+hero('climb_up', [_cu], at=[low_foot(_cu)])
+hero('step_off', [_so], at=[low_foot(_so)])
+hero('over_pile', [_op], at=[low_foot(_op)], directions=('down',))
+
+
+def walks_stool():
+    """The walk with the stool held out in front by its seat: his bending drawing to the hem, the walk's own legs, and the
+    stool a hand's breadth off the floor."""
+    w = np.array(Image.open('sprites/jory_walk.png').convert('RGBA'))[:89]
+    top = carries(6, 36)
+    n, H = w.shape[1] // 4, 89
+    off = H - top.shape[0]
+    hem = 58
+    wood = 34  # the stool's first column
+    mine = np.nonzero(top[hem - off, :wood, 3])[0]
+    fr = []
+    for i in range(4):
+        g = w[:, i * n : (i + 1) * n]
+        f = np.zeros((H, 76, 4), np.uint8)
+        cols = np.nonzero(g[hem, :, 3])[0]
+        dx = int(round((mine.min() + mine.max()) / 2 - (cols.min() + cols.max()) / 2)) + 4
+        for y, x in zip(*np.nonzero(g[..., 3])):
+            if y >= hem and 0 <= x + dx < 76:
+                f[y, x + dx] = g[y, x]
+        dy = 1 if i % 2 == 0 else 0
+        for y, x in zip(*np.nonzero(top[..., 3])):
+            ty = y + off + dy
+            if (x >= wood or ty < hem + 4) and ty < H and x + 4 < 76:
+                f[ty, x + 4] = top[y, x]
+        fr.append(f)
+    return fr
+
+
+hero('walk_stool', walks_stool(), fps=5.6, at=[4 + feet_mid(st_)] * 4)
 # where each hand is, measured on the drawing: the knob, the keyhole, the jar's foot, the palm, the cloth, the stool's feet
 MEASURED = {
     'lift_dome': [
@@ -2030,7 +2070,6 @@ other('witch_cast', [cast, spent], at=[feet_mid(cast)] * 2)
 other('witch_wind_l', [M(wind_), shift(M(wind_), (0, 30), dx=1)], fps=8)
 other('witch_cast_l', [M(cast), M(spent)], at=[cast.shape[1] - feet_mid(cast)] * 2)
 other('witch_horror', [horror, shift(horror, (0, 30), dx=1)], fps=4)
-other('witch_puff', [puff], at=[puff.shape[1] / 2])
 KT = 341 / 76
 tr = [
     grab('troll', b, KT)
@@ -2056,28 +2095,50 @@ order, opened = [0, 1, 3, 3, 4, 6, 5], [2, 1, 3, 3, 4, 5, 5]  # ache, wince, che
 tf = boxed([tr_(i, 1 if k == 3 else None) for k, i in enumerate(order)] + [tr_(i) for i in opened], [TA[i] for i in order + opened])
 n = len(order)
 TUSK = (
-    '.hh..',
-    '.hlb.',
-    'hllbd',
-    'hllbd',
-    'hllbd',
-    'hlbbd',
-    'llbbd',
+    'hhl.',
+    'hllb',
+    'hllb',
+    'hlbd',
+    '.lbd',
 )  # one big gold tooth, on the side Jory comes from, as in his portrait
+GOLD = {'h': (255, 246, 190), 'l': (255, 214, 92), 'b': (232, 160, 44), 'd': (150, 88, 34)}
+
+
+def tusk(f, x0, y0, rows=TUSK):
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != '.':
+                px(f, ((x0 + x, y0 + y),), GOLD[c])
+
+
+def own_tooth(f, x0, x1, y0, y1, at):
+    """Mouth shut: the gold the sheet drew at the far corner goes, and the one tooth stands over his lip on the near side."""
+    r, g, b = rgb_(f)
+    z = np.zeros(r.shape, bool)
+    z[y0:y1, x0:x1] = True
+    z &= (r > 150) & (g > 100) & (r > b + 70)
+    z = ndimage.binary_dilation(z, iterations=1) & (np.arange(r.shape[1])[None] >= x0 - 1)
+    keep = f.copy()
+    for y, x in zip(*np.nonzero(z)):  # the lip carried on across it
+        f[y, x] = keep[y, x0 - 3]
+    tusk(f, *at, rows=('.h.', 'hlb', 'hlb', 'lbd'))
+
+
 for f in (tf[4], tf[n + 4]):
     r, g, b = rgb_(f)
     old = np.zeros(r.shape, bool)
     old[20:30, 41:48] = True
     old &= (r > 105) & (g > 85)  # the two small ones the sheet drew further in
     f[old, :3] = np.where(np.arange(f.shape[0])[:, None, None] < 25, (30, 16, 34), (176, 84, 88))[np.nonzero(old)[0], 0]
-    for y, row in enumerate(TUSK):
-        for x, c in enumerate(row):
-            px(
-                f,
-                ((33 + x, 20 + y),),
-                {'.': (30, 16, 34), 'h': (255, 246, 190), 'l': (255, 214, 92), 'b': (232, 160, 44), 'd': (150, 88, 34)}[c],
-            )
-        px(f, ((38, 20 + y),), (30, 16, 34))
+    tusk(f, 33, 20)
+own_tooth(tf[0], 39, 44, 18, 26, (30, 19))
+# down to the pliers with his mouth open, his seat where it always is; and up again without it
+_ln = grab('troll_lean', (348, 28, 684, 382), KT)
+_am = grab('troll_lean', (1033, 28, 1370, 382), KT)
+LEAN = boxed([_ln, _am], [c.shape[1] - 38 for c in (_ln, _am)])
+px(LEAN[0], [(x, y) for x in range(33, 38) for y in range(22, 27)], (30, 16, 34))  # not there
+tusk(LEAN[0], 26, 27)  # but where it has always been
+other('troll_lean', LEAN, box=False)
 S.save_sheet(tf[:n], 'sprites/troll.png', frame_rate=0, scale=SCALE)
 S.save(np.vstack([np.hstack(tf[:n]), np.hstack(tf[n:]), np.hstack(tf[n:])]), 'sprites/troll_talk.png')
 
@@ -2183,11 +2244,14 @@ other('wolf_shame', [shame], at=[_mid])
 print(f'the ball he drops: {_xb - _mid:+.1f} from his feet')
 other('wolf_sulk', [sulk, breath(sulk)], fps=0.9)
 other('wolf_napkin', [nap1])
-other('wolf_stroll', [nap2, shift(nap2, (0, 60), dy=-1)], fps=4)
+_ww = [M(grab('wolf_walk', (x0_, 180, x1_, 580), 4.5926)) for x0_, x1_ in ((40, 300), (385, 632), (705, 960), (1045, 1290))]
+STROLL = boxed(_ww, [c.shape[1] - float(np.nonzero(M(c)[2:12, :, 3].any(0))[0].mean()) for c in _ww])
+other('wolf_stroll', STROLL, box=False, fps=3.4)
 for n_, k in (('wolf_stroll_dim', 0.6), ('wolf_stroll_dark', 0.3)):  # into the tunnel after him, in the same steps
-    d = nap2.copy()
-    d[..., :3] = (nap2[..., :3] * k + np.array((12, 14, 24)) * (1 - k)).astype(np.uint8)
-    other(n_, [d, shift(d, (0, 60), dy=-1)], fps=4)
+    d = [c.copy() for c in STROLL]
+    for c in d:
+        c[..., :3] = (c[..., :3] * k + np.array((12, 14, 24)) * (1 - k)).astype(np.uint8)
+    other(n_, d, box=False, fps=3.4)
 
 # ── the frozen fair ──────────────────────────────────────────────────────────────────────────────────────────────────
 KF = 330 / 86
@@ -2336,6 +2400,24 @@ def talking(name, columns, opens, fps=0, at=None, **kw):
     S.save(np.vstack([np.hstack(base), np.hstack(op), np.hstack(op)]), f'sprites/{name}_talk.png')
 
 
+BEAK = ('.hhoooo', 'hoooood', '.dddkkk', '...kkkk', '.ookkkk', 'ooooook', '.dddooo')
+
+
+def beaked(c, flip=False):
+    """Her open beak in her own orange, both halves of it, with the dark only between them."""
+    c = c.copy() if not flip else M(c)
+    r, g, b = (c[..., i].astype(int) for i in range(3))
+    white = (c[:8, :, 3] > 0) & ((r + g + b)[:8] > 560)
+    x1 = int(np.nonzero(white.sum(0) > 2)[0].min())
+    c[:9, :x1] = 0
+    for y, row in enumerate(BEAK):
+        for x, q in enumerate(row):
+            if q != '.' and x1 - 7 + x >= 0:
+                c[y + 1, x1 - 7 + x] = (*{'h': (255, 190, 110), 'o': (236, 128, 52), 'd': (176, 78, 40), 'k': (74, 26, 34)}[q], 255)
+    return M(c) if flip else c
+
+
+honk_m, honk_r = beaked(honk_m), beaked(honk_r)
 mg = lambda c: c.shape[1] * 0.5
 talking('goose', [goose_m, shift(goose_m, (0, 14), dx=-1)], [honk_r, honk_r], at=[mg(goose_m)] * 2)
 free = no_rosette(goose_m)
@@ -2864,3 +2946,118 @@ for f_ in sorted(glob.glob('sprites/*.json')):
             ys = np.nonzero(full)[0]
             torn = [y for y in range(ys.min() + 1, ys.max()) if full[y] == 0 and full[y - 1] > 6 and full[y + 1] > 6] if len(ys) else []
             assert not torn, f'{f_} frame {c_}: rows {torn} are empty across the figure'
+
+
+def goes_cuckoo():
+    """The curse come home: green from the hem up, her whole height gone to feathers, the feathers blown out and thinning
+    with a bird already beating in the middle of them; and what comes down afterwards, and stays."""
+    W, H, cx = 116, 118, 58
+    green = np.array([(18, 52, 44), (30, 96, 60), (58, 142, 66), (102, 186, 82), (176, 226, 122)])
+    lab, n_ = ndimage.label(puff[..., 3] > 0, np.ones((3, 3)))
+    z = ndimage.sum(puff[..., 3] > 0, lab, range(1, n_ + 1))
+    big = int(np.argmax(z)) + 1
+    core = puff.copy()
+    core[lab != big, 3] = 0
+    core = clean(S.crop_to_content(core))
+    bits = []
+    for k in range(1, n_ + 1):
+        if k != big and z[k - 1] >= 9:
+            b_ = puff.copy()
+            b_[lab != k, 3] = 0
+            bits.append(S.crop_to_content(b_))
+    bird = [np.array(Image.open('sprites/cuckoo.png').convert('RGBA'))]
+    m = json.load(open('sprites/cuckoo.json'))
+    bird = [bird[0][:, q * m['frame_width'] : (q + 1) * m['frame_width']] for q in range(m['columns'])]
+    r_ = np.random.default_rng(21)
+
+    def stand(f, c, x, y):  # its middle on x, its foot on y
+        over(f, c, int(round(x - c.shape[1] / 2)), int(round(y - c.shape[0])))
+
+    def dyed(c, upto):
+        d = c.copy()
+        lum = d[..., :3].astype(int).sum(2) / 765
+        ys = np.arange(d.shape[0])[:, None] + 2 * np.sin(np.arange(d.shape[1])[None] * 0.8)
+        hit = (d[..., 3] > 0) & (ys > d.shape[0] * (1 - upto))
+        d[hit, :3] = green[np.clip((lum * 6).astype(int), 0, 4)][hit]
+        return d
+
+    her = lambda f, c: over(f, c, cx - c.shape[1] // 2, H - c.shape[0])
+    r1, g1, b1 = rgb_(core)
+    plain = core.copy()  # the same clump with no nose in it
+    nose = ndimage.binary_dilation((core[..., 3] > 0) & (r1 > g1 + 12), iterations=1) & (core[..., 3] > 0)
+    plain[nose, :3] = (74, 166, 72)
+    ring = [
+        (a + r_.uniform(-0.2, 0.2), r_.uniform(0.75, 1.15), int(r_.integers(0, len(bits))), bool(r_.integers(0, 2)))
+        for a in np.linspace(0, 2 * np.pi, 17)[:-1]
+    ]
+
+    def blown(f, rad, drop=0):
+        for a, q, k, fl in ring:
+            b_ = bits[k][:, ::-1] if fl else bits[k]
+            over(f, b_, int(cx + np.cos(a) * rad * q - b_.shape[1] / 2), int(H - 48 + np.sin(a) * rad * 0.9 * q + drop - b_.shape[0] / 2))
+
+    noise = ndimage.zoom(r_.random((H // 3 + 1, W // 3 + 1)), 3, order=0)[:H, :W]
+    fr = []
+    for k in range(9):
+        f = np.zeros((H, W, 4), np.uint8)
+        if k < 2:
+            her(f, dyed(horror, (0.45, 1.0)[k]))
+        elif k < 4:
+            for y, x in ((H - 2, -2 if k == 2 else -5), (H - 30, 3), (H - 56, -1 if k == 2 else 4)):
+                stand(f, (core if y == H - 56 else plain)[:, :: -1 if y == H - 30 else 1], cx + x, y)
+            blown(f, 26 if k == 2 else 38)
+        else:
+            thin = (0.0, 0.42, 0.7, 0.88, 1.0)[k - 4]
+            g = np.zeros_like(f)
+            stand(g, core, cx, H - 24)
+            g[noise < thin, 3] = 0
+            stand(f, bird[k % len(bird)], cx + 6, H - 32)
+            q = g[..., 3] > 0
+            f[q] = g[q]
+            blown(f, 40 + (k - 4) * 4, (k - 4) * 3)
+        fr.append(f)
+    other('witch_puff', fr, box=False, fps=10, loop=False)
+    # the feathers down: each on its own slow swing, and a hairpin
+    fall = []
+    N = 22
+    down = [(np.cos(a) * 54 * q, np.sin(a) * 48 * q + 12, k, fl, r_.uniform(0, 6), r_.uniform(0.75, 1.25)) for a, q, k, fl in ring]
+    for t in range(N):
+        f = np.zeros((H, W, 4), np.uint8)
+        for n2, (x0, y0, k, fl, ph, sp) in enumerate(down):
+            b_ = bits[k][:, ::-1] if fl else bits[k]
+            land = H - 2 - (n2 * 5) % 12
+            y = H - 48 + y0 + t * 5.2 * sp
+            if y >= land and n2 % 3:
+                continue  # blown off along the grass
+            y = min(y, land)
+            sway = 5 * np.sin(t * 0.55 + ph) if y < land else 5 * np.sin(ph + n2)
+            over(f, b_, int(np.clip(cx + x0 + sway - b_.shape[1] / 2, 0, W - b_.shape[1])), int(max(0, y - b_.shape[0])))
+        if t > 3:
+            px(f, [(cx + 8 + q, H - 7 - q // 3) for q in range(9)], (196, 200, 214))
+            px(f, [(cx + 16, H - 10), (cx + 17, H - 10)], (240, 244, 250))
+        fall.append(f)
+    other('feathers', fall, box=False, fps=9, loop=False)
+
+
+goes_cuckoo()
+
+
+def brass(name):
+    """The winding key held up: the dark inside its bow and shaft goes to the clock fittings' own brass, its outline stays."""
+    p = f'sprites/jory_{name}.png'
+    f = np.array(Image.open(p).convert('RGBA'))
+    r, g, b = (f[..., i].astype(int) for i in range(3))
+    gold = (f[..., 3] > 0) & (r > 130) & (r > b + 50) & (g > 90)
+    lab, n_ = ndimage.label(ndimage.binary_dilation(gold, iterations=2))
+    hx, hy = json.load(open('sprites/jory.json'))[name]['hand'][0]
+    W = f.shape[1]
+    zone = np.zeros(gold.shape, bool)
+    zone[:, int(W * 0.72) :] = True
+    solid = ndimage.binary_erosion(f[..., 3] > 0)
+    skin = (r > 180) & (g > 110) & (b > 80)
+    dark = zone & solid & (r + g + b < 240) & ndimage.binary_dilation(gold & zone, iterations=2) & ~ndimage.binary_dilation(skin & zone)
+    f[dark, :3] = (198, 142, 58)
+    S.save(f, p)
+
+
+brass('offer_key')

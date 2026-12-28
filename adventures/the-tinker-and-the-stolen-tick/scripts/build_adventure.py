@@ -354,7 +354,10 @@ views = [
         'The Bell Loft',
         loft,
         (190, 226, 'right'),
-        foreground=[{'polygon': [list(G(*p)[:2]) for p in loft.RIM], 'when': [F('climbing')]}],
+        foreground=[
+            {'polygon': [list(G(*p)[:2]) for p in loft.RIM], 'when': [F('climbing')]},
+            {'polygon': [list(G(*p)[:2]) for p in loft.BOARDS], 'when': [F('falling')]},
+        ],
         sprite_filter=WOOD_F,
         ambient_lighting=L(light(0.5, 0.38, 0.36, [255, 238, 190], 0.2, 0.14, 0.2)),
         particles=[
@@ -475,6 +478,7 @@ views = [
         "The Witch's Parlour",
         parlour,
         (56, 220, 'right'),
+        talk_range=False,  # he talks to her things from where he is
         sprite_filter=INSIDE,
         ambient_lighting=L(light(0.36, 0.62, 0.3, [255, 150, 60], 1.6, 0.35, 0.34), light(0.61, 0.56, 0.16, [110, 255, 150], 0.7, 0.3, 0.26)),
         particles=[
@@ -911,20 +915,21 @@ adventure = {
                 **{k: 'the jar for the jar tipped, the stool he steps on' for k in ('bell_jar', 'jory_parlour')},
                 **{k: 'Mossback for Mossback with his arm up' for k in ('span', 'far_road')},
                 'bell': 'the bell for the bell swinging',
+                'troll_numb': 'Mossback for Mossback leaning, and sitting up again',
             },
-            'invisible_swap': ['troll_up', 'troll_down', 'troll_flick'],
+            'invisible_swap': ['troll_up', 'troll_down', 'troll_flick', 'troll_lean', 'troll_amazed'],
             'reactions': {'fireplace': 'the fire is always burning (sprite fire)'},
             'item_promise': {'allow': ['parlour_out']},
             'edge_copies': {'garden|green': 'only the sky: one sunset, stopped, over both (the top 90 rows); the ground shares under 2%'},
             'accept': {
                 'read-out-foley': {'count': 1, 'why': 'Honoria allows one pat, once: a joke about her, not the honk'},
                 'invisible-swap': {
-                    'count': 2,
-                    'why': 'three frames of one sheet, his arm up, his arm down and the flick; the check reads only the first',
+                    'count': 3,
+                    'why': 'frames of one sheet, his arm up, his arm down and the flick, or leaning and amazed; the check reads only the first',
                 },
                 'sprite-not-lit-like-its-room': {
-                    'count': 13,
-                    'why': 'a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms',
+                    'count': 14,
+                    'why': 'fresh splintered wood, a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms',
                 },
             },
             'traverse_floor': [

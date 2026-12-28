@@ -1,9 +1,10 @@
 {
   "file": "sprites/witch_puff.png",
-  "frame_width": 60,
-  "frame_height": 57,
-  "columns": 1,
+  "frame_width": 116,
+  "frame_height": 118,
+  "columns": 9,
   "rows": 1,
-  "frame_rate": 0,
-  "scale": 2.0
+  "frame_rate": 10,
+  "scale": 2.0,
+  "loop": false
 }

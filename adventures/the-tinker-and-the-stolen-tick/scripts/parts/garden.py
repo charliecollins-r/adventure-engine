@@ -20,16 +20,20 @@ RING = [  # the knot in his fist, two good pulls, and he lets go
         STEP('pluck', 0.4),
         STEP('pluck', 0.85, HIDE('bell_still'), SHOW('bell_pull'), sound='gate_bell'),
         facing='left',
-        then=[HIDE('bell_pull'), SHOW('bell_swing'), TRAVERSE([G(150, 214), G(148, 206)], 0.4, 'walk', facing='left')],
+        then=[
+            HIDE('bell_pull'),
+            SHOW('bell_swing'),
+            TRAVERSE([G(150, 214), G(148, 207)], 0.4, 'walk', facing='left', then=[POSE(STEP('over_pile', 0.45), facing='down')]),
+        ],
     )
 ]
 
 
-def OUT_SHE_COMES(lines_first):
+def OUT_SHE_COMES(lines_first, at=(148, 207)):
     """She comes to the door and down the path; he is behind the woodpile by then."""
     return [
         BEAT(*RING),
-        BEAT({**START_HIDING, 'object': 'hide_pose', 'at': {'x': G(146, 226)[0], 'y': G(146, 226)[1], 'facing': 'left'}}, *SFX('rustle'), wait=1.5),
+        BEAT({**START_HIDING, 'object': 'hide_pose', 'at': {'x': G(*at)[0], 'y': G(*at)[1], 'facing': 'left'}}, *SFX('rustle'), wait=2.5),
         BEAT(
             HIDE('bell_swing'),
             SHOW('bell_still'),
@@ -44,6 +48,7 @@ def OUT_SHE_COMES(lines_first):
     ]  # down to his hat as she comes past the beds
 
 
+OUT_AGAIN = POSE(STEP('over_pile', 0.45), facing='down', then=[TRAVERSE([G(148, 207), G(146, 226)], 0.35, 'walk', facing='left', then=[FACE_US])])
 LURE = SEQ(
     *OUT_SHE_COMES(BY(WITCH, "Who's that ringing at suppertime? If it's carol singers, I've still got the last lot.")),
     BEAT(
@@ -72,7 +77,7 @@ LURE = SEQ(
     BEAT(
         dict(STOP_HIDING),
         SCORE('lure', 3),  # out from behind the logs first: the game saves itself on the points
-        FACE_US,
+        OUT_AGAIN,
         SAY("She'll not take another step till she's counted the lot. And she's left the door open."),
         after_voice=True,
         wait=0.4,
@@ -87,13 +92,13 @@ EMPTY = SEQ(
         HIDE('witch_peer'),
         *RUN('witch_walk', (246, 232), [(330, 222), DOOR], 2.8, facing='left', hide_at_end=True, then=[HIDE('door_open'), *SFX('door')]),
         after_voice=True,
-        wait=0.2,
+        wait=0.8,
     ),
-    BEAT(dict(STOP_HIDING), FACE_US, SAY("She came out, she looked, she went in. She wants something to keep her."), wait=3.0),
+    BEAT(dict(STOP_HIDING), OUT_AGAIN, SAY("She came out, she looked, she went in. She wants something to keep her."), wait=3.0),
     locked=True,
 )
 GNOMED = SEQ(
-    *OUT_SHE_COMES(BY(WITCH, "Twice. Somebody has rung my bell twice.")),
+    *OUT_SHE_COMES(BY(WITCH, "Twice. Somebody has rung my bell twice."), (146, 226)),
     BEAT(SHOW('witch_peer'), HIDE('witch_walk'), BY(WITCH, "Peep-o."), after_voice=True, wait=0.3),
     BEAT(HIDE('witch_peer'), SHOW('witch_wind_l'), dict(STOP_HIDING), POSE(STEP('startle', 1.6), facing='right'), after_voice=True, wait=0.15),
     BEAT(HIDE('witch_wind_l'), SHOW('witch_cast_l'), *SFX('zap'), SHOW('curse_hit_l'), wait=0.6),
@@ -254,10 +259,11 @@ GOES_HOME = [
     ),
     BEAT(
         HIDE('witch_puff'),
+        SHOW('feathers'),
         ZOOM(BETWEEN, 1, 1.3),  # and out, as she goes up
         *RUN('cuckoo', (206, 200), [(214, 150), (268, 112), (230, 74), (160, 60), POST], 1.7, facing='right'),
         *SFX('cuckoo'),
-        wait=1.0,
+        wait=0.9,
     ),
     # up on the bell post to shout at him, under no face but her own new one, and away over the thatch when she has done
     BEAT(BY(CUCKOO, "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!"), wait=1.6),
@@ -773,7 +779,8 @@ garden = [
     still('witch_wind_l', 'Mother Nettlebone', 'witch_wind_l', at=(258, 232), visible=False, **SHE),
     *([still('witch_wind', 'Mother Nettlebone', 'witch_wind', at=(196, 232), visible=False, **SHE)] if drawn('witch_wind') else []),
     still('witch_horror', 'Mother Nettlebone', 'witch_horror', at=(200, 232), visible=False, **SHE),
-    still('witch_puff', 'Feathers', 'witch_puff', at=(204, 226), visible=False),
+    still('witch_puff', 'Feathers', 'witch_puff', at=(200, 232), visible=False),
+    still('feathers', 'Feathers', 'feathers', at=(200, 232), visible=False, layer='floor'),
     who(
         'witch_glare',
         'Mother Nettlebone',

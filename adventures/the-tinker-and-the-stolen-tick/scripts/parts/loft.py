@@ -18,7 +18,8 @@ FALL = SEQ(
         SHOW('beam_piece'),
         *SFX('beam_snap'),
         CUE('shake', shake=5),
-        MOVE_OBJ('beam_piece', [G(342, 420)], 0.9, hide_at_end=True),
+        SF('falling'),  # he and it go down behind the broken boards (view.foreground)
+        MOVE_OBJ('beam_piece', [G(360, 420)], 0.9, hide_at_end=True),
         TRAVERSE([G(346, 212), G(356, 250), G(360, 380)], 1.0, 'fall', facing='right', hide_at_end=True),
         wait=0.8
     ),
@@ -35,7 +36,7 @@ FALL = SEQ(
 BITE_IT = "Is that... is it... bite it. Bite it! Chack! GOLD!"
 # his palm (offer_tooth's hand point from where he stands), and where she hangs in the air with her beak at it
 PALM = (238 + J['offer_tooth']['hand'][0][0], 222 - J['offer_tooth']['hand'][0][1])
-BEAK = (PALM[0] + 13, PALM[1] + 24)  # held in the air on her wings, the tip of her beak over it
+BEAK = (PALM[0] + 22, PALM[1] + 19)  # held in the air on her wings, the tip of her beak over it
 TAKE_IT = "There. Take it. Nasty heavy brassy thing. I never liked it."
 TRADE = SEQ(
     BEAT(POSE(STEP('offer_tooth', clip_seconds(BITE_IT)), facing='right', holds=True), BY(MAGPIE, BITE_IT)),
@@ -109,6 +110,7 @@ GLINT_ASK = DLG(
 )
 
 # the ladder, on screen both ways: over the hatch's side, then down behind its front rim (RIM, cut from the painting while he climbs)
+BOARDS = [(150, 230), (320, 230), (320, 238), (328, 243), (334, 256), (341, 270), (150, 270)]  # the broken edge of the floor
 RIM = [(22, 230), (122, 230), (127, 227), (157, 197), (168, 197), (168, 270), (0, 270), (0, 238)]  # its front, and up its right-hand side
 LADDER = [(370, 60), (373, 88), (379, 140), (385, 190), (389, 212)]  # the tower's end of it, from the top
 DOWN = [

@@ -108,6 +108,9 @@ PICTURES = {  # id: (output, [references in order], model, aspect)
     'window_clean': ('closeups/raw/window_clean.png', ['closeups/raw/window_empty.png'], P, '16:9'),  # no smears, and the boards nailed up
     'window_clean_her': ('closeups/raw/window_clean_her.png', ['closeups/raw/window_knitting.png'], P, '16:9'),
     'church_glass': ('closeups/raw/church_glass.png', [f'{B}church.png'], P, '16:9'),  # the saint, and the better donkey
+    'wolf_walk': (f'{S}wolf_walk.png', [f'{S}ref_wolf_napkin.png'], P, '16:9'),  # his after-dinner stroll, on real legs
+    'troll_lean': (f'{S}troll_lean.png', [f'{S}troll.png'], P, '16:9'),  # down to the pliers, instead of along to them
+    'jory_poses_j': (f'{S}jory_poses_j.png', [J], P, '16:9'),  # up on a stool, down off it, over a woodpile
     'pan_face_b': (f'{B}pan_face.png', [f'{B}garden.png', f'{B}source/pan_face_v1.png', J], P, '16:9'),
 }
 if __name__ == '__main__':

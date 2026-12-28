@@ -47,29 +47,6 @@
         "capped": false
       }
     },
-    "584b788c1be6bfbe": {
-      "label": "0: Over the Bridge → 1: The Witch Is Counting",
-      "goal": "skip:1",
-      "proved": "2026-12-28T11:24:31.314Z",
-      "parts": {
-        "logic": "f57604e0c7ce88ba",
-        "engine": "01d5fd49194d6e6c",
-        "tool": "d66f74730b3ffc58",
-        "options": "93561d057a936df8",
-        "start": "ff711e42929cc887",
-        "goal": "skip:ada08f253f139b78"
-      },
-      "result": {
-        "states": 672000,
-        "shortest": 8,
-        "seconds": 308.498,
-        "locked": 0,
-        "deaths": 1,
-        "transitions": 1985920,
-        "canWin": true,
-        "capped": false
-      }
-    },
     "49b155a54e7e5b4d": {
       "label": "the start → 0: Over the Bridge",
       "goal": "skip:0",
@@ -135,6 +112,29 @@
         "locked": 0,
         "deaths": 10,
         "transitions": 6673152,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "e81bf1ce474add9c": {
+      "label": "0: Over the Bridge → 1: The Witch Is Counting",
+      "goal": "skip:1",
+      "proved": "2026-12-28T12:36:21.800Z",
+      "parts": {
+        "logic": "dfa25965beb0adfe",
+        "engine": "01d5fd49194d6e6c",
+        "tool": "d66f74730b3ffc58",
+        "options": "93561d057a936df8",
+        "start": "ff711e42929cc887",
+        "goal": "skip:ada08f253f139b78"
+      },
+      "result": {
+        "states": 672000,
+        "shortest": 8,
+        "seconds": 441.374,
+        "locked": 0,
+        "deaths": 1,
+        "transitions": 1985920,
         "canWin": true,
         "capped": false
       }

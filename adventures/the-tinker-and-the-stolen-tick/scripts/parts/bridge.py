@@ -109,51 +109,52 @@ FLICK = SEQ(
     locked=True
 )
 
-PULL_AT = G(232, 202, 'right')
-NEAR, HOME_AT = G(274, 194)[:2], G(306, 190)[:2]  # he shuffles up to the bank for it, and back
-
-
-def SHUFFLE(who_, a, b, seconds):
-    """He goes along on his seat, a hitch at a time: up, over and down, five times."""
-    (x0, y0), (x1, y1) = a, b
-    path = []
-    for i in range(1, 6):
-        for t, up in ((i - 0.6, 8), (i, 0)):
-            path.append([round(x0 + (x1 - x0) * t / 5), round(y0 + (y1 - y0) * t / 5) - up])
-    return MOVE_OBJ(who_, path, seconds, facing='right')
-
+PULL_AT, GRIP_AT = G(238, 203, 'right'), (259, 205)  # a pace off with the pliers up; and at his mouth, on the last of the grass
 
 WORST = "It's gone all numb. Do your worst."
 PULL = SEQ(
-    BEAT(
-        POSE(STEP('pull_0', clip_seconds(WORST, 0.6)), facing='right', holds=True), BY(TROLL, WORST)
-    ),  # the pliers up in the clear, and then he comes to them
-    BEAT(SHUFFLE('troll_numb', HOME_AT, NEAR, 1.3), POSE(STEP('pull_0', 1.35), facing='right'), after_voice=True, wait=0.1),
+    BEAT(POSE(STEP('pull_0', clip_seconds(WORST, 0.6)), facing='right', holds=True), BY(TROLL, WORST)),
+    BEAT(  # he leans down to it, and Jory steps up
+        HIDE('troll_numb'),
+        SHOW('troll_lean'),
+        TRAVERSE([G(238, 203), G(*GRIP_AT)], 0.45, 'walk', facing='right'),
+        after_voice=True,
+        wait=0.1,
+    ),
     BEAT(
         POSE(
             STEP('tug', 1.34, sound='tooth_creak'),
             STEP('tug', 1.0, sound='tooth_creak'),
             STEP(
                 'tooth_out',
-                0.5,
-                HIDE('troll_numb'),
-                MOVE_OBJ('troll_free', [NEAR], 0, facing='right'),
-                SHOW('troll_free'),
+                0.3,
+                HIDE('troll_lean'),
+                SHOW('troll_amazed'),
                 ADD('gold_tooth'),
                 SF('toll_paid'),
                 CUE('shake', shake=3),
                 sound='tooth_pop',
             ),
-            STEP('sit_tooth', 1.0),
             facing='right',
+            then=[  # and over backwards with it
+                TRAVERSE(
+                    [G(*GRIP_AT), G(236, 205)],
+                    0.22,
+                    'tooth_out',
+                    facing='right',
+                    route_facing='right',
+                    then=[POSE(STEP('sit_tooth', 1.1), facing='right')],
+                )
+            ],
         ),
-        wait=1.4,
+        wait=0.5,
     ),
     BEAT(
-        SHUFFLE('troll_free', NEAR, HOME_AT, 1.3),
+        HIDE('troll_amazed'),
+        SHOW('troll_free'),
         POSE(STEP('offer_toll', clip_seconds("Oh. Oh, that's... it's stopped.")), facing='right', holds=True),
         BY(TROLL, "Oh. Oh, that's... it's stopped."),
-        wait=3.8,
+        wait=4.0,
     ),
     BEAT(*SHOWS('show_tooth', "Most things have. You're the first that's glad of it."), after_voice=True, wait=0.4),
     BEAT(BY(TROLL, "That's toll. That's toll for life, that is. Mossback's word on it. Keep the tooth. Go over."), after_voice=True, wait=0.4),
@@ -424,6 +425,8 @@ bridge = [
         sprite_kw=tk(0, sequence=[2, 3], frame_rate=3),
         **troll_kw
     ),
+    still('troll_lean', 'Troll', 'troll_lean', at=(306, 190), frame=0, visible=False, speaker=TROLL, filter='brightness(0.92)'),
+    still('troll_amazed', 'Troll', 'troll_lean', at=(306, 190), frame=1, visible=False, speaker=TROLL, filter='brightness(0.92)'),
     who(
         'troll_numb',
         'Troll',

@@ -80,12 +80,15 @@
         "jory_parlour": "the jar for the jar tipped, the stool he steps on",
         "span": "Mossback for Mossback with his arm up",
         "far_road": "Mossback for Mossback with his arm up",
-        "bell": "the bell for the bell swinging"
+        "bell": "the bell for the bell swinging",
+        "troll_numb": "Mossback for Mossback leaning, and sitting up again"
       },
       "invisible_swap": [
         "troll_up",
         "troll_down",
-        "troll_flick"
+        "troll_flick",
+        "troll_lean",
+        "troll_amazed"
       ],
       "reactions": {
         "fireplace": "the fire is always burning (sprite fire)"
@@ -104,12 +107,12 @@
           "why": "Honoria allows one pat, once: a joke about her, not the honk"
         },
         "invisible-swap": {
-          "count": 2,
-          "why": "three frames of one sheet, his arm up, his arm down and the flick; the check reads only the first"
+          "count": 3,
+          "why": "frames of one sheet, his arm up, his arm down and the flick, or leaning and amazed; the check reads only the first"
         },
         "sprite-not-lit-like-its-room": {
-          "count": 13,
-          "why": "a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms"
+          "count": 14,
+          "why": "fresh splintered wood, a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms"
         }
       },
       "traverse_floor": [
@@ -579,7 +582,7 @@
             "fade": 0.2,
             "frames": [0, 1],
             "cue": "line:2",
-            "delay": 3.6
+            "delay": 3.1
           },
           {
             "file": "sprites/green_thread.png",
@@ -589,13 +592,37 @@
             "frame_rate": 9,
             "scale": 2.0,
             "at": [840, 341],
-            "fade": 0.2,
+            "fade": 0.1,
             "cue": "line:2",
-            "delay": 4.4,
+            "delay": 3.8,
             "move": {
-              "to": [500, 224],
-              "seconds": 2.6
-            }
+              "to": [292, 272],
+              "seconds": 3.6
+            },
+            "until": 7.4
+          },
+          {
+            "file": "sprites/dial_glint.png",
+            "frame_width": 22,
+            "frame_height": 22,
+            "columns": 4,
+            "frame_rate": 7,
+            "scale": 2.0,
+            "at": [222, 293],
+            "fade": 0.1,
+            "frames": [
+              0,
+              1,
+              2,
+              3,
+              2,
+              3,
+              2,
+              3
+            ],
+            "cue": "line:2",
+            "delay": 7.3,
+            "until": 8.5
           }
         ],
         "lines": [
@@ -691,11 +718,11 @@
             "columns": 4,
             "frame_rate": 9,
             "scale": 2.0,
-            "at": [-60, 240],
+            "at": [1060, 256],
             "fade": 0.1,
             "delay": 0.6,
             "move": {
-              "to": [472, 277],
+              "to": [544, 277],
               "seconds": 1.7
             },
             "until": 2.5
@@ -719,12 +746,11 @@
             "columns": 4,
             "frame_rate": 8,
             "scale": 2.0,
-            "at": [424, 299],
+            "at": [536, 299],
             "fade": 0,
-            "flip": true,
             "delay": 2.5,
             "move": {
-              "to": [-120, 176],
+              "to": [1080, 208],
               "seconds": 1.0
             },
             "until": 3.5
@@ -920,7 +946,7 @@
             "file": "sprites/wax_slab.png",
             "frame_width": 20,
             "frame_height": 13,
-            "columns": 1,
+            "columns": 2,
             "frame_rate": 0,
             "scale": 2.0,
             "at": [564, 421],
@@ -1439,7 +1465,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -1472,7 +1498,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -1785,7 +1811,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -1818,7 +1844,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -2082,7 +2108,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -2115,7 +2141,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0,
               "flip": true
             },
@@ -2173,7 +2199,7 @@
               "columns": 1,
               "frame_rate": 0,
               "scale": 2.0,
-              "at": [248, 341],
+              "at": [224, 341],
               "fade": 0.05,
               "frames": [
                 0
@@ -2414,7 +2440,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -2447,7 +2473,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -2747,7 +2773,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -2780,7 +2806,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -3064,7 +3090,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -3097,7 +3123,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -3437,7 +3463,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -3470,7 +3496,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -3799,7 +3825,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -3830,7 +3856,7 @@
               "frame_rate": 2.4,
               "frames": [0, 1],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -4208,7 +4234,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -4241,7 +4267,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -4567,7 +4593,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -4600,7 +4626,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -4877,7 +4903,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -4910,7 +4936,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0,
               "flip": true
             },
@@ -4968,7 +4994,7 @@
               "columns": 1,
               "frame_rate": 0,
               "scale": 2.0,
-              "at": [248, 341],
+              "at": [224, 341],
               "fade": 0.05,
               "frames": [
                 0
@@ -5222,7 +5248,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -5255,7 +5281,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -5568,7 +5594,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -5601,7 +5627,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -5898,7 +5924,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -5931,7 +5957,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -6284,7 +6310,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -6317,7 +6343,7 @@
                 0
               ],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -6679,7 +6705,7 @@
               "file": "sprites/wax_slab.png",
               "frame_width": 20,
               "frame_height": 13,
-              "columns": 1,
+              "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
               "at": [564, 421],
@@ -6710,7 +6736,7 @@
               "frame_rate": 2.4,
               "frames": [0, 1],
               "scale": 2.0,
-              "at": [268, 549],
+              "at": [284, 549],
               "fade": 0
             },
             {
@@ -7883,6 +7909,10 @@
           },
           {
             "type": "show_object",
+            "object": "feathers"
+          },
+          {
+            "type": "show_object",
             "object": "ghost"
           },
           {
@@ -7932,6 +7962,14 @@
           {
             "type": "show_object",
             "object": "stone_clean"
+          },
+          {
+            "type": "hide_object",
+            "object": "stool_cat"
+          },
+          {
+            "type": "show_object",
+            "object": "stool_clock"
           },
           {
             "type": "hide_object",
@@ -8301,6 +8339,10 @@
           },
           {
             "type": "show_object",
+            "object": "feathers"
+          },
+          {
+            "type": "show_object",
             "object": "ghost"
           },
           {
@@ -8330,6 +8372,14 @@
           {
             "type": "show_object",
             "object": "stone_clean"
+          },
+          {
+            "type": "hide_object",
+            "object": "stool_cat"
+          },
+          {
+            "type": "show_object",
+            "object": "stool_clock"
           },
           {
             "type": "hide_object",
@@ -9308,6 +9358,24 @@
               "value": "true"
             }
           ]
+        },
+        {
+          "polygon": [
+            [300, 613],
+            [640, 613],
+            [640, 635],
+            [656, 648],
+            [668, 683],
+            [682, 720],
+            [300, 720]
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "falling",
+              "value": "true"
+            }
+          ]
         }
       ],
       "sprite_filter": "brightness(0.94)",
@@ -10004,6 +10072,8 @@
         "rushes",
         "troll",
         "troll_chew",
+        "troll_lean",
+        "troll_amazed",
         "troll_numb",
         "troll_free",
         "troll_up",
@@ -10492,6 +10562,7 @@
         "witch_wind",
         "witch_horror",
         "witch_puff",
+        "feathers",
         "witch_glare",
         "witch_hold",
         "pan_face",
@@ -11003,6 +11074,7 @@
         "evening_up",
         "bell_jar_tilt",
         "stool_cat",
+        "stool_rest",
         "stool_clock",
         "stool",
         "tick_run",
@@ -11260,6 +11332,7 @@
           ]
         }
       },
+      "talk_range": false,
       "sprite_filter": "brightness(0.86) sepia(0.12) saturate(1.08)",
       "ambient_lighting": {
         "flicker": false,
@@ -13393,11 +13466,27 @@
         "file": "sprites/wax_slab.png",
         "frame_width": 20,
         "frame_height": 13,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": false
+        "pass_through": false,
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "took_wax",
+                "value": "true"
+              }
+            ],
+            "frame": 1
+          },
+          {
+            "when": [],
+            "frame": 0
+          }
+        ]
       },
       "talk_range": false
     },
@@ -19017,7 +19106,7 @@
                       "type": "set_view",
                       "view": "green",
                       "at": {
-                        "x": 268,
+                        "x": 284,
                         "y": 549
                       },
                       "walk_in": false,
@@ -19025,6 +19114,7 @@
                     },
                     {
                       "type": "set_character",
+                      "sprite_set": "cheer",
                       "facing": "down"
                     },
                     {
@@ -19721,7 +19811,7 @@
                       "type": "set_view",
                       "view": "green",
                       "at": {
-                        "x": 268,
+                        "x": 284,
                         "y": 549
                       },
                       "walk_in": false,
@@ -19729,6 +19819,7 @@
                     },
                     {
                       "type": "set_character",
+                      "sprite_set": "cheer",
                       "facing": "down"
                     },
                     {
@@ -20875,7 +20966,7 @@
                       "type": "set_view",
                       "view": "green",
                       "at": {
-                        "x": 268,
+                        "x": 284,
                         "y": 549
                       },
                       "walk_in": false,
@@ -20883,6 +20974,7 @@
                     },
                     {
                       "type": "set_character",
+                      "sprite_set": "cheer",
                       "facing": "down"
                     },
                     {
@@ -22104,7 +22196,7 @@
                       "type": "set_view",
                       "view": "green",
                       "at": {
-                        "x": 268,
+                        "x": 284,
                         "y": 549
                       },
                       "walk_in": false,
@@ -22112,6 +22204,7 @@
                     },
                     {
                       "type": "set_character",
+                      "sprite_set": "cheer",
                       "facing": "down"
                     },
                     {
@@ -22746,7 +22839,7 @@
                       "type": "set_view",
                       "view": "green",
                       "at": {
-                        "x": 268,
+                        "x": 284,
                         "y": 549
                       },
                       "walk_in": false,
@@ -22754,6 +22847,7 @@
                     },
                     {
                       "type": "set_character",
+                      "sprite_set": "cheer",
                       "facing": "down"
                     },
                     {
@@ -23960,10 +24054,15 @@
                       ]
                     },
                     {
+                      "type": "set_flag",
+                      "flag": "falling",
+                      "value": "true"
+                    },
+                    {
                       "type": "move_object",
                       "object": "beam_piece",
                       "path": [
-                        [684, 1120]
+                        [720, 1120]
                       ],
                       "seconds": 0.9,
                       "hide_at_end": true
@@ -24184,10 +24283,15 @@
                       ]
                     },
                     {
+                      "type": "set_flag",
+                      "flag": "falling",
+                      "value": "true"
+                    },
+                    {
                       "type": "move_object",
                       "object": "beam_piece",
                       "path": [
-                        [684, 1120]
+                        [720, 1120]
                       ],
                       "seconds": 0.9,
                       "hide_at_end": true
@@ -24787,7 +24891,7 @@
                       "path": [
                         [760, 400],
                         [632, 400],
-                        [558, 491]
+                        [576, 477]
                       ],
                       "seconds": 1.3,
                       "facing": "right",
@@ -25067,8 +25171,8 @@
       "name": "Glint",
       "description": "Glint.",
       "position": {
-        "x": 558,
-        "y": 491
+        "x": 576,
+        "y": 477
       },
       "size": {
         "width": 10,
@@ -25271,7 +25375,7 @@
       "name": "Falling Beam",
       "description": "Falling Beam.",
       "position": {
-        "x": 684,
+        "x": 714,
         "y": 603
       },
       "size": {
@@ -25284,7 +25388,7 @@
       },
       "sprite": {
         "file": "sprites/beam_piece.png",
-        "frame_width": 152,
+        "frame_width": 58,
         "frame_height": 30,
         "columns": 1,
         "rows": 1,
@@ -29593,11 +29697,11 @@
       },
       "sprite": {
         "file": "sprites/wolf_stroll.png",
-        "frame_width": 68,
-        "frame_height": 83,
-        "columns": 2,
+        "frame_width": 76,
+        "frame_height": 82,
+        "columns": 4,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 3.4,
         "scale": 2.0,
         "pass_through": true
       },
@@ -29629,11 +29733,11 @@
       },
       "sprite": {
         "file": "sprites/wolf_stroll_dim.png",
-        "frame_width": 68,
-        "frame_height": 83,
-        "columns": 2,
+        "frame_width": 76,
+        "frame_height": 82,
+        "columns": 4,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 3.4,
         "scale": 2.0,
         "pass_through": true
       },
@@ -29658,11 +29762,11 @@
       },
       "sprite": {
         "file": "sprites/wolf_stroll_dark.png",
-        "frame_width": 68,
-        "frame_height": 83,
-        "columns": 2,
+        "frame_width": 76,
+        "frame_height": 82,
+        "columns": 4,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 3.4,
         "scale": 2.0,
         "pass_through": true
       },
@@ -33771,8 +33875,8 @@
         }
       ],
       "walk_to": {
-        "x": 464,
-        "y": 539,
+        "x": 476,
+        "y": 541,
         "facing": "right"
       },
       "sprite": {
@@ -33873,8 +33977,8 @@
         }
       ],
       "walk_to": {
-        "x": 464,
-        "y": 539,
+        "x": 476,
+        "y": 541,
         "facing": "right"
       },
       "sprite": {
@@ -33916,6 +34020,80 @@
           }
         }
       ]
+    },
+    {
+      "id": "troll_lean",
+      "name": "Troll",
+      "description": "Troll.",
+      "position": {
+        "x": 612,
+        "y": 507
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/troll_lean.png",
+        "frame_width": 78,
+        "frame_height": 76,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "speaker": "Mossback",
+        "filter": "brightness(0.92)",
+        "frame_when": [
+          {
+            "when": [],
+            "frame": 0
+          }
+        ],
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "troll_amazed",
+      "name": "Troll",
+      "description": "Troll.",
+      "position": {
+        "x": 612,
+        "y": 507
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/troll_lean.png",
+        "frame_width": 78,
+        "frame_height": 76,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "speaker": "Mossback",
+        "filter": "brightness(0.92)",
+        "frame_when": [
+          {
+            "when": [],
+            "frame": 1
+          }
+        ],
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "troll_numb",
@@ -34021,37 +34199,27 @@
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "move_object",
-                      "object": "troll_numb",
-                      "path": [
-                        [607, 500],
-                        [599, 509],
-                        [594, 502],
-                        [586, 511],
-                        [581, 504],
-                        [574, 513],
-                        [568, 506],
-                        [561, 515],
-                        [556, 508],
-                        [548, 517]
-                      ],
-                      "seconds": 1.3,
-                      "facing": "right"
+                      "type": "hide_object",
+                      "object": "troll_numb"
                     },
                     {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "pull_0",
-                          "seconds": 1.35
-                        }
+                      "type": "show_object",
+                      "object": "troll_lean"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [476, 541],
+                        [518, 547]
                       ],
+                      "seconds": 0.45,
+                      "sprite_set": "walk",
                       "facing": "right"
                     }
                   ]
                 },
                 {
-                  "wait": 1.4,
+                  "wait": 0.5,
                   "effects": [
                     {
                       "type": "play_pose",
@@ -34068,25 +34236,16 @@
                         },
                         {
                           "sprite_set": "tooth_out",
-                          "seconds": 0.5,
+                          "seconds": 0.3,
                           "sound": "audio/sfx/tooth_pop.mp3",
                           "effects": [
                             {
                               "type": "hide_object",
-                              "object": "troll_numb"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "troll_free",
-                              "path": [
-                                [548, 517]
-                              ],
-                              "seconds": 0,
-                              "facing": "right"
+                              "object": "troll_lean"
                             },
                             {
                               "type": "show_object",
-                              "object": "troll_free"
+                              "object": "troll_amazed"
                             },
                             {
                               "type": "add_item",
@@ -34108,36 +34267,47 @@
                               ]
                             }
                           ]
-                        },
-                        {
-                          "sprite_set": "sit_tooth",
-                          "seconds": 1.0
                         }
                       ],
-                      "facing": "right"
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [518, 547],
+                            [472, 547]
+                          ],
+                          "seconds": 0.22,
+                          "sprite_set": "tooth_out",
+                          "facing": "right",
+                          "route_facing": "right",
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "sit_tooth",
+                                  "seconds": 1.1
+                                }
+                              ],
+                              "facing": "right"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "wait": 3.8,
+                  "wait": 4.0,
                   "effects": [
                     {
-                      "type": "move_object",
-                      "object": "troll_free",
-                      "path": [
-                        [553, 508],
-                        [561, 515],
-                        [566, 506],
-                        [574, 513],
-                        [579, 504],
-                        [586, 511],
-                        [592, 502],
-                        [599, 509],
-                        [604, 500],
-                        [612, 507]
-                      ],
-                      "seconds": 1.3,
-                      "facing": "right"
+                      "type": "hide_object",
+                      "object": "troll_amazed"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "troll_free"
                     },
                     {
                       "type": "play_pose",
@@ -34213,8 +34383,8 @@
         }
       ],
       "walk_to": {
-        "x": 464,
-        "y": 539,
+        "x": 476,
+        "y": 541,
         "facing": "right"
       },
       "sprite": {
@@ -34484,8 +34654,8 @@
         }
       ],
       "walk_to": {
-        "x": 464,
-        "y": 539,
+        "x": 476,
+        "y": 541,
         "facing": "right"
       },
       "sprite": {
@@ -35619,25 +35789,37 @@
                           "type": "traverse",
                           "path": [
                             [300, 571],
-                            [296, 549]
+                            [296, 552]
                           ],
                           "seconds": 0.4,
                           "sprite_set": "walk",
-                          "facing": "left"
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "over_pile",
+                                  "seconds": 0.45
+                                }
+                              ],
+                              "facing": "down"
+                            }
+                          ]
                         }
                       ]
                     }
                   ]
                 },
                 {
-                  "wait": 1.5,
+                  "wait": 2.5,
                   "effects": [
                     {
                       "type": "start_hiding",
                       "object": "hide_pose",
                       "at": {
-                        "x": 292,
-                        "y": 603,
+                        "x": 296,
+                        "y": 552,
                         "facing": "left"
                       }
                     },
@@ -35809,8 +35991,32 @@
                       "points": 3
                     },
                     {
-                      "type": "set_character",
-                      "facing": "down"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "over_pile",
+                          "seconds": 0.45
+                        }
+                      ],
+                      "facing": "down",
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [296, 552],
+                            [292, 603]
+                          ],
+                          "seconds": 0.35,
+                          "sprite_set": "walk",
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "set_character",
+                              "facing": "down"
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "type": "message",
@@ -35877,18 +36083,30 @@
                           "type": "traverse",
                           "path": [
                             [300, 571],
-                            [296, 549]
+                            [296, 552]
                           ],
                           "seconds": 0.4,
                           "sprite_set": "walk",
-                          "facing": "left"
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "over_pile",
+                                  "seconds": 0.45
+                                }
+                              ],
+                              "facing": "down"
+                            }
+                          ]
                         }
                       ]
                     }
                   ]
                 },
                 {
-                  "wait": 1.5,
+                  "wait": 2.5,
                   "effects": [
                     {
                       "type": "start_hiding",
@@ -36151,25 +36369,37 @@
                           "type": "traverse",
                           "path": [
                             [300, 571],
-                            [296, 549]
+                            [296, 552]
                           ],
                           "seconds": 0.4,
                           "sprite_set": "walk",
-                          "facing": "left"
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "over_pile",
+                                  "seconds": 0.45
+                                }
+                              ],
+                              "facing": "down"
+                            }
+                          ]
                         }
                       ]
                     }
                   ]
                 },
                 {
-                  "wait": 1.5,
+                  "wait": 2.5,
                   "effects": [
                     {
                       "type": "start_hiding",
                       "object": "hide_pose",
                       "at": {
-                        "x": 292,
-                        "y": 603,
+                        "x": 296,
+                        "y": 552,
                         "facing": "left"
                       }
                     },
@@ -36274,7 +36504,7 @@
                   ]
                 },
                 {
-                  "wait": 0.2,
+                  "wait": 0.8,
                   "after_voice": true,
                   "effects": [
                     {
@@ -36324,8 +36554,32 @@
                       "type": "stop_hiding"
                     },
                     {
-                      "type": "set_character",
-                      "facing": "down"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "over_pile",
+                          "seconds": 0.45
+                        }
+                      ],
+                      "facing": "down",
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [296, 552],
+                            [292, 603]
+                          ],
+                          "seconds": 0.35,
+                          "sprite_set": "walk",
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "set_character",
+                              "facing": "down"
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "type": "message",
@@ -39493,8 +39747,8 @@
       "name": "Feathers",
       "description": "Feathers.",
       "position": {
-        "x": 408,
-        "y": 603
+        "x": 400,
+        "y": 619
       },
       "size": {
         "width": 10,
@@ -39506,16 +39760,48 @@
       },
       "sprite": {
         "file": "sprites/witch_puff.png",
-        "frame_width": 60,
-        "frame_height": 57,
-        "columns": 1,
+        "frame_width": 116,
+        "frame_height": 118,
+        "columns": 9,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 10,
         "scale": 2.0,
+        "loop": false,
         "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": false
+    },
+    {
+      "id": "feathers",
+      "name": "Feathers",
+      "description": "Feathers.",
+      "position": {
+        "x": 400,
+        "y": 619
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/feathers.png",
+        "frame_width": 116,
+        "frame_height": 118,
+        "columns": 22,
+        "rows": 1,
+        "frame_rate": 9,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor"
     },
     {
       "id": "witch_glare",
@@ -39887,11 +40173,15 @@
                   ]
                 },
                 {
-                  "wait": 1.0,
+                  "wait": 0.9,
                   "effects": [
                     {
                       "type": "hide_object",
                       "object": "witch_puff"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "feathers"
                     },
                     {
                       "type": "camera_zoom",
@@ -42984,11 +43274,15 @@
                   ]
                 },
                 {
-                  "wait": 1.0,
+                  "wait": 0.9,
                   "effects": [
                     {
                       "type": "hide_object",
                       "object": "witch_puff"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "feathers"
                     },
                     {
                       "type": "camera_zoom",
@@ -47943,28 +48237,19 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "place_stool_low_0",
+                          "sprite_set": "climb_up",
                           "seconds": 0.4
-                        },
-                        {
-                          "sprite_set": "place_stool_low_1",
-                          "seconds": 0.35,
-                          "sound": "audio/sfx/boot_drop.mp3"
                         }
                       ],
                       "facing": "left",
                       "then": [
                         {
-                          "type": "show_object",
-                          "object": "stool_cat"
-                        },
-                        {
                           "type": "traverse",
                           "path": [
                             [302, 592]
                           ],
-                          "seconds": 0.35,
-                          "sprite_set": "walk",
+                          "seconds": 0.12,
+                          "sprite_set": "climb_up",
                           "facing": "left",
                           "from_here": true,
                           "then": [
@@ -47979,7 +48264,7 @@
                   ]
                 },
                 {
-                  "wait": 1.15,
+                  "wait": 0.6,
                   "effects": [
                     {
                       "type": "play_pose",
@@ -48036,15 +48321,16 @@
                             [354, 592]
                           ],
                           "seconds": 0.4,
-                          "sprite_set": "walk",
+                          "sprite_set": "step_off",
                           "facing": "left",
+                          "route_facing": "left",
                           "then": [
                             {
                               "type": "play_pose",
                               "steps": [
                                 {
                                   "sprite_set": "place_stool_low_0",
-                                  "seconds": 0.4,
+                                  "seconds": 0.35,
                                   "effects": [
                                     {
                                       "type": "hide_object",
@@ -48056,8 +48342,37 @@
                               "facing": "left",
                               "then": [
                                 {
-                                  "type": "set_character",
-                                  "facing": "down"
+                                  "type": "traverse",
+                                  "path": [
+                                    [354, 592],
+                                    [552, 565]
+                                  ],
+                                  "seconds": 1.3,
+                                  "sprite_set": "walk_stool",
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "place_stool_low_1",
+                                          "seconds": 0.35,
+                                          "sound": "audio/sfx/boot_drop.mp3"
+                                        }
+                                      ],
+                                      "facing": "left",
+                                      "then": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "stool_rest"
+                                        },
+                                        {
+                                          "type": "set_character",
+                                          "facing": "down"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -48436,7 +48751,13 @@
                           "steps": [
                             {
                               "sprite_set": "place_stool_0",
-                              "seconds": 0.4
+                              "seconds": 0.4,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "stool_rest"
+                                }
+                              ]
                             },
                             {
                               "sprite_set": "place_stool_1",
@@ -48451,18 +48772,30 @@
                               "object": "stool"
                             },
                             {
-                              "type": "traverse",
-                              "path": [
-                                [482, 544],
-                                [430, 536]
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "climb_up",
+                                  "seconds": 0.4
+                                }
                               ],
-                              "seconds": 0.4,
-                              "sprite_set": "walk",
                               "facing": "left",
                               "then": [
                                 {
-                                  "type": "hide_object",
-                                  "object": "stool"
+                                  "type": "traverse",
+                                  "path": [
+                                    [430, 536]
+                                  ],
+                                  "seconds": 0.12,
+                                  "sprite_set": "climb_up",
+                                  "facing": "left",
+                                  "from_here": true,
+                                  "then": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "stool"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -48473,7 +48806,7 @@
                   ]
                 },
                 {
-                  "wait": 1.75,
+                  "wait": 1.9,
                   "effects": [
                     {
                       "type": "play_pose",
@@ -48605,7 +48938,13 @@
                           "steps": [
                             {
                               "sprite_set": "place_stool_0",
-                              "seconds": 0.4
+                              "seconds": 0.4,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "stool_rest"
+                                }
+                              ]
                             },
                             {
                               "sprite_set": "place_stool_1",
@@ -48620,18 +48959,30 @@
                               "object": "stool"
                             },
                             {
-                              "type": "traverse",
-                              "path": [
-                                [482, 544],
-                                [430, 536]
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "climb_up",
+                                  "seconds": 0.4
+                                }
                               ],
-                              "seconds": 0.4,
-                              "sprite_set": "walk",
                               "facing": "left",
                               "then": [
                                 {
-                                  "type": "hide_object",
-                                  "object": "stool"
+                                  "type": "traverse",
+                                  "path": [
+                                    [430, 536]
+                                  ],
+                                  "seconds": 0.12,
+                                  "sprite_set": "climb_up",
+                                  "facing": "left",
+                                  "from_here": true,
+                                  "then": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "stool"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -48642,7 +48993,7 @@
                   ]
                 },
                 {
-                  "wait": 1.75,
+                  "wait": 1.9,
                   "effects": [
                     {
                       "type": "play_pose",
@@ -48682,8 +49033,9 @@
                             [482, 544]
                           ],
                           "seconds": 0.4,
-                          "sprite_set": "walk",
+                          "sprite_set": "step_off",
                           "facing": "left",
+                          "route_facing": "left",
                           "then": [
                             {
                               "type": "play_pose",
@@ -48701,6 +49053,10 @@
                               ],
                               "facing": "left",
                               "then": [
+                                {
+                                  "type": "show_object",
+                                  "object": "stool_rest"
+                                },
                                 {
                                   "type": "traverse",
                                   "path": [
@@ -48951,7 +49307,13 @@
                           "steps": [
                             {
                               "sprite_set": "place_stool_0",
-                              "seconds": 0.4
+                              "seconds": 0.4,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "stool_rest"
+                                }
+                              ]
                             },
                             {
                               "sprite_set": "place_stool_1",
@@ -48966,18 +49328,30 @@
                               "object": "stool"
                             },
                             {
-                              "type": "traverse",
-                              "path": [
-                                [482, 544],
-                                [430, 536]
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "climb_up",
+                                  "seconds": 0.4
+                                }
                               ],
-                              "seconds": 0.4,
-                              "sprite_set": "walk",
                               "facing": "left",
                               "then": [
                                 {
-                                  "type": "hide_object",
-                                  "object": "stool"
+                                  "type": "traverse",
+                                  "path": [
+                                    [430, 536]
+                                  ],
+                                  "seconds": 0.12,
+                                  "sprite_set": "climb_up",
+                                  "facing": "left",
+                                  "from_here": true,
+                                  "then": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "stool"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -48988,7 +49362,7 @@
                   ]
                 },
                 {
-                  "wait": 1.75,
+                  "wait": 1.9,
                   "effects": [
                     {
                       "type": "camera_zoom",
@@ -49133,8 +49507,9 @@
                             [482, 544]
                           ],
                           "seconds": 0.4,
-                          "sprite_set": "walk",
+                          "sprite_set": "step_off",
                           "facing": "left",
+                          "route_facing": "left",
                           "then": [
                             {
                               "type": "play_pose",
@@ -49152,6 +49527,10 @@
                               ],
                               "facing": "left",
                               "then": [
+                                {
+                                  "type": "show_object",
+                                  "object": "stool_rest"
+                                },
                                 {
                                   "type": "traverse",
                                   "path": [
@@ -49439,19 +49818,54 @@
     {
       "id": "stool_cat",
       "name": "Stool",
-      "description": "Stool.",
+      "description": "A tall stool by the fire.",
       "position": {
         "x": 302,
         "y": 592
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 52,
+        "height": 110
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Stool"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A stool by the fire, with boot marks on the seat. She's shorter than her shelves."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'd want it if I'd something to reach up there for."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Evening. No, don't get up."
+            }
+          ]
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/stool_low.png",
         "frame_width": 30,
@@ -49460,10 +49874,74 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false
+      },
+      "look_range": false,
+      "layer": "floor"
+    },
+    {
+      "id": "stool_rest",
+      "name": "Stool",
+      "description": "A tall stool by the fire.",
+      "position": {
+        "x": 500,
+        "y": 549
+      },
+      "size": {
+        "width": 52,
+        "height": 110
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Stool"
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A stool by the fire, with boot marks on the seat. She's shorter than her shelves."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'd want it if I'd something to reach up there for."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Evening. No, don't get up."
+            }
+          ]
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/stool_low.png",
+        "frame_width": 30,
+        "frame_height": 46,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false,
+      "layer": "floor"
     },
     {
       "id": "stool_clock",
@@ -49489,11 +49967,11 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "fade_out": 0.5,
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "layer": "floor"
     },
     {
       "id": "stool",
@@ -49661,7 +50139,13 @@
                       "steps": [
                         {
                           "sprite_set": "place_stool_low_0",
-                          "seconds": 0.4
+                          "seconds": 0.4,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "stool_rest"
+                            }
+                          ]
                         },
                         {
                           "sprite_set": "place_stool_low_1",
@@ -49676,18 +50160,30 @@
                           "object": "stool_clock"
                         },
                         {
-                          "type": "traverse",
-                          "path": [
-                            [504, 597]
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "climb_up",
+                              "seconds": 0.4
+                            }
                           ],
-                          "seconds": 0.35,
-                          "sprite_set": "walk",
                           "facing": "left",
-                          "from_here": true,
                           "then": [
                             {
-                              "type": "hide_object",
-                              "object": "stool_clock"
+                              "type": "traverse",
+                              "path": [
+                                [504, 597]
+                              ],
+                              "seconds": 0.12,
+                              "sprite_set": "climb_up",
+                              "facing": "left",
+                              "from_here": true,
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "stool_clock"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -49696,7 +50192,7 @@
                   ]
                 },
                 {
-                  "wait": 1.15,
+                  "wait": 1.3,
                   "effects": [
                     {
                       "type": "play_pose",
@@ -49776,10 +50272,6 @@
                           "sprite_set": "walk_jar",
                           "facing": "left",
                           "then": [
-                            {
-                              "type": "hide_object",
-                              "object": "stool_clock"
-                            },
                             {
                               "type": "traverse",
                               "path": [
@@ -51084,11 +51576,15 @@
                   ]
                 },
                 {
-                  "wait": 1.0,
+                  "wait": 0.9,
                   "effects": [
                     {
                       "type": "hide_object",
                       "object": "witch_puff"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "feathers"
                     },
                     {
                       "type": "camera_zoom",
@@ -53481,7 +53977,13 @@
                           "steps": [
                             {
                               "sprite_set": "place_stool_0",
-                              "seconds": 0.4
+                              "seconds": 0.4,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "stool_rest"
+                                }
+                              ]
                             },
                             {
                               "sprite_set": "place_stool_1",
@@ -53496,18 +53998,30 @@
                               "object": "stool"
                             },
                             {
-                              "type": "traverse",
-                              "path": [
-                                [482, 544],
-                                [430, 536]
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "climb_up",
+                                  "seconds": 0.4
+                                }
                               ],
-                              "seconds": 0.4,
-                              "sprite_set": "walk",
                               "facing": "left",
                               "then": [
                                 {
-                                  "type": "hide_object",
-                                  "object": "stool"
+                                  "type": "traverse",
+                                  "path": [
+                                    [430, 536]
+                                  ],
+                                  "seconds": 0.12,
+                                  "sprite_set": "climb_up",
+                                  "facing": "left",
+                                  "from_here": true,
+                                  "then": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "stool"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -53518,7 +54032,7 @@
                   ]
                 },
                 {
-                  "wait": 1.75,
+                  "wait": 1.9,
                   "effects": [
                     {
                       "type": "camera_zoom",
@@ -53663,8 +54177,9 @@
                             [482, 544]
                           ],
                           "seconds": 0.4,
-                          "sprite_set": "walk",
+                          "sprite_set": "step_off",
                           "facing": "left",
+                          "route_facing": "left",
                           "then": [
                             {
                               "type": "play_pose",
@@ -53682,6 +54197,10 @@
                               ],
                               "facing": "left",
                               "then": [
+                                {
+                                  "type": "show_object",
+                                  "object": "stool_rest"
+                                },
                                 {
                                   "type": "traverse",
                                   "path": [
@@ -55875,6 +56394,54 @@
         "rows": 1,
         "frame_rate": 5.6,
         "frame_width": 78,
+        "frame_height": 90,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0
+      },
+      "climb_up": {
+        "file": "sprites/jory_climb_up.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 62,
+        "frame_height": 88,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0
+      },
+      "step_off": {
+        "file": "sprites/jory_step_off.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 44,
+        "frame_height": 89,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0
+      },
+      "over_pile": {
+        "file": "sprites/jory_over_pile.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 70,
+        "frame_height": 86,
+        "directions": [
+          "down"
+        ],
+        "scale": 2.0
+      },
+      "walk_stool": {
+        "file": "sprites/jory_walk_stool.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 5.6,
+        "frame_width": 102,
         "frame_height": 90,
         "directions": [
           "right"
