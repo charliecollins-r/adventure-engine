@@ -60,6 +60,19 @@ class HelperShapes(unittest.TestCase):
         with self.assertRaises(ValueError):
             pose_step("reach", 1, at_frame=2)
 
+    def test_chain_nests_each_step_in_the_last(self):
+        grab = {"type": "play_pose", "steps": [{"sprite_set": "grab", "seconds": 0.6}]}
+        up = TRAVERSE([(0, 0), (10, -10)], 0.6, "rope")
+        down = TRAVERSE([(10, -10), (10, 200)], 1.0, "rope")
+        c = CHAIN(grab, up, down, then=[VIEW("reef")])
+        self.assertEqual(c, {**grab, "then": [{**up, "then": [{**down, "then": [VIEW("reef")]}]}]})
+        self.assertNotIn("then", grab)                       # the steps given are not changed
+        self.assertNotIn("then", CHAIN(grab))
+        with self.assertRaises(ValueError):
+            CHAIN({**grab, "then": []}, up)
+        with self.assertRaises(ValueError):
+            CHAIN(M("Not a move."))
+
     def test_lie_down(self):
         # the way into a hiding pose: steps like play_pose's, then once he is in it, at where he gets up
         e = lie_down("lying", [("sit", 0.6, "creak"), ("swing", 0.4)], then=[SF("eyes_shut")], at=(300, 610, "down"))
@@ -481,3 +494,18 @@ def test_move_obj_size_grows_a_run():
     d = MOVE_OBJ("launch", [(430, 410)], 2.0, facing="right", size=(0.25, 1))
     assert d["size"] == [0.25, 1.0]
     assert "size" not in MOVE_OBJ("cat", [(1, 2)], 1.0)
+
+
+def test_item_fallback_pool_and_thin_pools():
+    from advkit.adventure import item, pocket, thin_pools, POOL_LINES
+    one = pocket("lighter", "Lighter", "A Zippo.", "lighter", "Dry.", fallback="Sparks won't do anything there.")
+    assert one["fallback"] == ["Sparks won't do anything there."]
+    many = item("machete", "Machete", "A blade.", "Steel.", fallback=("Not that.", "Save the edge.", "No."))
+    assert many["fallback"] == ["Not that.", "Save the edge.", "No."]
+    assert "fallback" not in item("rope", "Rope", "Rope.", "Rope.")
+    adv = {"items": [one, many], "setting": {"fallbacks": {"use_item": ["Nope."], "empty": {"look": ["Dirt."]}}},
+           "views": [{"id": "crash", "fallbacks": {"talk": ["a", "b", "c"]}}]}
+    assert POOL_LINES == 3
+    assert thin_pools(adv) == ["items.lighter.fallback: 1 line", "setting.fallbacks.use_item: 1 line"]
+    assert thin_pools(adv, min_lines=4) == ["items.lighter.fallback: 1 line", "items.machete.fallback: 3 lines",
+                                            "setting.fallbacks.use_item: 1 line", "views.crash.fallbacks.talk: 3 lines"]

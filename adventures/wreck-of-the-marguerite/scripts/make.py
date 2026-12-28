@@ -7,6 +7,7 @@
     python3 adventures/wreck-of-the-marguerite/scripts/make.py check            # the validator with the showcase bar under --strict, no copied room edges
                                                                     # (metadata.lint.accept), the route in Node,
                                                                     # every floor proved against its mask, pixel art,
+                                                                    # no seam or residue in a hole filled in code,
                                                                     # the proof's cache status
     python3 adventures/wreck-of-the-marguerite/scripts/make.py check --strict   # also: scripts/README.md names every script, and the
                                                                     # committed adventure.json and route.json match their scripts
@@ -70,8 +71,8 @@ def py(script, *args):
 # (they read the rooms and sprites/source/odile_doll.png), the floor masks; last the picture log, from every raw folder.
 # build_talk.py after build_payoff.py: it draws mouths on the payoff's press and faceplate sheets (polish round 1), and
 # after build_dip.py, whose arm-down glide gets its bubbles too (polish round 8)
-ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
-       'build_reactions.py', 'build_payoff.py', 'build_dip.py', 'build_talk.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_ledger.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
+ART = ['build_rooms.py', 'build_intro_night.py', 'build_gulls.py', 'build_tin.py', 'build_sprites.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
+       'build_reactions.py', 'build_payoff.py', 'build_dip.py', 'build_climb.py', 'build_talk.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_ledger.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
 
 def art():
@@ -196,6 +197,39 @@ def floors():
     print(f'\nAll {n} floors proved against their masks (pictures in {os.path.relpath(shots, ROOT)}).')
 
 
+# every picture filled in code, read back as shipped: (picture, its holes (build_rooms.py saves them: 0 the debris box's
+# sand put back as the room had it, 1 specks and one-row runs filled from the sand beside them, 2 the shot line's run
+# over the hull, 3 the old pipe's footprint), the layers whose rim meets the scraps, weeds and rocks the edit drew (read
+# against the sand round them only: a rock's outline is an edge, not a seam), the columns never read (the shot line))
+SEAMS = [('backgrounds/descent.webp', 'backgrounds/source/descent_holes.npy', [0, 1, 2, 3], [0, 1, 3], (243, 249))]
+
+
+def seams():
+    """advkit.edits.seam_report on every hole filled in code (first-room panel round 7: the descent's sand kept a
+    pale straight-edged box with dotted residue from the debris edit): no straight seam on a hole's rim, no lighter,
+    darker or smoother box, no scrap left floating inside it. Exit 1 on a finding."""
+    import numpy as np
+    from scipy import ndimage
+    from advkit import pixgrid as P, edits
+    bad = []
+    for pic, npy, holes, on_sand, (c0, c1) in SEAMS:
+        layers = np.load(os.path.join(SCN, npy))
+        img = P.load(os.path.join(SCN, pic))
+        k = img.shape[1] // layers.shape[2]                        # drawn back k times with hard pixels
+        low = img[k // 2::k, k // 2::k][:layers.shape[1], :layers.shape[2]]
+        ign = np.zeros(layers.shape[1:], bool); ign[:, c0:c1] = True
+        a = low[..., :3].astype(int)
+        not_sand = ndimage.binary_dilation(~((a[..., 2] > a[..., 0] + 30) & (a.mean(2) > 110)))
+        for h in holes:
+            found = edits.seam_report(low, layers[h], ignore=ign | (not_sand & ~layers[h]) if h in on_sand else ign)
+            if found:
+                bad.append(f'{pic} (hole {h}): {found}')
+    if bad:
+        sys.exit('A hole filled in code shows a seam, a box or residue (fix build_rooms.py, re-run it):\n  '
+                 + '\n  '.join(bad))
+    print(f'No seams or residue: {len(SEAMS)} picture filled in code, every hole clean (advkit.edits.seam_report)')
+
+
 def check(strict=False):
     if strict:
         readme_lists_every_script()
@@ -206,6 +240,7 @@ def check(strict=False):
     run(['node', 'tools/playthrough/route-check.mjs', ID])
     floors()
     run([sys.executable, 'tools/check-pixel-art.py', JSON])
+    seams()
     # no two rooms share a copied edge strip (metadata.lint.edge_copies accepts the boiler room and stokehold, one room)
     run([sys.executable, 'tools/check-edge-copies.py', JSON])
     # the proof's status, no search: each segment proven (date) or STALE (what changed)
@@ -291,6 +326,16 @@ TOUR = [
     # the launch
     dict(name='launch-morning', at=('start',), wait=1500, expect={'visible': ['teo', 'odile']}),
     dict(name='launch-talk-teo', at=('start',), steps=[I('teo', 'talk')], wait_for='dialogue', wait=600),
+    # first-room panel round 5 (the director): she says her question to us, then turns to the one answering
+    dict(name='launch-teo-answers', clicks=True, at=('start',),
+         steps=[I('teo', 'talk'), {'do': 'choose', 'label': 'Corbetts'}], wait=4500,
+         expect={'facing': 'left', 'hero_near': [428, 566, 24]}),
+    dict(name='launch-odile-answers', clicks=True, at=('start',),
+         steps=[I('odile', 'talk'), {'do': 'choose', 'label': 'Why did you come'}], wait=4500,
+         expect={'facing': 'right', 'hero_near': [510, 526, 24]}),
+    # round 5 (the designer): a second look in the wheelhouse finds Teo's tobacco tin (a secret)
+    dict(name='launch-wheelhouse-tin', at=('start',), steps=[I('wheelhouse', 'look'), I('wheelhouse', 'look')],
+         wait=1500, expect={'line': "Teo's tobacco tin", 'visible': ['teo_tin_sprite']}),
     dict(name='launch-pomme-home', at=('after', 'basket_line', 'use_item', 'pomme'), go='launch', wait=1500,
          expect={'visible': ['odile_doll']}),
     dict(name='launch-dusk', at=('before', 'Up the shot line'), go='launch', wait=1500),
@@ -301,12 +346,12 @@ TOUR = [
     # an item's catch-all about a thing; the island and the far boat have their own Hand lines
     dict(name='launch-knife-odile', at=('before', 'The reef and the bow'), go='launch',
          steps=[I('odile', 'use_item', 'knife')], wait=900,
-         expect={'line': 'Odile shakes her head at it, kindly.'}),
+         expect={'line': 'She needs answers from me, not tools.'}),
     dict(name='launch-hand-island', at=('before', 'The reef and the bow'), go='launch',
          steps=[I('island', 'hand')], wait=900,
          expect={'facing': 'down', 'line': "It's a mile off."}),
     dict(name='launch-hammer-teo', clicks=True, at=('before', 'The reef and the bow'), go='launch',
-         steps=[I('teo', 'use_item', 'hammer')], wait=900, expect={'line': 'Teo glances at it'}),
+         steps=[I('teo', 'use_item', 'hammer')], wait=900, expect={'line': 'They go down with me, not back to Teo.'}),
     dict(name='launch-hand-odile', clicks=True, at=('start',), steps=[I('odile', 'hand')], wait=2500,
          expect={'line': "It's you going down"}),
     dict(name='launch-talk-ida', at=('start',), steps=[I('ida', 'talk')], wait=900,
@@ -314,13 +359,94 @@ TOUR = [
     # first-room panel round 2 (Ida stood on top of Odile through their talk when she came from the left or the
     # pump, and took the tools with her helmet at Odile's shoulder): every approach ends at Odile's side or the
     # bench's right, clear of her
+    # round 8: her first Talk says her back story before the questions (round 7, `odile_told`): up to 20 s for them
     dict(name='launch-talk-odile-from-pump', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [330, 650]}, I('odile', 'talk')],
-         wait_for='dialogue', wait=600, expect={'hero_near': [520, 560, 24]}),
+         wait_for='dialogue', wait_for_ms=20000, wait=600, expect={'hero_near': [510, 526, 24]}),
     dict(name='launch-talk-odile-from-ladder', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [780, 640]}, I('odile', 'talk')],
-         wait_for='dialogue', wait=600, expect={'hero_near': [520, 560, 24]}),
+         wait_for='dialogue', wait_for_ms=20000, wait=600, expect={'hero_near': [510, 526, 24]}),
     dict(name='launch-bench-grab', clicks=True, at=('start',), steps=[I('tools_bench', 'hand')], wait=900,
          expect={'hero_near': [764, 622, 24], 'sprite_set': 'grab_high'}),
+    # first-room panel round 9 (the director and the polish lead: Teo's "Give me the tools." emptied the bench across
+    # the deck while she stood by the pump): the choice walks her to the bench and plays the bench Hand's reach, the
+    # tools still on the bench as her glove goes out, gone from it once it closes, and Teo's line said then
+    dict(name='launch-tools-from-teo-reach', clicks=True, at=('start',),
+         steps=[I('teo', 'talk'), {'do': 'choose', 'label': 'Give me the tools.'}], wait=20000, capture='on_expect',
+         expect={'hero_near': [764, 622, 24], 'sprite_set': 'grab_high', 'visible': ['tools_bench']}),
+    dict(name='launch-tools-from-teo-taken', clicks=True, at=('start',),
+         steps=[I('teo', 'talk'), {'do': 'choose', 'label': 'Give me the tools.'}], wait=20000, capture='on_expect',
+         expect={'hero_near': [764, 622, 24], 'hidden': ['tools_bench'], 'line': 'Signal hammer and your knife.'}),
+    dict(name='launch-talk-bench', clicks=True, at=('start',), steps=[I('tools_bench', 'talk')], wait=900,
+         expect={'line': 'The hammer does my talking down there.'}),
+    # round 9 (the designer): Teo's tin is on the sill from the start; the second Look names it
+    dict(name='launch-tin-from-the-start', at=('start',), wait=900, expect={'visible': ['teo_tin_sprite']}),
+    # round 9 (the director: "I flap a glove at it" while she stood still): her glove up at it twice as it flies
+    dict(name='launch-hand-gull', clicks=True, at=('start',), steps=[I('launch_gull_0', 'hand')], wait=3000,
+         capture='on_expect', expect={'sprite_set': 'glove_up', 'line': 'I flap a glove at it.'}),
+    # first-room panel round 4 (a Move on her own helmet walked her behind Teo, a floor click at the strip's tip stood
+    # her inside Odile, and a Move on a near thing ended in silence): her own Move is answered where she stands, the
+    # back strip ends right of Teo and left of Odile, and each near thing has its line once she is there
+    dict(name='launch-move-ida', clicks=True, at=('start',), steps=[I('ida', 'move')], wait=900,
+         expect={'facing': 'down', 'line': "I'm going down the ladder"}),
+    dict(name='launch-floor-behind-teo', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [354, 498]}, I('ida', 'look')], wait=600,
+         expect={'hero_near': [418, 498, 24]}),
+    dict(name='launch-floor-by-odile', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [590, 500]}, I('ida', 'look')], wait=600,
+         expect={'hero_near': [514, 510, 24]}),
+    # first-room panel round 6 (the player): the open middle deck is floor, in front of Odile; a click there stands her
+    # on it, not at the frame's foot
+    dict(name='launch-floor-middle', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [700, 560]}, I('ida', 'look')], wait=600,
+         expect={'hero_near': [700, 588, 24]}),   # round 8: the floor's top in front of the bench, up from 614
+    dict(name='launch-move-teo', clicks=True, at=('start',), steps=[I('teo', 'move')], wait=900,
+         expect={'hero_near': [428, 566, 24], 'line': 'Teo moves for nobody'}),
+    dict(name='launch-move-odile', clicks=True, at=('start',), steps=[I('odile', 'move')], wait=900,
+         expect={'hero_near': [510, 526, 24], 'line': 'Miss Marchand in the one dry spot'}),
 
+    # first-room panel round 3 (these were written into tour.json alone, so `make.py tourjson` dropped them): far things
+    # answer Move where she stands, her own knife and a gull's item line, the climb onto the ladder before the splash,
+    # and the room name on a phone's short stage
+    *[dict(name=n, clicks=True, at=('before', 'The reef and the bow'), go='launch', steps=[I(o, v, *it)], wait=900,
+           expect={'line': line})
+      for n, o, v, it, line in (
+          # round 8: the island and the wheelhouse in her own words too (batch v22)
+          ('launch-move-island', 'island', 'move', (), "Move an island? I can barely move in these boots."),
+          ('launch-move-wheelhouse', 'wheelhouse', 'move', (), "Teo built that wheelhouse round his kettle."),
+          # first-room panel round 6: the gulls and the Corbetts' launch answer Move in their own words
+          ('launch-move-corbetts', 'corbett_launch', 'move', (), "If I could shove the Corbetts' launch out to sea"),
+          ('launch-move-gull', 'launch_gull_0', 'move', (), "A gull goes where the wind and the fish say."),
+          ('launch-knife-ida', 'ida', 'use_item', ('knife',), "My knife stays sheathed till there's a net to cut."),
+          ('launch-hammer-gull', 'launch_gull_1', 'use_item', ('hammer',), "It's a gull. It'd only take it."),
+          # first-room panel round 7: the far things answer an item in her own words, not the item's catch-all
+          ('launch-hammer-island', 'island', 'use_item', ('hammer',), "Saint Ilse is a mile off across the water."),
+          ('launch-knife-wheelhouse', 'wheelhouse', 'use_item', ('knife',), "Teo's wheelhouse wants nothing of mine."),
+          # first-room panel round 9 (the critic): the near things answer Talk in their own words, not "out there"
+          ('launch-talk-phonograph', 'phonograph', 'talk', (), "Teo talks to it on long days."),
+          ('launch-talk-wheelhouse', 'wheelhouse', 'talk', (), "the only thing aboard that whistles back."),
+          ('launch-talk-pump', 'pump', 'talk', (), "Keep turning, old girl."),
+          ('launch-talk-ladder', 'ladder', 'talk', (), "The sea doesn't do conversation."))],
+    dict(name='launch-over-the-side', clicks=True, at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('ladder', 'move')], wait=3000, capture='on_expect', expect={'sprite_set': 'grab_high'}),
+    # first-room panel round 8 (a busy machine shot these two at fixed times a step early or late): both shot as soon
+    # as their expect holds (capture "on_expect", the game frozen for each check, so the reef walk gets 45 s), as
+    # launch-over-the-rail is
+    # polish round 13 (at 1 s, under load, its shot landed in the dip: a black frame with only the item tray on it):
+    # shot once she is down the line on the reef, past the dip (her climb onto the ladder: launch-over-the-rail)
+    dict(name='launch-over-the-side-climb', clicks=True, at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('ladder', 'move')], wait=45000, capture='on_expect', expect={'facing': 'right', 'hero_near': [548, 664, 24]}),
+    # first-room panel round 4: her leg over the rail at the ladder's top, held before the dip (build_climb.py); round
+    # 5: up in the ladder's gap in the bulwark, her leg out over the sill, then down the outboard side behind the sill
+    # (LADDER_SILL), and the item tray still down while she slides down the line (the player's cineWalk)
+    # first-room panel round 7 (shot at a fixed 1.55 s, a busy machine missed the half-second leg over the sill once):
+    # shot as soon as she is on the over_rail frame (capture "on_expect": the running game frozen for each check)
+    dict(name='launch-over-the-rail', clicks=True, at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('ladder', 'move')], wait=6000, capture='on_expect', expect={'sprite_set': 'over_rail'}),
+    dict(name='launch-over-the-sill', clicks=True, at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('ladder', 'move')], wait=2350),
+    dict(name='launch-down-the-line', clicks=True, at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('ladder', 'move')], wait=5200, expect={'hero_near': [486, 664, 24]}),
+    # first-room panel round 6 (the director): she comes down the far side of the hull (DESCENT_HULL, in front of her)
+    # and onto the line under the keel, no longer drawn across its planks; the line hangs from the keel
+    dict(name='launch-under-the-keel', clicks=True, at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('ladder', 'move')], wait=6400),
+    dict(name='phone-launch-room-name', at=('before', 'The reef and the bow'), go='launch', viewport='844x390', wait=900),
     dict(name='launch-gull', at=('start',), steps=[I('launch_gull_0', 'look')], wait=900,
          expect={'facing': 'down', 'line': "A gull, waiting to see whether I'm lunch."}),
     # the reef and the bow
@@ -413,9 +539,13 @@ TOUR = [
     # frame 5 (at the charge) and 4 (at her)
     dict(name='react-sully-talk', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'talk')],
          capture='on_expect', wait=3000, expect={'frames': {'sully_charge': 1}}),
+    # polish round 13 (the slowed turn: a film ends when the game rests or at its cap, so its closing expect landed
+    # after the line had gone): the line is checked as soon as it shows (capture "on_expect"), and the knock and spin
+    # are filmed in their own stop with nothing to expect at its end but the turn back to him
     dict(name='react-charge-warning', at=('after', 'funnel_to_stern', 'move'), steps=[I('charge', 'hand')],
-         # polish round 9: the film ends at 9 s so the shot lands inside the line even on a loaded machine
-         film={'every': 0.25, 'max': 9}, wait=500, expect={'line': 'jabs a finger at the charge'}),
+         clicks=True, capture='on_expect', wait=6000, expect={'line': 'jabs a finger at the charge'}),
+    dict(name='react-charge-warning-film', at=('after', 'funnel_to_stern', 'move'), steps=[I('charge', 'hand')],
+         film={'every': 0.25, 'max': 9}, wait=500),
     dict(name='react-moray-snap', at=('after', 'motor_car', 'hand'), go='stern', steps=[I('moray', 'hand')],
          capture='on_expect', wait=3000, expect={'frames': {'moray': 4}}),
     dict(name='react-moray-duck', at=('after', 'motor_car', 'hand'), go='stern',

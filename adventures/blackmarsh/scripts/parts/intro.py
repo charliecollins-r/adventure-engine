@@ -14,14 +14,17 @@ Part of Blackmarsh's generator (parts/sound.py adds it to the setting). Edit her
 
 The platform narrator (owner, Dec 19 2026: 20-30 s, a few lines of back story so nobody goes in cold) reads five dry
 lines over it: the place over the marsh, who is on the bus, why he's there over the shut door and Danny's letters
-over the cell (round 21, Dec 20 2026: cut from about 35 s to 30 by the gaps between the takes, not the takes). Each is a caption wired to its clip
+over the cell (round 21, Dec 20 2026: cut from about 35 s to 30 by the gaps between the takes, not the takes; the
+first-room confirmation panel, Dec 27 2026: it still measured 32.5-34 s on a loaded machine, so David's clips are
+tightened by scripts/tighten_intro_narr.py, the pauses inside each line held to 0.15 s and read 5% faster, about
+2.5 s in all, with the gaps between takes, the slam's beat and the last tail a little shorter: about 28 s). Each is a caption wired to its clip
 (audio/voice/intro_narr_0N.mp3, or a take by exact text in voices.json) until the narrator records them. The marsh
 cuts to the door on the slam (a hard cut is the point there); the door window dissolves into the cell's own door window,
 and the camera pulls back to the whole cell.
 
 The sprites are drawn by scripts/build_intro.py on the game's grid (scale 2.0: one sprite pixel per game pixel); the
-sounds by scripts/make_audio.py `intro` (tools/sfx.py stand-ins: rain, the bus's diesel and air brakes, the far gate,
-the guard walking away) plus the game's own door_slam. No Gemini picture, no voice.
+sounds by scripts/make_audio.py `intro` (recorded since Dec 27 2026: the rain and the bus are ElevenLabs takes, the far
+gate the fence's and the slam's takes, the guard walking away cut from Kroll's round) plus the game's own door_slam. No Gemini picture, no voice.
 """
 from ._kit import have, VOICES
 
@@ -56,12 +59,12 @@ PUSH = 1.6                           # the camera's zoom on the causeway's end a
 PUSH_X = round(min(BUS_TO - 480, 480 * (1 - 1 / PUSH)), 1)
 PUSH_Y = round(ROAD_Y - 360 - 20, 1)  # a little above the road: the wall and the tower over the bus
 DOOR_HOLD = 1.2                      # the shut door's beat, between the bus's last line and the cell (keeps the opening near 30 s)
-GAP = 0.1                            # silence between two takes (the player adds 0.3 s after each clip)
+GAP = 0.05                           # silence between two takes (the player adds 0.3 s after each clip)
 # the cell door's window (door_window's hotspot centre, 960x720) and the push that fills the frame with it as the door
 # shot's window does; at 3.8 the window sits mid-frame without the camera passing the painting's right edge
 CELL_WINDOW = (833, 221)
 CELL_PUSH = 3.8
-SLAM_BEAT = 0.6                      # the slam heard alone before the door's line
+SLAM_BEAT = 0.25                     # the slam heard alone before the door's line
 
 
 def NARR(clip, text, **kw):
@@ -145,13 +148,13 @@ def scenes(landing_sprites=(), landing_lights=()):
         "sprites": list(landing_sprites),
         **({"ambient_lighting": {"lights": list(landing_lights)}} if landing_lights else {}),
         # Danny's letters, over the bunk the game opens on
-        "lines": [{**NL[4], "pause": 0.05}],
+        "lines": [{**NL[4], "pause": 0}],
         # starts pushed in on the cell door's own wired window, so the door shot's strip dissolves onto the same strip,
         # then pulls back to the whole cell (first-impression panel, Dec 27 2026: from the whole room the dissolve
         # ghosted the strip over the shelf and grille as a pale bar)
         "camera": {"from": {"zoom": CELL_PUSH, "x": CELL_WINDOW[0] - 480, "y": CELL_WINDOW[1] - 360},
                    "to": {"zoom": 1.0, "x": 0, "y": 0}, "seconds": 3.0},
-        "fade_in": 0.1, "tail": 0.15, "transition": "cut",
+        "fade_in": 0.1, "tail": 0.1, "transition": "cut",
     }
     return [marsh, door, cell]
 

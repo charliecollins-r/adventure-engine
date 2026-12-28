@@ -28,24 +28,25 @@ export interface Metadata {
   cover_focus?: number;
   /** A one-line, spoiler-free teaser for the title-screen menu. Default: the description. */
   tagline?: string;
-  /** A line on how this adventure was made, shown in its Community card's "How it was made" block. */
+  /** A line on how this adventure was made. Not shown on the card since Dec 20 2026 (no maker line or "how it was made"
+   *  there; the Build page says how the shipped ones were made): kept for the record, and a new adventure leaves it out. */
   made_note?: string;
-  /** Who made it, kept for the record (every card shows the same maker line). */
+  /** Who made it, kept for the record only (not shown on the card since Dec 20 2026; credit people in `credits`). */
   made_by?: string;
-  /** Honest numbers shown as a tidy grid in its Community card's "How it was made" block, e.g. [{"n": "118 s", "label": "to build"}]. */
+  /** Honest numbers about how it was made, kept for the record (not shown on the card since Dec 20 2026), e.g. [{"n": "118 s", "label": "to build"}]. */
   made_stats?: { n: string; label: string }[];
   /** The heading of that block. Default "How it was made". */
   made_stats_title?: string;
-  /** Marks one of the Showcase adventures that ship with the engine (The Harvest, Tilly, Blackmarsh): its card wears a
-   *  small "★ Showcase" badge and the first one leads the Play an adventure page. The card is otherwise the same. */
+  /** Marks one of the Showcase adventures that ship with the engine (Tilly, Blackmarsh). No card shows a badge for it
+   *  (since Dec 17 2026); the card is the same as any other. */
   showcase?: boolean;
   /** A short badge on the card in the Showcase badge's place, e.g. "First community adventure" (32 characters at most).
    *  Read only for the adventures that ship in adventures/manifest.json; a package's or Workshop item's is ignored. */
   highlight?: string;
   /** How big it is, shown under "At a glance" on its Community card, e.g. "One room" or "Act 1 of 5 · 200 screens". */
   size?: string;
-  /** The prompt the adventure's foundation started from, shown on its Community card with a "Try this prompt" button that copies
-   *  the agent brief with this idea filled in. */
+  /** The prompt the adventure's foundation started from. Not on the card since Dec 20 2026; the Build page quotes one shipped
+   *  adventure's as a real starting prompt. A new adventure keeps its builder's ask in design.md instead. */
   made_prompt?: string;
   /** How hard it is, 1 (anyone can do it) to 10 (Sierra at its cruellest), shown as stars out of 10 on its menu card. */
   difficulty_rating?: number;
@@ -262,8 +263,9 @@ export interface Setting {
   journal?: boolean;
   /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it;
    *  a string is the adventure's own wording (in its hero's voice); `{text, voice}` also says it out loud (a clip in
-   *  the hero's voice). It never shows over a puzzle widget. */
-  item_tip?: boolean | string | { text: string; voice?: string };
+   *  the hero's voice). On a touch screen `touch_text` (and its `touch_voice`) is shown instead, a tip that says "tap";
+   *  without one, an unvoiced tip has its "click" words read as "tap". It never shows over a puzzle widget. */
+  item_tip?: boolean | string | { text: string; voice?: string; touch_text?: string; touch_voice?: string };
   /** Saved games: ☰ → Save game / Restore game (a few slots and an autosave on every room change, in the player's
    *  browser) and Continue on the adventure's card. Default true; false turns them off (a short game, a demo). */
   saves?: boolean;
@@ -322,7 +324,8 @@ export interface Setting {
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;
   /** A small chip at the top left of the picture saying where the player is in the adventure's own time (day, time of
-   *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value. */
+   *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value;
+   *  `{secrets}` and `{secrets_total}` are the setting.secrets found this game and how many there are. */
   status_line?: { when: Condition[]; text: string }[];
   /** The game clock: seconds of play (it stops during the intro, dialogue, puzzle widgets, close-ups and death screens).
    *  Patrols run on it. `show: true` puts the elapsed time (m:ss) in the title bar, so players can learn a patrol's rhythm. */
@@ -1322,7 +1325,9 @@ export interface Effect {
    *  can be read again after its subtitle fades. See ADVENTURE_SCHEMA → Journal. */
   journal?: boolean;
   /** message: where the line's full-screen subtitle sits: "bottom" (default) or "top" of the picture, for a moment
-   *  whose action happens in the bottom third (kneeling at a crack, a pickup under the subtitle band). */
+   *  whose action happens in the bottom third (kneeling at a crack, a pickup under the subtitle band). Written out,
+   *  "bottom" holds the line at the foot even while setting.subtitle_avoid would lift it off the hero (a line about
+   *  something high in the room, which a top box would cover on a phone). */
   position?: 'top' | 'bottom';
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;
@@ -1768,8 +1773,11 @@ export interface WearableOverlay {
   /** Drawn instead in rows facing "up" (seen from behind): its own picture, pivot and scale. */
   back?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number };
   /** Drawn instead in rows facing "left" or "right" (side-on), drawn for facing right (mirrored for left): its own
-   *  picture, pivot and scale. A torch held out from her side faces front; side-on it leans forward. */
-  side?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number };
+   *  picture, pivot and scale. A torch held out from her side faces front; side-on it leans forward. `behind: true`
+   *  draws it under the hero instead of over her: a thing on the far side of the body, of which only what pokes out
+   *  past her shows, frame by frame (Follow the Water's scabbard on her far hip: its tip behind her seat and the
+   *  swinging arm, where an empty side picture had it vanish whenever she turned side-on). */
+  side?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number; behind?: boolean };
   /** While it is worn, the hero is drawn from these sprite sets instead (set name → carry set: `{"idle":
    *  "idle_torch", "walk": "walk_torch"}`): a body that holds the thing (an arm up with a torch). Presentation only;
    *  each carry set has the same columns and timing as the set it stands in for, its own `anchors`, and is used only
@@ -1792,6 +1800,10 @@ export interface Item {
    *  of its own for `use_item`): before the view's and the adventure's `use_item` pools. `{object}` = the thing. One
    *  line per item ("The scalpel's too fine for {object}.") instead of one generic line for every item. */
   fallback?: FallbackLine[];
+  /** This item's own lines when it is tried on the hero himself (a click on his figure with it in hand, in a view
+   *  with `fallbacks.self`): before the view's and the adventure's `self.use_item` pools, so each item gets its own
+   *  answer in his voice ("Not on me. A match is for the lamp, not the keeper."), not one line for every item. */
+  on_self?: FallbackLine[];
   description: string;
   icon: string;
   icon_file?: string;

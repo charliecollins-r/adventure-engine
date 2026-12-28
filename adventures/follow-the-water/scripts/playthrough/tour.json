@@ -15,6 +15,61 @@
     }
   },
   {
+    "name": "crash-hover-nell-lighter",
+    "note": "first-room panel round 3 (the Polish Lead: with the lighter in hand the label over Nell said 'The Cub' while the click answered as her): hover and click share one rule (heroHit.ts heroClickTarget, her drawn pixels), so the label names her",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      },
+      {
+        "type": "add_item",
+        "item": "lighter"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          300,
+          550
+        ]
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "hold": "lighter",
+    "hover": "hero",
+    "expect": {
+      "hover_name": "Nell"
+    }
+  },
+  {
+    "name": "crash-hover-nell-floor",
+    "note": "first-room panel round 3: over open floor with no item the label names her, since Look, Hand and Talk on her answer",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          610,
+          640
+        ]
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "hover": "hero",
+    "expect": {
+      "hover_name": "Nell"
+    }
+  },
+  {
     "name": "crash-take-machete",
     "effects": [
       {
@@ -63,14 +118,16 @@
         "item": "lighter"
       }
     ],
-    "wait": 600,
+    "wait": 5000,
     "expect": {
       "pose": "fire_pit_kneel_lighter",
       "hidden": [
         "machete_tin"
       ]
     },
-    "clicks": true
+    "clicks": true,
+    "capture": "on_expect",
+    "note": "First-room round 3's confirm: the lighter's kneel is two steps (the lighter in her fist, then its sparks as the fire takes), so a fixed 600 ms check landed on the spark frame on a loaded machine; shot as soon as the first step shows (on_expect, up to 5 s)"
   },
   {
     "name": "crash-tinder-laid",
@@ -132,7 +189,7 @@
   },
   {
     "name": "crash-lane-chop",
-    "note": "Dec 27 2026 (the owner: the lane's chop looked weird): her two swings at the fallen tops filmed on the running clock, from her walk up to the floor's edge: the wind-up over her shoulder, the blade coming through with its smear, the strike leant into the leaves with the tops shaking and leaf scraps thrown up, the second stroke, the tops fading, the blade lifted out level",
+    "note": "Dec 27 2026 (the owner: the lane's chop looked weird): her two swings at the fallen tops filmed on the running clock, from her walk up to the floor's edge: the wind-up over her shoulder, the blade coming through with its smear, the strike leant into the leaves with the tops shaking and leaf scraps thrown up, the second stroke, the tops fading, the blade lifted out level. First-room panel round 3 (\"a few strokes\" shown as one swing under a 9.4 s line): three strokes timed to her words, the tops going on the third, on \"comes apart\" (STROKE_PLAN), filmed to 6 s",
     "effects": [
       {
         "type": "add_item",
@@ -150,7 +207,7 @@
     "clicks": true,
     "film": {
       "every": 0.2,
-      "max": 5
+      "max": 6
     },
     "wait": 1500,
     "expect": {
@@ -160,6 +217,80 @@
       "hidden": [
         "lane_brush"
       ]
+    }
+  },
+  {
+    "name": "crash-tin-takes-machete",
+    "note": "first-room panel round 3 (the Player: a Hand on the tin's lid, under the blade, said \"Nothing left in it\" with the machete lying across it): while the machete lies there the tin's Hand takes it, walked to the machete's spot",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tin",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 4000,
+    "expect": {
+      "hidden": [
+        "machete_tin"
+      ],
+      "line": "buckle it on"
+    }
+  },
+  {
+    "name": "crash-lane-strip-chop",
+    "note": "first-room panel round 3 (every reviewer: the strip at the frame's foot said \"I'd have to cut my way through\" and the machete on it said \"Save the edge for something in my way\"): the machete on the strip walks her to the tops' spot and cuts them as on the tops",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "crash_lane_tops",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "clicks": true,
+    "film": {
+      "every": 0.25,
+      "max": 7
+    },
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "lane_debris"
+      ],
+      "hidden": [
+        "lane_brush"
+      ]
+    }
+  },
+  {
+    "name": "crash-lighter-tin",
+    "note": "first-room panel round 3: the lighter on the tin has its own line (the thief's setup), not the lighter's catch-all",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tin",
+        "verb": "use_item",
+        "item": "lighter"
+      }
+    ],
+    "clicks": true,
+    "wait": 1500,
+    "expect": {
+      "line": "The thief left nothing"
     }
   },
   {
@@ -199,8 +330,39 @@
     }
   },
   {
+    "name": "crash-machete-facing-left",
+    "note": "first-room panel, confirm round (Dec 27 2026): the buckled machete popped off her hip whenever she faced left or right; the side picture is now the sheath on her far hip drawn under her (side.behind), its tip showing behind her seat",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      },
+      {
+        "type": "hide_object",
+        "object": "machete_tin"
+      },
+      {
+        "type": "set_character",
+        "x": 600,
+        "y": 530,
+        "facing": "left",
+        "sprite_set": "idle"
+      }
+    ],
+    "wait": 1200,
+    "expect": {
+      "hidden": [
+        "machete_tin"
+      ]
+    }
+  },
+  {
     "name": "crash-lane-strike",
-    "note": "first-room panel (Dec 27 2026): the open lane popped in under the tops a frame before they went; now the second strike hides the tops and shows the lane on the same step, a 0.3 s cross-fade under the scraps' burst: shot as soon as the lane is shown",
+    "note": "first-room panel (Dec 27 2026): the open lane popped in under the tops a frame before they went; now the second strike hides the tops and shows the lane on the same step, a 0.3 s cross-fade under the scraps' burst: shot as soon as the lane is shown; first-room round 3's confirm: the chop is three strokes timed to the take, the tops going on \"comes apart\" about 7 s after the click, after her walk up, so the 8 s cap missed it on a loaded machine: up to 15 s",
     "effects": [
       {
         "type": "add_item",
@@ -217,7 +379,7 @@
     ],
     "clicks": true,
     "capture": "on_expect",
-    "wait": 8000,
+    "wait": 15000,
     "expect": {
       "visible": [
         "crash_path_open"

@@ -104,9 +104,9 @@ describe('lobby', () => {
     let g: LobbyState | null = null;
     const host = new LobbySession(b.make('h'), { role: 'host', name: 'H' });
     const guest = new LobbySession(b.make('g'), { role: 'guest', name: 'G', hostId: 'h' }, { state: (s) => { g = s; } });
-    guest.suggest('the-harvest');
-    expect(host.state.suggestions).toEqual([{ slot: 1, adventure: 'the-harvest' }]);
-    expect(g!.suggestions).toEqual([{ slot: 1, adventure: 'the-harvest' }]);
+    guest.suggest('halfmoon-ledge');
+    expect(host.state.suggestions).toEqual([{ slot: 1, adventure: 'halfmoon-ledge' }]);
+    expect(g!.suggestions).toEqual([{ slot: 1, adventure: 'halfmoon-ledge' }]);
     host.choose('tilly-and-the-attic-door');
     expect(g!.pick).toBe('tilly-and-the-attic-door');
     guest.suggest(null);

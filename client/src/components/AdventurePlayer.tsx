@@ -1,11 +1,14 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import { touchExitVerb, lastPointerWasTouch, plainWayOut } from '../touchExits';
+import { itemTipFor } from '../itemTip';
+import { fitToLines } from '../fitLines';
 import { stagedMoment } from '../staged';
 import { cueShows, fadeStops, holdsBlack, fadeOpacityAt, type ScreenFade } from '../fadeCue';
 import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, zoomBox, topBandAt, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
-import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
+import { heroFigureBox } from '../engine/hitbox';
+import { heroOwnsClick, onHeroPixels } from '../heroHit';
 import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { AdventureEngine, wordCount, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -69,6 +72,8 @@ import { loadTestStarts, fullSnap, startHoldsItems, type TestStart } from '../te
 import { heroMouthMoves, npcMouthNames, unnamedClipMoves, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
 import { uiSoundFile } from '../uiSound';
 import { trayPlacement, coversAny, tabSide, tabCandidates, type TrayPlace, type PxBox } from '../itemTray';
+/** A touch screen (no hover, a coarse pointer): the item tip says "tap" there (itemTip.ts). */
+const TOUCH_SCREEN = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
 
 interface AdventurePlayerProps {
   adventure: Adventure;
@@ -357,7 +362,7 @@ const styles: Record<string, CSSProperties> = {
     transition: 'color 0.2s ease',
   },
   hintCorner: { display: 'flex', alignItems: 'center', gap: '8px', pointerEvents: 'none' as const },
-  // plain outlined words beside the hint button, no backing: quiet, and never in the subtitle's centre lane
+  // outlined words beside the hint button, never in the subtitle's centre lane (full screen adds a dark plate: roomNameFit)
   roomName: {
     marginBottom: '9px', maxWidth: '17vw', whiteSpace: 'nowrap' as const,
     overflow: 'hidden' as const, textOverflow: 'ellipsis' as const,
@@ -800,6 +805,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   (window as unknown as Record<string, unknown>).__bump = bump;
   (window as unknown as Record<string, unknown>).__setHighlights = (ids: string[]) => { setWalkthroughHighlights(ids); };
   (window as unknown as Record<string, unknown>).__setDebug = (on: boolean) => { setDebugMode(on); };
+  // the tour's `hold`: an item in hand before a hover check (tools/playthrough/tour.cjs)
+  (window as unknown as Record<string, unknown>).__holdItem = (id: string | null) => { setSelectedItem(id); };
 
   const [standingUp, setStandingUp] = useState(() => dev.skipIntro || prologueActive);
   const [introVoiceDurationMs, setIntroVoiceDurationMs] = useState<number | null>(null);
@@ -1357,6 +1364,23 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // keeps the black under its card (fadeCue.ts holdsBlack)
   const fadeStartRef = useRef<{ at: number; fade: { down: number; hold: number; up: number } } | null>(null);
   const overSeenRef = useRef<number | null>(null);
+  // A traverse that began while the screen was dipped to black is part of that cinematic: the HUD (items, verb chip,
+  // top row) stays down until it, and any traverse it hands straight on to, has played out. Half a second with no
+  // such traverse running lets it back (the engine starts a chained traverse on its own clock, a frame or two after
+  // the drawing ends). Presentation only.
+  const [cineWalk, setCineWalk] = useState(false);
+  const cineWalkRef = useRef(false);
+  useEffect(() => {
+    if (!cineWalk) return;
+    let idle = 0;
+    const t = window.setInterval(() => {
+      if (walkRef.current?.cine) { idle = 0; return; }
+      if (++idle < 2) return;
+      cineWalkRef.current = false;
+      setCineWalk(false);
+    }, 250);
+    return () => window.clearInterval(t);
+  }, [cineWalk]);
   const [screenCue, setScreenCue] = useState<{ shake: number; color: [number, number, number]; seconds: number; seq: number; fade?: { down: number; hold: number; up: number } } | null>(null);
   useEffect(() => {
     if (!screenCue) return;
@@ -1736,6 +1760,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // The engine stores where the character stands; this animates him along a route and runs the
   // pending interaction on arrival. Views without a walk_area never get here.
   interface WalkJob {
+    /** A traverse begun while the screen was dipped to black (or chained on from one that was): part of that
+     *  cinematic, so the HUD stays down until it and the traverses it hands on to are done (cineWalk). */
+    cine?: boolean;
     path: Pt[];
     travelled: number;
     last: number;
@@ -2105,6 +2132,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       speed: route.seconds ? len / route.seconds : undefined, routeFacing: route.route_facing,
       ...(route.fade_out ? { fadeOut: route.fade_out } : {}),
     };
+    // begun under a dip to black, or chained straight on from such a traverse: the HUD stays down through it (the
+    // Marguerite's first-room round 5: the item tray came back while Ida was still sliding down the shot line)
+    if (performance.now() < darkUntilRef.current || cineWalkRef.current) {
+      job.cine = true;
+      cineWalkRef.current = true;
+      setCineWalk(true);
+    }
     walkRef.current = job;
     setPose({ x: route.path[0].x, y: route.path[0].y, facing: route.route_facing ?? placed?.facing, sprite_set: walkSet, frame: 0 });
     rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
@@ -2143,13 +2177,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, walkableNow, stopWalk, adventure]);
 
-  /** Is this point (960x720) on the player character's figure? His current set's `hitbox` (a prone swimmer is a long
-   *  low box), else roughly the middle of his frame, feet to head (engine/hitbox.ts). */
+  /** Is this point (960x720) on the player character's figure? His drawn pixels, inside his current set's `hitbox` if
+   *  it has one (a prone swimmer is a long low box); the middle of his frame until the sheet is read (heroHit.ts). */
   const onCharacter = useCallback((pt: { x: number; y: number }) => {
-    const pl = engine.getCharacterPlacement();
-    if (!pl) return false;
-    const area = engine.getWalkArea();
-    return inBox(heroBodyBox(adventure.character, pl, area ? depthScaleAt(area, pl.y, pl.x) : 1), pt);
+    // his drawn pixels (heroHit.ts, the hover's test too), the body box only until his sheet has been read
+    return onHeroPixels(engine, adventure.metadata.id, pt);
   }, [engine, adventure]);
 
   /** What a click on a thing means now: a `fallbacks.self` line if it lands on him, its action key, and whether it
@@ -2157,9 +2189,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const clickPlanRef = useRef<(objectId: string, verb: string, itemId?: string) => { own: ReturnType<AdventureEngine['fallbackEntry']>; action: string; next: boolean }>(null!);
   clickPlanRef.current = (objectId, verb, itemId) => {
     // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him
-    // (and that click is its own action, not the hotspot's: clickAction.ts)
+    // (and that click is its own action, not the hotspot's: clickAction.ts); an item too, with a `self.use_item` pool,
+    // unless the thing takes that item itself, is drawn in front of him there, or the point is off his drawn pixels
+    // (heroHit.ts `heroOwnsClick`, which the hover name asks too)
     const pt = clickPointRef.current;
-    const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackEntry(verb, 'self') : null;
+    const held = itemId ? adventure.items.find((i) => i.id === itemId) : undefined;
+    const own = pt && heroOwnsClick(engine, adventure.metadata.id, verb, objectId, itemId, pt)
+      ? engine.fallbackEntry(verb, 'self', '', held?.name ?? '', undefined, { itemInLine: held?.name_in_line, itemFallback: held?.fallback, itemSelf: held?.on_self })
+      : null;
     const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
     const a = voiceRef.current;
     const next = isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended), engine.isTalking());
@@ -2365,13 +2402,17 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     // A click on the player character (clicks pass through him to whatever is behind): the adventure's "self" lines.
     // A view's own `fallbacks.self` answers even during a prologue.
     if (point && onCharacter(point) && (!prologueActive || engine.getCurrentView().fallbacks?.self)) {
-      const own = engine.fallbackEntry(selectedItem ? 'use_item' : plainVerb, 'self');
+      const heldItem = selectedItem ? adventure.items.find((i) => i.id === selectedItem) : undefined;
+      const own = engine.fallbackEntry(selectedItem ? 'use_item' : plainVerb, 'self', '', heldItem?.name ?? '', undefined,
+        { itemInLine: heldItem?.name_in_line, itemFallback: heldItem?.fallback, itemSelf: heldItem?.on_self });
       if (own) { engine.showMessage(own.text, own.voice); setSelectedItem(null); playPendingSounds(); bump(); return; }
     }
     // The opening has no unvoiced filler: an empty click there just clears the line.
     if (prologueActive) { setSelectedItem(null); bump(); return; }
     const pick = (pool: string[]) => engine.narrate(pool[Math.floor(Math.random() * pool.length)]);
-    const ownEmpty = engine.fallbackEntry(selectedItem ? 'use_item' : plainVerb, 'empty');
+    const held = selectedItem ? adventure.items.find((i) => i.id === selectedItem) : undefined;
+    const ownEmpty = engine.fallbackEntry(selectedItem ? 'use_item' : plainVerb, 'empty', '', held?.name ?? '', undefined,
+      { itemInLine: held?.name_in_line, itemFallback: held?.fallback });
     if (ownEmpty) { engine.showMessage(ownEmpty.text, ownEmpty.voice); setSelectedItem(null); playPendingSounds(); bump(); return; }
     if (selectedItem) {
       engine.showMessage(
@@ -2993,11 +3034,16 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // the room's name is drawn inside the scaled stage: on a phone its 13 px came out about 7 screen px, unreadable over
   // the Marguerite's rope coil (first-room panel round 3). Like the hover names (GameView labelPx), it never reads
   // under 12.5 screen px, and on a short stage it sits on a soft dark backing, so a busy floor never swallows it.
-  const roomNameK = fullscreen && stageScale < 0.96 ? 12.5 / 13 / stageScale : 1;
+  // Polish round 13 (at 844x390 'Teo's Launch' was still about 12 px of cream on the light planks, on the frame's foot
+  // edge): 13.5 screen px at least, full-strength cream on a darker backing, lifted a few px off the edge.
+  const roomNameK = fullscreen && stageScale < 0.96 ? 13.5 / 13 / stageScale : 1;
+  // The Marguerite's first-room round 5 (the polish lead): at 1280 and 1366 'Teo's Launch' was cream on tan planks with
+  // only its outline, while the phone had a plate. Every size full screen gets the plate now; only the phone's is scaled.
   const roomNameFit = roomNameK > 1
     ? { fontSize: `${Math.round(13 * roomNameK * 10) / 10}px`, lineHeight: `${Math.round(17 * roomNameK)}px`, maxWidth: '30vw',
-        padding: '0 6px', borderRadius: 4, background: 'rgba(13,13,10,0.55)' }
-    : null;
+        padding: `${Math.round(roomNameK)}px ${Math.round(6 * roomNameK)}px`, borderRadius: 4, background: 'rgba(10,10,8,0.72)',
+        color: 'rgb(240, 222, 166)', marginBottom: `${Math.round(15 * roomNameK)}px` }
+    : fullscreen ? { padding: '1px 6px', borderRadius: 4, background: 'rgba(10,10,8,0.62)', color: 'rgb(240, 222, 166)' } : null;
   const progressKey = `${messages.join('|')}#${inventory.length}`;
   useEffect(() => {
     setHintPulse(false);
@@ -3053,8 +3099,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // setting.bonus_format: the bonus points (add_score `bonus: true`) as their own line under the score, never part of
   // it; none found: setting.bonus_none, or no line (scoreLines.ts); on the win card only
   const bonusText = (won: boolean): string | null => endBonusLine(adventure.setting, engine.getBonus(), won);
-  // item_tip `{text, voice}`: said out loud as it shows (once)
-  const itemTipVoice = typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.voice : undefined;
+  // item_tip `{text, voice}`: said out loud as it shows (once); on a touch screen its tap words (itemTip.ts)
+  const itemTipLine = itemTipFor(adventure.setting, TOUCH_SCREEN);
+  const itemTipVoice = itemTipLine.voice;
   // A line said while the tip shows (a Look straight after it) hides the tip until the line has gone: the two never
   // share the screen (on a phone the tip sat clipped against the subtitle box: Halfmoon's first-room panel). Its 9 s
   // count only while it is on screen.
@@ -3077,15 +3124,23 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemTip, itemTipHeld]);
+  // once it has been read (3 s up, or its voice heard to the end), anything that hides it retires it: it is a one-time
+  // tip, never back after a line or the Items tray (Follow the Water's first-room panel, round 3: on a phone it came
+  // back after the player had opened Items)
+  const itemTipRead = useRef(false);
   useEffect(() => {
     if (itemTip !== 'shown') return;
     let shownMs = 0;
     const t = window.setInterval(() => {
       if (!itemTipHeldRef.current) shownMs += 250;
+      if (shownMs >= 3000 || itemTipVoiceDone.current) itemTipRead.current = true;
       if (shownMs >= 9000) setItemTip('done');
     }, 250);
     return () => clearInterval(t);
   }, [itemTip]);
+  useEffect(() => { if (itemTip === 'shown' && itemTipHeld && itemTipRead.current) setItemTip('done'); }, [itemTip, itemTipHeld]);
+  // opening the Items (the tray it is about) is the tip taken in
+  useEffect(() => { if (itemTip === 'shown' && (itemsOpenRaw || inventoryOpen)) setItemTip('done'); }, [itemTip, itemsOpenRaw, inventoryOpen]);
   // setting.item_tab_pulse (default on): the first item of the game makes the full-screen Items tab glow for ~3 s
   // "every": each new item pulses the tab again and shows its icon there for ~1.5 s
   const [itemTabPulse, setItemTabPulse] = useState(false);
@@ -4036,10 +4091,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         </div>
   );
   // setting.item_tip: its words (a string, or {text, voice}), else the default for the verbs in use
-  const itemTipText = typeof adventure.setting.item_tip === 'string' ? adventure.setting.item_tip
-    : typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.text
-    : adventure.setting.simple_verbs ? 'Click an item, then click something in the room to use it. Click another item to put them together.'
-    : 'Click an item to use it on something, or on another item to combine. Right-click it to look.';
+  const itemTipText = itemTipLine.text;
+  // the full-screen tip's box fits its own balanced lines (fitLines.ts; Follow the Water's first-room round 3: the
+  // phone's shorter touch words sat in a box sized for two full lines), measured again whenever it lays out anew
+  const tipTextRef = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => { fitToLines(tipTextRef.current); });
   const itemTipUp = itemTip === 'shown' && !itemTipHeld && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine, !!walkRef.current?.locked) && !activeWidget;
   const viewport = (
     <>
@@ -4093,7 +4149,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           uiScale={fullscreen ? stageScale : 1}
           // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in,
           // and while the push eases back out (it once showed, blown up over ☰, as Blackmarsh's lights out zoomed back)
-          hideVerbLabel={inputLocked || inDeathHold(engine) || !!activeWidget || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
+          // and while the screen dips to black (a visual_cue fade_to_black: nothing to name in the black; the
+          // Marguerite's first-room round 4 saw "→ The Reef" over the climb's dip)
+          hideVerbLabel={inputLocked || inDeathHold(engine) || !!activeWidget || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))
+            || !!(screenCue?.fade && cueShows(screenCue, engine.isGameOver())) || cineWalk}
           heroBox={adventure.setting.exit_hints ? heroBox() : null}
           onExitHintOverName={setExitPillOverName}
           // the selected item is named once, by "Using X" (full screen) or the item strip (framed), never also on the verb chip
@@ -4339,7 +4398,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const avoid = adventure.setting.subtitle_avoid;
   // view.subtitle_position "bottom": the band stays at the foot of this room (what the player watches is up high: the
   // yard's camera on its pole); only a line's own message.position moves it
-  const keepLow = engine.getCurrentView().subtitle_position === 'bottom';
+  // a line's own position "bottom" does the same for that line (a line about something high in the room)
+  const keepLow = engine.getCurrentView().subtitle_position === 'bottom' || shownLines.some((m) => engine.isLineHeldLow(m));
   const linesAvoid = hasLine && !activeWidget && avoid !== false && !keepLow && (() => {
     let hero: { x: number; y: number } | null = null;
     if (avoid && !engine.isHiding()) {
@@ -4372,8 +4432,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const topBand = topBandAt(hudBox, 0.5 - bandHalf, 0.5 + bandHalf, 0.09, trayBox, linePortrait ? Infinity : 0.45);
   const topAt = topBand.top;
   const topShift = topBand.x0 !== 0.5 - bandHalf ? topBand : null;
-  // a line slid aside stops short of the items tray (on a phone it is about an eighth of the picture wide)
-  const sideEdge = Math.max(0.1, trayBox ? 1 - trayBox.x0 + 0.01 : 0);
+  // a line slid aside stops short of the items tray (on a phone it is about an eighth of the picture wide), on
+  // whichever edge the tray is: its width in from that edge (Halfmoon's first-room panel round 2: with the tab moved to
+  // the left edge, `1 - x0` came to the whole picture, so no line could slide off him and a low caption covered him
+  // from the chest down at 844x390); a tray outside the picture (the letterbox) stops nothing
+  const trayIn = trayBox && trayBox.x1 > 0 && trayBox.x0 < 1 ? trayBox : null;
+  const sideEdge = Math.max(0.1, trayIn ? ((trayIn.x0 + trayIn.x1) / 2 >= 0.5 ? 1 - trayIn.x0 : trayIn.x1) + 0.01 : 0);
   const portraitPlaced = hasLine && !activeWidget && linePortrait
     ? portraitPlace(heroBox(), linePortrait.side, linesUp, { w: 0.19, h: portraitFrac }, { from: 0.5 - bandHalf, to: 0.5 + bandHalf, bottom: 0.015, top: topAt }, linePortrait.side !== undefined) : null;
   const portraitLow = portraitPlaced && keepLow && !linesUp ? { ...portraitPlaced, top: false } : portraitPlaced;
@@ -4510,7 +4574,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             presentation only, no fill: the HUD's own idle and dim rules apply again once it ends */}
         {screenCue?.fade && cueShows(screenCue, engine.isGameOver()) && (() => {
           const { total, a, b } = fadeStops(screenCue.fade);
-          return <style>{`@keyframes kq-hud-black-${screenCue.seq} { 0% { opacity: 1 } ${a.toFixed(2)}% { opacity: 0 } ${b.toFixed(2)}% { opacity: 0 } 100% { opacity: 1 } } [data-fullscreen] [data-hud-fade], [data-fullscreen] [data-hud-dim], [data-fullscreen] [data-hud-blackout] { animation: kq-hud-black-${screenCue.seq} ${total}s linear; }`}</style>;
+          // the item tray goes down with it whether or not it has been opened yet (it is data-hud-dim only once seen:
+          // the Marguerite's first-room round 4 saw the item column lit over the climb's black); and while the room
+          // that came in under the black is still held black for its picture (GameView's data-room-fade "hold"), the
+          // HUD stays down, so it never comes up over a room that is still black
+          const HUD = ':is([data-hud-fade], [data-hud-dim], [data-hud-blackout], [data-items-tray])';
+          return <style>{`@keyframes kq-hud-black-${screenCue.seq} { 0% { opacity: 1 } ${a.toFixed(2)}% { opacity: 0 } ${b.toFixed(2)}% { opacity: 0 } 100% { opacity: 1 } } [data-fullscreen] ${HUD} { animation: kq-hud-black-${screenCue.seq} ${total}s linear; }`
+            + ` [data-fullscreen]:has([data-room-fade="hold"]) ${HUD} { opacity: 0 !important; }`}</style>;
         })()}
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'
           // an open puzzle widget owns the screen: the HUD under it is hidden, not just dimmed behind its backdrop (on a
@@ -4518,7 +4588,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           + ' [data-fullscreen][data-widget-open] [data-hud-fade], [data-fullscreen][data-widget-open] [data-hud-dim], [data-fullscreen][data-widget-open] [data-hud-blackout] { visibility: hidden !important; }'
           // the right-click badge is gone at once (no 0.9 s fade, no frame late) while a line or the item tip is in the top
           // band: on a phone the band starts about 35 px down and the badge's foot is at 38 (first-room panel round 2)
-          + ' [data-fullscreen]:has([data-lines-top], [data-item-tip]) [data-verb-nudge] { opacity: 0 !important; transition: none !important; pointer-events: none !important; }'}</style>
+          + ' [data-fullscreen]:has([data-lines-top], [data-item-tip]) [data-verb-nudge] { opacity: 0 !important; transition: none !important; pointer-events: none !important; }'
+          // a traverse begun under a dip to black is part of it (cineWalk): the HUD stays down until it has played out
+          + (cineWalk ? ' [data-fullscreen] :is([data-hud-fade], [data-hud-dim], [data-hud-blackout], [data-items-tray]) { opacity: 0 !important; animation: none !important; pointer-events: none !important; }' : '')}</style>
         {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black (pixel-art games keep plain black bars: a blur around hard pixels reads as a smeared frame) */}
         {!cinematicUp && !adventure.setting.pixel_art && engine.getCurrentView().background_file && (
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(adventure.metadata.id, engine.getCurrentView().background_file!)})` }} />
@@ -4565,7 +4637,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {/* (not while a conversation is open: its panel sits top centre, and on a phone the meters lay over it) */}
           {!wakeBlack && !cinematicUp && !prologueActive && !endCardUp && !dialogue && engine.getMeters().length > 0 && (
             <div ref={meterRef} data-meters data-hud-blackout style={{ position: 'absolute', left: 12, top: Math.round(14 + hudPx * 2.6) + (engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0), zIndex: 71 }}>
-              <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen />
+              <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen compact={stageScale * 960 < 760} />
             </div>
           )}
           {/* the game's main action (setting.actions prominent): a big button bottom left that never fades with the HUD
@@ -4704,7 +4776,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 ...(softSubs ? { ...styles.fsSoftPanel, width: 'auto', maxWidth: '100%', margin: '0 auto' } : { width: '100%' }),
                 ...(boxSubs ? { ...styles.fsBoxPanel, maxWidth: '100%', margin: '0 auto', padding: `${Math.round(fsLine * 0.5)}px ${Math.round(fsLine * 0.8)}px`,
                   ...(pixelBox ? { borderRadius: 0, boxShadow: 'none', borderWidth: 3 * Math.max(1, Math.round(stageScale)) } : null) } : null) }}>
-                <p style={{ ...styles.messageText, ...lineSize, margin: 0, textWrap: 'balance' } as CSSProperties}>{itemTipText}</p>
+                <p ref={tipTextRef} style={{ ...styles.messageText, ...lineSize, margin: 0, textWrap: 'balance' } as CSSProperties}>{itemTipText}</p>
               </div>
             </div>
           )}

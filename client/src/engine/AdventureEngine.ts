@@ -368,6 +368,9 @@ export class AdventureEngine {
   private _dialogueVoice: string | null = null;
   /** message.position: lines whose subtitle sits at the top of the picture (by text). */
   private topLines = new Set<string>();
+  /** Lines given `position: "bottom"` in so many words: held at the foot even while setting.subtitle_avoid would lift
+   *  them for the hero (a line about something high in the room, Halfmoon's window). */
+  private bottomLines = new Set<string>();
   /** Headless runs (tests, the soft-lock search): play_cutscene applies its `then` effects at once. */
   autoCutscenes = false;
 
@@ -1221,6 +1224,12 @@ export class AdventureEngine {
     return this.topLines.has(text) ? 'top' : 'bottom';
   }
 
+  /** A line written with `position: "bottom"` (not just left at the default): its subtitle stays at the foot of the
+   *  picture even while setting.subtitle_avoid would lift it off the hero, as a view's subtitle_position "bottom" does. */
+  isLineHeldLow(text: string): boolean {
+    return this.bottomLines.has(text);
+  }
+
   getLineStyle(textOrVoice: string): { style: 'radio' | 'comms' | 'telepathic'; static?: number } | null {
     return this.lineStyles.get(textOrVoice) ?? null;
   }
@@ -1445,6 +1454,7 @@ export class AdventureEngine {
     if (named) this.lineSpeakers.set(e.text, named); else this.lineSpeakers.delete(e.text);
     if (turn) this.turnToTalk(e);
     if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
+    if (e.position === 'bottom') this.bottomLines.add(e.text); else this.bottomLines.delete(e.text);
     if (e.style) {
       this.lineStyles.set(e.text, { style: e.style, static: e.static });
       if (e.voice) this.lineStyles.set(e.voice, { style: e.style, static: e.static });
@@ -3318,10 +3328,16 @@ export class AdventureEngine {
     return text;
   }
 
-  /** The status chip (setting.status_line): the first entry whose conditions hold, with {flag:name} filled in. */
+  /** The status chip (setting.status_line): the first entry whose conditions hold, with {flag:name} filled in, and
+   *  {secrets} / {secrets_total}: how many setting.secrets are found this game, and how many there are (a chip that
+   *  counts them during play with no counter flag of its own). */
   getStatusLine(): string | null {
     for (const entry of this.adventure.setting.status_line ?? []) {
-      if (this.evaluateConditions(entry.when)) return entry.text.replace(/\{flag:([A-Za-z0-9_]+)\}/g, (_, f) => this.flags[f] ?? '');
+      if (this.evaluateConditions(entry.when)) {
+        return entry.text.replace(/\{flag:([A-Za-z0-9_]+)\}/g, (_, f) => this.flags[f] ?? '')
+          .replace(/\{secrets\}/g, String(this._secrets.length))
+          .replace(/\{secrets_total\}/g, String((this.adventure.setting.secrets ?? []).length));
+      }
     }
     return null;
   }
@@ -4288,6 +4304,28 @@ export class AdventureEngine {
     return pool[Math.floor(this.random() * pool.length)];
   }
 
+  /** The lines of each catch-all pool said since it last ran through (keyed by the pool's words), and the last one. */
+  private fallbackSaid = new Map<string, { said: Set<string>; last?: string }>();
+  /** A catch-all from its pool without repeats: a line comes back only once every other line of that pool has been
+   *  said, and never twice running (a three-line pool on nine things came round within the minute: Halfmoon's
+   *  first-room panel). One roll of the dice either way, so co-op's seeded engines stay in step; presentation only:
+   *  not in snapshot(), so a save, Undo or the soft-lock search never sees it. */
+  private pickFresh<T extends { text: string }>(pool: T[]): T {
+    const key = pool.map((l) => l.text).join('\u0001');
+    const rec = this.fallbackSaid.get(key) ?? { said: new Set<string>() };
+    let fresh = pool.filter((l) => !rec.said.has(l.text));
+    if (!fresh.length) {
+      rec.said.clear();
+      fresh = pool.filter((l) => l.text !== rec.last);
+      if (!fresh.length) fresh = pool;
+    }
+    const got = this.pick(fresh);
+    rec.said.add(got.text);
+    rec.last = got.text;
+    this.fallbackSaid.set(key, rec);
+    return got;
+  }
+
   /** An engine line in the adventure's voice: setting.narration "first_person" turns "You can't..." into "I can't...". */
   private static lockedLineCache = new WeakMap<object, boolean>();
   /** Sequences marked `lock_input: true` (and the remainders runSequence makes of them): staged moments even when no
@@ -4330,26 +4368,36 @@ export class AdventureEngine {
   /** fallbackLine with the entry's recorded take: `{text, voice}` (voice only on a `{text, voice}` entry). Show it
    *  with `showMessage(text, voice)`. */
   fallbackEntry(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools,
-    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[] } = {}): { text: string; voice?: string; react?: FallbackReact; from: 'object' | 'item' | 'view' | 'setting' } | null {
+    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[]; itemSelf?: FallbackLine[] } = {}): { text: string; voice?: string; react?: FallbackReact; from: 'object' | 'item' | 'view' | 'setting' } | null {
     // Pool by pool: the object's own `fallbacks`, then the held item's own `fallback` (use_item on an object), then
     // the current view's, then the adventure's `setting.fallbacks`.
+    // On the hero with an item in hand, the item's own `on_self` lines come first (in the object's slot, which a
+    // click on him never uses)
     const fbs: (Fallbacks | FallbackPools | undefined)[] = [
-      where ? undefined : objectFallbacks,
+      where === 'self' && verb === 'use_item' && extra.itemSelf?.length ? { self: { use_item: extra.itemSelf } } : where ? undefined : objectFallbacks,
       !where && verb === 'use_item' && extra.itemFallback?.length ? { use_item: extra.itemFallback } : undefined,
       this.adventure.views.find((v) => v.id === this._currentViewId)?.fallbacks,
       this.adventure.setting.fallbacks,
     ];
+    // On empty ground or the hero (`where`) with an item in hand: the view's and the adventure's `empty`/`self`
+    // `use_item` pools, then the held item's own `fallback` (its lines are written for "things it doesn't fit"), before
+    // the player's stock lines (the first-room panel: the stock "You can't use that here." spoke unvoiced, in the
+    // second person, in a game whose every other line is the hero's recorded voice)
+    // (a line that names the thing, `{object}`, has no thing to name here and is left out)
+    if (where && verb === 'use_item' && extra.itemFallback?.length) {
+      fbs.push({ use_item: extra.itemFallback.filter((l) => !/\{object\}/i.test(AdventureEngine.fallbackText(l).text)) });
+    }
     let pool: { text: string; voice?: string; react?: FallbackReact }[] | undefined;
     let from: 'object' | 'item' | 'view' | 'setting' = 'setting';
-    const levels = ['object', 'item', 'view', 'setting'] as const;
+    const levels = ['object', 'item', 'view', 'setting', 'item'] as const;
     for (const [i, fb] of fbs.entries()) {
-      const pools: FallbackPools | undefined = fb ? (where ? (fb as Fallbacks)[where] : fb) : undefined;
+      const pools: FallbackPools | undefined = fb ? (where && i < 4 ? (fb as Fallbacks)[where] : fb) : undefined;
       const p = (pools?.[verb as keyof typeof pools] as FallbackLine[] | undefined)?.map(AdventureEngine.fallbackText).filter((l) => l.text);
       const usable = itemName ? p : p?.filter((l) => !/\{item\}/i.test(l.text));
-      if (usable?.length) { pool = usable; from = levels[i]; break; }
+      if (usable?.length) { pool = usable; from = i === 0 && where ? 'item' : levels[i]; break; }
     }
     if (!pool?.length) return null;   // ({item} lines are left out above unless an item is in hand)
-    const got = this.pick(pool);
+    const got = this.pickFresh(pool);
     const text = got.text
       .replace(/\{object\}/g, AdventureEngine.inLine(objectName, extra.objectInLine)).replace(/\{Object\}/g, objectName)
       .replace(/\{item\}/g, AdventureEngine.inLine(itemName, extra.itemInLine)).replace(/\{Item\}/g, itemName);

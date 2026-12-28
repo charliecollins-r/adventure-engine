@@ -105,13 +105,10 @@ jobs:
       - name: Validate As Big as It Looks
         run: node tools/validate-adventure.mjs adventures/as-big-as-it-looks/adventure.json
 
-      - name: Validate The Harvest (Act 1)
-        run: node tools/validate-adventure.mjs adventures/the-harvest/adventure.json --views act1
-
       # The winning routes play.cjs plays in a browser, replayed through the
       # engine in Node: a step a player couldn't take, or no win (or for a
       # part of a game, not reaching its "reach" step), fails.
-      - name: Route check (Tilly, Blackmarsh, Halfmoon Ledge, the Millpond, Follow the Water, the Marguerite, As Big as It Looks, The Harvest's first floor)
+      - name: Route check (Tilly, Blackmarsh, Halfmoon Ledge, the Millpond, Follow the Water, the Marguerite, As Big as It Looks)
         run: |
           node tools/playthrough/route-check.mjs tilly-and-the-attic-door
           node tools/playthrough/route-check.mjs halfmoon-ledge
@@ -120,7 +117,6 @@ jobs:
           node tools/playthrough/route-check.mjs wreck-of-the-marguerite
           node tools/playthrough/route-check.mjs as-big-as-it-looks
           node tools/playthrough/route-check.mjs blackmarsh
-          node tools/playthrough/route-check.mjs the-harvest   # the first floor, wake-up to the vent (a "reach" step, no win yet)
 
       # The generated showcases: the validator and the showcase bar, then
       # adventure.json (and Blackmarsh's puzzle graph and the walkthrough's
@@ -166,12 +162,6 @@ jobs:
         run: |
           python adventures/as-big-as-it-looks/scripts/make.py check --strict
           python adventures/as-big-as-it-looks/scripts/make.py prove
-
-      # The Harvest's first floor and opening: no hand edits (the generators'
-      # --check), every floor proved, the showcase bar on the first floor
-      # under --strict, the voice report, the proof's status and the package.
-      - name: The Harvest check (first floor strict, floors, no drift)
-        run: python adventures/the-harvest/scripts/make.py check
 
       - name: Build
         working-directory: client

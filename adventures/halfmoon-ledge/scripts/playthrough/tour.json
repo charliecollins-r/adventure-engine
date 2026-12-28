@@ -18,8 +18,118 @@
     "expect": {
       "visible": [
         "chair"
+      ],
+      "hero_near": [
+        502,
+        672,
+        8
       ]
-    }
+    },
+    "note": "first-room panel round 2 (the Director): he steps out to x 502, his cap between the letter he woke over and the supper plate; the letter, the dish, the reading lamp and the scissors all in view"
+  },
+  {
+    "name": "hover-amos",
+    "effects": [],
+    "wait": 600,
+    "hover": "hero",
+    "expect": {
+      "hover_name": "Amos"
+    },
+    "note": "first-room panel round 2 (every reviewer): the mouse on his coat names him, never the table or the letter behind him (heroClick.ts selfAnswers, the same test a click there makes)"
+  },
+  {
+    "name": "hover-dish-beside-amos",
+    "effects": [],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          360,
+          616
+        ]
+      }
+    ],
+    "clicks": true,
+    "wait": 4000,
+    "hover": [
+      300,
+      553
+    ],
+    "expect": {
+      "hover_name": "Cat's Dish",
+      "hero_near": [
+        360,
+        616,
+        8
+      ]
+    },
+    "note": "first-room panel round 3 (the Player, the Polish Lead): with Amos standing by the window spot, the dish beside his legs is named as the dish, never 'Amos' (heroHit.ts: he takes a click only on his drawn pixels)"
+  },
+  {
+    "name": "warm-kipper-beside-amos",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "warm_kipper"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          360,
+          616
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "dish",
+        "verb": "use_item",
+        "item": "warm_kipper"
+      }
+    ],
+    "clicks": true,
+    "wait": 12000,
+    "capture": "on_expect",
+    "expect": {
+      "line": "Eighteen pounds of cat"
+    },
+    "note": "first-room panel round 3: the puzzle's own target is never his: the warm kipper given from beside the dish reaches the dish (the cat eats: its line, not the pose's 1.4 s, so a busy machine can't miss it)"
+  },
+  {
+    "name": "phone-window-look",
+    "viewport": "844x390",
+    "effects": [],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "window",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "clicks": true,
+    "expect": {
+      "line": "She's still coming",
+      "clear_of": {
+        "hero": 0.1
+      }
+    },
+    "note": "first-room panel round 2 (the Director): at 844x390 the window's low caption slides off him instead of covering him from the chest down (the line's side edge now stops at the items tab on whichever edge it is)"
   },
   {
     "name": "coat-hook-drip",
@@ -115,13 +225,13 @@
         "item": "wick_scissors"
       }
     ],
-    "wait": 4300,
+    "wait": 30000,
     "capture": "on_expect",
     "expect": {
       "sprite_set": "book_key"
     },
     "clicks": true,
-    "note": "polish round 3: the key seen lying in the slit fold on \"a brass key\""
+    "note": "polish round 3: the key seen lying in the slit fold on \"a brass key\"; first-room confirmation panel: polled after the walk to the bookcase starts, so the wait covers the walk and the 3.5 s to the key (it stops as soon as book_key shows)"
   },
   {
     "name": "pose-kneel-tap",
@@ -180,12 +290,16 @@
         "item": "oil_key"
       }
     ],
-    "wait": 1500,
-    "capture": "on_expect",
+    "wait": 6000,
     "expect": {
-      "pose": "kneel_tap"
+      "pose": "kneel_tap",
+      "frames": {
+        "kneel_tap": 2
+      }
     },
-    "clicks": true
+    "clicks": true,
+    "note": "shot on the hands-down frame (expect frames, waited for under capture on_expect; first-room panel round 2: the shot caught the stoop's first frame)",
+    "capture": "on_expect"
   },
   {
     "name": "padlock-open",
@@ -288,7 +402,7 @@
         "item": "kipper"
       }
     ],
-    "wait": 1000,
+    "wait": 4000,
     "expect": {
       "visible": [
         "kipper_on_stove"
@@ -296,8 +410,9 @@
       "sprite_set": "reach_low",
       "line": "spits"
     },
-    "note": "the kipper laid on the stove top by his reach, steam off it (polish round 1); since polish round 3 the reach lasts the deed and he turns to us for the line",
-    "clicks": true
+    "note": "the kipper laid on the stove top by his reach, steam off it (polish round 1); since polish round 3 the reach lasts the deed and he turns to us for the line; first-room panel round 3 (the Builder: at 1000 ms he was already idle at 1280 and 1366, the walk there first): shot as the kipper lands in his reach (capture on_expect)",
+    "clicks": true,
+    "capture": "on_expect"
   },
   {
     "name": "kipper-spitting",
@@ -333,6 +448,40 @@
     },
     "note": "polish round 3: his hand off it while it spits on the iron (steam and spatter), turned to us for the line",
     "clicks": true
+  },
+  {
+    "name": "kipper-rumble",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "kipper"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 16000,
+    "expect": {
+      "pose": "cat_rumble",
+      "line": "interested rumble"
+    },
+    "clicks": true,
+    "capture": "on_expect",
+    "note": "first-room panel round 2 (the Designer: the rumble was told over a still loaf): Commodore's ear goes back twice and one eye opens on \"interested rumble\" (a mark in the take, audio/voice/marks.json)"
   },
   {
     "name": "kipper-cold",
@@ -397,12 +546,16 @@
         "item": "warm_kipper"
       }
     ],
-    "wait": 1500,
-    "capture": "on_expect",
+    "wait": 6000,
     "expect": {
-      "pose": "kneel_dish"
+      "pose": "kneel_dish",
+      "frames": {
+        "kneel_dish": 2
+      }
     },
-    "clicks": true
+    "clicks": true,
+    "note": "shot on the hands-down frame (expect frames, waited for under capture on_expect; first-room panel round 2: the shot caught the stoop's first frame)",
+    "capture": "on_expect"
   },
   {
     "name": "cat-midair",
@@ -581,14 +734,14 @@
   },
   {
     "name": "matches-dried",
-    "wait": 24000,
+    "wait": 4000,
     "expect": {
       "visible": [
         "matches_prop"
       ],
       "line": "stopped steaming"
     },
-    "note": "the matchbox dry where it was set, flat on the stove top's right end, and his line seen in the room (round 21)",
+    "note": "the matchbox dry where it was set, flat on the stove top's right end, and his line seen in the room (round 21); first-room confirmation panel: the 14 s dry waited out with the game running (wait_for), then polled for the line (a polled wait runs the game only 100 ms a check)",
     "steps": [
       {
         "do": "interact",
@@ -598,7 +751,9 @@
       }
     ],
     "capture": "on_expect",
-    "clicks": true
+    "clicks": true,
+    "wait_for": "sprite:matches_prop",
+    "wait_for_ms": 40000
   },
   {
     "name": "matches-dry-upstairs",
@@ -1182,12 +1337,16 @@
         "verb": "hand"
       }
     ],
-    "wait": 1500,
-    "capture": "on_expect",
+    "wait": 6000,
     "expect": {
-      "pose": "kneel_can"
+      "pose": "kneel_can",
+      "frames": {
+        "kneel_can": 2
+      }
     },
-    "clicks": true
+    "clicks": true,
+    "note": "shot on the hands-down frame (expect frames, waited for under capture on_expect; first-room panel round 2: the shot caught the stoop's first frame)",
+    "capture": "on_expect"
   },
   {
     "name": "can-filled",

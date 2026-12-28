@@ -943,5 +943,16 @@
   "I try it there. Nothing. Give it sixty days and I'll have tried everything on everything.": "audio/voice/b12_gus_cell_try.mp3",
   "No. Nothing in this cell needs that, and nothing in this cell gets it.": "audio/voice/b12_gus_cell_no.mp3",
   "I hold it out to the roach. It waves an antenna and walks on. Not buying.": "audio/voice/b12_gus_roach.mp3",
-  "\"Who had this cell before me?\"": "audio/voice/ch_shoes_who_had_this_cell.mp3"
+  "\"Who had this cell before me?\"": "audio/voice/ch_shoes_who_had_this_cell.mp3",
+  "A styrofoam cup won't do that job. It barely does the cup job.": "audio/voice/b13_cup_1.mp3",
+  "The cup holds water. That's the one trick it knows.": "audio/voice/b13_cup_2.mp3",
+  "A plastic spork against that? The spork loses. The spork always loses.": "audio/voice/b13_spork_1.mp3",
+  "Half spoon, half fork, and no use here at all.": "audio/voice/b13_spork_2.mp3",
+  "A square of foil won't fix that. Foil's for something with wires in it.": "audio/voice/b13_foil_1.mp3",
+  "Shiny, thin, and useless here. Like most things that shine.": "audio/voice/b13_foil_2.mp3",
+  "I'm not wasting the pawn on that. It's a weight, not a key.": "audio/voice/b13_pawn_1.mp3",
+  "Dried bread won't move that. It'd sink a line, though.": "audio/voice/b13_pawn_2.mp3",
+  "Nobody on the tier shops through a window this size.": "audio/voice/b13_window_1.mp3",
+  "The glass doesn't want it. Wired glass never wants anything.": "audio/voice/b13_window_2.mp3",
+  "I tap the wall with it. Somebody taps back. Neither of us knows what it means.": "audio/voice/b14_wall_tap.mp3"
 }

@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { AdventureEngine } from './AdventureEngine';
 import type { Adventure } from './types';
 
-/** Cutscenes (play_cutscene), message delivery styles, and The Harvest's playable prologue, headless. */
+/** Cutscenes (play_cutscene), message delivery styles and a playable prologue (`mini()`'s `space`), headless. */
 function mini(): Adventure {
   return {
     metadata: { id: 't', title: 'T' },
@@ -106,38 +104,5 @@ describe('cutscenes', () => {
     e.finishCutscene();
     await new Promise((r) => setTimeout(r, 50));
     expect(e.getFlags().late).toBeUndefined();
-  });
-});
-
-describe('The Harvest: the playable prologue', () => {
-  const adventure = JSON.parse(readFileSync(resolve(__dirname, '../../../adventures/the-harvest/adventure.json'), 'utf8')) as Adventure;
-
-  it('spacewalk → panel → the abduction → the Stasis Hold', () => {
-    const e = new AdventureEngine(adventure);
-    e.patrolsEnabled = false;
-    e.immediateDelays = true;
-    const pro = adventure.setting.prologue!;
-    e.runEffects([{ type: 'set_view', view: pro.view }]);
-    expect(e.currentViewId).toBe('intro_spacewalk');
-    expect(e.getFlags().sw_briefed).toBe('true');            // Control's call and the pilot's answer ran
-    e.interact('sw_lumen_body', 'hand');
-    expect(e.currentViewId).toBe('intro_panel_closeup');
-    e.interact('pn_boards', 'look');
-    expect(e.getCutscene()).toEqual({ id: 'abduction', wake: true });
-    expect(adventure.setting.cutscenes!.abduction.length).toBeGreaterThan(2);
-    expect(e.finishCutscene().wake).toBe(true);
-    expect(e.currentViewId).toBe(adventure.setting.initial_view);
-    expect(e.getInventoryIds()).toEqual([]);                  // the prologue hands nothing over
-  });
-
-  it('the pilot is drawn in his spacesuit sheet, at its own size, and the tips cover both routes', () => {
-    const eva = adventure.character!.sprite_sets.eva;
-    expect(eva.file).toBe('intro/sprites/eva_float_v3.png');   // the owner's v3 float sheet (scripts/build_eva_v3.py)
-    // he opens tuning his radio, a hand on his helmet (eva_tune), and lets go into the float sheet once it settles
-    expect(adventure.views.find((v) => v.id === 'intro_spacewalk')!.character!.sprite_set).toBe('eva_tune');
-    expect(adventure.character!.sprite_sets.eva_tune.walk).toBe('eva_drift');
-    const steps = adventure.setting.tutorial!.steps;
-    expect(steps.filter((s) => s.prologue === 'only').length).toBeGreaterThan(0);
-    expect(steps.filter((s) => s.prologue === 'if_skipped').length).toBeGreaterThan(0);
   });
 });

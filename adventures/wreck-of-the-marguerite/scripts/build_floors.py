@@ -38,8 +38,23 @@ INSET = (24, 14)
 FLOORS = {
     # Conservative (owner, Dec 17 2026): the top edge sits below the base of everything painted at the back (chairs,
     # desks, the funnel's mouth, the deckhouse wall), so no frame of her stands behind a thing and is drawn over it.
-    'launch': ([(330, 485), (560, 452), (625, 480), (640, 590), (805, 598), (835, 640), (830, 712), (330, 712),
-                (300, 640)],
+    # First-room panel round 4 (Dec 27 2026: a Move on her own helmet walked her to the back strip's left lobe, behind
+    # Teo with the pump's wheel across her, and a click at the strip's tip stood her inside Odile): the back strip is
+    # trimmed on both sides, its left edge right of Teo (his figure ends at x 370, hers is ~30 units either side of her
+    # feet) and its right edge left of Odile's knees (her figure from x 566) until well in front of her (y 600)
+    # First-room panel round 5: in front of Odile and the phonograph's crate the edge drops to y 642 (her walk from the
+    # ladder to the phonograph ran along the old edge with her helmet over Odile's shoulder and the crate), right of it
+    # only as far as x 830 (the ladder's gap, LADDER_SILL in build_adventure.py, is drawn over her from x 840), and
+    # the front strip runs to the frame's foot (a click there under Look answered from where she stood)
+    # First-room panel round 6 (the player: the open deck between the strip and the bench was not floor, so a click on it
+    # walked her to the frame's foot): the middle deck is open in front of Odile from y 600 (she stands more than 100
+    # units nearer than Odile's feet, at 500, so she passes in front of her, never beside her), the strip's right edge
+    # still left of Odile's knees above that
+    # First-room panel round 8 (the player: the clear planks in front of the bench and below Odile's knees answered
+    # "Sun on the planks" instead of walking): the right lobe's top comes up to the bench's front legs (their feet at
+    # y 567), and in front of Odile to y 588 (her feet at 500: still more than 85 units in front of her)
+    'launch': ([(392, 485), (548, 452), (540, 575), (558, 588), (640, 588), (655, 572), (805, 572), (830, 640),
+                (826, 730), (392, 730)],
                [[250, 560, 140, 140]]),                     # the coiled air hose
     'descent': ([(476, 600), (700, 592), (720, 552), (850, 545), (865, 640), (780, 690), (476, 690)],
                 []),                                        # right of the scraps of plating, from the line's foot
@@ -148,7 +163,9 @@ FLOAT_AT = {
     'music': (610, 686, 'right'),
     'galley': (368, 414, 'right'),       # by the arch, at the pans' height
     'dining': (288, 394, 'right'),
-    'cabin14': (272, 424, 'right'),
+    # polish round 13 (at (272, 424) she floated in front of the photograph: her helmet over the frame's left half, her
+    # glove on his chest while a Look read his face): lower and a little left, her helmet under the frame's foot
+    'cabin14': (236, 540, 'right'),
     'purser': (483, 424, 'right'),
     'ballroom': (300, 464, 'right'),
 }

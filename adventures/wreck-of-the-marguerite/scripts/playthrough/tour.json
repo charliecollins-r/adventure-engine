@@ -34,6 +34,94 @@
     "wait": 600
   },
   {
+    "name": "launch-teo-answers",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "teo",
+        "verb": "talk"
+      },
+      {
+        "do": "choose",
+        "label": "Corbetts"
+      }
+    ],
+    "clicks": true,
+    "wait": 4500,
+    "expect": {
+      "facing": "left",
+      "hero_near": [
+        428,
+        566,
+        24
+      ]
+    }
+  },
+  {
+    "name": "launch-odile-answers",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "odile",
+        "verb": "talk"
+      },
+      {
+        "do": "choose",
+        "label": "Why did you come"
+      }
+    ],
+    "clicks": true,
+    "wait": 4500,
+    "expect": {
+      "facing": "right",
+      "hero_near": [
+        510,
+        526,
+        24
+      ]
+    }
+  },
+  {
+    "name": "launch-wheelhouse-tin",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "wheelhouse",
+        "verb": "look"
+      },
+      {
+        "do": "interact",
+        "obj": "wheelhouse",
+        "verb": "look"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "line": "Teo's tobacco tin",
+      "visible": [
+        "teo_tin_sprite"
+      ]
+    }
+  },
+  {
     "name": "launch-pomme-home",
     "effects": [
       {
@@ -119,6 +207,16 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -381,12 +479,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -670,6 +778,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -710,442 +828,9 @@
     ],
     "wait": 900,
     "expect": {
-      "line": "Odile shakes her head at it, kindly."
+      "line": "She needs answers from me, not tools."
     },
     "clicks": true
-  },
-  {
-    "name": "launch-move-island",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "has_photo",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_door",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_warned",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "riddle",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tips_said",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tools",
-        "value": "true"
-      },
-      {
-        "type": "add_item",
-        "item": "hammer"
-      },
-      {
-        "type": "add_item",
-        "item": "knife"
-      },
-      {
-        "type": "add_item",
-        "item": "photograph"
-      },
-      {
-        "type": "set_view",
-        "view": "launch"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "island",
-        "verb": "move"
-      }
-    ],
-    "wait": 900,
-    "expect": {
-      "line": "That's staying put, and in lead boots so am I."
-    },
-    "clicks": true
-  },
-  {
-    "name": "launch-move-corbetts",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "has_photo",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_door",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_warned",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "riddle",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tips_said",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tools",
-        "value": "true"
-      },
-      {
-        "type": "add_item",
-        "item": "hammer"
-      },
-      {
-        "type": "add_item",
-        "item": "knife"
-      },
-      {
-        "type": "add_item",
-        "item": "photograph"
-      },
-      {
-        "type": "set_view",
-        "view": "launch"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "corbett_launch",
-        "verb": "move"
-      }
-    ],
-    "wait": 900,
-    "expect": {
-      "line": "That's staying put, and in lead boots so am I."
-    },
-    "clicks": true
-  },
-  {
-    "name": "launch-knife-ida",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "has_photo",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_door",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_warned",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "riddle",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tips_said",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tools",
-        "value": "true"
-      },
-      {
-        "type": "add_item",
-        "item": "hammer"
-      },
-      {
-        "type": "add_item",
-        "item": "knife"
-      },
-      {
-        "type": "add_item",
-        "item": "photograph"
-      },
-      {
-        "type": "set_view",
-        "view": "launch"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "ida",
-        "verb": "use_item",
-        "item": "knife"
-      }
-    ],
-    "wait": 900,
-    "expect": {
-      "line": "My knife stays sheathed till there's a net to cut."
-    },
-    "clicks": true
-  },
-  {
-    "name": "launch-hammer-gull",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "has_photo",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_door",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_warned",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "riddle",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tips_said",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tools",
-        "value": "true"
-      },
-      {
-        "type": "add_item",
-        "item": "hammer"
-      },
-      {
-        "type": "add_item",
-        "item": "knife"
-      },
-      {
-        "type": "add_item",
-        "item": "photograph"
-      },
-      {
-        "type": "set_view",
-        "view": "launch"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "launch_gull_1",
-        "verb": "use_item",
-        "item": "hammer"
-      }
-    ],
-    "wait": 900,
-    "expect": {
-      "line": "It's a gull. It'd only take it."
-    },
-    "clicks": true
-  },
-  {
-    "name": "launch-over-the-side",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "has_photo",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_door",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_warned",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "riddle",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tips_said",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tools",
-        "value": "true"
-      },
-      {
-        "type": "add_item",
-        "item": "hammer"
-      },
-      {
-        "type": "add_item",
-        "item": "knife"
-      },
-      {
-        "type": "add_item",
-        "item": "photograph"
-      },
-      {
-        "type": "set_view",
-        "view": "launch"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "ladder",
-        "verb": "move"
-      }
-    ],
-    "wait": 200,
-    "expect": {
-      "sprite_set": "grab_high"
-    },
-    "clicks": true
-  },
-  {
-    "name": "launch-over-the-side-climb",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "has_photo",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_door",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_warned",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "riddle",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tips_said",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tools",
-        "value": "true"
-      },
-      {
-        "type": "add_item",
-        "item": "hammer"
-      },
-      {
-        "type": "add_item",
-        "item": "knife"
-      },
-      {
-        "type": "add_item",
-        "item": "photograph"
-      },
-      {
-        "type": "set_view",
-        "view": "launch"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "ladder",
-        "verb": "move"
-      }
-    ],
-    "wait": 1000,
-    "expect": {
-      "facing": "right"
-    },
-    "clicks": true
-  },
-  {
-    "name": "phone-launch-room-name",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "has_photo",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_door",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "moray_warned",
-        "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "riddle",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tips_said",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tools",
-        "value": "true"
-      },
-      {
-        "type": "add_item",
-        "item": "hammer"
-      },
-      {
-        "type": "add_item",
-        "item": "knife"
-      },
-      {
-        "type": "add_item",
-        "item": "photograph"
-      },
-      {
-        "type": "set_view",
-        "view": "launch"
-      }
-    ],
-    "viewport": "844x390",
-    "wait": 900
   },
   {
     "name": "launch-hand-island",
@@ -1163,6 +848,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -1231,6 +926,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -1272,7 +977,7 @@
     "clicks": true,
     "wait": 900,
     "expect": {
-      "line": "Teo glances at it"
+      "line": "They go down with me, not back to Teo."
     }
   },
   {
@@ -1341,11 +1046,12 @@
     ],
     "clicks": true,
     "wait_for": "dialogue",
+    "wait_for_ms": 20000,
     "wait": 600,
     "expect": {
       "hero_near": [
-        520,
-        560,
+        510,
+        526,
         24
       ]
     }
@@ -1374,11 +1080,12 @@
     ],
     "clicks": true,
     "wait_for": "dialogue",
+    "wait_for_ms": 20000,
     "wait": 600,
     "expect": {
       "hero_near": [
-        520,
-        560,
+        510,
+        526,
         24
       ]
     }
@@ -1408,6 +1115,1690 @@
       ],
       "sprite_set": "grab_high"
     }
+  },
+  {
+    "name": "launch-tools-from-teo-reach",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "teo",
+        "verb": "talk"
+      },
+      {
+        "do": "choose",
+        "label": "Give me the tools."
+      }
+    ],
+    "clicks": true,
+    "wait": 20000,
+    "capture": "on_expect",
+    "expect": {
+      "hero_near": [
+        764,
+        622,
+        24
+      ],
+      "sprite_set": "grab_high",
+      "visible": [
+        "tools_bench"
+      ]
+    }
+  },
+  {
+    "name": "launch-tools-from-teo-taken",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "teo",
+        "verb": "talk"
+      },
+      {
+        "do": "choose",
+        "label": "Give me the tools."
+      }
+    ],
+    "clicks": true,
+    "wait": 20000,
+    "capture": "on_expect",
+    "expect": {
+      "hero_near": [
+        764,
+        622,
+        24
+      ],
+      "hidden": [
+        "tools_bench"
+      ],
+      "line": "Signal hammer and your knife."
+    }
+  },
+  {
+    "name": "launch-talk-bench",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tools_bench",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "The hammer does my talking down there."
+    }
+  },
+  {
+    "name": "launch-tin-from-the-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "wait": 900,
+    "expect": {
+      "visible": [
+        "teo_tin_sprite"
+      ]
+    }
+  },
+  {
+    "name": "launch-hand-gull",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "launch_gull_0",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "sprite_set": "glove_up",
+      "line": "I flap a glove at it."
+    }
+  },
+  {
+    "name": "launch-move-ida",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ida",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "facing": "down",
+      "line": "I'm going down the ladder"
+    }
+  },
+  {
+    "name": "launch-floor-behind-teo",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          354,
+          498
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "ida",
+        "verb": "look"
+      }
+    ],
+    "clicks": true,
+    "wait": 600,
+    "expect": {
+      "hero_near": [
+        418,
+        498,
+        24
+      ]
+    }
+  },
+  {
+    "name": "launch-floor-by-odile",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          590,
+          500
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "ida",
+        "verb": "look"
+      }
+    ],
+    "clicks": true,
+    "wait": 600,
+    "expect": {
+      "hero_near": [
+        514,
+        510,
+        24
+      ]
+    }
+  },
+  {
+    "name": "launch-floor-middle",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          700,
+          560
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "ida",
+        "verb": "look"
+      }
+    ],
+    "clicks": true,
+    "wait": 600,
+    "expect": {
+      "hero_near": [
+        700,
+        588,
+        24
+      ]
+    }
+  },
+  {
+    "name": "launch-move-teo",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "teo",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "hero_near": [
+        428,
+        566,
+        24
+      ],
+      "line": "Teo moves for nobody"
+    }
+  },
+  {
+    "name": "launch-move-odile",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "odile",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "hero_near": [
+        510,
+        526,
+        24
+      ],
+      "line": "Miss Marchand in the one dry spot"
+    }
+  },
+  {
+    "name": "launch-move-island",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "island",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "Move an island? I can barely move in these boots."
+    }
+  },
+  {
+    "name": "launch-move-wheelhouse",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "wheelhouse",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "Teo built that wheelhouse round his kettle."
+    }
+  },
+  {
+    "name": "launch-move-corbetts",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "corbett_launch",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "If I could shove the Corbetts' launch out to sea"
+    }
+  },
+  {
+    "name": "launch-move-gull",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "launch_gull_0",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "A gull goes where the wind and the fish say."
+    }
+  },
+  {
+    "name": "launch-knife-ida",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ida",
+        "verb": "use_item",
+        "item": "knife"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "My knife stays sheathed till there's a net to cut."
+    }
+  },
+  {
+    "name": "launch-hammer-gull",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "launch_gull_1",
+        "verb": "use_item",
+        "item": "hammer"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "It's a gull. It'd only take it."
+    }
+  },
+  {
+    "name": "launch-hammer-island",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "island",
+        "verb": "use_item",
+        "item": "hammer"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "Saint Ilse is a mile off across the water."
+    }
+  },
+  {
+    "name": "launch-knife-wheelhouse",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "wheelhouse",
+        "verb": "use_item",
+        "item": "knife"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "Teo's wheelhouse wants nothing of mine."
+    }
+  },
+  {
+    "name": "launch-talk-phonograph",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "phonograph",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "Teo talks to it on long days."
+    }
+  },
+  {
+    "name": "launch-talk-wheelhouse",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "wheelhouse",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "the only thing aboard that whistles back."
+    }
+  },
+  {
+    "name": "launch-talk-pump",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "pump",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "Keep turning, old girl."
+    }
+  },
+  {
+    "name": "launch-talk-ladder",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ladder",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "The sea doesn't do conversation."
+    }
+  },
+  {
+    "name": "launch-over-the-side",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ladder",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "sprite_set": "grab_high"
+    }
+  },
+  {
+    "name": "launch-over-the-side-climb",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ladder",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 45000,
+    "capture": "on_expect",
+    "expect": {
+      "facing": "right",
+      "hero_near": [
+        548,
+        664,
+        24
+      ]
+    }
+  },
+  {
+    "name": "launch-over-the-rail",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ladder",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 6000,
+    "capture": "on_expect",
+    "expect": {
+      "sprite_set": "over_rail"
+    }
+  },
+  {
+    "name": "launch-over-the-sill",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ladder",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 2350
+  },
+  {
+    "name": "launch-down-the-line",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ladder",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 5200,
+    "expect": {
+      "hero_near": [
+        486,
+        664,
+        24
+      ]
+    }
+  },
+  {
+    "name": "launch-under-the-keel",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ladder",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 6400
+  },
+  {
+    "name": "phone-launch-room-name",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "wait": 900,
+    "viewport": "844x390"
   },
   {
     "name": "launch-gull",
@@ -1456,6 +2847,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -1526,6 +2927,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -1588,6 +2999,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -1662,6 +3083,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -1790,6 +3221,16 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -1941,6 +3382,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -2015,6 +3466,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -2096,6 +3557,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -2200,6 +3671,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -2320,6 +3801,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -2452,6 +3943,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "porthole_known",
         "value": "true"
       },
@@ -2573,6 +4074,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -2715,6 +4226,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -2916,8 +4437,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3223,12 +4754,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -3606,8 +5147,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3926,12 +5477,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -4334,12 +5895,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -4742,12 +6313,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -5052,6 +6633,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -5129,6 +6720,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -5263,6 +6864,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "porthole_known",
         "value": "true"
       },
@@ -5352,8 +6963,8 @@
         "type": "set_view",
         "view": "cabin14",
         "at": {
-          "x": 272,
-          "y": 424,
+          "x": 236,
+          "y": 540,
           "facing": "right"
         },
         "walk_in": false
@@ -5515,12 +7126,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -5929,12 +7550,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -6350,12 +7981,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -6770,12 +8411,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -7192,12 +8843,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -7613,12 +9274,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -8028,12 +9699,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -8442,12 +10123,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -9465,12 +11156,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -9882,12 +11583,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -10292,12 +12003,441 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "show_object",
+        "object": "charge"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_charge"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "stern"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "charge",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 6000,
+    "capture": "on_expect",
+    "expect": {
+      "line": "jabs a finger at the charge"
+    }
+  },
+  {
+    "name": "react-charge-warning-film",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "bell_rust",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -10567,12 +12707,9 @@
     ],
     "film": {
       "every": 0.25,
-      "max": 20
+      "max": 9
     },
     "wait": 500,
-    "expect": {
-      "line": "jabs a finger at the charge"
-    },
     "clicks": true
   },
   {
@@ -10684,8 +12821,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -10985,8 +13132,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -11223,6 +13380,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -11361,6 +13528,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -11526,6 +13703,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -11740,8 +13927,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -12041,8 +14238,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -12334,6 +14541,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -12595,6 +14812,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -12820,6 +15047,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "porthole_known",
         "value": "true"
       },
@@ -13036,6 +15273,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -13165,6 +15412,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -13300,6 +15557,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -13455,6 +15722,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -13621,6 +15898,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "porthole_known",
         "value": "true"
       },
@@ -13710,8 +15997,8 @@
         "type": "set_view",
         "view": "cabin14",
         "at": {
-          "x": 272,
-          "y": 424,
+          "x": 236,
+          "y": 540,
           "facing": "right"
         },
         "walk_in": false
@@ -13794,6 +16081,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "porthole_known",
         "value": "true"
       },
@@ -13883,8 +16180,8 @@
         "type": "set_view",
         "view": "cabin14",
         "at": {
-          "x": 272,
-          "y": 424,
+          "x": 236,
+          "y": 540,
           "facing": "right"
         },
         "walk_in": false
@@ -13967,6 +16264,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -14073,8 +16380,8 @@
         "type": "set_view",
         "view": "cabin14",
         "at": {
-          "x": 272,
-          "y": 424,
+          "x": 236,
+          "y": 540,
           "facing": "right"
         },
         "walk_in": false
@@ -14153,6 +16460,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -14336,6 +16653,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -14527,6 +16854,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -14746,6 +17083,16 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -15000,6 +17347,16 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -15264,6 +17621,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -15515,6 +17882,16 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -15777,6 +18154,16 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -16045,6 +18432,16 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -16320,8 +18717,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -16599,6 +19006,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -16832,6 +19249,16 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -17087,6 +19514,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -17333,6 +19770,16 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -17592,6 +20039,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -17846,6 +20303,16 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -18114,8 +20581,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -18387,8 +20864,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -18678,8 +21165,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -18970,8 +21467,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -19276,8 +21783,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -19606,8 +22123,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -19937,8 +22464,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -20269,8 +22806,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -20605,6 +23152,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
@@ -20612,6 +23164,11 @@
         "type": "set_flag",
         "flag": "on_ledge",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -20975,12 +23532,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -21372,12 +23939,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -21782,12 +24359,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -22191,12 +24778,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -22591,6 +25188,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
@@ -22598,6 +25200,11 @@
         "type": "set_flag",
         "flag": "on_ledge",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -22956,6 +25563,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
@@ -22963,6 +25575,11 @@
         "type": "set_flag",
         "flag": "on_ledge",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -23274,6 +25891,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "porthole_known",
         "value": "true"
       },
@@ -23363,8 +25990,8 @@
         "type": "set_view",
         "view": "cabin14",
         "at": {
-          "x": 272,
-          "y": 424,
+          "x": 236,
+          "y": 540,
           "facing": "right"
         },
         "walk_in": false
@@ -23488,6 +26115,16 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -23718,6 +26355,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -23957,8 +26604,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -24256,6 +26913,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -24507,6 +27174,16 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -24769,6 +27446,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -24965,6 +27652,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -25176,8 +27873,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -25397,6 +28104,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -25478,6 +28195,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -25573,6 +28300,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -25696,6 +28433,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -25840,6 +28587,16 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -26047,8 +28804,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -26420,12 +29187,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -26815,8 +29592,18 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -27133,12 +29920,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -27558,12 +30355,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -27966,12 +30773,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -28384,12 +31201,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {

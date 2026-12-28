@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { heroBodyBox, heroFigureBox, heroShadow, inBox, setHitbox } from './hitbox';
+import { drawnRow, heroBodyBox, heroFigureBox, heroShadow, inBox, setHitbox } from './hitbox';
 import type { CharacterConfig, CharacterPlacement } from './types';
 
 // A diver: standing sets 58x95, a prone swim 162x98 drawn in the top half of its frame (the Marguerite's sheets).
@@ -96,5 +96,15 @@ describe('hero shadow per sprite set', () => {
     expect(heroShadow(ch, at('swim', { set_shadows: { idle: false } }), ch.sprite_sets.swim, 'swim')?.width).toBe(90);
     expect(heroShadow(ch, at('swim', { set_shadows: { swim: false } }), ch.sprite_sets.swim)?.width).toBe(90);
     expect(heroShadow(ch, at('open', { set_shadows: { open: { width: 5 } } }), ch.sprite_sets.open, 'open')).toEqual({ width: 5 });
+  });
+});
+
+describe('drawnRow', () => {
+  it('draws left as the right row mirrored, wherever that row sits in the sheet', () => {
+    // the Marguerite's idle set lists down first: "left" drew her front view mirrored (first-room panel round 5)
+    expect(drawnRow({ file: 'i.png', columns: 2, rows: 3, directions: ['down', 'right', 'up'] }, 'left')).toEqual({ row: 1, dir: 'right', mirrored: true });
+    expect(drawnRow({ file: 'w.png', columns: 6, rows: 3, directions: ['right', 'down', 'up'] }, 'left')).toEqual({ row: 0, dir: 'right', mirrored: true });
+    expect(drawnRow({ file: 'r.png', columns: 1, rows: 1, directions: ['down'] }, 'left')).toEqual({ row: 0, dir: 'down', mirrored: true });
+    expect(drawnRow({ file: 'a.png', columns: 1, rows: 4 }, 'left')).toEqual({ row: 1, dir: 'left', mirrored: false });
   });
 });

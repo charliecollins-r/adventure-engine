@@ -330,7 +330,12 @@ character = {
                   'tether_trail': PRONE_TRAIL},
         'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}, **TALK('ida_swim_voice'),
                  'tether_trail': PRONE_TRAIL},
-        'rope': {**S('ida_rope', directions=['right']), 'bob': {'amount': 2, 'period': 0.9}},   # feet-anchored: a path point is her boots; the bob is each hand-over-hand pull
+        # first-room panel round 7 (the director and the polish lead: a ground shadow hung under her boots in open
+        # water while she came down the shot line): on a rope or a ladder, and astride the rail, she is off the floor,
+        # so these sets cast no shadow (sprite set `shadow: false`)
+        'rope': {**S('ida_rope', directions=['right']), 'bob': {'amount': 2, 'period': 0.9}, 'shadow': False},
+        # her leg over the launch's rail at the top of the ladder (build_climb.py), held a beat before the dip
+        'over_rail': {**S('ida_over_rail', directions=['right']), 'shadow': False},   # feet-anchored: a path point is her boots; the bob is each hand-over-hand pull
         # the deaths: she goes down where she stands (play_pose sprite_set, held on the last frame under the card)
         # (a row per facing, each starting on the frame she shows there; the sidecars give the directions)
         'collapse': S('ida_collapse'),
@@ -556,6 +561,8 @@ TOOLS_GRAB, SPANNER_AT, POMME_GRAB = (706, 450), (492, 494), (440, 190)
 # first-room panel round 2 (from the bench's left, at about (648, 618), her helmet was against Odile's shoulder): she
 # takes them from the bench's right, facing left, so the reach is away from Odile
 TOOLS_SPOT = grab_at(TOOLS_GRAB, 'grab_high', 'left')
+# the deed as her glove closes on them, the bench Hand's and Teo's "Give me the tools." alike
+TOOLS_TAKE = [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup')]
 # booted her feet are on the plates' front strip, afloat she lies just above them: the hand closes on the spanner's
 # middle standing, a little higher on its handle afloat, so both spots are on their floors
 SPANNER_SPOT = grab_at((SPANNER_AT[0], SPANNER_AT[1] - 22), 'grab_high')
@@ -584,6 +591,7 @@ SCORP_REACH = IF([BOOTED],
 IDA_SELF_TALK = "Talking to myself already. Down there, Teo's on the line."
 IDA_DECK_HAND = "Cuffs tight, weights on. Ready as I'll ever be."
 IDA_SELF_HAMMER = "Not on my own helmet. It rings like a bell in here."
+IDA_DECK_MOVE = "I'm going down the ladder, not round the deck."
 
 # afloat she reaches back lying prone (reach_float), never standing up in the water
 LEAK_FIX = [IF([BOOTED], [_reach('reach')], [_reach('reach_float')]),
@@ -632,6 +640,9 @@ ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
     # first-room panel round 2: a Hand on herself on deck (or on the planks under her) got the deck's catch-all,
     # "Teo's boat, Teo's things"; her own check of her dress now
     I('hand', SAY(IDA_DECK_HAND), [INV('launch')], in_place=True),
+    # first-room panel round 4 (a Move on her own helmet walked her to the floor point nearest it, wedged behind Teo):
+    # answered where she stands (batch v18)
+    I('move', SAY(IDA_DECK_MOVE), [INV('launch')], in_place=True),
     I('hand', SAY(BOOTS_STAY), [BOOTED, INV('boiler')], in_place=True),
     I('hand', SAY("Not down here among the boilers. Boots stay on."), [BOOTED, INV('stokehold')], in_place=True),
     I('hand', BOOTS_OFF, [BOOTED, IN_ANY(FLOAT_ROOMS), NF('climax')], in_place=True),
@@ -673,8 +684,20 @@ OUT_BOOTS = [([AFLOAT], "Not out there floating. In open water I'd go up like a 
 # Both talks are conversations (DLG return_=True): the question menu comes back after each answer, and the goodbye
 # choice (leave=True) is the way out, Esc too.
 # A question is something Ida says aloud (advkit CH words=): her take of it, then the answer once it ends.
-def ASK(label, then, **kw):
-    return CH(label, then, words=label, **kw)
+# First-room panel round 5 (the director: every exchange played with Ida facing the camera, Teo's rules said with
+# them not looking at each other): she says her own question to us (talk_facing "camera", the house rule), then turns
+# to the person as they answer (`face`: a set_character in the answer's beat, after her line, before theirs). Only for
+# an answer the other person speaks, and never beside a walk (the "I'm going down." choice walks her to the ladder).
+def ASK(label, then, face=None, **kw):
+    effects = list(then) if isinstance(then, (list, tuple)) else [then]
+    said = json.dumps(effects)
+    if face and '"speaker": "' in said and '"traverse"' not in said:
+        effects = [SEQ(BEAT(SET_CHAR(facing=face))), *effects]
+    return CH(label, effects, words=label, **kw)
+
+
+ASK_LEFT = lambda label, then, **kw: ASK(label, then, face='left', **kw)     # Teo stands left of her talk spot
+ASK_RIGHT = lambda label, then, **kw: ASK(label, then, face='right', **kw)   # Odile sits right of hers
 
 
 # ── the shot line: down over the side, down the line, onto the sand ─────────────────────────────────────────────
@@ -710,11 +733,12 @@ TIP_BOOTS = ("The Boots button, bottom left, or B, unclips my weights. Out here 
 # Dec 27 2026: the item tray moves now (the letterbox under the picture, or a tab on either edge), so the tip names no
 # side ("My bag is on the right" was false); the deck sentence re-recorded (batch v16), the line to Teo still cut from v4
 TIP_BAG_DECK = "Whatever I pick up goes in my bag: click an item, then the thing to use it on, or on me to use it myself."
-TIP_LINE = "Talk to me to talk to Teo on the line."
-assert TIP_BAG == f"{TIP_BAG_DECK} {TIP_LINE}"
+# First-room panel round 5 (the critic: "Talk to me to talk to Teo on the line." read as a UI string said aloud, locked,
+# as her first line on the seabed): in her own words, still saying the Talk on herself is the line (batch v19)
+TIP_LINE = "If I need Teo, I only have to talk to myself. The line's in my hose."
 DECK_BAG_TIP = lambda first_of: IF([NF(first_of)], [SAY(TIP_BAG_DECK)])
 LANDING_TIP = IF([NF('tips_said')], [SF('tips_said'), SAY(TIP_LINE, lock=True)])
-DOWN_THE_LINE = FADE([VIEW('descent', at=LINE_FOOT, walk_in=False),
+DOWN_THE_LINE = FADE([SF('over_side', 'false'), VIEW('descent', at=LINE_FOOT, walk_in=False),
                       TRAVERSE([(LINE_FOOT[0], -12), LINE_FOOT], 4.6, 'rope',
                                then=[TRAVERSE([LINE_FOOT, REEF_SPOT], facing='right', then=[LANDING_TIP])])],
                      seconds=0.5, hold=0.5, back=1.0)
@@ -723,11 +747,30 @@ LADDER_SPOT = (790, 640, 'right')     # where she stands to go over the side (th
 # first-room panel round 3 (the director: she stood at the rail and the screen dipped to the splash): she goes over the
 # side on screen first, from frames she has: her glove up to the ladder's rail (grab_high), then up onto it, hands on
 # the rail (her rope frame), and only then the dip and the splash. Presentation only.
-LADDER_TOP = (846, 600)               # her boots on the ladder's first rung over the gunwale
-OVER_THE_SIDE = [{'type': 'play_pose', 'facing': 'right', 'replay_speed': 1,
-                  'steps': [{'sprite_set': 'grab_high', 'seconds': 0.6}],
-                  'then': [TRAVERSE([LADDER_SPOT[:2], LADDER_TOP], 0.8, 'rope', facing='right',
-                                    then=DOWN_THE_LINE)]}]
+# First-room panel round 5 (the director: grab_high and the held over_rail frame drew her hanging on the inside of the
+# gunwale, the ladder beside her, then the cut): the ladder stands in a gap in the bulwark (launch.webp: water shows
+# between its rails below the cap, the sill at about y 593). She steps up into that gap (her rope frame, hands on the
+# ladder's hooks), swings her near leg out over the sill (over_rail) and goes down the outboard side out of sight: the
+# deck in front of the gap is drawn over her (LADDER_SILL, a view.foreground cut of the painting, x 840 on, where no
+# floor reaches), so she sinks behind the sill as a diver going down a ladder does. Only then the dip and the splash.
+# The steps are written flat (advkit CHAIN): each starts as the one before it ends, the same nested JSON as before.
+LADDER_TOP = (882, 592)               # her boots on the sill, in the gap, hands on the ladder's hooks
+LADDER_BELOW = (882, 900)             # down the outboard side, all of her under the sill
+LADDER_SILL = [[840, 593], [960, 593], [960, 720], [840, 720]]
+# First-room panel round 6 (the director: once she was over the sill the hose on deck ran from the coil off the frame's
+# foot, laid down to her feet line far below the picture): from the moment she swings a leg over the sill until she is
+# on the reef (`over_side`, set by the over_rail step, cleared as the descent opens, so never true at rest), the hose
+# runs from the coil across the planks to the gap and over it (HOSE_VIA's `when` point, hidden behind LADDER_SILL)
+LADDER_GAP_HOSE = (852, 604)
+OVER_RAIL_HOLD = 0.5
+OVER_THE_SIDE = [CHAIN({'type': 'play_pose', 'facing': 'right', 'replay_speed': 1,
+                        'steps': [{'sprite_set': 'grab_high', 'seconds': 0.6}]},
+                       TRAVERSE([LADDER_SPOT[:2], LADDER_TOP], 0.7, 'rope', facing='right'),
+                       {'type': 'play_pose', 'facing': 'right', 'replay_speed': 1,
+                        'steps': [{'sprite_set': 'over_rail', 'seconds': OVER_RAIL_HOLD,
+                                   'effects': [SF('over_side')]}]},
+                       TRAVERSE([LADDER_TOP, LADDER_BELOW], 1.1, 'rope', facing='right'),
+                       then=DOWN_THE_LINE)]
 UP_TO_LAUNCH = [TRAVERSE([LINE_FOOT, (LINE_FOOT[0], -12)], 4.0, 'rope',
                          then=FADE([VIEW('launch', at=(760, 640), walk_in=False), SET_CHAR(facing='left'),
                                     MSET('air', 10)], seconds=0.4, hold=0.4, back=0.8))]
@@ -737,70 +780,94 @@ ENDING_UP = [SF('climax'), TRAVERSE([LINE_FOOT, (LINE_FOOT[0], -12)], 4.0, 'rope
 # first-room panel round 2 (the gate said "Miss Marchand wants a word with you first" to a player who had just had a
 # long word with her: it waits on one question, so it names it) (batch v16)
 TEO_RIDDLE_GATE = "Ask Miss Marchand what her mother remembered."
-LADDER_RIDDLE_GATE = "I never asked Odile what her mother remembered."
+# round 8 (the player: "I never asked…" read as a regret, not a pointer to a question still to ask): batch v22
+LADDER_RIDDLE_GATE = "Odile's mother remembered something about that night. I should ask before I go."
 TEO_DECK_HAND = "Hands off the help, love. I've a pump to turn."
 ODILE_DECK_HAND = "I'm all right, Miss Varga. It's you going down, not me."
 
-TEO_TALK = DLG("Teo leans on the pump.", [
-    ASK("What do I need to know?", [
+# First-room panel round 5 (the critic: "Teo leans on the pump." while his sprite cranks it): batch v19
+TEO_TALK = DLG("Teo keeps the wheel turning.", [
+    ASK_LEFT("What do I need to know?", [
         TEO_HERE("Two taps of the hammer on anything is all's well. Three, and I haul you up whether you like it or "
                  "not. Talk on the line any time: it's wired into your hose."),
         TEO_HERE("And the basket. Anything you need, I send it down the basket line at the bow. Anything you want "
                  "brought up, same way."),
         TEO_HERE("And your boots. Under her iron, inside her, unclip them and you'll float up to anything high. Out "
                  "in the open, never: a diver without her weights goes up like a cork.")]),
-    ASK("Tell me about the Corbetts.", [
+    ASK_LEFT("Tell me about the Corbetts.", [
         TEO_HERE("They have a permit to blast her open at slack water, this evening, to get at the purser's safe. "
                  "Sully Corbett's diving for them today. He was her cabin boy, the night she went down."),
         TEO_HERE("He's not wicked. He's paid.")]),
-    ASK("Give me the tools.", [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup'),
-                              SEQ(BEAT(TEO_HERE("Signal hammer and your knife. Don't lose the knife; it was my "
-                                                "father's.")),
-                                  BEAT(DECK_BAG_TIP('has_photo'), after_voice=True, wait=0.4))],
-       when=[NF('tools')]),
+    # first-room panel round 9 (the director and the polish lead: the choice gave the hammer and knife while she stood
+    # by the pump, and they vanished off the bench across the deck with nobody touching them): the choice ends the
+    # talk, walks her to the bench and plays the bench Hand's own reach, the two coming away on its frame (TOOLS_TAKE),
+    # and Teo's line is said as the reach ends (the pose's `then`). The same flags as before, set by the same deed.
+    ASK_LEFT("Give me the tools.", [TRAVERSE([TOOLS_SPOT], from_here=True, facing='left',
+                                             then=[{**GRAB('grab_high', TOOLS_TAKE, facing='left'), 'then': [
+                                                 SEQ(BEAT(TEO_HERE("Signal hammer and your knife. Don't lose the "
+                                                                   "knife; it was my father's.")),
+                                                     BEAT(DECK_BAG_TIP('has_photo'), after_voice=True, wait=0.4))]}])],
+       when=[NF('tools')], ends=True),
     # first-room panel (Dec 27 2026: the goodbye read as the way down and only got a line): ready, it ends the talk and
     # walks her to the ladder and over the side, as the ladder's own Move does; not ready, Teo says what's missing
     # first-room panel round 2 (Esc, the usual "close this", picked the goodbye, so once she was ready Esc took her
     # over the side): "I'm going down." is a listed choice only, and the way out (Esc too) is a plain goodbye that
     # stays on deck; not ready, Teo names the missing thing, the riddle as Odile's question
-    ASK("I'm going down.", [TRAVERSE([LADDER_SPOT[:2]], from_here=True, facing=LADDER_SPOT[2], then=OVER_THE_SIDE),
+    ASK_LEFT("I'm going down.", [TRAVERSE([LADDER_SPOT[:2]], from_here=True, facing=LADDER_SPOT[2], then=OVER_THE_SIDE),
                             TEO_HERE("Mind your hose on the coral. I'll be pumping.")],
         when=[F('tools'), F('riddle')], ends=True),
-    ASK("I'm going down.", [TEO_HERE("Not without your hammer and knife, you're not. They're on the bench.")],
+    ASK_LEFT("I'm going down.", [TEO_HERE("Not without your hammer and knife, you're not. They're on the bench.")],
         when=[NF('tools')]),
-    ASK("I'm going down.", [TEO_HERE(TEO_RIDDLE_GATE)], when=[F('tools'), NF('riddle')]),
-    ASK("That's all for now.", [], leave=True),
+    ASK_LEFT("I'm going down.", [TEO_HERE(TEO_RIDDLE_GATE)], when=[F('tools'), NF('riddle')]),
+    ASK_LEFT("That's all for now.", [], leave=True),
 ], return_=True)
+# her back story, said the first time she is talked to (the opening's landing line until round 7; below, `opening`)
+ODILE_LANDING = "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came."
 ODILE_TALK = DLG("Odile looks up at me from under her hat brim.", [
-    ASK("Why did you come?", [
+    ASK_RIGHT("Why did you come?", [
         ODILE("They blamed my father. The inquiry read the captain's log and said the engineer stopped the "
               "engines too late. Papa went down with her, so nobody asked him."),
         ODILE("I want to know what happened. Before the Corbetts blow it to pieces.")]),
-    ASK("What did your mother remember?", [
+    ASK_RIGHT("What did your mother remember?", [
         ODILE("Only one thing he said, when he put us in the boat. 'It's safe where the fire lives and the sea "
               "can't reach.' She never knew what he meant."), SF('riddle')]),
-    ASK("Can I take the photograph?", [ADD('photograph'), SF('has_photo'), *SFX('item_pickup'),
+    ASK_RIGHT("Can I take the photograph?", [ADD('photograph'), SF('has_photo'), *SFX('item_pickup'),
                                       # (its own sequence: the tip waits for her answer, never jumping ahead of it)
                                       SEQ(BEAT(ODILE("That's me in the door of our cabin, with Pomme. I left her on "
                                                      "the top bunk when they woke us. Papa said he'd fetch her.")),
                                           BEAT(DECK_BAG_TIP('tools'), after_voice=True, wait=0.4))],
        when=[NHAS('photograph'), NF('has_photo')]),
     # round 8: the keepsakes are named before the dive, so the win card's count is an invitation, not a scold
-    ASK("Is there anything of his you'd want?", [
+    ASK_RIGHT("Is there anything of his you'd want?", [
         ODILE("If you see anything of his down there, anything at all, I'd treasure it. Or of anyone's. They "
               "all had someone waiting."),
         # round 12 (the critic): the keepsakes were nearly invisible; she names two, so a player knows the kind of
         # thing to look for (captions until a voice batch)
         ODILE("His jacket had brass buttons with the line's anchor on them. And the boys who fed the fires wore "
               "caps with a badge. Little things like that.")]),
-    ASK("I'll be careful.", [ODILE("Be quick, too. They blast at dusk.")], leave=True),
+    ASK_RIGHT("I'll be careful.", [ODILE("Be quick, too. They blast at dusk.")], leave=True),
 ], return_=True)
 
-TALK_PACE = 40     # a talk said from further off than this walks her up to the person first
+WHEELHOUSE_TIN = "A second look: Teo's tobacco tin, a woman's picture in its lid. He's never mentioned her."
+TALK_PACE = 4      # a talk walks her all the way to her talk spot beside Teo (round 5: at 40 she stopped a pace short of it)
+TEO_TALK_SPOT = (424, 566)
+ODILE_TALK_SPOT = (510, 526)
 ODILE_TALK_PACE = 4
 # first-room panel round 2: an item on Teo or Odile (the hammer said "Hitting that won't say anything useful.")
-TEO_ITEM = "Teo glances at it, and back to his pump."
-ODILE_ITEM = "Odile shakes her head at it, kindly." 
+# First-room panel round 5 (the critic: "Teo glances at it…", "Odile shakes her head at it…" were stage directions in
+# Ida's mouth, a register she uses nowhere else; and the hammer and knife, the two things a player tries on them first,
+# got the generic line): her own asides, and the tools their own (batch v19)
+TEO_ITEM = "Both his hands are on the wheel. It'll keep."
+# first-room panel round 7 (the designer: the hammer on Saint Ilse, a mile off, or on the wheelhouse got the generic
+# "Hitting that won't say anything useful."): the far things and the wheelhouse answer any item in her own words,
+# where she stands (batch v21)
+# round 9 (the critic: "stays there" pointed at the island): "stays with me" (batch v23)
+FAR_ITEM = {'island': "Saint Ilse is a mile off across the water. Whatever's in my hand stays with me.",
+            'corbett_launch': "There's open water between me and the Corbetts. What I've got stays with me.",
+            'wheelhouse': "Teo's wheelhouse wants nothing of mine. What I carry goes down with me."}
+ODILE_ITEM = "That's nothing of her papa's. It stays with me."
+TEO_TOOLS = "They go down with me, not back to Teo."
+ODILE_TOOLS = "She needs answers from me, not tools."
 
 launch_objs = [
     obj('teo', 'Teo', 'Uncle Teo, at the air pump.', 0, 0, 1, 1, [
@@ -813,10 +880,13 @@ launch_objs = [
                     ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), *SFX('item_pickup'),
                     ODILE("A key. 'Eng. Store.' His store, in the engine room. Ida, please.")]),
         U('photograph', [*TEO_DOES('nod'), TEO_HERE("Pretty girl. Keep it dry.")]),
+        *[U(tool, [*TEO_DOES('look'), SAY(TEO_TOOLS)]) for tool in ('hammer', 'knife')],
         U('sealed_cylinder', [*TEO_DOES('look'), TEO_HERE("Not up here. Give it to her yourself, when we're ready.")]),
         # first-room panel round 2: a Hand got the deck's "Teo's boat, Teo's things", said to Teo himself
         I('hand', [*TEO_DOES('look'), TEO_HERE(TEO_DECK_HAND)]),
-    ], walk_to=(400, 600, 'left'), sprite=S('teo_react' if REACT.get('teo_react') else 'teo', speaker='teo',
+    # first-room panel round 5 (the director: she stopped about 130 units off him, so a talk read as two people
+    # apart): her talk spot is the floor's left edge at his own depth, shoulder to shoulder beside the pump crate
+    ], walk_to=(TEO_TALK_SPOT[0], TEO_TALK_SPOT[1], 'left'), sprite=S('teo_react' if REACT.get('teo_react') else 'teo', speaker='teo',
                                             talk_overlay=MOUTH_FRAMES('teo_react', TEO_M)), look_range=False,
         # first-room panel (Dec 27 2026: from the pump's far side she talked to the back of his head): a Talk from
         # further than a pace walks her to his side first (his walk_to, facing him)
@@ -829,12 +899,20 @@ launch_objs = [
     obj('odile', 'Odile Marchand', 'Odile Marchand, sitting on the deck by the phonograph.', 566, 343, 68, 157, [
         I('look', SAY("Odile Marchand, a schoolteacher from Port Ilse. She paid for today with her savings and "
                       "has been sick over the side twice. She keeps her hat on all the same.")),
+        # first-room panel round 7 (the player and the critic: after the 31 s opening the deck held clicks another
+        # 21.6 s, through Odile's line and Ida's): her back story is said the first time she is talked to, before
+        # her questions (the same take as the landing had, ODILE_LANDING)
+        I('talk', [*ODILE_DOES('nod'), SF('odile_told'),
+                   SEQ(BEAT(SAY("Miss Marchand.")), BEAT(ODILE(ODILE_LANDING), after_voice=True, wait=0.4),
+                       BEAT(ODILE_TALK, after_voice=True, wait=0.3))],
+          [NF('odile_told')]),
         I('talk', [*ODILE_DOES('nod'), SAY("Miss Marchand."), ODILE_TALK]),
         U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3), *ODILE_DOES('nod'), ODILE("Pomme!"),
                     ODILE("Papa sewed a secret into her, so I'd never be scared of the dark. Look."),
                     ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), *SFX('item_pickup'),
                     ODILE("A key. 'Eng. Store.' His store, in the engine room. Ida, please.")]),
         U('photograph', [*ODILE_DOES('nod'), ODILE("Keep it. You'll know the cabin when you see it.")]),
+        *[U(tool, [*ODILE_DOES('shake'), SAY(ODILE_TOOLS)]) for tool in ('hammer', 'knife')],
         U('pocket_watch', [*ODILE_DOES('shake'), ODILE("Not yet. Bring me what he said first.")]),
         U('locket', [*ODILE_DOES('shake'), ODILE("Not yet. When it's over.")]),
         U('sealed_cylinder', [*ODILE_DOES('shake'), ODILE("Not here, in the wind. When we're ready.")]),
@@ -842,7 +920,9 @@ launch_objs = [
     # first-room panel round 2 (from the left or the pump the talk stopped a pace short of her spot, at about
     # (557, 575), and Ida's figure covered her for the whole conversation): a Talk walks her all the way to her spot
     # beside Odile, facing her (ODILE_TALK_PACE, under a step)
-    ], walk_to=(520, 560, 'right'), look_range=False, talk_range=ODILE_TALK_PACE,
+    # first-room panel round 5 (the director: from (520, 560) she stood about 100 units off and in front of her): the
+    # back strip's right edge at nearly Odile's depth, close beside her knees
+    ], walk_to=(*ODILE_TALK_SPOT, 'right'), look_range=False, talk_range=ODILE_TALK_PACE,
         fallbacks={'use_item': [{'text': ODILE_ITEM, **({'react': {'object': 'odile_plain',
                                                                      'frames': REACT['odile_react']['shake'],
                                                                      'fps': REACT_FPS}}
@@ -870,25 +950,43 @@ launch_objs = [
     ], walk_to=(520, 600, 'up'), look_range=False),
     # first-room panel (Dec 27 2026: a Hand on the wheelhouse, the far boat or the island marched her across the deck,
     # behind the pump): the scenery answers where she stands (walk_to False: never walked to, for any verb)
-    obj('wheelhouse', 'Wheelhouse', 'The launch\'s little wheelhouse.', 395, 80, 145, 380, [
-        I('look', SAY("The wheelhouse, which Teo calls the bridge to annoy me.")),
+    # First-room panel round 6 (the player and the polish lead: the box ran to y 460, so the deck in front of the cabin,
+    # and her chest standing there, said "Wheelhouse"): down to the cabin's painted base, about y 420
+    # Round 8 (the polish lead: the right-click badge sat over the wheelhouse's brass stack for the first minute): the box
+    # takes in the stack and its whistle (from y 36), so the badge, which sits only where it covers nothing clickable
+    # (nudgePlace.ts), moves out from the middle into the open sky
+    obj('wheelhouse', 'Wheelhouse', 'The launch\'s little wheelhouse.', 395, 36, 145, 384, [
+        # first-room panel round 5 (the designer: off the two must-dos the deck was all one-time Look lines, nothing
+        # for a curious player): a second look finds Teo's tobacco tin and the picture in its lid, a secret
+        # (`teo_tin`, read by nothing but the secret, so the search never sees it; the first look's flag only picks
+        # the line) (batch v19)
+        I('look', [SF('teo_tin'), SAY(WHEELHOUSE_TIN)], [F('wheelhouse_looked')]),
+        I('look', [SF('wheelhouse_looked'), SAY("The wheelhouse, which Teo calls the bridge to annoy me.")]),
         I('hand', SAY("Charts, a kettle, and Teo's pipe. Nothing I need down there.")),
-    ], look_range=False, walk_to=False),
+    ], look_range=False, walk_to=False, fallbacks={'use_item': FAR_ITEM['wheelhouse']}),
+    # First-room panel round 6 (the designer: the second Look found a tin and a picture nothing drew): Teo's tobacco
+    # tin stands open in the wheelhouse window, the picture in its lid (build_tin.py; the wheelhouse answers its clicks;
+    # until round 9 it was shown only from that Look on)
+    # round 8: on the inner sill inside the frame (the tin cells 230-241 of the glass's 223-243, its shadow on the back
+    # wall in 242-243), not over the frame's right edge
+    # first-room panel round 9 (the designer: the tin popped into the window on the second Look, so the picture changed
+    # because she looked): it is on the sill from the start, small behind the glass, and the second Look names it
+    prop('teo_tin_sprite', "Teo's tobacco tin", 474, 240, S('teo_tin', pass_through=True)),
     obj('corbett_launch', "The Corbetts' launch", 'A black steam launch across the water.', 780, 170, 80, 60, [
         I('look', SAY("The Corbetts' boat, standing off and waiting for slack water. Somebody on deck is "
                       "watching us through a glass.")),
         I('hand', SAY("Out of reach, and I'd keep it so.")),   # first-room panel round 2 (it was "Teo's things")
-    ], look_range=False, walk_to=False),
+    ], look_range=False, walk_to=False, fallbacks={'use_item': FAR_ITEM['corbett_launch']}),
     obj('island', 'Saint Ilse', 'The island, green over white sand.', 30, 140, 250, 90, [
         I('look', SAY("Saint Ilse. Home, if a salvage launch has a home.")),
         I('hand', SAY("It's a mile off. My arms aren't.")),   # first-room panel round 2 (it was "Teo's things")
-    ], look_range=False, walk_to=False),
+    ], look_range=False, walk_to=False, fallbacks={'use_item': FAR_ITEM['island']}),
     # the first thing she needs, lying ready on the bench where she can see it (owner, Dec 19 2026: a first foothold
-    # that reads as something to pick up); Teo's "Give me the tools." gives the same two
+    # that reads as something to pick up); Teo's "Give me the tools." walks her here and takes the same two
     obj('tools_bench', 'Hammer and knife', "Teo's signal hammer and a knife, on the bench.", 706, 462, 1, 1, [
         I('look', SAY("My signal hammer and Teo's father's knife, laid out on the bench for me. I don't go down "
                       "without them.")),
-        I('hand', [GRAB('grab_high', [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup')], facing='left'),
+        I('hand', [GRAB('grab_high', TOOLS_TAKE, facing='left'),
                    SAY("Hammer on my belt, knife in its sheath."),
                    TEO_HERE("Signal hammer and your knife. Don't lose the knife; it was my father's."), DECK_BAG_TIP('has_photo')]),
     ], sprite=S('prop_tools', edge_ok=['bottom']), walk_to=(*TOOLS_SPOT, 'left'), visible_when=[NF('tools')],
@@ -2627,9 +2725,11 @@ HOSE_FROM = {
     'stern': (0, 668),          # from the funnel
     'staircase': (HALL_PORTHOLE[0], 436),   # over the porthole's lower brass rim, never out of its glass (round 13)
     'ballroom': (40, 690),      # from the stair hall, behind the camera on the left
-    'cabin14': (90, 485),       # the cabin door's foot, from the ballroom (polish round 10: was its middle, 470;
+    'cabin14': (96, 446),       # the cabin door's foot, from the ballroom (polish round 10: was its middle, 470;
                                 # polish round 11: at (95, 525) its cut end lay on the boards outside the doorway's
-                                # dark, in front of the hatbox: now inside the dark, so it comes in through the door)
+                                # dark, in front of the hatbox: now inside the dark, so it comes in through the door;
+                                # polish round 13: at (90, 485) its drawn tip still showed on the threshold's boards,
+                                # so it starts higher in the dark and its dark stretch (HOSE_FROM_DARK) ends inside it)
     'dining': (55, 482),        # the doorway's foot, from the stair hall: under the tables, never across them
     'galley': (280, 500),       # the arch's foot, from the dining saloon
     'music': (0, 470),          # the left edge's floor, from the stair hall (polish round 10: at (70, 402), the
@@ -2648,7 +2748,8 @@ HOSE_FROM = {
 # sill down to the front of the floor, in front of the crates, the desk and the cage, along the boards to under her and
 # up her back; in the boiler room, up the ladder with her while she is on the ledge (a `via` point with `when`).
 HOSE_VIA = {
-    'launch': [],               # straight off the coil's end onto the planks (rest)
+    'launch': [{'at': list(LADDER_GAP_HOSE), 'when': [F('over_side')]}],   # straight off the coil's end onto the
+                                # planks (rest); going over the side, to the gap in the bulwark (LADDER_GAP_HOSE)
     'hold': [(150, 200), (180, 400), (206, 588), (300, 640)],   # down the ladder's right rail to its foot, then past
                                 # the mail sacks along the plates (round 12)
     # polish round 12 (it started on the toolbox, ran ruled past the oil can and turned a right angle at her heel):
@@ -2664,8 +2765,10 @@ HOSE_VIA = {
     # polish round 6 (it ran along the deck's front face at 326, her feet line, and sagged to the waterline before
     # rising to her): onto the boards' top at 314, and the floor corner leaves along the rise (tetherPath liftPoint);
     # the point at 606 went (at the tin, a step right of the ladder, the line ran on past her boots to it and back)
-    'boiler': [(255, 668), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 352], 'when': [F('on_ledge')]},
-               {'at': [496, 314], 'when': [F('on_ledge')]}],
+    # polish round 13 (the riser climbed plumb over the ladder's rungs, between its rails at 457-512): up beside the
+    # ladder's left rail instead, then over the lip onto the deck
+    'boiler': [(255, 668), {'at': [446, 604], 'when': [F('on_ledge')]}, {'at': [446, 352], 'when': [F('on_ledge')]},
+               {'at': [458, 316], 'when': [F('on_ledge')]}, {'at': [496, 314], 'when': [F('on_ledge')]}],
     'stokehold': [(360, 600)],
     'bow': [(330, 676)], 'promenade': [(240, 676)], 'funnel': [(200, 676)], 'stern': [(240, 676)],
 }
@@ -2688,7 +2791,9 @@ HOSE_IN_VIA = {
     # on along the boards toward the rug, so it lies on the floor and rises to her from there, slack (HOSE_SLACK);
     # no further right: she arrives afloat by the photograph, and a point past her laid the line out and back in a U
     'cabin14': [(165, 562), {'at': [185, 602], 'when': [AFLOAT]}],
-    'staircase': [(332, 520), (322, 652)],     # down the wainscot under the porthole to the boards, clear of the banister
+    # down the wainscot under the porthole to the boards, clear of the banister; polish round 13 (it fell from the rim in
+    # a ruled vertical, a rod at 200%): a slack bow out to the left and back in to the boards
+    'staircase': [(324, 506), (306, 590), (312, 654)],
     # off the doorway's foot behind the plate rack, in front of the tables (polish round 5: afloat the second point,
     # right of where she floats, laid the line on past her and back in a crossing loop: in boots only)
     'dining': [(150, 525), {'at': [330, 600], 'when': [BOOTED]}],
@@ -2709,8 +2814,11 @@ HOSE_IN_VIA = {
     # out of the hatch's right lip along the front of the boards to the bridge door's foot, comes back along the back
     # under the bench to its left leg, and climbs the wall there as on the way up (never through the water over the
     # sets' faces)
-    'wireless': [{'at': p, 'when': [F('hose_bridge')]} for p in ([400, 668], [720, 676], [858, 612], [700, 562],
-                                                                  [400, 562])]
+    # polish round 13 (the turn hairpinned on the boards behind the stool, a few cells short of the door's dark): out
+    # along the front past the stool's foot, up into the bridge doorway's dark and back out of it, so both strands meet
+    # at the door, the line going out to the bridge and coming back
+    'wireless': [{'at': p, 'when': [F('hose_bridge')]} for p in ([400, 668], [720, 676], [876, 630], [884, 522],
+                                                                  [852, 520], [700, 560], [400, 562])]
                 # polish round 11 (from that arc's top at (234, 262), level with her shins, the line ran on along
                 # the underside of her legs to her belly, strapped to them): over the wall's corner onto the
                 # receiver's top and along it, so it rises to her belly from below, clear of her legs
@@ -2884,7 +2992,8 @@ H_INSIDE_GENERAL = [
 ]
 HINTS = {
     'launch': [
-        H("I should talk to Teo for my tools and to Odile, then go down the ladder.",
+        # first-room panel round 4 (the player: it sent her to Teo for tools the ladder says are on the bench; batch v18)
+        H("My tools are on Teo's bench, and Odile has something to tell me.",
           nudge="Teo and Odile both have something for me."),
         # first-room panel round 2 (no middle rungs: with the tools in the bag the hint still sent her to Teo): one
         # thing missing, that thing
@@ -2986,13 +3095,19 @@ def inside_dusk(*ls, at, r=0.3):
         light(at[0], at[1], r, [36, 20, 66], 0.05, 0.02, 0.55),
         light(at[0], at[1] - 0.05, r * 0.7, [255, 140, 70], 0.1, 0.1, 0.16),
         light(0.5, 0.6, 1.4, [24, 18, 58], 0.05, 0.02, 0.25)]}}])
+# the launch's dusk is a darker shade than the reef's (0.62 against 0.5): its people a step darker than DUSK_SPRITES
+LAUNCH_DUSK_SPRITES = 'brightness(0.7) sepia(0.3) saturate(1.05) hue-rotate(-10deg)'
 SURFACE = motes([[300, 0], [700, 0], [640, 520], [360, 520]], 12, (220, 255, 245), 0.3)
 views = [
     view('launch', "Teo's Launch", launch_objs, (470, 640, 'down'),
-         [twinkle({'x': 300, 'y': 210, 'width': 660, 'height': 160}, 12, (255, 255, 255), 190)],
+         # round 8 (the polish lead: glints on the wheelhouse's bare white planks): the sea either side of it only
+         [twinkle({'x': 300, 'y': 210, 'width': 92, 'height': 160}, 3, (255, 255, 255), 190),
+          twinkle({'x': 545, 'y': 210, 'width': 415, 'height': 160}, 9, (255, 255, 255), 190)],
          lights(light(0.9, 0.05, 0.3, [255, 245, 210], 0.2, 0.1, 0.1),
                 # at dusk the noon sea goes violet and the sun low and gold behind the island
-                variants=[{'when': [PHASE('dusk')], 'lighting': {'flicker': False, 'lights': [
+                # first-room panel round 7 (the critic and the director: at dusk Ida, Teo and Odile stayed daylight
+                # bright, stickers on the dimmed deck): the people and props take the dusk too (LAUNCH_DUSK_SPRITES)
+                variants=[{'when': [PHASE('dusk')], 'sprite_filter': LAUNCH_DUSK_SPRITES, 'lighting': {'flicker': False, 'lights': [
                     light(0.55, 0.5, 1.6, [34, 18, 66], 0.05, 0.02, 0.62),
                     light(0.12, 0.3, 0.9, [255, 140, 60], 0.1, 0.1, 0.45)]}}]), hose_from=HOSE_FROM['launch']),
     view('descent', 'The Reef', descent_objs, (*REEF_SPOT, 'right'),
@@ -3128,17 +3243,36 @@ LAUNCH_FALLBACKS = {
     'talk': ["Nobody out there can hear me over the pump."],
     'move': ["That's staying put, and in lead boots so am I."],
     'use_item': ["That stays in my bag till I'm down below."],
-    'empty': {'look': ["Sun on the planks, and the swell under them."], 'hand': ["Warm planks, wet with spray."]},
+    # first-room panel round 7 (the checklist: a Talk on nothing got the player's stock line): her own recorded take
+    'empty': {'look': ["Sun on the planks, and the swell under them."], 'hand': ["Warm planks, wet with spray."],
+              'talk': ["Nobody out there can hear me over the pump."]},
 }
 next(v for v in views if v['id'] == 'launch')['fallbacks'] = LAUNCH_FALLBACKS
 # first-room panel round 2: the room's name sat on the line sack in the bottom-right corner; the bottom left is open deck
 next(v for v in views if v['id'] == 'launch')['name_corner'] = 'left'
+# the deck in front of the ladder's gap stands in front of her, so going over the side she sinks behind the sill
+# (OVER_THE_SIDE); no floor reaches it, so on deck she is never behind it
+next(v for v in views if v['id'] == 'launch')['foreground'] = [{'polygon': LADDER_SILL}]
+# First-room panel round 6 (the director: coming down the line she was drawn over the launch's hull as if through its
+# keel, the line painted down the hull's face): the hull, seen from below, stands in front of her, so she comes down
+# its far side and onto the line under the keel (the painted line's run over the hull is filled in by build_rooms.py);
+# going up she goes behind it. Read off backgrounds/source/descent_low.png (game pixels x2, y x2.667), to the frame's top
+DESCENT_HULL = [[350, 0], [642, 0], [628, 24], [626, 40], [620, 56], [614, 68], [606, 82], [600, 90], [590, 100],
+                [580, 104], [572, 110], [560, 115], [406, 115], [394, 110], [384, 104], [376, 96], [368, 85],
+                [362, 72], [358, 56], [356, 40], [354, 24]]
+next(v for v in views if v['id'] == 'descent')['foreground'] = [{'polygon': DESCENT_HULL}]
 # The launch's two gulls (first-room panel, Dec 27 2026: they showed a name and said only "Gull."): things, like the
 # reef's creatures, answering where she stands; a Hand sends that one off on the wind, back next visit (stateless).
 GULL_LINES = ("A gull, waiting to see whether I'm lunch.",
               "I flap a glove at it. It takes the hint, and the wind.",
               "\"Not today.\" It screams back. Gulls always get the last word.")
 GULL_FLEE = {170: ([(60, 70), (-40, 30)], 2.2, 'left'), 700: ([(820, 40), (1000, 0)], 2.2, 'right')}
+# First-room panel round 9 (the director: "I flap a glove at it" while she stood still): she flaps her glove up at it
+# twice where she stands (her own glove_up frame and her standing frame, turned toward the gull's side of the deck) as
+# it goes off on the wind. Presentation only.
+GULL_FLAP = lambda facing: {'type': 'play_pose', 'facing': facing,
+                            'steps': [{'sprite_set': 'glove_up', 'seconds': 0.3}, {'sprite_set': 'idle', 'seconds': 0.2},
+                                      {'sprite_set': 'glove_up', 'seconds': 0.3}, {'sprite_set': 'idle', 'seconds': 0.2}]}
 # the reef's life: small animated creatures in the water of every room under the sea (props, no clicks)
 # (owner, Dec 19 2026: "some more NPC kind of fish things"): build_sea_life.py's swimmers patrol a beat in place
 # (their sheets carry the swim and the turn, so nothing moves in the game's state), the old gulls, turtles, ray and
@@ -3228,7 +3362,8 @@ for v in views:
             v['objects'].append(o['id'])
             continue
         if v['id'] == 'launch' and spr == 'gull':
-            o = creature(f'launch_gull_{n}', 'Gull', 'A gull on the wind.', (x, y), *map(SAY, GULL_LINES),
+            look, hand, talk = map(SAY, GULL_LINES)
+            o = creature(f'launch_gull_{n}', 'Gull', 'A gull on the wind.', (x, y), look, [GULL_FLAP(GULL_FLEE[x][2]), hand], talk,
                          S(spr, pass_through=False, hit_min=30, **({'flip': True} if flip else {})),
                          room='launch', flee=GULL_FLEE[x], stateless=True)[0]
             LIFE_OBJS.append(o)
@@ -3244,12 +3379,44 @@ for v in views:
 # things (the island, the Corbetts' launch, the wheelhouse, the gulls) answer Move where she stands with the launch's
 # own voiced Move line; the near ones (the pump, the bench, the phonograph, Teo, Odile) walk her to their stand spot
 # and nothing more. Presentation only: no state.
+# First-room panel round 4 (the player and the polish lead: the walk to a near thing ended in silence, where every other
+# verb on it is answered): each near thing has its own line once she gets there (batch v18, Emese)
 LAUNCH_FAR = ('island', 'corbett_launch', 'wheelhouse')
+LAUNCH_NEAR_MOVE = {
+    'teo': "Teo moves for nobody while he's pumping.",
+    'odile': "I'll leave Miss Marchand in the one dry spot on deck.",
+    'phonograph': "Teo's phonograph stays lashed to its crate.",
+    'pump': "That pump's bolted down, and Teo with it.",
+    'tools_bench': "They're coming down with me, not across the deck.",
+}
+# First-room panel round 6 (the critic: "That's staying put" on a gull, which flies, and on a launch under way): the
+# gulls and the Corbetts' launch answer Move in their own words, still where she stands (batch v20, Emese)
+LAUNCH_FAR_MOVE = {
+    'gull': "A gull goes where the wind and the fish say. Not where I say.",
+    'corbett_launch': "If I could shove the Corbetts' launch out to sea from here, I would.",
+    # round 8 (the critic: the island and the wheelhouse still said the stock "That's staying put"): batch v22, Emese
+    'island': "Move an island? I can barely move in these boots.",
+    'wheelhouse': "Teo built that wheelhouse round his kettle. It isn't going anywhere.",
+}
+# First-room panel round 9 (the critic: "Nobody out there can hear me over the pump." answered Talk on the phonograph,
+# the wheelhouse and the bench, all a few steps off on deck): the near things answer Talk in their own words, where she
+# stands; "out there" stays for the island, the Corbetts' launch and the open deck (batch v23, Emese)
+LAUNCH_NEAR_TALK = {
+    'phonograph': "Teo talks to it on long days. It never answers him either.",
+    'wheelhouse': "Teo's kettle is in there. It's the only thing aboard that whistles back.",
+    'tools_bench': "The hammer does my talking down there. Two taps, all's well.",
+    'pump': "Keep turning, old girl. Every breath I take down there is yours.",
+    'ladder': "Fifteen fathoms down. The sea doesn't do conversation.",
+}
+for _o in launch_objs:
+    if _o['id'] in LAUNCH_NEAR_TALK:
+        _o['interactions'].append({'verb': 'talk', 'in_place': True, 'then': [SAY(LAUNCH_NEAR_TALK[_o['id']])]})
 for _o in [*launch_objs, *LIFE_OBJS]:
     if _o['id'] in LAUNCH_FAR or _o['id'].startswith('launch_gull_'):
-        _o['interactions'].append({'verb': 'move', 'in_place': True, 'then': [SAY(LAUNCH_FALLBACKS['move'][0])]})
-    elif _o['id'] in ('pump', 'tools_bench', 'phonograph', 'teo', 'odile'):
-        _o['interactions'].append({'verb': 'move', 'then': []})
+        _far = LAUNCH_FAR_MOVE.get('gull' if _o['id'].startswith('launch_gull_') else _o['id'], LAUNCH_FALLBACKS['move'][0])
+        _o['interactions'].append({'verb': 'move', 'in_place': True, 'then': [SAY(_far)]})
+    elif _o['id'] in LAUNCH_NEAR_MOVE:
+        _o['interactions'].append({'verb': 'move', 'then': [SAY(LAUNCH_NEAR_MOVE[_o['id']])]})
     # first-room panel round 3: the hammer on a gull answered with the generic "Hitting that won't say anything
     # useful."; a gull's own line for any item (batch v17, Emese)
     if _o['id'].startswith('launch_gull_'):
@@ -3325,6 +3492,8 @@ SECRETS = [
     {'id': 'papers', 'title': "Read the ship's last papers",    # the deck plan, the luggage tag, the spike, the telegraph
      'when': [F('read_plan'), F('read_tag'), F('read_spike'), F('saw_telegraph')]},
     {'id': 'crane', 'title': "Wanting a crane", 'when': [F('heavy_said')]},     # Teo's line on a bag of nine
+    # first-room panel round 5 (the designer): a second look in the launch's wheelhouse, before the dive or after
+    {'id': 'teo_tin', 'title': "Teo's sweetheart", 'when': [F('teo_tin')]},
     {'id': 'tenants', 'title': "Neighbourly",     # round 14: named by the deed, not its recipe
      'when': [F('talked_reef_turtle')] + [F(f'talked_{t}') for t in (
          'tenant_teacup', 'tenant_cuttlefish', 'tenant_crab', 'tenant_eel', 'tenant_seahorse', 'tenant_puffer',
@@ -3658,9 +3827,18 @@ def NARR(text, clip, **kw):
 
 LINER_L, LINER_D, REEF = S('liner_lit'), S('liner_dark'), S('intro_reef')
 TURTLE = S('turtle')
-WATERLINE_Y = 428   # the breaker line in intro_sea.webp, in 960x720 units (the picture cover-fitted)
-SEA_CAM_END = {'zoom': 1.4, 'x': 45, 'y': 10}   # on the liner at the strike (LINER_X, WATERLINE_Y), pan inside its clamp
-BOW_CAM = ({'zoom': 1.2, 'x': -70, 'y': 10}, {'zoom': 1.2, 'x': 55, 'y': 10})
+WATERLINE_Y = 428   # the breaker line in intro_night.webp, in 960x720 units (the picture cover-fitted)
+SEA_CAM_END = {'zoom': 1.85, 'x': 45, 'y': -15}   # on the liner at the strike (LINER_X, WATERLINE_Y), pan inside its clamp
+# First-room panel round 8 (the director: the first ~3 s nearly black, the liner ~200 px wide at 1280, its lit funnel
+# reading as a figure): the shot opens already close (1.6x) on her as she steams in from the left, in frame from the
+# first frame, and follows her to the strike, pushing in to 1.85x, so the ship is about twice the size it was
+SEA_CAM_START = {'zoom': 1.6, 'x': -170, 'y': -15}
+LINER_FROM_X = 90   # her feet at the first frame (she was off the frame's left edge, at -200, for the first 1.5 s)
+# first-room panel round 5 (the director: the shot barely moved for about 13 s): it eases back as it drifts along her,
+# from close on the anchor to the bow whole, and holds 2 s less after the last line
+BOW_CAM = ({'zoom': 1.35, 'x': -80, 'y': 20}, {'zoom': 1.1, 'x': 50, 'y': 0})
+BOW_HOLD = 2.8
+TURTLE_PATH = ([560, 120], [930, 190])   # its feet, in the water right of the bow's rail
 # The strike (round 8): she steams in until her bow is over the reef's humps (her bow is 81 units ahead of her
 # anchor at scale 2, the humps at 547-603), sinks there in about 3.6 s, and the shot dissolves half a second after
 LINER_X = 525
@@ -3668,7 +3846,7 @@ SINK_FPS = 5.5
 SINK_END = round(4.7 + (2 + LINER_D['columns']) / SINK_FPS, 2)
 INTRO_MUSIC = 0.3   # the opening's music gain (the intro's own mixer; the rooms play it at music_volume)
 INTRO = [
-    {'background': 'backgrounds/intro_sea.webp', 'fade_in': 0.8,
+    {'background': 'backgrounds/intro_night.webp', 'fade_in': 0.8,
      **({'sound': 'audio/intro_night.mp3'} if have('audio/intro_night.mp3') else {}),
      # the ghost waltz from the first frame, the salon's piano as she steams in (the intro's mixer ducks it under
      # David); it plays on over her bow on the bottom, and the launch's shot turns to the folk band, which is handed
@@ -3677,11 +3855,12 @@ INTRO = [
      # first-room panel round 3 (the critic and the director: the strike was a speck in a wide night sea): the wide
      # shot holds while she steams in, then pushes in on her as she strikes, about 1.4x on her bow over the humps,
      # so the sea she isn't in is cropped away by the time she goes under
-     'camera': {'from': {'zoom': 1.15, 'x': -20, 'y': -40}, 'to': SEA_CAM_END, 'delay': 3.2, 'seconds': 2.2},
-     # night (round 7: at 0.72 the painting's day sky read as dusk under "at night"): the lit liner and the reef's surf
-     # are sprites, drawn over the shade, so they stand out of the dark
-     'effects': [{'type': 'shade', 'color': [3, 7, 30], 'from': 0.84, 'to': 0.84, 'seconds': 1, 'direction': 'none'},
-                 {'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 960, 220], 'count': 30,
+     'camera': {'from': SEA_CAM_START, 'to': SEA_CAM_END, 'seconds': 5.4},
+     # night (round 7: at 0.72 the painting's day sky read as dusk under "at night"; round 8: at 0.84 the screen was
+     # nearly black and the day sky's dither rows banded through): the picture is graded to night itself
+     # (build_intro_night.py: a smooth night sky, a moon, the sea moonlit), so no shade is laid over it; the stars
+     # twinkle over the sky the closer camera shows (to the horizon at y 360)
+     'effects': [{'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 960, 330], 'count': 40,
                   'color': [255, 255, 230], 'size': 2, 'alpha': 0.9},
                  {'type': 'shake', 'amount': 7, 'delay': 4.6, 'until': 5.4},
                  # the spray where her bow strikes the humps, dying as she goes under (round 8: it ran on over an
@@ -3694,7 +3873,8 @@ INTRO = [
      # down through the same line in place, the sea swallowing her bow first
      'sprites': [
          {**{k: LINER_L[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
-          'at': [-200, WATERLINE_Y], 'move': {'to': [LINER_X, WATERLINE_Y], 'seconds': 4.6}, 'until': 4.7, 'fade': 0.05},
+          'at': [LINER_FROM_X, WATERLINE_Y], 'move': {'to': [LINER_X, WATERLINE_Y], 'seconds': 4.6}, 'until': 4.7,
+          'fade': 0.05},
          {**{k: LINER_D[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
           'at': [LINER_X, WATERLINE_Y], 'frames': [0, 0] + list(range(LINER_D['columns'])), 'loop': False,
           'frame_rate': SINK_FPS, 'delay': 4.7, 'fade': 0.05, 'spin': 3},   # she tips bow down as she goes
@@ -3709,7 +3889,7 @@ INTRO = [
     # down through the water: the liner as she lies now, the camera drifting along her bow, a turtle going by
     {'background': 'backgrounds/bow.webp',
      **({'loop': 'audio/ambient_reef.mp3'} if have('audio/ambient_reef.mp3') else {}),
-     'camera': {'from': BOW_CAM[0], 'to': BOW_CAM[1], 'seconds': 11.0},
+     'camera': {'from': BOW_CAM[0], 'to': BOW_CAM[1], 'seconds': 10.0},
      # first-room panel round 3 (the critic: a cheerful sunlit reef under "Thirty-one drowned"): a cold, dim grade
      # over the bow through the toll, lifting as the shot goes on to "Twenty-one years on"
      'effects': [{'type': 'shade', 'color': [6, 18, 48], 'from': 0.5, 'to': 0.0, 'seconds': 9.5, 'direction': 'none'},
@@ -3717,13 +3897,17 @@ INTRO = [
                   'color': [220, 245, 255], 'size': 2, 'alpha': 0.55, 'speed': 22},
                  {'type': 'particles', 'motion': 'drift', 'area': [200, 0, 560, 520], 'count': 16,
                   'color': [220, 255, 245], 'size': 2, 'alpha': 0.3, 'speed': 6}],
+     # first-room panel round 4 (the critic and the director: a cheerful turtle crossing the bow under "Thirty-one
+     # drowned"): it comes in on the next line, "Twenty-one years on", as the grade lifts (`cue` line 2). Round 5 (the
+     # director: it swam over the anchor's hawse pipe, brown on brown): across the open blue above her rail instead
      'sprites': [{**{k: TURTLE[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')},
-                  'scale': 2.0, 'at': [140, 300], 'move': {'to': [760, 210], 'seconds': 11.0}, 'fade': 0.6}],
+                  'scale': 2.0, 'at': TURTLE_PATH[0], 'cue': 'line:2', 'delay': 0.2,
+                  'move': {'to': TURTLE_PATH[1], 'seconds': 6.5}, 'fade': 0.6}],
      # the toll said over the drowned bow (round 8: it held the strike's shot 3 s past the sinking)
      'lines': [NARR("Thirty-one drowned. The inquiry blamed her engineer, who went down with her.", 'intro_narr_02',
                     pause=0.5),
                NARR("Twenty-one years on, she still keeps her secrets from the fish.", 'intro_narr_03', pause=0.6)],
-     'hold': 4.8, 'tail': 0.3, 'transition': 'dissolve', 'transition_seconds': 1.6},
+     'hold': BOW_HOLD, 'tail': 0.3, 'transition': 'dissolve', 'transition_seconds': 1.6},
     # up into the noon: the launch, the camera craning down from the sky to the deck, everyone where play starts
     # (LAUNCH_SPRITES fills the sprites once the objects exist)
     {'background': 'backgrounds/launch.webp',
@@ -3753,6 +3937,11 @@ def landing_sprites(adventure, view_id='launch'):
         out.append({**{k: sp[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'scale')},
                     'frame_rate': sp.get('frame_rate', 0), 'at': [o['position']['x'], o['position']['y']],
                     'fade': 0, **({'flip': True} if sp.get('flip') else {})})
+    # first-room panel round 7 (the hose jumped onto her at the cut): the hose as the game draws it at the start, read
+    # from the running game by build_hose_landing.py, under her (an intro scene draws no tether)
+    if view_id == 'launch' and have('sprites/hose_landing.png'):
+        out.append({'file': 'sprites/hose_landing.png', 'frame_width': 480, 'frame_height': 270, 'columns': 1,
+                    'frame_rate': 0, 'scale': 2.0, 'at': [480, 720], 'fade': 0})
     ch, idle = view['character'], adventure['character']['sprite_sets']['idle']
     out.append({**{k: idle[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'rows', 'frame_rate', 'scale')},
                 'row': idle['directions'].index('down'),        # the wake stands her facing us (as the game does)
@@ -3760,17 +3949,20 @@ def landing_sprites(adventure, view_id='launch'):
     return out
 
 
-ODILE_LANDING = ("Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came. Whatever "
-                 "he left down there, bring it up before they blast.")
-opening = SEQ(
+# First-room panel round 6 (the critic: about 25 s of three people talking before the first click counts): her last
+# sentence ("Whatever he left down there, bring it up before they blast.") cut, the same take ending at "never came."
+# (voice_takes.json `end`); the blast is Teo's line just before, and what she wants is her "Why did you come?" answer.
+# First-room panel round 7 (the player and the critic: still about 21.6 s of held clicks after the opening, a tap on
+# the bench swallowed while Odile spoke): a sequence that says a `lock_input` line holds clicks through all its beats
+# (engine isLockedMoment counts the beats still to come), so the opening is two beats: Teo's locked line, then Ida's
+# plain line on his voice's end. Once that last beat runs nothing locked is left, so clicks count from the end of his
+# line; a click cuts hers. Odile's back story is said the first time she is talked to (her talk, above)
+opening = [SEQ(
     # who she is, what she wants, the clock, the first step (owner, Dec 19 2026: "Please. Before they do." told a new
-    # player nothing); captioned until the coordinator's takes are installed
+    # player nothing)
     BEAT(TEO_HERE("Tide's with us till dusk, Ida. At slack water the Corbetts blow the Marguerite apart for scrap.",
-                  lock=True), wait=1.2),
-    # first-room panel (Dec 27 2026: the inquiry's blame was said three times in the first minute, by the narrator, here
-    # and in her first answer): what only she brings, Pomme and his promise (batch v15)
-    BEAT(ODILE(ODILE_LANDING, lock=True), after_voice=True, wait=0.4),
-    BEAT(SAY("Tools from Teo, a word with Odile, and then down the ladder."), after_voice=True, wait=0.4))
+                  lock=True)),
+    BEAT(SAY("Tools from Teo, a word with Odile, and then down the ladder."), after_voice=True, wait=0.5))]
 
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death', 'noise')
           if have(f'audio/{k}.mp3')}
@@ -3833,7 +4025,7 @@ PASSWORDS = [
 PHASES = [
     # each phase is entered by an advance_phase where its event happens (the engine doesn't read starts_when; it
     # says here what starts each one)
-    {'id': 'morning', 'name': 'Morning', 'starts_when': [], 'on_enter': [opening]},
+    {'id': 'morning', 'name': 'Morning', 'starts_when': [], 'on_enter': opening},
     {'id': 'noon', 'name': 'Noon', 'starts_when': [F('funnel_rung')],
      'on_enter': [HIDE('grouper'), SHOW('grouper_roost')]},
     {'id': 'afternoon', 'name': 'Afternoon', 'starts_when': [F('key_found')],
@@ -4086,7 +4278,9 @@ adventure = {
             'move': ["That's not going anywhere, and neither am I."],
             'use_item': ["That won't help there.", "That's no use here."],   # fixed words, so they can be voiced
             'combine': ["Those two don't go together."],
-            'empty': {'look': ["Water, and the light moving in it."], 'hand': ["Silt, soft as flour."]},
+            # a Talk on nothing is answered in her words too (first-room panel round 7), her recorded helmet take
+            'empty': {'look': ["Water, and the light moving in it."], 'hand': ["Silt, soft as flour."],
+                      'talk': ["My voice just rattles round inside the helmet."]},
             'self': {'look': ["Ida Varga, twenty-three, diver's apprentice, in a borrowed brass head."]},
         },
         'max_score': 37,
@@ -4251,6 +4445,10 @@ TWO_SPOTS = {
     # glove 170 px from him): afloat she floats up level with the keys, in front of the piano; polish round 8: from
     # his left, along the keyboard's front edge (CUTTLE_GLOVE)
     'tenant_cuttlefish': ((*float_at(CUTTLE_GLOVE, 'right'), 'right'), (380, 620, 'left')),
+    # polish round 13 (afloat at the photograph her helmet covered the frame's left half and her glove his chest while
+    # the line read his face and moustache): afloat at the room's float spot (build_floors.FLOAT_AT), her helmet under
+    # the frame's foot, so she reads it from below; booted where the floor's left edge kept her
+    'anton_photo': ((*FLOAT_AT['cabin14'][:2], 'right'), (260, 564, 'up')),
 }
 FLOAT_SPOTS |= set(TWO_SPOTS)
 

@@ -1,5 +1,5 @@
 {
- "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Nell 'Jessica Anne Bogart' (lxYfHSkYm1EzQzGhdbfc, no tag), Don Tito 'Paul Urbina' (r2goToszgNLUzvFARGqy, tag [warm, patient]), the boatman 'Pedro' (Dn7kHvEWEQXbRGLGqWJV, tag [shouting across the water]); 482 lines (every line, hint, nudge and her ten conversation choices said aloud), 17,632 credits. The narrator 'David' (ppLqTilh7rH7fbUVlXsf): the opening, every death card and the win close, 18 lines, about 1,030 credits. Takes are whole lines (no cuts); clip names are the speaker plus a hash of the text. The December casting (Heather, Luis, Ernesto) is retired. Dec 20 2026 (the owner: the game fully voiced): the last 114 silent lines in Nell's voice (no tag), every creature line, the finale's 'Here! Over here!', the eleven combination misses and the 23 name-free catch-alls; one generation each, never retried, 3,547 credits by the character-cost headers; raw takes in audio/voice/source/v4/. Dec 22 2026 (round 17): the tortillas' Look, one generation, 47 credits. Batch v5 (Dec 23 2026, round 22): the ridge nance's Look and eat lines in Nell's voice, two takes, 98 credits. Batch v6 (Dec 24 2026, round 29, the owner's go): the 26 item answers written since (21 in Nell's voice, no tag; 5 in Don Tito's, [warm, patient]), one generation each, never retried, 729 credits by the character-cost headers. Batch v7 (Dec 24 2026, the owner: the first line read flat): intro_1 reworded a touch and re-recorded in Nell's voice with the tag [dazed, catching her breath, a little wry relief], two generations (65 + 65 credits by the character-cost headers), the more varied first take kept; the kept take in audio/voice/source/v7/. The model said its last phrase twice (\"...and nothing's broken that I can feel\" again after a 0.5 s breath, the owner heard it), so the clip now ends at 7.12 s into the take (`end`, with an 80 ms fade-out, `fx`), at the dip after the first \"feel\": the two phrases' 10 ms loudness envelopes correlate 0.84 against 0.16 for a different phrase; the clip is 7.1 s for 18 words. Two takes of intro_2 were tried to match its register (67 + 74 credits by the character-cost headers): neither came closer to intro_1 than the installed take (pitch range 10.5 and 10.0 semitones against its 14.9; one repeated its sentences), so none was installed. Batch v8 (Dec 24 2026, round 30): two new lines in Nell's voice (no tag), one generation each, never retried: the cane refused while the snake lies there (40 credits) and the reservoir's croc warning without the machete (36 credits), 76 credits by the character-cost headers; raw takes in audio/voice/source/v8/. Batch v9 (Dec 27 2026, the first-room panel): two lines in Nell's voice (no tag), one generation each, never retried: the item tip reworded without a side (the tray sits right of the picture or under it; the old take nell_dee10553 removed) (49 credits) and the bare fire ring's Hand (35 credits), 84 credits by the character-cost headers; raw takes in audio/voice/source/v9/. Batch v10 (Dec 27 2026, the first-room panel's round 2): nine lines in Nell's voice (no tag), one generation each, never retried: three more Talk catch-alls (the pool was one line, said on five things in the crash), Talk on the survival tin and the big tree, two more machete catch-alls, and the machete on the Cub and on the tin, 166 credits by the character-cost headers; raw takes in audio/voice/source/v10/.",
+ "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Nell 'Jessica Anne Bogart' (lxYfHSkYm1EzQzGhdbfc, no tag), Don Tito 'Paul Urbina' (r2goToszgNLUzvFARGqy, tag [warm, patient]), the boatman 'Pedro' (Dn7kHvEWEQXbRGLGqWJV, tag [shouting across the water]); 482 lines (every line, hint, nudge and her ten conversation choices said aloud), 17,632 credits. The narrator 'David' (ppLqTilh7rH7fbUVlXsf): the opening, every death card and the win close, 18 lines, about 1,030 credits. Takes are whole lines (no cuts); clip names are the speaker plus a hash of the text. The December casting (Heather, Luis, Ernesto) is retired. Dec 20 2026 (the owner: the game fully voiced): the last 114 silent lines in Nell's voice (no tag), every creature line, the finale's 'Here! Over here!', the eleven combination misses and the 23 name-free catch-alls; one generation each, never retried, 3,547 credits by the character-cost headers; raw takes in audio/voice/source/v4/. Dec 22 2026 (round 17): the tortillas' Look, one generation, 47 credits. Batch v5 (Dec 23 2026, round 22): the ridge nance's Look and eat lines in Nell's voice, two takes, 98 credits. Batch v6 (Dec 24 2026, round 29, the owner's go): the 26 item answers written since (21 in Nell's voice, no tag; 5 in Don Tito's, [warm, patient]), one generation each, never retried, 729 credits by the character-cost headers. Batch v7 (Dec 24 2026, the owner: the first line read flat): intro_1 reworded a touch and re-recorded in Nell's voice with the tag [dazed, catching her breath, a little wry relief], two generations (65 + 65 credits by the character-cost headers), the more varied first take kept; the kept take in audio/voice/source/v7/. The model said its last phrase twice (\"...and nothing's broken that I can feel\" again after a 0.5 s breath, the owner heard it), so the clip now ends at 7.12 s into the take (`end`, with an 80 ms fade-out, `fx`), at the dip after the first \"feel\": the two phrases' 10 ms loudness envelopes correlate 0.84 against 0.16 for a different phrase; the clip is 7.1 s for 18 words. Two takes of intro_2 were tried to match its register (67 + 74 credits by the character-cost headers): neither came closer to intro_1 than the installed take (pitch range 10.5 and 10.0 semitones against its 14.9; one repeated its sentences), so none was installed. Batch v8 (Dec 24 2026, round 30): two new lines in Nell's voice (no tag), one generation each, never retried: the cane refused while the snake lies there (40 credits) and the reservoir's croc warning without the machete (36 credits), 76 credits by the character-cost headers; raw takes in audio/voice/source/v8/. Batch v9 (Dec 27 2026, the first-room panel): two lines in Nell's voice (no tag), one generation each, never retried: the item tip reworded without a side (the tray sits right of the picture or under it; the old take nell_dee10553 removed) (49 credits) and the bare fire ring's Hand (35 credits), 84 credits by the character-cost headers; raw takes in audio/voice/source/v9/. Batch v10 (Dec 27 2026, the first-room panel's round 2): nine lines in Nell's voice (no tag), one generation each, never retried: three more Talk catch-alls (the pool was one line, said on five things in the crash), Talk on the survival tin and the big tree, two more machete catch-alls, and the machete on the Cub and on the tin, 166 credits by the character-cost headers; raw takes in audio/voice/source/v10/. Batch v11 (Dec 27 2026, the first-room panel's round 3): ten lines in Nell's voice (no tag), one generation each, never retried: three more lighter catch-alls (the pool was one line, said on eight-plus things in the crash), the lighter on the survival tin, the big tree, the canopy hole and the hummingbird, the liana on the big tree, the bare fire ring's lighter line reworded (the sparks die on the bare stones, not the wet litter: the ring's Look says dry ground; the old take nell_2623a205 removed), and the item tip's touch-screen words (setting.item_tip.touch_text), 288 credits by the character-cost headers; raw takes in audio/voice/source/v11/. Batch v12 (Dec 27 2026, the first-room panel's round 3 confirm): six lines in Nell's voice (no tag), one generation each, never retried: the machete's own answers on the hummingbird, the canopy hole, the fire ring and the three paths out (the trail, the creek, the fig), where the lighter had its own lines and the machete fell to its pool, 177 credits by the character-cost headers; raw takes in audio/voice/source/v12/.",
  "target_lufs": -16,
  "takes": [
   {
@@ -276,11 +276,6 @@
    "take": "audio/voice/source/v2/nell_25b46ba5.mp3",
    "clip": "nell_25b46ba5",
    "text": "Twenty inches of machete against twelve feet of crocodile. I'll let it win from where it is."
-  },
-  {
-   "take": "audio/voice/source/v2/nell_2623a205.mp3",
-   "clip": "nell_2623a205",
-   "text": "I spin the wheel over the stones. Sparks, and they die on the wet litter. A spark needs tinder fine as dust to catch."
   },
   {
    "take": "audio/voice/source/v2/nell_26396172.mp3",
@@ -3378,6 +3373,86 @@
    "take": "audio/voice/source/v10/nell_93459907.mp3",
    "clip": "nell_93459907",
    "text": "It's open already, and empty. Chopping won't fill it."
+  },
+  {
+   "take": "audio/voice/source/v11/nell_0fa5af5c.mp3",
+   "clip": "nell_0fa5af5c",
+   "text": "I'd only be wasting the flint."
+  },
+  {
+   "take": "audio/voice/source/v11/nell_883f288d.mp3",
+   "clip": "nell_883f288d",
+   "text": "A spark needs something fine and dry to land on. That isn't it."
+  },
+  {
+   "take": "audio/voice/source/v11/nell_d70da2d2.mp3",
+   "clip": "nell_d70da2d2",
+   "text": "Scratch, spark, and nothing. Not there."
+  },
+  {
+   "take": "audio/voice/source/v11/nell_4ce972d0.mp3",
+   "clip": "nell_4ce972d0",
+   "text": "Fifty feet of air between me and that. Sparks don't climb."
+  },
+  {
+   "take": "audio/voice/source/v11/nell_0260c386.mp3",
+   "clip": "nell_0260c386",
+   "text": "The thief left nothing in it to burn. Not even the chocolate paper."
+  },
+  {
+   "take": "audio/voice/source/v11/nell_7f09431d.mp3",
+   "clip": "nell_7f09431d",
+   "text": "Live wood, wet to the heart. The sparks just skip off the bark."
+  },
+  {
+   "take": "audio/voice/source/v11/nell_c5476cc3.mp3",
+   "clip": "nell_c5476cc3",
+   "text": "Strong enough to tie to, but it's the gully that needs a line, not this clearing."
+  },
+  {
+   "take": "audio/voice/source/v11/nell_404df690.mp3",
+   "clip": "nell_404df690",
+   "text": "Leave the hummingbird out of it. One of us should have a good day."
+  },
+  {
+   "take": "audio/voice/source/v11/nell_8657923c.mp3",
+   "clip": "nell_8657923c",
+   "text": "I spin the wheel over the ring. Sparks, and they die on the bare stones. A spark needs tinder fine as dust to catch."
+  },
+  {
+   "take": "audio/voice/source/v11/nell_4b13237f.mp3",
+   "clip": "nell_4b13237f",
+   "text": "Tap an item, then the thing to use it on. Tap it on me to eat or drink."
+  },
+  {
+   "take": "audio/voice/source/v12/nell_b4a06cd6.mp3",
+   "clip": "nell_b4a06cd6",
+   "text": "Put that away. It weighs less than a letter, and it was here first."
+  },
+  {
+   "take": "audio/voice/source/v12/nell_21aec2f3.mp3",
+   "clip": "nell_21aec2f3",
+   "text": "The nearest branch up there is fifty feet off. The machete's about two."
+  },
+  {
+   "take": "audio/voice/source/v12/nell_81790fa9.mp3",
+   "clip": "nell_81790fa9",
+   "text": "Stones don't need cutting. When the fire wants splinters, the spar has plenty."
+  },
+  {
+   "take": "audio/voice/source/v12/nell_5e70ff16.mp3",
+   "clip": "nell_5e70ff16",
+   "text": "Something's kept this trail open for me. No need to cut it."
+  },
+  {
+   "take": "audio/voice/source/v12/nell_ed35deb4.mp3",
+   "clip": "nell_ed35deb4",
+   "text": "The path's open. Mud doesn't need a machete, it needs boots."
+  },
+  {
+   "take": "audio/voice/source/v12/nell_451cb9f0.mp3",
+   "clip": "nell_451cb9f0",
+   "text": "The way to the fig is clear already. I'll keep the edge for what isn't."
   }
  ]
 }

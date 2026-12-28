@@ -9,16 +9,17 @@ and a cocoa ending in the kitchen at the bottom of the twisty stairs.
 
 The opening (about 22 s, `setting.intro_scenes`; Dec 16 2026, lengthened Dec 19 2026 to the platform's 20-30 s
 narrated intro) shows what happened before play in three shots of the attic painting with the room's own sprites (no
-new pictures), and the platform narrator, warm and gentle, reads four lines of back story (captions wired to
-`audio/voice/intro_narr_01`-`04` until he records them; the runbook's narrator step). Shot 1: close on the round window
+new pictures), and the platform narrator, David, warm and gentle, reads four lines of back story (all recorded:
+`audio/voice/intro_narr_01`, `_02`, `_03b`, `_04`). Shot 1: close on the round window
 in the rain, drifting down over the patchwork chair to Biscuit asleep on her pouf ("A rainy evening at Grandpa's
 house." / "All week, Tilly has wondered what is behind the little round door in the attic."). A dissolve to shot 2: the
-round door as Grandpa's lock clicks shut and the colour buttons twinkle ("Click! Grandpa locks the round door and creaks
-off downstairs.", his steps creaking away). A cut on the same framing to shot 3: the camera pulls back to the whole
+round door as Grandpa's lock clicks shut and the colour buttons twinkle ("Click! The round door is locked, and Grandpa
+creaks off downstairs.", his steps creaking away; the line says what the shot shows, since no picture of Grandpa
+exists: Dec 27 2026). A cut on the same framing to shot 3: the camera pulls back to the whole
 attic as Tilly walks over from the window and stops where play starts her ("Now it's just Tilly, Biscuit, and the
 rain."). It cuts onto the room, and she says her three intro lines, all voiced (the first two hold clicks; the third
 plays while she can already click). The narrator also closes the win card, on his own line after hers ("And that is how
-Tilly opened the round door. The cocoa was still warm.", `win_narr`).
+Tilly opened the round door, just in time for the very first cup.", `win_narr`).
 
 Difficulty: easy (2/10). 5 to 15 minutes. One smart click (`setting.simple_verbs`): a click handles a thing when it
 answers to a hand, walks through an exit, and otherwise looks. Hints are a ladder: the first press nudges, the next
@@ -54,13 +55,16 @@ names the step.
 5. **Out.** Click the open door: she walks up through it (one `traverse`: the door's rim is drawn in front of her as
    her feet pass it, then she is gone), Biscuit trots after her, and the cocoa painting ends the game: the card shows
    the moment (the first cocoa, the cookies, Biscuit on her own chair), her voiced sentence and one short line, "20 of
-   20 stars!" (`setting.max_score` 20), and the secret giggles on their own line. Grandpa's note is on the card only
+   20 stars!" (`setting.max_score` 20), and the secrets on their own line. Grandpa's note is on the card only
    for a player who never turned the drawing over.
 
-**The secret giggles.** Six funny extras off the winning route (the ride on Pepper, the armchair, the raisin, petting
-Biscuit, talking to the soldiers, showing Biscuit the drawing) are bonus points (`add_score` with `bonus: true`): they
-never count against the stars, and the win card says "Secret giggles: 2 of 6" on its own line (`setting.max_bonus`,
-`bonus_format`).
+**The secrets.** Two, as a kids' game has (owner, Dec 2026: one or two): galloping Pepper to the moon and eating the
+very old raisin, each a staged pose of her own off the winning route (`setting.secrets`, named by the deed, read from
+flags the game already sets, so nothing reads them). Each twinkles with a quiet toast ("A secret: Galloped to the
+moon"), the chip at the top left counts them once one is found ("Secrets: 1 of 2"), and the win card says
+"Secrets: 1 of 2" with the found one by title and the other `???`. No bonus points: the stars stay 20 of 20. The other
+funny extras (the armchair, petting Biscuit, the soldiers, showing Biscuit the drawing, Mr. Buttons's bedtime, the
+note on the back of the drawing) stay in the game, uncounted.
 
 **The passwords.** Two codes for a grown-up to type on the card's **Code** button or ☰ → Enter a code: PEPPER (the key
 fished out) and BISCUIT (the chest open, the drawing taken). Each shows once its moment is over (after Grandpa's
@@ -109,10 +113,12 @@ Tilly is Aspyn (Eleven v4, one take each). How many lines are voiced is counted,
 `make.py play`) lists every clip and every unvoiced line, and `python3 tools/advkit/voice.py --report adventure.json`
 prints the totals. New takes go in `scripts/voice_takes.json` and are installed by `make.py audio`
 (`tools/advkit/voice.py`: trimmed, -16 LUFS, `audio/voice/voices.json`); `build_adventure.py` attaches each clip to
-the line whose text matches exactly. Every line in the room is voiced (Dec 10 2026, batch b5; the win card's two closing captions and the one-time item tip still wait on their takes): Grandpa is Frank Sullivan, a warm, slightly raspy grandfather calling up
-the stairs (a touch of distance added at install), and her last silent lines (off-path looks, the item answers, the hint
-nudges, the drawing's back note) are Aspyn's. A new or reworded line goes silent until it is recorded; the runbook's
-`silent_lines` step (`scripts/runbook.json`) gathers such lines again whenever there are any.
+the line whose text matches exactly. Every line is voiced (`voice.py --report`: all of them): Grandpa is Frank
+Sullivan, a warm, slightly raspy grandfather calling up the stairs (a touch of distance added at install); Tilly's
+lines, the catch-alls, the item tip and the win card's parts are Aspyn's (the last batch, Dec 27 2026, through the
+HTTP API: `tools/advkit/voicegen.py`); the narrator is David. Hints say what she does in words that fit a mouse and a
+touch screen alike ("I'll try my magnet on my yo-yo", never "click"). A new or reworded line goes silent until it is
+recorded: add its take to `scripts/voice_takes.json`, record it with `voicegen.py`, install it with `make.py audio`.
 
 ## Every picture in the game and where its prompt is
 

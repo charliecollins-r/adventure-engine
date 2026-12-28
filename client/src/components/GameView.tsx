@@ -1,16 +1,17 @@
 import { exitArrow, exitHintPlace, exitHintOverName } from '../exitHint';
 import { stagedMoment } from '../staged';
-import { labelOverlaps } from '../hoverLabel';
+import { chooseLabelSpot } from '../hoverLabel';
 import type { FigureBox } from '../subtitleBand';
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
-import { hoverName, hoverable, revealMarkers } from '../engine/hotspotReveal';
+import { exitIsThing, hoverName, hoverable, revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
 import type { CharacterPlacement, AdventureObject } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
 import { pickSize } from '../engine/sizes';
 import { keptSheets } from '../heroSheets';
 import { AmbientCanvas } from './AmbientCanvas';
+import { boxClipPath, maskBox } from '../engine/foregroundLight';
 import { ParticleCanvas } from './ParticleCanvas';
 import { CharacterSprite } from './CharacterSprite';
 import { CctvFeed, ScreenFeedEl } from './CctvFeed';
@@ -25,8 +26,12 @@ import { roomFadeSeconds } from '../quickExit';
 import { neighbourBackgrounds, pictureReady } from '../roomFade';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 import { newLongPress, pressEnd, pressFire, pressMove, pressStart, swallow, LONG_PRESS_MS } from '../longPress';
-import { heroWins } from '../heroClick';
+import { selfPoolFor } from '../heroClick';
+import { heroClickTarget, heroOwnsClick, onHeroPixels, preloadHeroSheet } from '../heroHit';
 import { lastPointerWasTouch, notePointer, plainWayOut, touchExitBoxes, touchExitMarker, type Rect } from '../touchExits';
+
+/** hoveredObject while the mouse is on the hero where a click answers as him (`selfAnswers`): his name shows. */
+const HERO_HOVER = '@hero';   // no object id starts with @: data-hover-name reads it
 
 /** A touch screen with no mouse (a tablet, a phone): the verb chip always shows, "Auto" included, so a tap can change
  *  the verb (with a mouse, the auto verb has no chip: a right-click changes it). */
@@ -77,7 +82,8 @@ interface GameViewProps {
   scriptedWalk?: boolean;
   /** Hide the verb label while an item is selected (full screen shows "Using X" instead). */
   hideItemLabel?: boolean;
-  /** No verb or item chip at all (a locked moment, an ending): nothing to click. */
+  /** No verb or item chip at all (a locked moment, an ending, a dip to black): nothing to click. The hover name and
+   *  the exit hint stand back too. */
   hideVerbLabel?: boolean;
   /** The hero's figure on the stage (fractions), for labels that keep off him (the exit hint). */
   heroBox?: FigureBox | null;
@@ -224,8 +230,8 @@ const ANIMATION_KEYFRAMES = `
   100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 @keyframes ae-touch-exit {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 0.95; }
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
 }
 @keyframes wt-arrow-bob {
   0%, 100% { transform: translateY(0); }
@@ -390,23 +396,38 @@ export function GameView({
     const { x, y } = hoverAt.current;
     // right of and under the cursor; left of it near the right edge, over it near the bottom
     const left = x > 720;
-    const put = (up: boolean) => {
-      el.style.left = `${Math.round(left ? x - 12 : x + 18)}px`;
+    const put = (up: boolean, onLeft = left) => {
+      el.style.left = `${Math.round(onLeft ? x - 12 : x + 18)}px`;
       el.style.top = `${Math.round(up ? y - 14 : y + 24)}px`;
-      el.style.transform = `translate(${left ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
+      el.style.transform = `translate(${onLeft ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
     };
     const up = y > 470;
     put(up);
     // never under a line on screen (Blackmarsh's first-room panel, round 3: the roach's name tucked under the
-    // caption while he talked to it): the other side of the cursor, else hidden while the line is up
+    // caption while he talked to it): the other side of the cursor, else hidden while the line is up; and off another
+    // thing's sprite where a spot is free (Follow the Water's first-room panel, round 3: the tin's name over the
+    // machete's blade): over or under the cursor, then the other side of it (chooseLabelSpot)
     const subs = typeof document !== 'undefined' ? Array.from(document.querySelectorAll('[data-subtitle-style]'), (n) => n.getBoundingClientRect()) : [];
-    const hits = () => { const r = el.getBoundingClientRect(); return subs.some((b) => labelOverlaps(r, b)); };
-    let hidden = false;
-    if (subs.length && hits()) { put(!up); hidden = hits(); if (hidden) put(up); }
-    el.style.visibility = hidden ? 'hidden' : 'visible';
+    const own = el.getAttribute('data-hover-name');
+    const room = viewRef.current;
+    const sprites = room ? Array.from(room.querySelectorAll('[data-frame][data-object-id]'))
+      .filter((n) => n.getAttribute('data-object-id') !== own).map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0) : [];
+    if (!subs.length && !sprites.length) { el.style.visibility = 'visible'; return; }
+    const bounds = room?.getBoundingClientRect();
+    const tries: { up: boolean; left: boolean }[] = [{ up, left }, { up: !up, left }];
+    // the other side of the cursor too, where the label still fits in the room (for a sprite only; a line flips up/down)
+    if (sprites.length && x > 160 && x < 800) tries.push({ up, left: !left }, { up: !up, left: !left });
+    const rects = tries.map((t) => { put(t.up, t.left); return el.getBoundingClientRect(); });
+    const inRoom = (r: DOMRect) => !bounds || (r.left >= bounds.left && r.right <= bounds.right && r.top >= bounds.top && r.bottom <= bounds.bottom);
+    const pick = chooseLabelSpot(rects.map((r, i) => (i < 2 || inRoom(r) ? r : { left: 0, top: 0, right: 1e6, bottom: 1e6 })), subs, sprites);
+    const at = tries[Math.max(0, pick)];
+    put(at.up, at.left);
+    el.style.visibility = pick < 0 ? 'hidden' : 'visible';
   };
   // a line can come up while the mouse rests: the label is placed again after every render
   useEffect(() => { placeHoverLabel(); });
+  // the hero's sheet read for its pixels before the mouse reaches him (heroHit.ts; once per sheet)
+  useEffect(() => { preloadHeroSheet(engine, adventureId); });
   /** The room's thing under a screen point if the hero weren't drawn there: the first element under it that takes
    *  clicks and isn't part of him, if it is a thing of this view (a hotspot, a sprite, a hit pad). */
   const thingBehindHero = (x: number, y: number): string | null => {
@@ -421,6 +442,12 @@ export function GameView({
     }
     return null;
   };
+  /** Is this picture point (960x540) on the hero's drawn pixels, over `objectId`, where a click answers as him?
+   *  heroHit.ts `heroOwnsClick`, the test the click asks too. */
+  const overSelf = (at: { x: number; y: number }, objectId: string): boolean => {
+    const verb = activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;   // the verb the click would run
+    return heroOwnsClick(engine, adventureId, verb, objectId, selectedItem, { x: at.x, y: (at.y * 720) / 540 });
+  };
   const overThing = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse') return;   // a finger has no hover: nothing on touch
     const r = e.currentTarget.getBoundingClientRect();
@@ -429,15 +456,39 @@ export function GameView({
     const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad]');
     // over the hero: the thing behind him is what a click there reaches (heroClick), so its name shows
     const overHero = !el && !!(e.target as HTMLElement).closest?.('[data-character]');
-    const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? (overHero ? thingBehindHero(e.clientX, e.clientY) : null);
+    const world = { x: hoverAt.current.x, y: (hoverAt.current.y * 720) / 540 };
+    let id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? (overHero ? thingBehindHero(e.clientX, e.clientY) : null);
+    // a hero whose placement names an object takes clicks himself: the name is whoever heroClick gives the click to
+    // (heroHit.ts heroClickTarget: his drawn pixels, the thing behind him, a puzzle target), so hover and click agree
+    // (Follow the Water's first-room panel round 3: "The Cub" over Nell with the lighter, and her "Out of fuel…")
+    if (overHero && charClickable && placement?.object_id) {
+      const to = heroClickTarget(engine, adventureId, placement.object_id, id, selectedItem ?? null, world);
+      id = to === 'hero' ? placement.object_id : to;
+      setHoveredObject((was) => (was === id ? was : id));
+      return;
+    }
+    // ...unless a click there answers as him (a view's `fallbacks.self`, on his drawn pixels, the thing not drawn in
+    // front of him: heroHit.ts, as the click asks it): then he is what the name says (Halfmoon's first-room panel
+    // round 2: "Table" over Amos's coat; round 3: never the cat's dish beside his legs). Over bare floor, nothing.
+    if (id && overSelf(hoverAt.current, id)) id = HERO_HOVER;
+    // over bare floor on his drawn pixels, where an empty click answers as him (a `self` pool for the verb or the
+    // held item: AdventurePlayer's empty click), his name shows too
+    else if (!id && !charClickable && placement && onHeroPixels(engine, adventureId, world)
+      && selfPoolFor(engine.getAdventure(), engine.getCurrentView(), activeVerb === 'auto' ? 'look' : activeVerb, selectedItem)) id = HERO_HOVER;
     setHoveredObject((was) => (was === id ? was : id));
   };
-  const hoverText = hoverName(engine, hoveredObject);
-  // a way out with setting.exit_hints names the room it leads to instead (the hint below)
-  const exitHinted = !!hoveredObject && !!engine.getAdventure().setting.exit_hints && !selectedItem && !!engine.exitHint(hoveredObject);
+  const hoverText = hoveredObject === HERO_HOVER
+    ? (engine.getAdventure().setting.hover_names === false ? null : engine.getAdventure().character?.name?.trim() || null)
+    : hoverName(engine, hoveredObject);
+  // a way out with setting.exit_hints names the room it leads to instead (the hint below); a way out that is also a
+  // thing you talk at or use items on (a cell door) keeps its own name too (exitIsThing)
+  const exitHinted = !!hoveredObject && !!engine.getAdventure().setting.exit_hints && !selectedItem && !!engine.exitHint(hoveredObject)
+    && !exitIsThing(objects.find((o) => o.id === hoveredObject));
   // setting.exit_hints: the label for the way out under the cursor ("↑ The Watch Room"), placed off the hero (exitHint.ts)
   const exitPill = (() => {
-    if (!engine.getAdventure().setting.exit_hints || !hoveredObject || selectedItem || stagedMoment(engine, scriptedWalk)) return null;
+    // never while there is nothing to click (hideVerbLabel: a lock_input line, a dip to black, a widget, a death's hold),
+    // as the hover name (the Marguerite's first-room round 4: "→ The Reef" rode the climb onto the ladder into the dip)
+    if (!engine.getAdventure().setting.exit_hints || !hoveredObject || selectedItem || hideVerbLabel || stagedMoment(engine, scriptedWalk)) return null;
     const obj = objects.find((o) => o.id === hoveredObject);
     const name = obj ? engine.exitHint(obj.id) : null;
     if (!obj || !name) return null;
@@ -517,8 +568,14 @@ export function GameView({
     // A click on him where a thing of the room is behind him goes to that thing (a playtester, Dec 27 2026: at the
     // Falls Nell stood in front of the fruit, and every click on it was a click on her): he is what the player
     // clicks only where nothing else is under the cursor, or with an item he answers himself (heroWins, heroClick.ts)
+    // Since the first-room panels' round 3 only his drawn pixels are him (heroHit.ts heroClickTarget, the hover's test
+    // too): off them the click is the thing behind, or a click on the floor there; a puzzle target behind him wins.
     const behind = e ? thingBehindHero(e.clientX, e.clientY) : null;
-    if (behind && !heroWins(engine.getAdventure(), id, selectedItem ?? null)) { onObjectClick(behind); return; }
+    const r = viewRef.current?.getBoundingClientRect();
+    const pt = e && r && r.width ? { x: ((e.clientX - r.left) / r.width) * COORD_SPACE_W, y: ((e.clientY - r.top) / r.height) * COORD_SPACE_H } : null;
+    const to = heroClickTarget(engine, adventureId, id, behind, selectedItem ?? null, pt);
+    if (to === null) { if (pt && onEmptyClick) onEmptyClick(pt); return; }
+    if (to !== 'hero') { onObjectClick(to); return; }
     const at = tapRef.current;
     const pad = TOUCH_SCREEN && lastPointerWasTouch() && at
       ? touchExits.find(({ box }) => at.x >= box.x && at.x <= box.x + box.w && at.y >= box.y && at.y <= box.y + box.h) : undefined;
@@ -618,12 +675,22 @@ export function GameView({
   ));
 
   // view.foreground: the painting's own pixels inside each polygon, drawn again in front of sprites and the hero
-  const foregroundEls = bgFile ? engine.getForeground().map((m, i) => (
-    <img key={`fg:${bgUrl}:${i}`} data-foreground={i} src={resolveAsset(adventureId, bgFile)} alt="" aria-hidden
-      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: view.background_fit ?? 'cover',
-        pointerEvents: 'none', clipPath: `polygon(${m.polygon.map(([x, y]) => `${(x / 9.6).toFixed(3)}% ${(y / 7.2).toFixed(3)}%`).join(', ')})`,
-        zIndex: layered ? (m.baseline !== undefined ? depthZ(m.baseline) + 1 : FOREGROUND_Z) : 7 }} />
-  )) : [];
+  // and the room's ambient light again over each mask (the same light, clipped to it), so a lit or dusk room's
+  // foreground is lit as the painting under it is, never a box of the unlit painting (the Marguerite, round 6)
+  const roomLight = engine.getLighting(view);
+  const foregroundEls = bgFile ? engine.getForeground().flatMap((m, i) => {
+    const clip = `polygon(${m.polygon.map(([x, y]) => `${(x / 9.6).toFixed(3)}% ${(y / 7.2).toFixed(3)}%`).join(', ')})`;
+    const z = layered ? (m.baseline !== undefined ? depthZ(m.baseline) + 1 : FOREGROUND_Z) : 7;
+    const box = roomLight ? maskBox(m.polygon, VIEW_WIDTH, VIEW_HEIGHT) : null;
+    return [
+      <img key={`fg:${bgUrl}:${i}`} data-foreground={i} src={resolveAsset(adventureId, bgFile)} alt="" aria-hidden
+        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: view.background_fit ?? 'cover',
+          pointerEvents: 'none', clipPath: clip, zIndex: z }} />,
+      // the light canvas covers only the mask's box and draws only the lights that reach it (none: no canvas)
+      ...(roomLight && box ? [<AmbientCanvas key={`fglight:${bgUrl}:${i}`} lighting={roomLight} width={VIEW_WIDTH} height={VIEW_HEIGHT}
+        heroRef={heroLightRef} box={box} clipPath={boxClipPath(m.polygon, box, VIEW_WIDTH, VIEW_HEIGHT)} zIndex={z} />] : []),
+    ];
+  }) : [];
 
   // Patrol units walking through this room (adventure.patrols), scaled by the floor's depth like the character.
   const patrolEls = engine.getPatrolSightings().filter((p) => p.sprite).map((p) => (
@@ -817,16 +884,27 @@ export function GameView({
             outline: debugMode ? '1px dashed rgba(80,160,255,0.7)' : undefined }} />
       ))}
       {!hideVerbLabel && !stagedMoment(engine, scriptedWalk) && touchExits.map(({ id, box }) => {
-        const m = touchExitMarker(box);
-        const glyph = m.dir === 'left' ? '\u2039' : m.dir === 'right' ? '\u203A' : m.dir === 'up' ? '\u02C4' : m.dir === 'down' ? '\u02C5' : '\u2022';
+        // the object's own exit_arrow points it (a stair on the right edge that goes up), else its place
+        const m = touchExitMarker(box, objects.find((o) => o.id === id)?.exit_arrow);
+        // a tap-sized marker on every screen: at least 30 CSS px across however small the picture is drawn (the
+        // first-room panel on an 844x390 phone: 26 stage units drawn at 0.72 were a faint 19 px ring with a tiny glyph)
+        const size = Math.max(26, Math.round(30 / (uiScale || 1)));
+        // a way out inside the picture (a path into the distance, a doorway) points up above two thirds of the stage and
+        // down below, as the desktop's exit hint does (exitHint.ts), not a dot that reads as a button
+        const dir = m.dir ?? (m.y < 480 ? 'up' : 'down');
+        const rot = dir === 'left' ? 180 : dir === 'up' ? -90 : dir === 'down' ? 90 : 0;
         return (
           <div key={`touch-exit-mark:${id}`} data-touch-exit-marker={id} data-touch-exit-dir={m.dir ?? 'none'} aria-hidden style={{
             position: 'absolute', left: `${m.x * SCALE_X}px`, top: `${m.y * SCALE_Y}px`, transform: 'translate(-50%, -50%)',
-            width: 26, height: 26, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'rgba(13,13,10,0.5)', border: '1px solid rgba(240,210,122,0.6)', color: '#f0d27a',
-            fontFamily: 'Georgia, serif', fontSize: '22px', lineHeight: 1, paddingBottom: 2, boxSizing: 'border-box',
-            pointerEvents: 'none', zIndex: 15, animation: 'ae-touch-exit 3.2s ease-in-out infinite', textShadow: '0 1px 2px #000',
-          }}>{glyph}</div>
+            width: size, height: size, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: 'rgba(13,13,10,0.62)', border: `${Math.max(1, Math.round(size / 18))}px solid rgba(240,210,122,0.8)`,
+            boxShadow: '0 1px 4px rgba(0,0,0,0.6)', boxSizing: 'border-box',
+            pointerEvents: 'none', zIndex: 15, animation: 'ae-touch-exit 3.2s ease-in-out infinite',
+          }}>
+            <svg width={size * 0.56} height={size * 0.56} viewBox="0 0 10 10" style={{ transform: `rotate(${rot}deg)`, overflow: 'visible' }}>
+              <path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="#f0d27a" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
         );
       })}
 

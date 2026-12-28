@@ -234,7 +234,10 @@ PEOPLE_FALLBACKS = {
     **{o: _RUIZ for o in ("ruiz", "ruiz_legs")},
     "chow_guard": _CO,
     # the glass reaches whoever is at it (Talk, round 20): Gus's own line, whoever that is this hour (unvoiced)
-    "door_window": {"use_item": ["I hold it up to the wired glass. Out on the tier, nobody's buying."]},
+    # (two more since the first-room confirmation panel: one line came round on every item)
+    "door_window": {"use_item": ["I hold it up to the wired glass. Out on the tier, nobody's buying.",
+                                 "Nobody on the tier shops through a window this size.",
+                                 "The glass doesn't want it. Wired glass never wants anything."]},
     # Preacher's work and his wall
     "chess_set": {"use_item": ["On Preacher's board? He'd call it cheating. He'd be right."]},
     "left_wall": {"use_item": ["I tap the wall with it. Somebody taps back. Neither of us knows what it means."]},
@@ -245,6 +248,23 @@ for _o in objects:
     if _o["id"] in PEOPLE_FALLBACKS and "fallbacks" not in _o:
         _o["fallbacks"] = kit.fallback_pools(copy.deepcopy(PEOPLE_FALLBACKS[_o["id"]]), where=_o["id"])
 assert {o["id"] for o in objects} >= set(PEOPLE_FALLBACKS), set(PEOPLE_FALLBACKS) - {o["id"] for o in objects}
+# The breakfast things answer for themselves (the first-room confirmation panel, Dec 27 2026: the cup, spork and foil
+# on the cell's things drew the same four shared catch-alls within a minute). An item's own `fallback` comes after the
+# thing's own pool and before the room's, wherever it is held, so no line names the cell or the thing.
+ITEM_FALLBACKS = {
+    "styrofoam_cup": ["A styrofoam cup won't do that job. It barely does the cup job.",
+                      "The cup holds water. That's the one trick it knows."],
+    "spork": ["A plastic spork against that? The spork loses. The spork always loses.",
+              "Half spoon, half fork, and no use here at all."],
+    "butter_foil": ["A square of foil won't fix that. Foil's for something with wires in it.",
+                    "Shiny, thin, and useless here. Like most things that shine."],
+    "bread_pawn": ["I'm not wasting the pawn on that. It's a weight, not a key.",
+                   "Dried bread won't move that. It'd sink a line, though."],
+}
+for _it in items:
+    if _it["id"] in ITEM_FALLBACKS:
+        _it["fallback"] = list(ITEM_FALLBACKS[_it["id"]])
+assert {i["id"] for i in items} >= set(ITEM_FALLBACKS)
 # Preacher's name only once Gus has it (first-impression panel, Dec 27 2026: any item on the wall said "Preacher taps
 # back" on day one). A fallback line carries no condition, so the wall's catch-all says "Somebody", and after
 # met_preacher every item the wall doesn't answer itself gets the recorded Preacher line (its take, b11_gus_93)

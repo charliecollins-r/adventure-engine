@@ -57,6 +57,8 @@
 //   expect "frames": {object: n | [n, …]} (the sheet frame a sprite shows: a play_animation `frames` reaction),
 //   expect "in_view": [CSS selector, …] (each matches an element drawn wholly inside the window: a phone's way out of a
 //   long conversation, "[data-choice-leave]", and its scroll cue, "[data-dialogue-more-cue]"),
+//   "hover": "hero" | object id | [x, y] (a 960x720 point: the dish beside his legs), "hold": item id (in hand first) (the mouse rests on it before the check; with expect "hover_name": "Amos" | null, the
+//   name shown beside the cursor),
 //   "film": true | seconds | {"every": s, "max": s} (after the steps, a frame every 2 s or `every` s, written as
 //   <name>_film_01.png…, with the subtitles on screen logged in index.md, until the game comes to rest or `max` s
 //   (default 90): a climax or a finale filmed beat by beat; then the stop's own wait, expect and shot as usual) }
@@ -355,7 +357,10 @@ async function main(argv) {
       // the last step: only until he has walked there and the thing answers (its pose or line is the shot's moment;
       // since Halfmoon's round 24 one of his own sets played on him, or a cutscene, answers too: a climax with no line)
       // the stop's own `wait` and `wait_for` then apply as usual)
-      await page.waitForFunction((before) => {
+      // a stop that ends on a walk (a hover check beside him) waits only for the walk to end: a walk says nothing
+      const lastWalk = stop.steps[stop.steps.length - 1]?.do === 'walk';
+      if (lastWalk) await idle(page, { maxMs: 30000, lines: 'last' });
+      else await page.waitForFunction((before) => {
         const e = window.__engine;
         const now = JSON.stringify([e.getMessages(), e.getCurrentView().id, e.getHeroPosesShown ? e.getHeroPosesShown() : [], e.isGameOver(), !!e.getDialogue(), !!e.getActiveWidget(), e.getCharacterPlacement()?.sprite_set ?? null, !!(e.getCutscene && e.getCutscene())]);
         return now !== before;
@@ -415,6 +420,26 @@ async function main(argv) {
       });
       if (zero) r.bad.push('the win card says Score: 0: start the stop from a password or dev_skip with the real score, or set "score_ok": true');
     }
+    // "hover": "hero" (or an object id): the mouse rests on the middle of the hero's body (or the thing) before the
+    // check, so expect "hover_name" can read the name shown beside the cursor (Halfmoon's first-room panel round 2:
+    // "Table" was named over Amos's coat); the label shows only for a mouse, never on touch
+    if (stop.hover) {
+      // "hold": an item id in hand first (the name a hover shows depends on it: an item he answers himself)
+      if (stop.hold) await page.evaluate((id) => { window.__holdItem && window.__holdItem(id); }, stop.hold);
+      if (stop.hold) await page.waitForTimeout(200);
+      const at = await page.evaluate((h) => {
+        if (Array.isArray(h)) {   // [x, y]: a point of the picture, 960x720 (a thing beside the hero, not his middle)
+          const v = document.querySelector('[data-game-view]');
+          const r = v && v.getBoundingClientRect();
+          return r && r.width ? { x: r.x + (h[0] / 960) * r.width, y: r.y + (h[1] / 720) * r.height } : null;
+        }
+        const n = document.querySelector(h === 'hero' ? '[data-character]' : `[data-object-id="${h}"]`);
+        const b = n && n.getBoundingClientRect();
+        return b && b.width ? { x: b.x + b.width / 2, y: b.y + b.height * (h === 'hero' ? 0.4 : 0.5) } : null;
+      }, stop.hover);
+      if (!at) r.bad.push(`hover: ${stop.hover} is not drawn`);
+      else { await page.mouse.move(at.x, at.y); await page.waitForTimeout(300); }
+    }
     const ex = stop.expect;
     const check = () => page.evaluate(({ x, before, said, heroMatch }) => {
       const e = window.__engine;
@@ -431,6 +456,12 @@ async function main(argv) {
         else if (x.game_over === 'win' && !over.won) miss.push(`a death, not the win: ${over.title || ''} ${String(over.text || '').slice(0, 60)}`);
         else if (x.game_over === 'lose' && over.won) miss.push('the win, not a death');
         else if (x.reason && !String(over.text || '').includes(x.reason) && !String(over.title || '').includes(x.reason)) miss.push(`the end line is not "${x.reason}" (it is "${String(over.text || '').slice(0, 60)}")`);
+      }
+      // hover_name: the name beside the cursor (with "hover"); null: no name at all
+      if (x.hover_name !== undefined) {
+        const n = document.querySelector('[data-hover-name]');
+        const got = n ? n.textContent.trim() : null;
+        if (got !== x.hover_name) miss.push(`the hover name is ${JSON.stringify(got)}, expected ${JSON.stringify(x.hover_name)}`);
       }
       // facing: the way the hero faces at the shot ("down": she says her line to us, Ground Rule 27; the Marguerite's
       // first room, Dec 27 2026: catch-alls were said side-on or with her back to us)
@@ -472,6 +503,13 @@ async function main(argv) {
         const at = e.getCharacterPosition ? e.getCharacterPosition() : null;
         if (!at) miss.push('no hero position');
         else if (Math.hypot(at.x - hx, at.y - hy) > within) miss.push(`the hero stands at (${Math.round(at.x)}, ${Math.round(at.y)}), expected within ${within} of (${hx}, ${hy})`);
+      }
+      // frames (also checked after the shot): with capture "on_expect" the shot waits for the frame, so a pose's shot
+      // lands on its hands-down frame, not the stoop it opens on (Halfmoon's first-room panel round 2)
+      for (const [oid, want] of Object.entries(x.frames || {})) {
+        const n = document.querySelector(`[data-frame][data-object-id="${oid}"], [data-sprite-object="${oid}"]`);
+        const got = n ? Number(n.getAttribute('data-frame')) : null;
+        if (!(Array.isArray(want) ? want.includes(got) : got === want)) miss.push(`${oid} shows frame ${got === null ? '(not drawn)' : got}, expected ${JSON.stringify(want)}`);
       }
       // in_view: CSS selectors each of which must match an element drawn wholly inside the window (Follow the Water's
       // polish round 10: a phone's long question list, its way out and its scroll cue: "[data-choice-leave]")

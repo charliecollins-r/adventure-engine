@@ -1,0 +1,213 @@
+{
+  "adventure": "wreck-of-the-marguerite",
+  "scope": "first room",
+  "round": 8,
+  "date": "2026-12-27",
+  "_note": "The six reviewers on the first room (the agent guide, Dark Factory: the first-room bar), copied from the round's working file for calibration; screenshots are not kept in the repository.",
+  "commit": "d964de4",
+  "average": 8.93,
+  "status": "red",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.0,
+      "ready": true,
+      "verdict": "Voiced, staged and handsome; a skeptic finds a few stock catch-alls but nothing that reads as slop in the first minutes.",
+      "to_9": "",
+      "improvements": [
+        {
+          "title": "Catch-all Move line on things it doesn't fit",
+          "summary": "Move on Saint Ilse (a mile off) and on the wheelhouse both answer 'That's staying put, and in lead boots so am I.', a stock line that reads templated next to the specific Hand line ('It's a mile off. My arms aren't.').",
+          "where": "launch: island, wheelhouse Move (tour launch-move-island)",
+          "fix": "Give the island and wheelhouse their own Move lines in the generator (voice batch) or drop Move to the specific Hand line.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 9.0,
+      "ready": true,
+      "verdict": "Clear first foothold ('Tools from Teo, a word with Odile, then down the ladder'), visible tools on the bench, hover names, gates that say what's missing.",
+      "to_9": "",
+      "improvements": [
+        {
+          "title": "Painted open deck that doesn't walk",
+          "summary": "Clicking the planks between Ida and the bench/Odile (game ~590,580) answers 'Sun on the planks…' instead of walking; on the phone a tap there feels dead. The floor polygon stops at y 614 right of x 530.",
+          "where": "launch walk_area (phone 11_touch_walk, 1366 19_talk_empty_deck)",
+          "fix": "Extend the mask over the clear planks in front of the bench (y 580-614) and below Odile's knees if the ghost check allows; otherwise accept.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Ladder gate wording",
+          "summary": "'I never asked Odile what her mother remembered.' is a fair gate but reads as a regret, not a pointer; a first-timer may not connect it to a dialogue choice.",
+          "where": "launch ladder Move/Hand when riddle unset",
+          "fix": "Rephrase to a pointer ('Odile's mother remembered something about that night. I should ask before I go.') next voice batch.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 9.0,
+      "ready": true,
+      "verdict": "Every deck object has a job (tools, riddle, photo, tin secret, phonograph payoff, Corbetts set-up); gulls give life; dusk return pays off Pomme.",
+      "to_9": "",
+      "improvements": [
+        {
+          "title": "Tin secret is found by a second Look only",
+          "summary": "The Teo's-sweetheart secret is a good replay hook, but the tin's sprite in the wheelhouse window reads as a red sticker on the glass and its glints sit on bare wall below it, so the reveal feels pasted on.",
+          "where": "launch teo_tin_sprite / glint particles (tour launch-wheelhouse-tin, crop_tin.png)",
+          "fix": "Seat the tin on a drawn sill inside the window (or behind the glass with a darker tint) and move the glint region onto it.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.8,
+      "ready": false,
+      "verdict": "Day deck and reef are strong compositions; the dusk deck and the opening's first shot let it down.",
+      "to_9": "Make dusk a real dusk across the whole frame, and brighten the opening's first 3 s so the liner's run reads.",
+      "improvements": [
+        {
+          "title": "Dusk is a diagonal purple veil over a noon sea",
+          "summary": "At dusk the left half takes a mauve wash while the right-hand sea and the Corbetts' boat stay bright cobalt noon; the white clouds stay white. Reads as a tint, not an evening; the hose tether line stays untinted blue-grey across the deck.",
+          "where": "launch at dusk (tour launch-dusk.png)",
+          "fix": "Apply the dusk filter evenly (or with a warm horizon gradient) including the sea band and the tether colour; ideally a masked dusk sky/sea edit as the reef has.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Opening's first shot is near black and the liner tiny",
+          "summary": "Scene 1's first ~3 s are almost black, the liner is ~200 px wide at 1280 and its lit funnel reads like a figure; dithered rows band the night sky.",
+          "where": "intro scene 1 (intro_film_01-03, intro_sheet.png)",
+          "fix": "Lift the night scene's exposure a step, push the camera in on the liner as it strikes, smooth the sky's dither rows.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 8.7,
+      "ready": false,
+      "verdict": "Clean pixels and good captions at all three sizes; a handful of 200% blemishes remain.",
+      "to_9": "Fix the dusk tether colour, the tin sticker, the glints on bare wall and the climb's hand blob.",
+      "improvements": [
+        {
+          "title": "Glints on bare wall",
+          "summary": "Sparkle particles twinkle on the plain wheelhouse planks below the window, not on anything.",
+          "where": "launch wheelhouse (launch-dusk.png ~640,300; crop_tin.png)",
+          "fix": "Move or clip the glint region to the tin sprite.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Over-the-rail hand blob",
+          "summary": "On the over_rail frame her raised glove is a pink 3x4 blob poking above the ladder hoop.",
+          "where": "launch ladder climb (climb/c002.png, crop_rail.png)",
+          "fix": "Recolour the glove to the suit's canvas/brass or trim the stray cells.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Right-click tutorial bubble sits over the wheelhouse stack",
+          "summary": "The verb-cycle nudge cycles at top-centre over the funnel/stack for ~20 s after the skip.",
+          "where": "launch first minute (h1366 04-14)",
+          "fix": "Offset it from the room's focal top-centre or shorten its loop.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.1,
+      "ready": true,
+      "verdict": "A showcase of play_pose chains, tethers with rest, voiced fallbacks, secrets, hover names and dusk variants; intro.cjs and tour pass clean.",
+      "to_9": "",
+      "improvements": [
+        {
+          "title": "Dusk as a sprite filter is the weak tool",
+          "summary": "The dusk look is a filter/wash; the engine and docs could offer a lighting variant that tints tethers and particles too, so builders get an even dusk for free.",
+          "where": "engine lighting_variants / tether colour",
+          "fix": "Let tether and particle colours take the view's sprite_filter, documented in ADVENTURE_SCHEMA.",
+          "gain": 0.05,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    "panel_mg_fr8_shots/climb_sheet.png",
+    "panel_mg_fr8_shots/crop_mouth.png",
+    "panel_mg_fr8_shots/crop_rail.png",
+    "panel_mg_fr8_shots/crop_reef.png",
+    "panel_mg_fr8_shots/crop_teo.png",
+    "panel_mg_fr8_shots/crop_tin.png",
+    "panel_mg_fr8_shots/h1366_pair.png",
+    "panel_mg_fr8_shots/h1366_sheet_0.png",
+    "panel_mg_fr8_shots/h1366_sheet_1.png",
+    "panel_mg_fr8_shots/h1366_sheet_2.png",
+    "panel_mg_fr8_shots/intro_sheet.png",
+    "panel_mg_fr8_shots/phone_sheet.png",
+    "panel_mg_fr8_shots/sheet_0.png",
+    "panel_mg_fr8_shots/sheet_1.png",
+    "panel_mg_fr8_shots/sheet_2.png",
+    "panel_mg_fr8_shots/sheet_3.png",
+    "panel_mg_fr8_shots/tour1280/descent.png",
+    "panel_mg_fr8_shots/tour1280/launch-bench-grab.png",
+    "panel_mg_fr8_shots/tour1280/launch-down-the-line.png",
+    "panel_mg_fr8_shots/tour1280/launch-dusk.png",
+    "panel_mg_fr8_shots/tour1280/launch-floor-behind-teo.png",
+    "panel_mg_fr8_shots/tour1280/launch-floor-by-odile.png",
+    "panel_mg_fr8_shots/tour1280/launch-floor-middle.png",
+    "panel_mg_fr8_shots/tour1280/launch-gull.png",
+    "panel_mg_fr8_shots/tour1280/launch-hammer-gull.png",
+    "panel_mg_fr8_shots/tour1280/launch-hammer-island.png",
+    "panel_mg_fr8_shots/tour1280/launch-hammer-teo.png",
+    "panel_mg_fr8_shots/tour1280/launch-hand-island.png",
+    "panel_mg_fr8_shots/tour1280/launch-hand-odile.png",
+    "panel_mg_fr8_shots/tour1280/launch-knife-ida.png",
+    "panel_mg_fr8_shots/tour1280/launch-knife-odile.png",
+    "panel_mg_fr8_shots/tour1280/launch-knife-wheelhouse.png",
+    "panel_mg_fr8_shots/tour1280/launch-morning.png",
+    "panel_mg_fr8_shots/tour1280/launch-move-corbetts.png",
+    "panel_mg_fr8_shots/tour1280/launch-move-gull.png",
+    "panel_mg_fr8_shots/tour1280/launch-move-ida.png",
+    "panel_mg_fr8_shots/tour1280/launch-move-island.png",
+    "panel_mg_fr8_shots/tour1280/launch-move-odile.png",
+    "panel_mg_fr8_shots/tour1280/launch-move-teo.png",
+    "panel_mg_fr8_shots/tour1280/launch-odile-answers.png",
+    "panel_mg_fr8_shots/tour1280/launch-over-the-rail.png",
+    "panel_mg_fr8_shots/tour1280/launch-over-the-side-climb.png",
+    "panel_mg_fr8_shots/tour1280/launch-over-the-side.png",
+    "panel_mg_fr8_shots/tour1280/launch-over-the-sill.png",
+    "panel_mg_fr8_shots/tour1280/launch-pomme-home.png",
+    "panel_mg_fr8_shots/tour1280/launch-talk-ida.png",
+    "panel_mg_fr8_shots/tour1280/launch-talk-odile-from-ladder.png",
+    "panel_mg_fr8_shots/tour1280/launch-talk-odile-from-pump.png",
+    "panel_mg_fr8_shots/tour1280/launch-talk-teo.png",
+    "panel_mg_fr8_shots/tour1280/launch-teo-answers.png",
+    "panel_mg_fr8_shots/tour1280/launch-under-the-keel.png",
+    "panel_mg_fr8_shots/tour1280/launch-wheelhouse-tin.png",
+    "panel_mg_fr8_shots/intro/intro_game.png",
+    "panel_mg_fr8_shots/climb/c002.png",
+    "panel_mg_fr8_shots/climb/c006.png"
+  ]
+}

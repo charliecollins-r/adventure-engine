@@ -210,6 +210,25 @@ describe('voiced fallback entries ({text, voice})', () => {
     e.showMessage(got!.text, got!.voice);
     expect(e.getPendingSounds()).toEqual(['v/n.mp3']);
   });
+  it('answers an item on empty ground or the hero with the item\'s own fallback after the empty pools', () => {
+    const own = [{ text: 'Not everything needs chopping.', voice: 'v/c.mp3' }, { text: 'Not {object}.' }];
+    const bare = make({});
+    expect(bare.fallbackEntry('use_item', 'empty', '', 'Machete', undefined, { itemFallback: own }))
+      .toEqual({ text: 'Not everything needs chopping.', voice: 'v/c.mp3', from: 'item' });
+    expect(bare.fallbackEntry('use_item', 'self', '', 'Machete', undefined, { itemFallback: own })?.from).toBe('item');
+    const pooled = make({ empty: { use_item: ['Not on the ground.'] } });
+    expect(pooled.fallbackEntry('use_item', 'empty', '', 'Machete', undefined, { itemFallback: own })?.text).toBe('Not on the ground.');
+    expect(bare.fallbackEntry('use_item', 'empty', '', 'Machete', undefined, { itemFallback: [{ text: 'Not {object}.' }] })).toBeNull();
+  });
+  it('answers an item tried on the hero with its own on_self lines before the self pools', () => {
+    const e = make({ self: { use_item: ['Not on me.'] } });
+    const mine = [{ text: 'A match is for the lamp, not the keeper.', voice: 'v/m.mp3' }];
+    expect(e.fallbackEntry('use_item', 'self', '', 'Matches', undefined, { itemSelf: mine }))
+      .toEqual({ text: 'A match is for the lamp, not the keeper.', voice: 'v/m.mp3', from: 'item' });
+    expect(e.fallbackEntry('use_item', 'self', '', 'Matches')?.text).toBe('Not on me.');
+    // never on empty ground or a thing
+    expect(e.fallbackEntry('use_item', 'empty', '', 'Matches', undefined, { itemSelf: mine })).toBeNull();
+  });
 });
 
 describe('view.fallbacks', () => {

@@ -56,8 +56,11 @@ FLOORS = {
                [250, 585, 172, 100],             # the open survival tin (round 20: to its painted right edge, 422, so she
                                                  # kneels close enough to put her hand on the machete inside it)
                HELICONIA_L, F(185, 262, 580), ORANGE_R, LEAF_R,
-               F(440, 548, 634), F(668, 712, 606)]),   # the ferns along the foot, either side of the lane
+               F(440, 548, 634), F(668, 712, 606), [185, 500, 55, 85]]),   # the ferns along the foot, either side of the lane
                # (round 18: the left ferns' tops measured at 634, so she can kneel by the tin's right side)
+               # first-room round 3 (a reviewer: a walk to the far left stopped her in the ferns under the wing):
+               # the fronds spilling off the clump under the wing onto the ground at its foot, top to the floor's
+               # edge ([185, 500, 55, 85]), so the floor's left tip ends on the bare earth right of them
     # round 11 (owner: "she's able to walk over some flowers"): off the fern at the left and the orange heliconia,
     # its mossy boulder and the ferns at the right
     # round 19 (the panel: her swipe at the bananas landed in the creek, 250 px short): a lobe east along the bank's

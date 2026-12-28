@@ -22,11 +22,11 @@ __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
     "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "hero_pose", "bare_poses", "play_pose", "pose_step", "lie_down", "steps_seconds",
-    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT", "FADE",
+    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "CHAIN", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT", "FADE",
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE", "SHOWN", "GONE",
     # interactions, objects, items, hints, sprites, lights
-    "I", "U", "WARNED", "same_as", "answers_like", "fallback_pools", "drop_shadowed", "shadows", "obj", "prop", "creature", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
+    "I", "U", "WARNED", "same_as", "answers_like", "fallback_pools", "thin_pools", "POOL_LINES", "drop_shadowed", "shadows", "obj", "prop", "creature", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
     # showcase conventions and checks
     "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
     "password_from_route",
@@ -177,6 +177,29 @@ def TRAVERSE(path, seconds=None, sprite_set=None, **kw):
         d["sprite_set"] = sprite_set
     d.update(kw)
     return d
+
+def CHAIN(*steps, then=None):
+    """Staged moves played one after another: each step (a play_pose or traverse effect) starts once the one before
+    it has played to its end, because it is written into that step's `then`; `then` (a list of effects) runs after the
+    last. A climb over a ship's side, written flat:
+
+        CHAIN(play_pose(...grab...), TRAVERSE([deck, rail], 0.6, 'rope'), play_pose(...leg over...),
+              TRAVERSE([rail, below], 1.0, 'rope'), then=FADE([VIEW('reef')]))
+
+    gives the same JSON as nesting each in the last one's `then` by hand. A step must not have a `then` of its own."""
+    if not steps:
+        raise ValueError("CHAIN: give at least one step")
+    out = list(then) if then is not None else None
+    for step in reversed(steps):
+        if step.get("type") not in ("play_pose", "traverse"):
+            raise ValueError(f"CHAIN: {step.get('type')!r} has no `then` to wait on (play_pose or traverse only)")
+        if "then" in step:
+            raise ValueError("CHAIN: a step already has a `then`; pass it as the next step or as then=")
+        step = dict(step)
+        if out is not None:
+            step["then"] = out
+        out = [step]
+    return out[0]
 
 def TRAVERSE_ALONG(line_obj, seconds=None, sprite_set=None, grip=None, get_on=None, get_off=None, **kw):
     """traverse along a line object (its `line`): from the line's end nearer the hero to the other, sinking under him;
@@ -751,16 +774,41 @@ def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter=None, room=N
         objs.append(prop(f"{id}_run", name, x, y, fly, visible=False))
     return objs
 
-def item(id, name, desc, look, icon=None, icon_file=None, **extra):
-    """An inventory item with a Look line (the `examine` interaction). icon= a built-in icon name, icon_file= art."""
+POOL_LINES = 3   # a catch-all pool's lines by default (thin_pools): one line said on four things reads as a canned answer
+
+def item(id, name, desc, look, icon=None, icon_file=None, fallback=None, **extra):
+    """An inventory item with a Look line (the `examine` interaction). icon= a built-in icon name, icon_file= art.
+    fallback= the item's own catch-all for things it doesn't fit: a line or a list of lines (a pool, said without a
+    repeat until each has been said; write POOL_LINES or more, in the hero's voice, with no {object} if it may be
+    said on bare ground), stored as a list."""
     d = {"id": id, "name": name, "description": desc}
     if icon:
         d["icon"] = icon
     if icon_file:
         d["icon_file"] = icon_file
     d["examine"] = [I("look", M(look) if isinstance(look, str) else look)]
+    if fallback is not None:
+        d["fallback"] = [fallback] if isinstance(fallback, (str, dict)) else list(fallback)
     d.update(extra)
     return d
+
+def thin_pools(adventure, min_lines=POOL_LINES):
+    """The catch-all pools with fewer than `min_lines` lines: each item's `fallback` and the setting's and views' verb
+    pools (`use_item`, `hand`, `talk`, `look`, `move`), as ["items.lighter.fallback: 1 line", ...]. A generator prints
+    it (or asserts it is empty) so no pool is one line said on every thing a player tries first (Follow the Water's
+    first-room panel, round 3: the lighter's one line, eight times in the first room)."""
+    out = []
+    for it in adventure.get("items", []):
+        fb = it.get("fallback")
+        if isinstance(fb, list) and 0 < len(fb) < min_lines:
+            out.append(f"items.{it['id']}.fallback: {len(fb)} line{'s' if len(fb) != 1 else ''}")
+    nodes = [("setting", adventure.get("setting", {}).get("fallbacks"))]
+    nodes += [(f"views.{v['id']}", v.get("fallbacks")) for v in adventure.get("views", [])]
+    for where, pools in nodes:
+        for verb, lines in (pools or {}).items():
+            if verb in FALLBACK_VERBS and isinstance(lines, list) and 0 < len(lines) < min_lines:
+                out.append(f"{where}.fallbacks.{verb}: {len(lines)} line{'s' if len(lines) != 1 else ''}")
+    return out
 
 def combo(a, b, result, message, consumes=True, then=None, **extra):
     """A combination: click item a, then item b. consumes=True removes both."""
@@ -1001,9 +1049,10 @@ def after_line(line, *effects, voices=(), gap=0.4):
         return BEAT(*effects, after_voice=True, wait=gap)
     return BEAT(*effects, wait=round(reading_seconds(line["text"]) + gap, 1))
 
-def pocket(id, name, desc, icon, look, folder="items"):
-    """An item with its own art at <folder>/<id>.png and a built-in `icon` as the fallback."""
-    return item(id, name, desc, look, icon=icon, icon_file=f"{folder}/{id}.png")
+def pocket(id, name, desc, icon, look, folder="items", fallback=None):
+    """An item with its own art at <folder>/<id>.png and a built-in `icon` as the fallback (fallback= its catch-all
+    lines, as item())."""
+    return item(id, name, desc, look, icon=icon, icon_file=f"{folder}/{id}.png", fallback=fallback)
 
 def _scoped_nodes(adventure, prefix="", exclude=None):
     """Every dict in the game, or with `prefix` only the views starting with it (minus `exclude` prefixes), their

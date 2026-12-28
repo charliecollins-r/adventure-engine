@@ -12,7 +12,7 @@ The desktop app (`desktop/`, Windows build: `desktop/scripts/package-win.cjs`) p
 
 ## The shape of it
 
-- **One free app on Steam.** It ships the nine adventures in `adventures/manifest.json`. Everything else comes from the Workshop.
+- **One free app on Steam.** It ships the five adventures in `adventures/manifest.json` (owner, Dec 27 2026: Follow the Water, the Marguerite, Halfmoon Ledge, Blackmarsh, Tilly). Everything else comes from the Workshop.
 - **100% client.** No server of ours anywhere. Steam supplies what a server would: Workshop storage, lobbies,
   friend invites, peer-to-peer messages through Valve's relays, cloud saves. The engine keeps running in the player's
   app, as it does in the browser today.
@@ -346,7 +346,7 @@ Every adventure plays this way, Workshop ones included, and a builder writes not
 </p>
 
 <p align="center">
-  <img src="images/readme-coop-lobby.webp" width="860" alt="The Play page as a lobby: Ann hosting, Sam joined and a third seat being invited from Steam, Tilly and the Attic Door chosen with Sam's suggestion tag, the One driver / Everyone drives switch, Begin for everyone, and the lobby chat" />
+  <img src="images/readme-coop-lobby.webp" width="860" alt="The Play page as a lobby: Charlie hosting, Sam joined and a third seat being invited from Steam, Tilly and the Attic Door chosen with Sam's suggestion tag, the One driver / Everyone drives switch, Begin for everyone, and the lobby chat" />
 </p>
 
 ### Who decides: the host

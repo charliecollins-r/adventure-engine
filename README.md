@@ -2,14 +2,14 @@
 
 Point-and-click adventures in the spirit of the early-90s classics, **played alone or with up to three friends**, a cursor each. It is also **a platform for building them**: a whole adventure is one JSON file plus its pictures and sounds, with no code.
 
-<p align="center"><b><a href="https://adventureengine.charliecollins.me/">▶ Play in your browser</a></b> · eight adventures, free, nothing to install<br><sub>Co-op and the Steam Workshop run in the <a href="docs/STEAM.md">desktop app</a>, now in testing on Steam</sub></p>
+<p align="center"><b><a href="https://adventureengine.charliecollins.me/">▶ Play in your browser</a></b> · five adventures, free, nothing to install<br><sub>Co-op and the Steam Workshop run in the <a href="docs/STEAM.md">desktop app</a>, now in testing on Steam</sub></p>
 
 https://github.com/user-attachments/assets/cee9dcc1-9611-431c-939b-292015982ec2
 
 <p align="center"><sub><b>The trailer</b> · 60 s · Building your own has <a href="#build-your-own">its own trailer</a>.</sub></p>
 
 <p align="center">
-  <img src="docs/images/readme-hero.webp" width="860" alt="Five of the adventures side by side: Nell under the wing of her crashed plane in Follow the Water, Ida swimming over the Marguerite's bow, Dot towering over the mouse village in As Big as It Looks, Gus in the Blackmarsh chow hall, the keeper on Halfmoon Ledge's gallery in a gale" />
+  <img src="docs/images/readme-hero.webp" width="860" alt="Five of the adventures side by side: Nell under the wing of her crashed plane in Follow the Water, Ida swimming over the Marguerite's bow, Tilly by Grandpa's round door in the attic, Gus in the Blackmarsh chow hall, the keeper on Halfmoon Ledge's gallery in a gale" />
 </p>
 
 ## Free, forever
@@ -27,7 +27,7 @@ Should anything ever be for sale, it will be cosmetic only. To help with what it
 
 ## The adventures
 
-Eight ship with the engine, all free, each a different kind of game. All but Tilly are pitched at grown-up adventure players: real puzzles and fair deaths, each warned first, with Undo or a checkpoint back.
+Five ship with the engine, all free, each a different kind of game. All but Tilly are pitched at grown-up adventure players: real puzzles and fair deaths, each warned first, with Undo or a checkpoint back.
 
 | Adventure | The hook | Play time |
 |---|---|---|
@@ -36,9 +36,6 @@ Eight ship with the engine, all free, each a different kind of game. All but Til
 | [**The Light at Halfmoon Ledge**](adventures/halfmoon-ledge/) | The lamp is dark, a gale is rising, and a schooner is making for the ledge. | 15-25 min |
 | [**Blackmarsh Supermax**](adventures/blackmarsh/) | Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe. | 1.5-2 hours |
 | [**Tilly and the Attic Door**](adventures/tilly-and-the-attic-door/) | Grandpa's cocoa is ready, but the attic door is one of his puzzles. | 10-20 min |
-| [**As Big as It Looks**](adventures/as-big-as-it-looks/) | A postwoman, a shy giant, and a valley where everything is exactly as big as it looks. | 10-20 min |
-| [**The Moon Fell in the Millpond**](adventures/moon-in-the-millpond/) | The Moon has fallen into the millpond with the hiccups, and a heron says she's his. | 20-30 min |
-| [**Wren and the Frozen Flame**](adventures/wren-and-the-frozen-flame/) | A young dragon's flame has gone out, and nobody can say why. | 15-20 min |
 
 Screenshots, styles and every round's review scores: [the adventures page](adventures/README.md).
 
@@ -62,7 +59,7 @@ Built by Charlie Collins, a staff engineer (ex-Zoom) who grew up on point-and-cl
 3. **People make it lovable.** Between rounds a person plays every build, judges the art and staging, chooses the voices and music, and sends back what feels wrong: a hero standing on the furniture, a joke that lands flat, a death with no warning. The panel finds problems; taste makes a game worth playing.
 
 <p align="center">
-  <img src="docs/images/readme-panel.svg" width="860" alt="The review panel round by round for all eight adventures, each average score rising toward the bar of 9 (now 9.47, 9.49, 9.42, 9.45, 8.91, 8.63, 8.68 and 7.32), with the spread from the lowest reviewer to the highest; and the six reviewers: critic, player, designer, director, polish lead, builder" />
+  <img src="docs/images/readme-panel.svg" width="860" alt="The review panel round by round for all five adventures, each average score rising toward the bar of 9 (now 9.47, 9.49, 9.42, 9.45 and 8.91), with the spread from the lowest reviewer to the highest; and the six reviewers: critic, player, designer, director, polish lead, builder" />
   <br><sub>Every round's scores and findings are saved in <a href="reviews/"><code>reviews/</code></a>; <a href="tools/make-readme-panel.py"><code>tools/make-readme-panel.py</code></a> draws this chart from them.</sub>
 </p>
 

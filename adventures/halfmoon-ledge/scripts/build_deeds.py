@@ -67,62 +67,62 @@ anchor = [round((X0 + X1) / 2 * 2, 1), round(Y1 * 8 / 3, 1)]
 S.save_sheet([cell], 'sprites/prop_box_open.png', scale=2.0, anchor=anchor)
 print('wrote sprites/prop_box_open.png', cell.shape[1], 'x', cell.shape[0], 'at', anchor)
 
-# Polish round 7 (the reviewer: "I throw the sash up to hail her. The gale tears it out of my hands" played over a
-# window that never opened): the keeper's-room window's lower sash thrown up, shown from "tears it out" in the Nor'easter
-# death. The painting shows the opening with no frame drawn (the glass reads as clear), so only the opened state is
-# drawn: the lower sash run up over the upper one (two frames of wood one over the other across the arch's foot, their
-# glass the sea behind a value step lighter with a glint), and under them the opening bare, the sea coming in.
+# The keeper's-room window's sashes, for the window warning (ajar) and the Nor'easter death (thrown up). The painting
+# draws the arched opening with no frame and no glazing bars (the glass reads as clear), so the sashes are drawn the way
+# the painting would show them: only the lower sash's bottom rail, a bar of the room's own wood (the wick box's shades,
+# read off the painting) across the opening, every other pixel the painting's own. First-room confirmation panel (Dec
+# 27 2026, the Director and the Polish Lead: the four-pane square sash with its straight top rail read as a box pasted
+# into the arch). Polish round 7 drew the death's sash; first-room panel round 2 drew the warning's.
 WX0, WX1 = 126, 169                                  # the opening's columns (game pixels), inclusive
-WY0, WY1 = 88, 116                                   # the sashes' band: from the arch's spring line down past the horizon
-SASH_OUT, SASH_WOOD, SASH_LIT = (36, 24, 18), (88, 58, 38), (128, 90, 58)
-sash = np.zeros((WY1 - WY0 + 1, WX1 - WX0 + 1, 4), np.uint8)
-glass = room[WY0:WY1 + 1, WX0:WX1 + 1].astype(int)
-glass = np.clip(glass + (np.array([214, 232, 226]) - glass) * 0.22, 0, 255)
-sash[..., :3] = glass.astype(np.uint8)
-sash[..., 3] = 255
-def wood(x0, y0, x1, y1):
-    """A sash's frame round the box (inclusive, sheet pixels): outlined, its stiles and rails two pixels of wood."""
-    sash[y0:y1 + 1, x0:x1 + 1][[0, -1]] = (*SASH_OUT, 255)
-    sash[y0:y1 + 1, x0:x1 + 1][:, [0, -1]] = (*SASH_OUT, 255)
-    sash[y0 + 1, x0 + 1:x1] = (*SASH_LIT, 255)       # the top rail's lit edge
-    sash[y0 + 2, x0 + 1:x1] = (*SASH_WOOD, 255)
-    sash[y1 - 1, x0 + 1:x1] = (*SASH_WOOD, 255)
-    sash[y0 + 1:y1, x0 + 1] = (*SASH_WOOD, 255)
-    sash[y0 + 1:y1, x1 - 1] = (*SASH_WOOD, 255)
-    mx = (x0 + x1) // 2                              # the glazing bar down the middle
-    sash[y0 + 1:y1, mx] = (*SASH_WOOD, 255)
-    for x, y in ((x0 + 4, y1 - 3), (x0 + 5, y1 - 4), (mx + 4, y1 - 3), (mx + 5, y1 - 4)):   # a glint on each pane
-        sash[y, x] = (236, 244, 240, 255)
-H2 = (WY1 - WY0) // 2
-wood(0, 0, WX1 - WX0, H2 + 1)                        # the upper sash behind
-wood(0, H2 - 1, WX1 - WX0, WY1 - WY0)                # the lower sash thrown up in front of it, overlapping its rail
-S.save_sheet([sash], 'sprites/prop_sash_up.png', scale=2.0,
-             anchor=[round((WX0 + WX1 + 1) / 2 * 2, 1), round((WY1 + 1) * 8 / 3, 1)])
-print('wrote sprites/prop_sash_up.png', sash.shape[1], 'x', sash.shape[0])
+AY0, AY1 = 64, 142                                   # the arch's crown down to the sill's top (the stone starts at 143)
+LIFT = 3                                             # the warning's inch, in game pixels
+RAIL_OUT, RAIL_MID, RAIL_LIT = OUT, MID, LIGHT
+GLINT = (236, 244, 240)
+opening = np.zeros((AY1 - AY0 + 1, WX1 - WX0 + 1), bool)   # the arch's glass as painted: green, not the stone's blue
+for y in range(AY0, AY1 + 1):
+    row = room[y, WX0:WX1 + 1].astype(int)
+    if y >= 88:                                      # below the spring line the opening is its full width
+        opening[y - AY0] = True
+        continue
+    xs = np.nonzero(row[:, 1] - row[:, 0] > 15)[0]
+    if len(xs):
+        opening[y - AY0, xs.min():xs.max() + 1] = True
 
-# First-room panel round 2 (the Director: "I get the sash up an inch ... Spray comes across the floor like thrown
-# gravel. I slam it shut" played over a reach with no sash and no spray): the window's two sashes in their closed place,
-# the lower one lifted an inch off the sill, with the gale's white water showing through the gap. Shown from the
-# warning's start; the spray comes on "Spray comes" and the sash drops back on "shut" (build_adventure.py WINDOW_GALE).
-AY0, AY1 = 88, 142                                   # the spring line down to the sill's top (the stone starts at 143)
-LIFT = 3                                             # an inch, in game pixels
-ajar = np.zeros((AY1 - AY0 + 1, WX1 - WX0 + 1, 4), np.uint8)
+def rail(cell, y):
+    """The lower sash's bottom rail with its foot on row `y` (sheet rows): outline, lit top edge, wood, outline, across
+    the opening's width, and a glint on the glass just above it at each third, so the glass reads as there."""
+    for dy, c in ((-3, RAIL_OUT), (-2, RAIL_LIT), (-1, RAIL_MID), (0, RAIL_OUT)):
+        cell[y + dy, opening[y + dy]] = (*c, 255)
+    w = WX1 - WX0 + 1
+    for gx in (w // 3, 2 * w // 3):
+        cell[y - 5, gx] = (*GLINT, 255)
+        cell[y - 6, gx + 1] = (*GLINT, 255)
+
+def save_window(cell, name):
+    S.save_sheet([cell], f'sprites/{name}.png', scale=2.0,
+                 anchor=[round((WX0 + WX1 + 1) / 2 * 2, 1), round((AY1 + 1) * 8 / 3, 1)])
+    print(f'wrote sprites/{name}.png', cell.shape[1], 'x', cell.shape[0])
+
+# thrown up (the Nor'easter death, shown from "tears it out"): the rail up at the opening's middle, the glass above it
+# a value step lighter (both sashes stacked there, the painting's own pixels lifted), the opening under it bare
+up = np.zeros((AY1 - AY0 + 1, WX1 - WX0 + 1, 4), np.uint8)
+RAIL_UP = 101 - AY0
 glass = room[AY0:AY1 + 1, WX0:WX1 + 1].astype(int)
-glass = np.clip(glass + (np.array([214, 232, 226]) - glass) * 0.22, 0, 255)
-ajar[..., :3] = glass.astype(np.uint8)
-ajar[..., 3] = 255
-sash = ajar                                          # wood() draws into `sash`
-half = (AY1 - AY0 - LIFT) // 2
-wood(0, 0, WX1 - WX0, half + 1)                      # the upper sash, in its place under the arch
-wood(0, half - 1, WX1 - WX0, AY1 - AY0 - LIFT)       # the lower sash, lifted LIFT pixels
-# the panes clear (the schooner in the window shows through them; only the frames and their glints are drawn)
-pane = (ajar[..., :3].astype(int) == glass.astype(np.uint8).astype(int)).all(-1)
-ajar[pane, 3] = 0
-# the gap under it: the gale's white water and spray, dithered over the dark sea
+lifted = np.clip(glass + (np.array([214, 232, 226]) - glass) * 0.16, 0, 255).astype(np.uint8)
+above = opening.copy()
+above[RAIL_UP - 3:] = False
+up[above, :3] = lifted[above]
+up[above, 3] = 255
+rail(up, RAIL_UP)
+save_window(up, 'prop_sash_up')
+
+# ajar (the window warning): the rail an inch off the sill, the gale's white water and spray through the gap under it
+ajar = np.zeros_like(up)
+RAIL_AJAR = AY1 - AY0 - LIFT - 1
+rail(ajar, RAIL_AJAR)
 FOAM, FOAM_LO = (226, 242, 238), (150, 196, 190)
-for gy in range(AY1 - AY0 - LIFT + 1, AY1 - AY0 + 1):
+for gy in range(RAIL_AJAR + 1, AY1 - AY0 + 1):
     for gx in range(WX1 - WX0 + 1):
-        ajar[gy, gx] = (*(FOAM if (gx * 3 + gy * 5) % 4 else FOAM_LO), 255)
-S.save_sheet([ajar], 'sprites/prop_sash_ajar.png', scale=2.0,
-             anchor=[round((WX0 + WX1 + 1) / 2 * 2, 1), round((AY1 + 1) * 8 / 3, 1)])
-print('wrote sprites/prop_sash_ajar.png', ajar.shape[1], 'x', ajar.shape[0])
+        if opening[gy, gx] and room[AY0 + gy, WX0 + gx].astype(int).sum() > 60:   # the painted outline kept
+            ajar[gy, gx] = (*(FOAM if (gx * 3 + gy * 5) % 4 else FOAM_LO), 255)
+save_window(ajar, 'prop_sash_ajar')

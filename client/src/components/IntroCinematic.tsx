@@ -805,7 +805,10 @@ const styles: Record<string, CSSProperties> = {
     padding: '0 12%', transition: 'opacity 0.8s ease', textAlign: 'center', pointerEvents: 'none',
   },
   narration: {
-    fontFamily: 'Georgia, serif', fontSize: 'clamp(13px, 1.9vw, 22px)', lineHeight: 1.6, color: '#e2cf96',
+    // a landscape phone (under 560 px tall) reads it at 7vh, up to 27px of the stage, which the stage's own scale
+    // (0.72 at 844x390) shows at about 19.5px on screen, not 11.6 (Follow the Water's first-room panel round 3);
+    // `(560px - 100vh) * 100` is negative on any taller screen, so the desktop size is the clamp alone, as before
+    fontFamily: 'Georgia, serif', fontSize: 'max(clamp(13px, 1.9vw, 22px), min(7vh, 27px, calc((560px - 100vh) * 100)))', lineHeight: 1.6, color: '#e2cf96',
     textShadow: '0 0 2px #000, 0 1px 2px #000, 0 2px 6px rgba(0,0,0,0.9)', maxWidth: '900px', margin: '0 auto',
     // a two-line caption broken into even lines, never a word or two left alone on the last (Halfmoon polish round 7:
     // "Board about it." on its own row under a full one); the words are the recording's, so only the break moves
