@@ -250,7 +250,9 @@ WARMER = GRANDPA("Did I hear something go clink up there? Getting warmer!")
 TREASURE = GRANDPA("Every good puzzle has a treasure chest, Tilly!")
 # round 14 (the skeptic): his clue followed the game no further than the chest; once it is open he points at the lid,
 # once the drawing is seen he says how to read it (his runbook step records all three)
-LOOK_UP = GRANDPA("Did you look inside my chest? Look up, Tilly, not down!")
+# round 8 (the independent panel's player: "Look up, Tilly, not down!" read to a child as "don't look in the chest",
+# though the clue is pinned inside its lid): a caption until his retake (scripts/pending_lines_dec29.json)
+LOOK_UP = GRANDPA("Did you look inside my chest? Check the lid, Tilly!")
 KETTLE_CALL = GRANDPA("Kettle's on! Take your time, puzzle-solver.")
 LIKE_A_BOOK = GRANDPA("Read my balloons like a book, Tilly. Left to right!")
 GRANDPA_CLUE = IF([ST("toy_chest", "locked")], [TREASURE], [IF([F("drawing_seen")], [LIKE_A_BOOK], [LOOK_UP])])
@@ -655,6 +657,12 @@ attic_art = [
     prop("old_raisins", "Very old raisins in the crack", 423.8, 635.0, spr=art("old_raisins", 30, 18, scale=1.1),
          layer="floor", visible_when=[ST("floor_crack", "empty")]),
     prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 197, grain=False)),
+    # Grandpa's drawing on the open lid's lining while it is still pinned there (build_lid_drawing.py; the independent
+    # panel's round 8: the room showed a bare lid where the close-up has the drawing), shown over chest_open
+    prop("lid_drawing_room", "The drawing on the open chest's lid", 150.7, 478.1,
+         spr=art("lid_drawing_room", 310, 197, grain=False),
+         visible_when=[{"type": "object_visible", "object": "chest_open"},
+                       {"type": "object_visible", "object": "balloon_drawing"}]),
     prop("chest_lift", "The toy chest lid popping open", 150.7, 478.1, visible=False,
          spr=art("chest_lift", 310, 197, 3, 6, loop=False, grain=False,
                  frame_sounds={"2": "audio/sfx/sparkle.mp3"})),   # the puff of light, on the lid's last frame   # pops open in a puff of light (no fade: no ghosting)
@@ -955,7 +963,7 @@ attic = {
     # buttons the puzzle is about): the painted colour panel, part of the door's hotspot, is kept clear of the name
     "hover_clear": [[465, 318, 48, 103]],
     "objects": ["round_door", "toy_shelf", "rocking_horse", "floor_crack", "toy_chest", "biscuit_cat", "round_window",
-                "armchair", "window_rain", "yoyo_on_horse", "door_open", "top_spin", "magnet_on_shelf", "key_glint", "old_raisins", "chest_open",
+                "armchair", "window_rain", "yoyo_on_horse", "door_open", "top_spin", "magnet_on_shelf", "key_glint", "old_raisins", "chest_open", "lid_drawing_room",
                 "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_unhook", "tilly_fish",
                 "tilly_climb", "tilly_climb_down", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
                 "lantern", "lantern_sway", "wall_lamp", "biscuit_peek", "biscuit_peek_slow", "biscuit_yawn", "tilly_pet", "tilly_reach_shelf",
@@ -1146,7 +1154,8 @@ metadata = {
     # code only once the drawing has been seen, the way a player must
     "lint": {"design_opening": True, "hud_words": True, "locale": "en-US", "pickups": True,  # one spelling: American, as the script is written ("colors")
              # Dec 28 2026: the yo-yo's old take waits for its replacement (scripts/pending_lines_dec29.json)
-             "accept": {"unused-voice": {"count": 2, "why": "b5_biscuit_cat_yoyo.mp3 and b5_floor_crack_hand.mp3 kept until the reworded yo-yo and raisin lines are recorded (pending_lines_dec29.json)"}},
+             "accept": {"unused-voice": {"count": 2, "why": "b5_biscuit_cat_yoyo.mp3 and b5_floor_crack_hand.mp3 kept until the reworded yo-yo and raisin lines are recorded (pending_lines_dec29.json)"},
+                        "reworded": {"count": 1, "why": "Grandpa's door hint reworded in round 8 (\"Check the lid, Tilly!\"): a caption until his retake (pending_lines_dec29.json), grandpa_look_up.mp3 kept until then"}},
              "clues": {"color_lock": "drawing_seen=true"},
              # what the clue pictures must show (validate --showcase crops each beside its facts for the panel to read);
              # the round door is still an arch in the drawing: RUNBOOK step 1 (the owner)
@@ -1357,8 +1366,9 @@ for _oid in ("window_rain", "yoyo_on_horse", "magnet_on_shelf", "key_glint", "bi
 # x * 0.703 - 3.75, y * 0.9375): Grandpa's door (455.4, 429.0) r 209.5 → (316.5, 402.2) r 147.3; the attic's door
 # (558.6, 391.8) r 104.8 → (389.0, 367.3) r 73.7. Scene 2 ends at zoom 1.15, x 60, y -10, which puts his door's centre
 # on screen at (223.0, 420.0), r 169.4; the attic's door lands there at zoom 169.4 / 73.7 and the pan that solves
-# (389.0 - 480 - x) * zoom + 480 = 223.0 and (367.3 - 360 - y) * zoom + 360 = 420.0. The panels sit beside the doors at
-# the same ratio of the radius in both paintings (1.33-1.36), so they line up too.
+# (389.0 - 480 - x) * zoom + 480 = 223.0 and (367.3 - 360 - y) * zoom + 360 = 420.0. The panels do not line up (round 8,
+# measured from the buttons: Grandpa's grid centre sits 1.55 radii right of and 0.19 radii below his door's centre, the
+# attic's 1.36 right and 0.02 below, and his buttons are 0.20 radii apart, the attic's 0.22), so the dissolve is short.
 _GP_END = {"zoom": 1.15, "x": 60, "y": -10}              # scene 2's last frame (the dissolve's outgoing picture)
 def _door_match():
     gp_u, gp_r = (455.4 * 1.40625 - 7.5) / 2, 209.5 * 1.40625 / 2
@@ -1451,8 +1461,14 @@ INTRO = [{
     "sounds": [_INTRO_RAIN,
                {"file": "audio/sfx/lock_click.mp3", "cue": "line:1", "volume": 0.4},   # heard ~-25, mid effect range
                {"file": "audio/sfx/sparkle.mp3", "cue": "line:1", "delay": 0.35, "volume": 0.7}],
-    "lines": [{**NL[2], "pause": 0.3}],
-    "hold": 4.5, "tail": 0.0, "transition": "dissolve", "transition_seconds": 1.8,
+    # round 8 (the independent panel's polish lead: "Click! The round door is locked," came up while shot 1's attic
+    # was still mostly on screen, Grandpa a ghost): the line waits 1.1 s, past the 1.6 s dissolve's midpoint; the bolt's
+    # shake, sparkle and click are cued on the line, so they move with it
+    "lines": [{**NL[2], "pause": 1.1}],
+    # round 8 (the independent panel: mid-dissolve two lock panels 50 px apart and his ghost over Pepper): the doors
+    # are matched (_DOOR_SHOT), but the panels sit at a different place beside the door in the two paintings, so no
+    # camera matches both; the cross-fade is 0.6 s, so the doubled panel is never held
+    "hold": 4.5, "tail": 0.0, "transition": "dissolve", "transition_seconds": 0.6,
 }, {
     "background": "backgrounds/attic.webp",
     # round 5: the empty door holds while he "creaks off downstairs" (the dissolve and the line), then pulls back
