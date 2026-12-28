@@ -2084,6 +2084,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       if (!area) return false;
       const superseding = !!exitRef.current;
       const exit = !walkRef.current && !superseding && !prefersReducedMotion() ? engine.getHidingExit() : null;
+      engine.noteWalk(); // a pose or scripted walk still to end keeps its deeds but never walks him back over this one
       if (!superseding) engine.stopHiding(); // walking brings him out of hiding (at once, in the engine; exit_steps are only shown)
       const placed = engine.getCharacterPlacement()!;
       const from = drawnAt() ?? { x: placed.x, y: placed.y };
@@ -3082,6 +3083,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // an exit hint's label in the bottom-right corner hides the room's name meanwhile (exitHintOverName, GameView)
   const [exitPillOverName, setExitPillOverName] = useState(false);
   const nameLeft = engine.getCurrentView().name_corner === 'left';
+  // the figures the room's name keeps off: the poses standing in his place, and the hero himself where he is drawn
+  // (Tilly's polish round 5: on a phone 'Grandpa's Attic' sat over her legs as she stood by Biscuit's pouf)
+  const heroAt = engine.isHiding() ? null : (pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : engine.getCharacterPlacement());
+  const nameFeet = [...engine.getPoseFeet(), ...(heroAt ? [{ x: heroAt.x, y: heroAt.y }] : [])];
   // the room's name is drawn inside the scaled stage: on a phone its 13 px came out about 7 screen px, unreadable over
   // the Marguerite's rope coil (first-room panel round 3). Like the hover names (GameView labelPx), it never reads
   // under 12.5 screen px, and on a short stage it sits on a soft dark backing, so a busy floor never swallows it.
@@ -3891,6 +3896,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           onSubmit={onWidgetSubmitUI}
           onClose={onWidgetCloseUI}
           playSound={(k) => playSound(adventure.setting.sounds?.[k] ?? k)}
+          prompt={engine.widgetPrompt(activeWidget)}
           referenceImage={activeWidget.config.reference && engine.conditionsHold(activeWidget.config.reference.when ?? []) ? activeWidget.config.reference.image : undefined}
           crispReference={!!adventure.setting.pixel_art}
           shared={coopOn ? {
@@ -4280,16 +4286,16 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             {/* view.name_corner "left": the room's name in the bottom-left corner, for a room whose bottom right holds a
                 thing to click (the Marguerite's launch sack) */}
             <div style={styles.hintCorner}>
-            {nameLeft && engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet(), undefined, undefined, 'left') && !exitPillOverName && (
+            {nameLeft && engine.getCurrentView().name && !cinematicUp && !cornerCovers(nameFeet, undefined, undefined, 'left') && !exitPillOverName && (
               <span data-room-name style={{ ...styles.roomName, marginLeft: '8px', ...roomNameFit, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
             )}
             </div>
             <div data-hud-blackout style={styles.hintCorner}>
             {/* The room's name sits beside the hint button on a dark backing: readable on pale walls, never under the button,
                 and outside the camera moves (camera_drift, enter_camera) that scale the picture */}
-            {/* hidden while a pose kneels in this corner (cornerCovers), so the name never sits over a figure */}
+            {/* hidden while a pose kneels or the hero stands in this corner (cornerCovers), so the name never sits over a figure */}
             {/* and faded while the subtitle band or a portrait runs into it (a two-line line at the bottom, 1920x1080), back after */}
-            {!nameLeft && engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet()) && !exitPillOverName && (
+            {!nameLeft && engine.getCurrentView().name && !cinematicUp && !cornerCovers(nameFeet) && !exitPillOverName && (
               <span data-room-name style={{ ...styles.roomName, ...roomNameFit, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
             )}
             <button

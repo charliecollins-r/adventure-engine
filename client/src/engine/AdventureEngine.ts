@@ -128,6 +128,24 @@ function chainsHeroPose(effects: Effect[] | undefined): boolean {
   return (effects ?? []).some((e) => e.type === 'play_pose' || (e.type === 'traverse' && chainsHeroPose(e.then)));
 }
 
+/** A `then` left over from an action the player has walked away from (a pose or scripted walk cut short by a walk):
+ *  its deeds stay (state, sounds, lines), but nothing that moves the hero or puts a pose in his place, so the old
+ *  action can't pull him back from the walk the player started (Tilly's polish round 5: pet Biscuit, click the shelf
+ *  while she purrs, and the pet pose's walk back to the pouf overrode the walk to the shelf and lost the click).
+ *  A traverse gives way to its own `then`; a pose on him to its steps' effects and its `then`. */
+export function dropHeroMoves(effects: Effect[] | undefined): Effect[] {
+  const out: Effect[] = [];
+  for (const e of effects ?? []) {
+    if (e.type === 'traverse') { out.push(...dropHeroMoves(e.then)); continue; }
+    if (e.type === 'play_pose' && (e.hide_player !== false || (e.steps ?? []).some((st) => st.sprite_set))) {
+      out.push(...dropHeroMoves([...(e.steps ?? []).flatMap((st) => st.effects ?? []), ...(e.then ?? [])]));
+      continue;
+    }
+    out.push(e);
+  }
+  return out;
+}
+
 export class AdventureEngine {
   private adventure: Adventure;
   private _currentViewId: string;
@@ -2154,6 +2172,12 @@ export class AdventureEngine {
   }
 
   /** The open rhythm widget's phrases and timing. */
+  /** A keypad's prompt as it reads now: the first of `prompt_variants` whose conditions hold, else `prompt`. */
+  widgetPrompt(w: PuzzleWidget): string | undefined {
+    const cfg = w.config;
+    return (cfg.prompt_variants ?? []).find((v) => this.evaluateConditions(v.when ?? []))?.prompt ?? cfg.prompt;
+  }
+
   getRhythmSetup(): RhythmSetup | null {
     const w = this.getActiveWidget();
     if (!w || w.widget_type !== 'rhythm') return null;
@@ -2202,6 +2226,13 @@ export class AdventureEngine {
 
   /** Come out of hiding (the player starts walking). */
   stopHiding(): void { this.endHiding(); }
+
+  /** Walks the player has started (noteWalk): a pose or scripted walk begun before one finds, when it ends, that
+   *  the player walked off, and its `then` keeps its deeds without walking him back (dropHeroMoves). */
+  private walkSeq = 0;
+  /** The player starts a walk of his own (a click on the floor or on a thing he walks to): the player calls it,
+   *  in every co-op screen alike, since each replays the same command. Presentation and timing only, never state. */
+  noteWalk(): void { this.walkSeq++; }
 
   /** The hiding pose's way out (object.exit_steps) for the player to show before a walk: its steps whose sprite
    *  objects are in this room, or null (not hiding, no pose, no steps). Read it before stopHiding(); it changes
@@ -2598,6 +2629,7 @@ export class AdventureEngine {
     const releaseMoment = () => { if (holdsMoment && this.lockedPoses.epoch === holdEpoch) this.lockedPoses.n = Math.max(0, this.lockedPoses.n - 1); };
     const full = run.steps.reduce((n, st) => n + st.seconds, 0);
     const death = this.stageDeath(run.then);
+    const walkAt = this.walkSeq;   // a walk of the player's since: `then` keeps its deeds, never walks him back
     for (const o of run.also) this.objectVisibility[o] = true;
     // what the pose stands in for (the sleeping cat while her peek plays): put away now, back when it ends
     const stoodIn = (run.insteadOf ?? []).filter((o) => this.objectVisibility[o]);
@@ -2686,7 +2718,7 @@ export class AdventureEngine {
       // a line after the pose waits for the line being said (a voiced one then replaces the lines on screen)
       out.push(...this.asTimed(null, () => {
         const before = this._gameOver;
-        const msgs = this.applyEffects(run.then);
+        const msgs = this.applyEffects(this.walkSeq !== walkAt ? dropHeroMoves(run.then) : run.then);
         // `then` ended the game in the same room: the death card shows him on the set's last frame
         if (held && !before && this._gameOver && this._currentViewId === room && !this._isHiding) hold(held);
         this.unstageDeath(death);
@@ -3736,11 +3768,15 @@ export class AdventureEngine {
             if (e.hide_at_end || e.then?.length) {
               const then = e.then ?? [], hide = !!e.hide_at_end, room = this._currentViewId;
               const death = this.stageDeath(then);
+              const walkAt = this.walkSeq;
               this.later(secs, () => {
                 // gone out through the door: hidden as a pose hides him (the next room shows him again), never by
                 // the hiding mechanic, and not at all if the room has already changed under the route
                 if (hide && this._currentViewId === room && !this._isHiding) { this._isHiding = true; this._poseOnly = true; }
-                this.asTimed(null, () => { const msgs = this.applyEffects(then); this.unstageDeath(death); return msgs; });
+                // the player walked off meanwhile (a co-op guest's walk, a click the route let through): keep the
+                // deeds, never walk him back or pose him where he no longer is
+                const left = this.walkSeq !== walkAt ? dropHeroMoves(then) : then;
+                this.asTimed(null, () => { const msgs = this.applyEffects(left); this.unstageDeath(death); return msgs; });
               });
             }
           }

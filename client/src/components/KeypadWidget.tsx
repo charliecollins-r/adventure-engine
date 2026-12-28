@@ -13,6 +13,8 @@ interface KeypadWidgetProps {
   playSound?: (sound: string) => void;
   /** config.reference's picture when its conditions hold (the player has the clue with them). */
   referenceImage?: string;
+  /** The prompt as it reads now (config.prompt_variants, engine.widgetPrompt); else config.prompt. */
+  prompt?: string;
   /** Pixel art (setting.pixel_art): the reference picture is drawn only at a crisp step of its file (1x, 1/2 …, never
    *  in between: crispScale.ts), and a tap shows it as big as the window allows (a phone's panel is too small to read it). */
   crispReference?: boolean;
@@ -50,7 +52,7 @@ export function keypadLength(w: PuzzleWidget): number {
   return w.config.code_length ?? (typeof sol === 'string' ? sol.length : Array.isArray(sol) ? sol.length : 4);
 }
 
-export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClose, playSound, referenceImage, crispReference, shared }: KeypadWidgetProps) {
+export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClose, playSound, referenceImage, crispReference, shared, prompt }: KeypadWidgetProps) {
   const cfg = widget.config;
   const keys = keypadKeys(widget);
   const length = keypadLength(widget);
@@ -264,7 +266,7 @@ export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClos
       <div ref={panelRef} data-keypad-look={wood ? 'wood' : 'console'} data-keypad-layout={side ? 'side' : 'stack'} data-keypad-fit={fit.toFixed(2)}
         style={{ ...styles.panel, ...(wood ? woodStyles.panel : {}), ...(fit < 1 ? { transform: `scale(${fit})` } : {}) }} onClick={(e) => e.stopPropagation()}>
         {cfg.title && <div style={{ ...styles.title, ...(wood ? woodStyles.title : {}) }}>{cfg.title}</div>}
-        {cfg.prompt && <div style={{ ...styles.prompt, ...(wood ? woodStyles.prompt : {}) }}>{cfg.prompt}</div>}
+        {(prompt ?? cfg.prompt) && <div style={{ ...styles.prompt, ...(wood ? woodStyles.prompt : {}) }}>{prompt ?? cfg.prompt}</div>}
         {side ? (
           // the answer slots centred over both columns, then the picture beside the keys (as tall as they are),
           // then the actions: no empty quarter (round 12 re-review: the picture sat low left, the slots high right)

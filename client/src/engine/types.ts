@@ -1867,6 +1867,9 @@ export interface PuzzleWidgetConfig {
   columns?: number;
   title?: string;
   prompt?: string;
+  /** Other prompts by condition, the first whose `when` holds replacing `prompt` (Tilly's lock: "Four colours, in the
+   *  right order." until she has seen Grandpa's drawing, then "Copy Grandpa's balloons!"). Presentation only. */
+  prompt_variants?: { when: Condition[]; prompt: string }[];
   fail_text?: string[];
   /** The keypad's panel: "console" (default, dark machine) or "wood" (a warm wooden panel for storybook rooms). */
   look?: 'console' | 'wood';
