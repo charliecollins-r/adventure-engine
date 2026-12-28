@@ -544,10 +544,10 @@ parlour = [
                                     MOVE_OBJ('tick', [G(231, 70)[:2], G(CATCH[0], 72)[:2], G(*CATCH)[:2]], 0.75),
                                     sound='tick_zip',
                                 ),
+                                STEP('jar_in_stool', 0.4, HIDE('tick')),
                                 STEP(
                                     'jar_on_stool',
                                     1.3,
-                                    HIDE('tick'),
                                     {'type': 'transform_item', 'item': 'jar', 'into': 'jar_tick'},
                                     SF('have_tick'),
                                     SCORE('tick', 1),

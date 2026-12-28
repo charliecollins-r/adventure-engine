@@ -471,8 +471,21 @@ def swing(k):
     return f
 
 
+f0 = np.concatenate([f0[:44], f0[38:44], f0[44:68]])  # six cells more rope, so its knot is in his fist and not over it
+
+
+def pulled(k):
+    """The bell thrown over by the rope he has hold of: the knot stays where his hand is."""
+    f = back.copy()
+    for y, x in zip(*np.nonzero(f0[..., 3])):
+        lean = (y - 4) / 60 * k if y < 36 else (32 / 60 * k) * max(0, 70 - y) / 34
+        dot(f, min(39, max(0, x + int(round(lean)))), y, f0[y, x])
+    return f
+
+
 put('bell_rest', swing(0), 113, 68)
 put('bell_swing', [swing(-7), swing(0), swing(7), swing(0)], 113, 68, 7)
+put('bell_pull', [pulled(-7), pulled(0), pulled(7), pulled(0)], 113, 68, 7)
 root = icon('mandrake', 26)
 put('source/mandrake_up', root, 196, 162)
 

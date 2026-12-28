@@ -78,31 +78,30 @@ LARDER = SEQ(
             0.8,
             'walk',
             facing='up',
-            then=[  # in, and darker as he goes
-                TRAVERSE(
-                    [G(155, 196), G(155, 188)],
-                    0.6,
-                    'thorns',
-                    facing='up',
-                    then=[
-                        TRAVERSE(
-                            [G(155, 188), G(154, 179)],
-                            0.45,
-                            'thorns_dim',
-                            facing='up',
-                            then=[TRAVERSE([G(154, 179), G(154, 170)], 0.45, 'thorns_dark', facing='up', hide_at_end=True)],
-                        )
-                    ],
-                ),
-                *SFX('brambles'),
-            ],
+            then=[TRAVERSE([G(155, 196), G(154, 166)], 1.5, 'thorns', facing='up', hide_at_end=True, fade_out=0.2), *SFX('brambles')],  # in, and darker as he goes
         )
     ),
-    BEAT(HIDE('grisle'), SHOW('grisle_napkin'), BY(WOLF, "One does so hate to eat alone.", position='top'), wait=2.1),
+    BEAT(HIDE('grisle'), SHOW('grisle_napkin'), BY(WOLF, "One does so hate to eat alone.", position='top'), wait=2.6),
     BEAT(
         HIDE('grisle_napkin'),
         SHOW('grisle_stroll'),
-        MOVE_OBJ('grisle_stroll', [G(230, 204), G(164, 196), G(154, 172)], 2.5, facing='right', hide_at_end=True, fade_out=0.3),
+        MOVE_OBJ(
+            'grisle_stroll',
+            [G(230, 204)[:2], G(164, 196)[:2], G(158, 187)[:2]],
+            2.0,
+            facing='right',
+            then=[
+                HIDE('grisle_stroll'),
+                *RUN(
+                    'grisle_dim',
+                    (158, 187),
+                    [(156, 177)],
+                    0.35,
+                    facing='right',
+                    then=[HIDE('grisle_dim'), *RUN('grisle_dark', (156, 177), [(154, 166)], 0.4, facing='right', hide_at_end=True)],
+                ),
+            ],
+        ),
         after_voice=True,
         wait=0.2,
     ),
@@ -375,7 +374,9 @@ cross = [
     still('grisle_shame', 'Grisle', 'wolf_shame', at=(304, 226), visible=False),
     still('grisle_napkin', 'Grisle', 'wolf_napkin', at=(318, 200), visible=False, speaker=WOLF),
     still('grisle_stroll', 'Grisle', 'wolf_stroll', at=(318, 200), visible=False),
-    *([still('boots', 'Boots', 'boots_tunnel', layer='floor')] if drawn('boots_tunnel') else []),
+    still('grisle_dim', 'Grisle', 'wolf_stroll_dim', at=(158, 187), visible=False),
+    still('grisle_dark', 'Grisle', 'wolf_stroll_dark', at=(156, 177), visible=False),
+    *([still('boots', 'Boots', 'boots_tunnel')] if drawn('boots_tunnel') else []),
     still('grisle_tempted', 'Grisle', 'wolf_prick', at=(300, 204), visible=False, speaker=WOLF),
     still('ball_fly', 'Red Ball', 'ball', at=(262, 150), visible=False, layer='front'),
     still('boot', 'Boot', 'boot_tossed', at=(152, 190), visible=False),

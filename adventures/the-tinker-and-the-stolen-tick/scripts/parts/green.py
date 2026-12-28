@@ -784,7 +784,7 @@ green = [
         visible_when=GOOSE_IS['goose_free'],
         sprite_kw={
             'speaker': GOOSE,
-            'filter': 'brightness(0.82) sepia(0.1)',
+            'filter': 'brightness(0.9)',
             'talk': talk_sheet('goose_free'),
             'sequence': [0, 0, 0, 1, 0, 0, 0, 0, 1, 1],
             'frame_rate': 2,

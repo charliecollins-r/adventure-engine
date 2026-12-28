@@ -15,7 +15,14 @@ def stand(*verbs):
     return [I(v, NOT_NOW, [F('standoff')], in_place=True) for v in verbs]
 
 
-RING = [POSE(STEP('pluck', 0.5), STEP('pluck', 0.9, HIDE('bell_still'), SHOW('bell_swing'), sound='gate_bell'), facing='left')]
+RING = [  # the knot in his fist, two good pulls, and he lets go
+    POSE(
+        STEP('pluck', 0.4),
+        STEP('pluck', 0.85, HIDE('bell_still'), SHOW('bell_pull'), sound='gate_bell'),
+        facing='left',
+        then=[HIDE('bell_pull'), SHOW('bell_swing'), TRAVERSE([G(150, 214), G(148, 206)], 0.4, 'walk', facing='left')],
+    )
+]
 
 
 def OUT_SHE_COMES(lines_first):
@@ -372,6 +379,7 @@ garden = [
     ),
     still('bell_still', 'Bell', 'bell_rest', layer='floor'),
     still('bell_swing', 'Bell', 'bell_swing', visible=False, layer='floor'),
+    still('bell_pull', 'Bell', 'bell_pull', visible=False, layer='floor'),
     obj(
         'bell',
         'Gate Bell',

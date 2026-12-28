@@ -1201,14 +1201,15 @@
  },
  "thorns": {
   "file": "sprites/jory_thorns.png",
-  "columns": 2,
+  "columns": 6,
   "rows": 1,
   "frame_rate": 4,
-  "frame_width": 80,
-  "frame_height": 91,
+  "frame_width": 82,
+  "frame_height": 92,
   "directions": [
    "up"
   ],
+  "loop": false,
   "hand": [
    [
     24,
@@ -1217,7 +1218,17 @@
    [
     24,
     74
-   ]
+   ],
+   [
+    22,
+    74
+   ],
+   [
+    22,
+    73
+   ],
+   null,
+   null
   ]
  },
  "gnomed": {
@@ -2215,6 +2226,23 @@
    ]
   }
  },
+ "jar_in_stool": {
+  "file": "sprites/jory_jar_in_stool.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 60,
+  "frame_height": 147,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    24,
+    132
+   ]
+  ]
+ },
  "sit_down": {
   "file": "sprites/jory_sit_down.png",
   "columns": 1,
@@ -2939,42 +2967,6 @@
     21,
     33
    ]
-  ]
- },
- "thorns_dim": {
-  "file": "sprites/jory_thorns_dim.png",
-  "columns": 2,
-  "rows": 1,
-  "frame_rate": 4,
-  "frame_width": 82,
-  "frame_height": 92,
-  "directions": [
-   "up"
-  ],
-  "hand": [
-   [
-    22,
-    73
-   ],
-   [
-    22,
-    72
-   ]
-  ]
- },
- "thorns_dark": {
-  "file": "sprites/jory_thorns_dark.png",
-  "columns": 2,
-  "rows": 1,
-  "frame_rate": 4,
-  "frame_width": 82,
-  "frame_height": 92,
-  "directions": [
-   "up"
-  ],
-  "hand": [
-   null,
-   null
   ]
  }
 }

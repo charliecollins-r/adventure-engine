@@ -52,6 +52,8 @@
         "nest": "out over the shaft: he cannot get nearer, and says so",
         "glint": "out over the shaft: he cannot get nearer, and says so",
         "beam": "out over the shaft: he cannot get nearer, and says so",
+        "look:grisle_dim": "there for under half a second, on his way into the tunnel",
+        "look:grisle_dark": "there for under half a second, on his way into the tunnel",
         "bowl": "the prize goose is at his knee: it is that or stand behind the juggler",
         "farmer": "only on the last crossing, with Honoria come to take his applause",
         "foxgloves": "the bed is behind the grass verge; he does not touch them",
@@ -103,8 +105,8 @@
           "why": "three frames of one sheet, his arm up, his arm down and the flick; the check reads only the first"
         },
         "sprite-not-lit-like-its-room": {
-          "count": 12,
-          "why": "a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms"
+          "count": 13,
+          "why": "a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms"
         }
       },
       "traverse_floor": [
@@ -6932,6 +6934,7 @@
       "voice": "audio/voice/jory_751.mp3"
     },
     "secrets_label": "Tinker's secrets",
+    "passwords_banner": false,
     "secrets": [
       {
         "id": "quiet_scream",
@@ -9217,9 +9220,11 @@
         {
           "polygon": [
             [44, 613],
-            [248, 613],
-            [266, 629],
-            [266, 720],
+            [244, 613],
+            [254, 605],
+            [314, 525],
+            [336, 525],
+            [336, 720],
             [0, 720],
             [0, 635]
           ],
@@ -9273,7 +9278,8 @@
         }
       ],
       "ambient_audio": "audio/beds/loft.mp3",
-      "items_tray": "folded"
+      "items_tray": "folded",
+      "subtitle_position": "top"
     },
     {
       "id": "church",
@@ -9480,7 +9486,8 @@
           "opacity": 0.6
         }
       ],
-      "ambient_audio": "audio/beds/church.mp3"
+      "ambient_audio": "audio/beds/church.mp3",
+      "subtitle_position": "top"
     },
     {
       "id": "cross",
@@ -9504,6 +9511,8 @@
         "grisle_shame",
         "grisle_napkin",
         "grisle_stroll",
+        "grisle_dim",
+        "grisle_dark",
         "boots",
         "grisle_tempted",
         "ball_fly",
@@ -10307,6 +10316,7 @@
         "gate",
         "bell_still",
         "bell_swing",
+        "bell_pull",
         "bell",
         "woodpile",
         "hide_pose",
@@ -15264,7 +15274,7 @@
         "scale": 2.0,
         "pass_through": false,
         "speaker": "Honoria",
-        "filter": "brightness(0.82) sepia(0.1)",
+        "filter": "brightness(0.9)",
         "talk": {
           "file": "sprites/goose_free_talk.png",
           "rows": 3
@@ -21990,9 +22000,9 @@
                       "path": [
                         [512, 576],
                         [580, 571],
-                        [660, 560]
+                        [688, 560]
                       ],
-                      "seconds": 1.5,
+                      "seconds": 1.7,
                       "sprite_set": "walk",
                       "facing": "right"
                     },
@@ -22054,9 +22064,9 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [660, 560],
-                        [672, 667],
-                        [680, 1013]
+                        [692, 565],
+                        [712, 667],
+                        [720, 1013]
                       ],
                       "seconds": 1.0,
                       "sprite_set": "fall",
@@ -22214,9 +22224,9 @@
                       "path": [
                         [512, 576],
                         [580, 571],
-                        [660, 560]
+                        [688, 560]
                       ],
-                      "seconds": 1.5,
+                      "seconds": 1.7,
                       "sprite_set": "walk",
                       "facing": "right"
                     },
@@ -22278,9 +22288,9 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [660, 560],
-                        [672, 667],
-                        [680, 1013]
+                        [692, 565],
+                        [712, 667],
+                        [720, 1013]
                       ],
                       "seconds": 1.0,
                       "sprite_set": "fall",
@@ -25845,36 +25855,13 @@
                           "type": "traverse",
                           "path": [
                             [310, 523],
-                            [310, 501]
+                            [308, 443]
                           ],
-                          "seconds": 0.6,
+                          "seconds": 1.5,
                           "sprite_set": "thorns",
                           "facing": "up",
-                          "then": [
-                            {
-                              "type": "traverse",
-                              "path": [
-                                [310, 501],
-                                [308, 477]
-                              ],
-                              "seconds": 0.45,
-                              "sprite_set": "thorns_dim",
-                              "facing": "up",
-                              "then": [
-                                {
-                                  "type": "traverse",
-                                  "path": [
-                                    [308, 477],
-                                    [308, 453]
-                                  ],
-                                  "seconds": 0.45,
-                                  "sprite_set": "thorns_dark",
-                                  "facing": "up",
-                                  "hide_at_end": true
-                                }
-                              ]
-                            }
-                          ]
+                          "hide_at_end": true,
+                          "fade_out": 0.2
                         },
                         {
                           "type": "play_sound",
@@ -25885,7 +25872,7 @@
                   ]
                 },
                 {
-                  "wait": 2.1,
+                  "wait": 2.6,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -25922,12 +25909,67 @@
                       "path": [
                         [460, 544],
                         [328, 523],
-                        [308, 459]
+                        [316, 499]
                       ],
-                      "seconds": 2.5,
+                      "seconds": 2.0,
                       "facing": "right",
-                      "hide_at_end": true,
-                      "fade_out": 0.3
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "grisle_stroll"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "grisle_dim",
+                          "path": [
+                            [316, 499]
+                          ],
+                          "seconds": 0,
+                          "facing": "right"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "grisle_dim"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "grisle_dim",
+                          "path": [
+                            [312, 472]
+                          ],
+                          "seconds": 0.35,
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "grisle_dim"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "grisle_dark",
+                              "path": [
+                                [312, 472]
+                              ],
+                              "seconds": 0,
+                              "facing": "right"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "grisle_dark"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "grisle_dark",
+                              "path": [
+                                [308, 443]
+                              ],
+                              "seconds": 0.4,
+                              "facing": "right",
+                              "hide_at_end": true
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -26089,36 +26131,13 @@
                           "type": "traverse",
                           "path": [
                             [310, 523],
-                            [310, 501]
+                            [308, 443]
                           ],
-                          "seconds": 0.6,
+                          "seconds": 1.5,
                           "sprite_set": "thorns",
                           "facing": "up",
-                          "then": [
-                            {
-                              "type": "traverse",
-                              "path": [
-                                [310, 501],
-                                [308, 477]
-                              ],
-                              "seconds": 0.45,
-                              "sprite_set": "thorns_dim",
-                              "facing": "up",
-                              "then": [
-                                {
-                                  "type": "traverse",
-                                  "path": [
-                                    [308, 477],
-                                    [308, 453]
-                                  ],
-                                  "seconds": 0.45,
-                                  "sprite_set": "thorns_dark",
-                                  "facing": "up",
-                                  "hide_at_end": true
-                                }
-                              ]
-                            }
-                          ]
+                          "hide_at_end": true,
+                          "fade_out": 0.2
                         },
                         {
                           "type": "play_sound",
@@ -26129,7 +26148,7 @@
                   ]
                 },
                 {
-                  "wait": 2.1,
+                  "wait": 2.6,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -26166,12 +26185,67 @@
                       "path": [
                         [460, 544],
                         [328, 523],
-                        [308, 459]
+                        [316, 499]
                       ],
-                      "seconds": 2.5,
+                      "seconds": 2.0,
                       "facing": "right",
-                      "hide_at_end": true,
-                      "fade_out": 0.3
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "grisle_stroll"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "grisle_dim",
+                          "path": [
+                            [316, 499]
+                          ],
+                          "seconds": 0,
+                          "facing": "right"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "grisle_dim"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "grisle_dim",
+                          "path": [
+                            [312, 472]
+                          ],
+                          "seconds": 0.35,
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "grisle_dim"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "grisle_dark",
+                              "path": [
+                                [312, 472]
+                              ],
+                              "seconds": 0,
+                              "facing": "right"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "grisle_dark"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "grisle_dark",
+                              "path": [
+                                [308, 443]
+                              ],
+                              "seconds": 0.4,
+                              "facing": "right",
+                              "hide_at_end": true
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -27535,6 +27609,64 @@
       }
     },
     {
+      "id": "grisle_dim",
+      "name": "Grisle",
+      "description": "Grisle.",
+      "position": {
+        "x": 316,
+        "y": 499
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/wolf_stroll_dim.png",
+        "frame_width": 68,
+        "frame_height": 83,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "grisle_dark",
+      "name": "Grisle",
+      "description": "Grisle.",
+      "position": {
+        "x": 312,
+        "y": 472
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/wolf_stroll_dark.png",
+        "frame_width": 68,
+        "frame_height": 83,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "boots",
       "name": "Boots",
       "description": "Boots.",
@@ -27562,7 +27694,6 @@
       },
       "initial_state": "default",
       "initially_visible": true,
-      "layer": "floor",
       "look_range": false
     },
     {
@@ -31884,29 +32015,6 @@
                 {
                   "effects": [
                     {
-                      "type": "move_object",
-                      "object": "troll_numb",
-                      "path": [
-                        [607, 500],
-                        [599, 509],
-                        [594, 502],
-                        [586, 511],
-                        [581, 504],
-                        [574, 513],
-                        [568, 506],
-                        [561, 515],
-                        [556, 508],
-                        [548, 517]
-                      ],
-                      "seconds": 1.3,
-                      "facing": "right"
-                    }
-                  ]
-                },
-                {
-                  "wait": 1.4,
-                  "effects": [
-                    {
                       "type": "play_pose",
                       "steps": [
                         {
@@ -31926,8 +32034,41 @@
                   ]
                 },
                 {
-                  "wait": 0.2,
+                  "wait": 0.1,
                   "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "move_object",
+                      "object": "troll_numb",
+                      "path": [
+                        [607, 500],
+                        [599, 509],
+                        [594, 502],
+                        [586, 511],
+                        [581, 504],
+                        [574, 513],
+                        [568, 506],
+                        [561, 515],
+                        [556, 508],
+                        [548, 517]
+                      ],
+                      "seconds": 1.3,
+                      "facing": "right"
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "pull_0",
+                          "seconds": 1.35
+                        }
+                      ],
+                      "facing": "right"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.4,
                   "effects": [
                     {
                       "type": "play_pose",
@@ -33195,6 +33336,36 @@
       "layer": "floor"
     },
     {
+      "id": "bell_pull",
+      "name": "Bell",
+      "description": "Bell.",
+      "position": {
+        "x": 266,
+        "y": 379
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/bell_pull.png",
+        "frame_width": 40,
+        "frame_height": 74,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 7,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor"
+    },
+    {
       "id": "bell",
       "name": "Gate Bell",
       "description": "A brass hand bell on a pull rope.",
@@ -33353,11 +33524,11 @@
                       "steps": [
                         {
                           "sprite_set": "pluck",
-                          "seconds": 0.5
+                          "seconds": 0.4
                         },
                         {
                           "sprite_set": "pluck",
-                          "seconds": 0.9,
+                          "seconds": 0.85,
                           "sound": "audio/sfx/gate_bell.mp3",
                           "effects": [
                             {
@@ -33366,12 +33537,32 @@
                             },
                             {
                               "type": "show_object",
-                              "object": "bell_swing"
+                              "object": "bell_pull"
                             }
                           ]
                         }
                       ],
-                      "facing": "left"
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "bell_pull"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "bell_swing"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [300, 571],
+                            [296, 549]
+                          ],
+                          "seconds": 0.4,
+                          "sprite_set": "walk",
+                          "facing": "left"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -33591,11 +33782,11 @@
                       "steps": [
                         {
                           "sprite_set": "pluck",
-                          "seconds": 0.5
+                          "seconds": 0.4
                         },
                         {
                           "sprite_set": "pluck",
-                          "seconds": 0.9,
+                          "seconds": 0.85,
                           "sound": "audio/sfx/gate_bell.mp3",
                           "effects": [
                             {
@@ -33604,12 +33795,32 @@
                             },
                             {
                               "type": "show_object",
-                              "object": "bell_swing"
+                              "object": "bell_pull"
                             }
                           ]
                         }
                       ],
-                      "facing": "left"
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "bell_pull"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "bell_swing"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [300, 571],
+                            [296, 549]
+                          ],
+                          "seconds": 0.4,
+                          "sprite_set": "walk",
+                          "facing": "left"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -33845,11 +34056,11 @@
                       "steps": [
                         {
                           "sprite_set": "pluck",
-                          "seconds": 0.5
+                          "seconds": 0.4
                         },
                         {
                           "sprite_set": "pluck",
-                          "seconds": 0.9,
+                          "seconds": 0.85,
                           "sound": "audio/sfx/gate_bell.mp3",
                           "effects": [
                             {
@@ -33858,12 +34069,32 @@
                             },
                             {
                               "type": "show_object",
-                              "object": "bell_swing"
+                              "object": "bell_pull"
                             }
                           ]
                         }
                       ],
-                      "facing": "left"
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "bell_pull"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "bell_swing"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [300, 571],
+                            [296, 549]
+                          ],
+                          "seconds": 0.4,
+                          "sprite_set": "walk",
+                          "facing": "left"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -47112,14 +47343,20 @@
                           ]
                         },
                         {
-                          "sprite_set": "jar_on_stool",
-                          "seconds": 1.3,
-                          "sound": "audio/sfx/cork.mp3",
+                          "sprite_set": "jar_in_stool",
+                          "seconds": 0.4,
                           "effects": [
                             {
                               "type": "hide_object",
                               "object": "tick"
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "jar_on_stool",
+                          "seconds": 1.3,
+                          "sound": "audio/sfx/cork.mp3",
+                          "effects": [
                             {
                               "type": "transform_item",
                               "item": "jar",
@@ -52611,14 +52848,15 @@
       },
       "thorns": {
         "file": "sprites/jory_thorns.png",
-        "columns": 2,
+        "columns": 6,
         "rows": 1,
         "frame_rate": 4,
-        "frame_width": 80,
-        "frame_height": 91,
+        "frame_width": 82,
+        "frame_height": 92,
         "directions": [
           "up"
         ],
+        "loop": false,
         "scale": 2.0,
         "shadow": false
       },
@@ -53231,6 +53469,18 @@
         },
         "scale": 2.0
       },
+      "jar_in_stool": {
+        "file": "sprites/jory_jar_in_stool.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 60,
+        "frame_height": 147,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0
+      },
       "sit_down": {
         "file": "sprites/jory_sit_down.png",
         "columns": 1,
@@ -53736,32 +53986,6 @@
           "right"
         ],
         "scale": 2.0
-      },
-      "thorns_dim": {
-        "file": "sprites/jory_thorns_dim.png",
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 4,
-        "frame_width": 82,
-        "frame_height": 92,
-        "directions": [
-          "up"
-        ],
-        "scale": 2.0,
-        "shadow": false
-      },
-      "thorns_dark": {
-        "file": "sprites/jory_thorns_dark.png",
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 4,
-        "frame_width": 82,
-        "frame_height": 92,
-        "directions": [
-          "up"
-        ],
-        "scale": 2.0,
-        "shadow": false
       }
     },
     "frame_width": 46,

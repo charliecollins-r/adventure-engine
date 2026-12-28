@@ -1427,6 +1427,16 @@ for n_, g in (('cloves_twist', PROPS['cloves']),):
 for _n in ('jar_up', 'jar_on'):  # the same two up on the stool, for the top of the mantel clock
     _f = S.crop_to_content(np.array(Image.open(f'sprites/jory_{_n}.png').convert('RGBA')))
     hero(_n + '_stool', [up_high(_f, feet_mid(_f))], at=[feet_mid(_f)])
+# and him in it, on his way down, before the lid goes on
+_f = np.array(Image.open('sprites/jory_jar_up_stool.png').convert('RGBA'))
+_jar = (slice(5, 25), slice(35, 54))
+_tk = tick_draw('press')
+_t0 = _f.copy()
+over(_f, _tk, 45 - _tk.shape[1] // 2, 2)
+_out = np.ones(_f.shape[:2], bool)
+_out[_jar] = False
+_f[_out] = _t0[_out]  # inside the glass only
+hero('jar_in_stool', [_f], at=[_f.shape[1] / 2])
 # his mouth, drawn by code in the sheet's own colours (Ground Rule 27): the front of idle and walk, and each pose he may speak from
 ox = (JORY['idle']['frame_width'] // 2) - int(round(feet_mid(front)))
 IDLE_M = (face.at[0] + ox, JORY['idle']['frame_height'] - front.shape[0] + face.at[1])
@@ -1910,10 +1920,12 @@ hero('sit_tooth', [_st], at=[_full.shape[1] / 2])
 # ── into the brambles: he goes into the dark by steps, never see-through ──────────────────────────────────────────────
 _th = np.array(Image.open(JORY['thorns']['file']).convert('RGBA'))
 _w = JORY['thorns']['frame_width']
-for n_, k in (('thorns_dim', 0.58), ('thorns_dark', 0.26)):
+_steps = []
+for k in (1.0, 0.62, 0.34):  # two struggles in each light, one drawing after another in one set: no walk between shows him in the sun
     d = _th.copy()
     d[..., :3] = (_th[..., :3] * k + np.array((12, 14, 24)) * (1 - k)).astype(np.uint8)
-    hero(n_, [d[:, i * _w : (i + 1) * _w] for i in range(2)], fps=4, directions=('up',), at=[_w / 2] * 2)
+    _steps += [d[:, i * _w : (i + 1) * _w] for i in range(2)]
+hero('thorns', _steps, fps=4, loop=False, directions=('up',), at=[_w / 2] * 6)
 
 
 # ── on the ground: one dark row under him where he touches the grass, instead of a round shadow under a tilted sack ───
@@ -2140,6 +2152,10 @@ print(f'the ball he drops: {_xb - _mid:+.1f} from his feet')
 other('wolf_sulk', [sulk, breath(sulk)], fps=0.9)
 other('wolf_napkin', [nap1])
 other('wolf_stroll', [nap2, shift(nap2, (0, 60), dy=-1)], fps=4)
+for n_, k in (('wolf_stroll_dim', 0.6), ('wolf_stroll_dark', 0.3)):  # into the tunnel after him, in the same steps
+    d = nap2.copy()
+    d[..., :3] = (nap2[..., :3] * k + np.array((12, 14, 24)) * (1 - k)).astype(np.uint8)
+    other(n_, [d, shift(d, (0, 60), dy=-1)], fps=4)
 
 # ── the frozen fair ──────────────────────────────────────────────────────────────────────────────────────────────────
 KF = 330 / 86

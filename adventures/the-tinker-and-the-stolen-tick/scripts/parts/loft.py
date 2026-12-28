@@ -11,7 +11,7 @@ WARN = SEQ(
     locked=True,
 )
 FALL = SEQ(
-    BEAT(TRAVERSE([G(256, 216), G(290, 214), G(330, 210)], 1.5, 'walk', facing='right'), *SFX('beam_creak')),
+    BEAT(TRAVERSE([G(256, 216), G(290, 214), G(344, 210)], 1.7, 'walk', facing='right'), *SFX('beam_creak')),
     BEAT(POSE(STEP('tip', 0.8), facing='right'), wait=1.5),
     BEAT(
         SHOW('beam_gone'),
@@ -19,7 +19,7 @@ FALL = SEQ(
         *SFX('beam_snap'),
         CUE('shake', shake=5),
         MOVE_OBJ('beam_piece', [G(342, 420)], 0.9, hide_at_end=True),
-        TRAVERSE([G(330, 210), G(336, 250), G(340, 380)], 1.0, 'fall', facing='right', hide_at_end=True),
+        TRAVERSE([G(346, 212), G(356, 250), G(360, 380)], 1.0, 'fall', facing='right', hide_at_end=True),
         wait=0.8
     ),
     BEAT(*SFX('far_thud'), CUE('shake', shake=3), wait=1.4),
@@ -109,7 +109,7 @@ GLINT_ASK = DLG(
 )
 
 # the ladder, on screen both ways: over the hatch's side, then down behind its front rim (RIM, cut from the painting while he climbs)
-RIM = [(22, 230), (124, 230), (133, 236), (133, 270), (0, 270), (0, 238)]
+RIM = [(22, 230), (122, 230), (127, 227), (157, 197), (168, 197), (168, 270), (0, 270), (0, 238)]  # its front, and up its right-hand side
 LADDER = [(370, 60), (373, 88), (379, 140), (385, 190), (389, 212)]  # the tower's end of it, from the top
 DOWN = [
     TRAVERSE(

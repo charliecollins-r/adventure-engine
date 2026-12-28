@@ -634,6 +634,7 @@ setting = {
         'text': "Whatever I pick up goes in my pack. Choose a thing, then choose what to try it on. Or try two things on each other: that's how you get soup."
     },
     'secrets_label': "Tinker's secrets",
+    'passwords_banner': False,  # the codes wait in the menu: a card over a scene that is about to start reads as a slip
     'secrets': SECRETS,
     **({'sounds': SND} if SND else {}),
 }
@@ -798,7 +799,7 @@ UP_CLOSE = (
 for v in views:  # an open tray would sit on what the hint names there: the window, the nest, the road
     if v['id'] in ('garden', 'loft', 'cross'):
         v['items_tray'] = 'folded'
-    if v['id'] == 'tower':  # one place for the whole conversation: over the works, clear of him and of her
+    if v['id'] in ('tower', 'church', 'loft'):  # one place for the whole conversation, over their heads
         v['subtitle_position'] = 'top'
 for o in objects:
     for verb, ids in FROM_HERE.items():
@@ -857,6 +858,7 @@ adventure = {
                 k: w
                 for ks, w in (
                     (('great_bell', 'nest', 'glint', 'beam'), 'out over the shaft: he cannot get nearer, and says so'),
+                    (('look:grisle_dim', 'look:grisle_dark'), 'there for under half a second, on his way into the tunnel'),
                     (('bowl',), 'the prize goose is at his knee: it is that or stand behind the juggler'),
                     (('farmer',), 'only on the last crossing, with Honoria come to take his applause'),
                     (('foxgloves',), 'the bed is behind the grass verge; he does not touch them'),
@@ -888,8 +890,8 @@ adventure = {
                     'why': 'three frames of one sheet, his arm up, his arm down and the flick; the check reads only the first',
                 },
                 'sprite-not-lit-like-its-room': {
-                    'count': 12,
-                    'why': 'a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms',
+                    'count': 13,
+                    'why': 'a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms',
                 },
             },
             'traverse_floor': [

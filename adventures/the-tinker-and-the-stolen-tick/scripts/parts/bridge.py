@@ -125,8 +125,10 @@ def SHUFFLE(who_, a, b, seconds):
 
 WORST = "It's gone all numb. Do your worst."
 PULL = SEQ(
-    BEAT(SHUFFLE('troll_numb', HOME_AT, NEAR, 1.3)),
-    BEAT(POSE(STEP('pull_0', clip_seconds(WORST, 0.6)), facing='right', holds=True), BY(TROLL, WORST), wait=1.4),
+    BEAT(
+        POSE(STEP('pull_0', clip_seconds(WORST, 0.6)), facing='right', holds=True), BY(TROLL, WORST)
+    ),  # the pliers up in the clear, and then he comes to them
+    BEAT(SHUFFLE('troll_numb', HOME_AT, NEAR, 1.3), POSE(STEP('pull_0', 1.35), facing='right'), after_voice=True, wait=0.1),
     BEAT(
         POSE(
             STEP('tug', 1.34, sound='tooth_creak'),
@@ -145,8 +147,7 @@ PULL = SEQ(
             STEP('sit_tooth', 1.0),
             facing='right',
         ),
-        after_voice=True,
-        wait=0.2,
+        wait=1.4,
     ),
     BEAT(
         SHUFFLE('troll_free', NEAR, HOME_AT, 1.3),
