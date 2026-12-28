@@ -8,6 +8,39 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Tilly and the Attic Door: fixes for independent panel round 23 (Dec 28 2026)
+
+A fresh six-reviewer panel (review only, at 9c8f7a9) scored the whole game 8.82 and the first room 8.88, red against
+9.4 and 9.0. Its fixes, all in the generator and art scripts (no ElevenLabs, no proof re-run):
+
+- **The ride sits in the saddle.** She had perched on Pepper's neck with the saddle empty behind her: `build_sprites.py`
+  seats her back in the saddle's dip (`SEAT_SHIFT`, 14 px in the pepper_gone box) and carries the painted handle peg on
+  through her fists in its own colours (`peg_run`), so her hands still close on it; the ride's mouth patches re-measured.
+- **The sprites lit like the room.** The attic's `view.sprite_filter` (and its lighting variant's) warms the hero and the
+  drawn sprites toward the lantern (`SPRITE_WARM`), beside the paper grain; pieces cut from the painting are drawn as
+  painted (`art(grain=False)` → `filter: "none"`); her shadow a warm umber.
+- **Secrets off the route.** Both secrets (the gallop, the raisin) were on the winning route. The gallop stays as a gag,
+  uncounted; the second secret is a second "Night night" to Mr. Buttons, which brings his whisper ("Heard Mr. Buttons
+  whisper"); the raisin stays, off the route (the route no longer takes it). `metadata.lint.secrets_off_route: true`.
+- **The hover name off the lock's buttons:** a new presentation key, `view.hover_clear` (boxes the name keeps off as it
+  keeps off sprites; `GameView.placeHoverLabel`, ADVENTURE_SCHEMA, types.ts, schema-keys.json). `setting.subtitle_avoid`
+  keeps captions off her boots.
+- **Biscuit a quarter bigger** for the near pouf (`build_walkout_poses.py` `LOAF_S` 0.19 → 0.2375; the trot, peek and the
+  pet's reach follow), with a breath and an ear flick drawn in code from her own resting frame (`loaf_life()`).
+- **The cover** re-cut on Biscuit asleep under the rainy round window at zoom 1.2 (`cover_focus` 62), the hover loop
+  refilmed.
+- **The lock opens on a Look** at the locked door once her line ends ("I have to press four of them"), as on a Move
+  (`metadata.lint.widget_verb` accepts it).
+- **The theme at 0.3** (was 0.2): heard -30.5 against the rain bed's -31.4.
+- **The tour's pose stops** play through clicks (`"clicks": true`); the climb-down stop waits 13 s.
+- **A new opening picture** (the owner's go, $0.067, first try): Grandpa at the round door pressing a colour button,
+  mug of cocoa in hand (`backgrounds/intro_grandpa_lock.webp`, `build_intro_picture.py`, `scripts/prompts/pictures.json`
+  with the attic and the win card attached), the opening's second scene with a slow push in, dissolving onto the attic's
+  door shot; 26.9 s measured by `intro.cjs`, the narrator's four lines unchanged.
+- **Docs:** CLAUDE.md said eight Tilly secrets (there are two); design.md said no picture of Grandpa existed (the win card
+  and now the opening show him). The card never renders `made_note`/`made_prompt`/`made_stats` (only the Build page reads
+  a prompt); they stay in the metadata.
+
 ## Follow the Water: first-room panel round 5 (Dec 28 2026)
 
 Round 5 scored the first room 9.45, all six ready. Its small finds:
