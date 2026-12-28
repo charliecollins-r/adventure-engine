@@ -214,14 +214,18 @@ combos = [
         'skillet',
         'sand',
         'skillet_bright',
-        "Sand and elbow, for as long as it takes when nothing takes any time, and there I am at the bottom of it, looking back at me.",
+        None,
         consumes=False,
         then=[
             POSE(
                 STEP('scour', 2.0, REM('skillet'), sound='scour'),
-                STEP('scour', 1.4, SCORE('skillet', 3), sound='scour'),
+                STEP('scour_bright', 1.6, SCORE('skillet', 3), sound='scour'),
                 facing='right',
-                then=[FACE_US],
+                then=SHOWS(
+                    'show_pan',
+                    "Sand and elbow, for as long as it takes when nothing takes any time, and there I am at the bottom of it, looking back at me.",
+                    position='bottom',
+                ),
             )
         ],
     ),
@@ -556,6 +560,7 @@ SPEAKERS[WOLF]['variants'].insert(
     0, {'when': [F('wolf_fetched')], 'portrait': {'image': face('grisle_shamed', 'grisle'), 'name': 'Gentleman Grisle'}}
 )
 SPEAKERS['The cuckoo'] = {'name': WITCH, **({'portrait': {'image': 'portraits/cuckoo.png', 'name': WITCH}} if have('portraits/cuckoo.png') else {})}
+SPEAKERS['Tock, winding'] = {'name': TOCK}  # she is in the picture and has a face: no portrait over the works
 SPEAKERS['The witch'] = {'name': WITCH}
 SPEAKERS[WITCH]['variants'] = [
     {'when': [F('shocked'), F('standoff')], 'portrait': {'image': face('nettlebone_appalled', 'nettlebone'), 'name': WITCH, 'side': 'right'}},
@@ -732,7 +737,7 @@ adventure = {
             'secrets_off_route': True,
             'early_hint': True,
             'climax_hold': True,
-            'no_portrait': ['The cuckoo', 'The witch'],
+            'no_portrait': ['The cuckoo', 'The witch', 'Tock, winding'],
             'reactions_strict': True,
             'pose_fit': {
                 'hide_low': 'only his hat over the logs',

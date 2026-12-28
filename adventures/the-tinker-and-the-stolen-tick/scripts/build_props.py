@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); SCN = os.path.dirname(HERE)
 ROOT = os.environ.get('ADVENTURE_ENGINE') or os.path.normpath(os.path.join(HERE, '../../..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 from advkit import pixgrid as P, sprites as S, pixfont
 os.chdir(SCN)
@@ -452,15 +452,32 @@ def scene(name, room, x0, y0, figures, light=1.0, extra=None, k_=8):
     c = np.clip(f[y0:y0 + 1080 // k_, x0:x0 + 1920 // k_, :3] * light, 0, 255).astype(np.uint8)
     Image.fromarray(np.repeat(np.repeat(c, k_, 0), k_, 1)).save(f'backgrounds/death_{name}.webp', lossless=True)
 # the words and buttons stand over x 25-75%, y 34-66% of the frame (more on a phone): every joke is at a side, the head or the foot
-scene('hard_water', 'bridge', 262, 101, [('troll', 5, 306, 190, False), ('jory_flat', 0, 392, 227, False)])
+scene('hard_water', 'bridge', 262, 101, [('troll', 1, 306, 190, False), ('jory_flat', 0, 392, 227, False)])
 scene('a_shortcut_he_said', 'cross', 124, 86, [('boots_tunnel', 0, None, None, False), ('wolf_napkin', 0, 334, 205, False), ('boot_tossed', 0, 262, 206, False)])
 def rod(f):
     for i in range(17): dot(f, 401 - i, 194 - int(i * .9), (150, 104, 62) if i < 13 else (204, 160, 104))
     for y in range(180, 201): dot(f, 384, y, (226, 226, 236)) if y % 2 else None
     dot(f, 384, 201, (214, 60, 52)); dot(f, 384, 202, (250, 240, 226))
 scene('garden_variety', 'garden', 232, 78, [('gnomes', 0, 436, 203, False), ('jory_gnomed', 3, 405, 204, False)], 1.08, rod)
-scene('root_cause', 'garden', 120, 102, [('jory_stiff', 0, 236, 227, False), ('source/mandrake_up', 0, 330, 226, True)], 1.05)
+def cap(f):
+    """His cap, still in the air above him."""
+    g = np.array(Image.open('sprites/jory_cheer.png').convert('RGBA'))[:15, :20]
+    stamp(f, g, 292, 120)
+scene('root_cause', 'garden', 120, 102, [('jory_stiff', 0, 236, 227, True), ('source/mandrake_up', 0, 330, 226, True)], 1.05, cap)
 scene('cuckoo', 'garden', 128, 112, [('door_open', 0, None, None, False), ('seeds_spilled', 0, None, None, False), ('jory_cuckooed', 2, 336, 232, False)], 1.05)
 scene('ding_dong_down', 'loft', 240, 135, [('beam_gone', 0, None, None, False), ('jory_fall', 0, 290, 260, False), ('magpie', 0, 452, 186, False)], 1.1)
-scene('old_before_his_time', 'parlour', 60, 60, [('fire', 0, None, None, False), ('sootkin', 0, 140, 109, False), ('bell_jar_empty', 0, None, None, False), ('jory_aging', 2, 214, 226, False)], 1.04, None, 6)
+scene('old_before_his_time', 'parlour', 60, 60, [('fire', 0, None, None, False), ('sootkin', 3, 140, 109, False), ('tick', 0, 226, 86, False), ('bell_jar_empty', 0, None, None, False), ('jory_aging', 2, 214, 226, False)], 1.04, None, 6)
 scene('a_moments_refreshment', 'parlour', 210, 106, [('cauldron_bubbles', 2, None, None, False), ('jory_stone', 0, 250, 226, False)], 1.04, lambda f: stamp(f, np.array(Image.open('sprites/pigeon.png').convert('RGBA'))[:, :json.load(open('sprites/pigeon.json'))['frame_width']], 241, 226 - 93 - 13))
+# ── the mayor's last word, in a balloon beside him, for the film ─────────────────────────────────────────────────────
+_w, _h = pixfont.size('...CLUSION!')
+_im = Image.new('RGBA', (_w + 12 + (_w % 2), _h + 16), (0, 0, 0, 0))
+_d = ImageDraw.Draw(_im)
+_d.rectangle((1, 0, _im.width - 2, _h + 9), fill=(44, 28, 40, 255))
+_d.rectangle((0, 1, _im.width - 1, _h + 8), fill=(44, 28, 40, 255))
+_d.rectangle((1, 1, _im.width - 2, _h + 8), fill=(255, 246, 220, 255))
+for _i in range(5):  # its tail, down to his mouth
+    _d.line((6, _h + 8 + _i, 11 - _i, _h + 8 + _i), fill=(255, 246, 220, 255))
+    _im.putpixel((5, _h + 9 + _i), (44, 28, 40, 255))
+    _im.putpixel((12 - _i, _h + 9 + _i), (44, 28, 40, 255))
+pixfont.draw(_im, (6, 5), '...CLUSION!', fill=(60, 26, 40, 255))
+S.save_sheet([np.array(_im)], 'sprites/clusion.png', frame_rate=0, scale=2.0)

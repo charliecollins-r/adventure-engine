@@ -13,11 +13,13 @@ TOCK_ASK = DLG(
         CH(
             '"Where\'s your brother now?"',
             [BY(TOCK, "Out on the fen. In her parlour. In a jar. I can hear him from here. He is... hurrying. He was never meant to do it alone.")],
+            [NF('jar_open')],
             words="Where's your brother now?",
         ),
         CH(
             '"How do I carry a tick?"',
             [BY(TOCK, "In something with a lid. He is quick. Something you can see through, or he frets.")],
+            [NF('jar_open')],
             words="How do I carry a tick?",
         ),
         CH(
@@ -28,6 +30,7 @@ TOCK_ASK = DLG(
                     BY(TOCK, "It is what she's stored that will hurt you. On his own, he is only a tick."),
                 )
             ],
+            [NF('jar_open')],
             words="What happens if I just open her jar?",
         ),
         CH(
@@ -62,7 +65,7 @@ from .opening import FINALE
 WORKS = G(248, 128)[:2]
 WIND = SEQ(
     BEAT(POSE(STEP('wind_key', 0.7, sound='key_in'), STEP('wind_key', 2.67, sound='ratchet'), facing='left', then=[SHOW('key_in_works')])),
-    BEAT(BY(TOCK, "Ready? After you.", lock=True, position='bottom'), ZOOM(WORKS, 1.4, 1.6), wait=3.5),
+    BEAT(BY('Tock, winding', "Ready? After you.", lock=True, position='bottom'), ZOOM(WORKS, 1.4, 1.6), wait=3.5),
     BEAT(
         SF('works_going'),
         PLAY_ANIM('jar_on_works', [0, 1] * 8, 5),
@@ -181,7 +184,9 @@ tower = [
                 [F('met_tock')],
             ),
             I('hand', REACH('right', SAY("I wouldn't. She looks as though she'd wind up."), set_='startle', seconds=0.6)),
+            I('talk', BY(TOCK, "Now the key. It is up. In a beak."), [F('tick_home'), NHAS('winding_key')]),
             I('talk', BY(TOCK, "Now the key. In the hole. To the right. Until it argues."), [F('tick_home')]),
+            I('talk', BY(TOCK, "I can hear him. In your jar. Do not stand there. Set him down."), [HAS('jar_tick')]),
             I('talk', TOCK_ASK, [F('met_tock')]),
             I('talk', QUEST),
             I(
@@ -219,7 +224,7 @@ tower = [
         ],
         size=(70, 90),
         sprite_kw={
-            'speaker': TOCK,
+            'speaker': [TOCK, 'Tock, winding'],
             'filter': 'brightness(0.95)',
             'talk': talk_sheet('tock'),
             'frame_when': [{'when': [F('tick_home')], 'frame': 1}, {'when': [], 'frame': 0}],

@@ -499,7 +499,7 @@ cross_hints = [  # the last one that holds is the one said: in the order the eve
     ),
     H(
         "East, over the bridge, with my jar of seeds.",
-        [F('lore_seeds'), HAS('jar_seeds')],
+        [F('lore_seeds'), HAS('jar_seeds'), NHAS('gold_tooth')],
         nudge="I've something in a jar that she'll want to count.",
     ),
     H("East again. She's still counting.", [F('witch_counting'), NHAS('jar_tick')], nudge="She'll be a while yet. I needn't be."),

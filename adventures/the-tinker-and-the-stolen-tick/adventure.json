@@ -34,7 +34,8 @@
       "climax_hold": true,
       "no_portrait": [
         "The cuckoo",
-        "The witch"
+        "The witch",
+        "Tock, winding"
       ],
       "reactions_strict": true,
       "pose_fit": {
@@ -436,6 +437,9 @@
           "name": "Mother Nettlebone"
         }
       },
+      "Tock, winding": {
+        "name": "Tock"
+      },
       "The witch": {
         "name": "Mother Nettlebone"
       }
@@ -530,7 +534,7 @@
             "frame_rate": 4,
             "scale": 2.0,
             "at": [480, 317],
-            "fade": 0,
+            "fade": 0.5,
             "frames": [
               0,
               1,
@@ -991,7 +995,7 @@
             "flip": true,
             "delay": 2.2,
             "move": {
-              "to": [300, 533],
+              "to": [272, 565],
               "seconds": 1.1
             },
             "until": 3.3
@@ -1003,7 +1007,7 @@
             "columns": 4,
             "frame_rate": 9,
             "scale": 2.0,
-            "at": [300, 533],
+            "at": [272, 565],
             "fade": 0.1,
             "flip": true,
             "delay": 3.3,
@@ -1012,6 +1016,26 @@
               "seconds": 0.8
             },
             "until": 4.1
+          }
+        ],
+        "effects": [
+          {
+            "type": "sparks",
+            "at": [216, 544],
+            "color": [
+              170,
+              255,
+              150
+            ],
+            "every": 9,
+            "delay": 3.25,
+            "until": 3.6
+          },
+          {
+            "type": "shake",
+            "amount": 1.5,
+            "delay": 3.25,
+            "until": 3.45
           }
         ],
         "sounds": [
@@ -1596,6 +1620,20 @@
               "delay": 0.4
             },
             {
+              "file": "sprites/clusion.png",
+              "frame_width": 54,
+              "frame_height": 23,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [248, 341],
+              "fade": 0.05,
+              "frames": [
+                0
+              ],
+              "delay": 0.45
+            },
+            {
               "file": "sprites/dandelion_girl.png",
               "frame_width": 50,
               "frame_height": 61,
@@ -1692,14 +1730,14 @@
             }
           ],
           "effects": [],
-          "sounds": [],
-          "lines": [
+          "sounds": [
             {
-              "text": "\"...clusion!\"",
-              "pause": 0.35,
-              "voice": "audio/voice/mayor_001.mp3"
+              "file": "audio/voice/mayor_001.mp3",
+              "delay": 0.45,
+              "volume": 1
             }
           ],
+          "lines": [],
           "hold": 2.6,
           "tail": 0,
           "transition": "dissolve",
@@ -3463,7 +3501,7 @@
           "lines": [],
           "hold": 6.0,
           "tail": 0,
-          "transition": "dissolve",
+          "transition": "cut",
           "transition_seconds": 0.08
         }
       ],
@@ -4032,6 +4070,20 @@
               "delay": 0.4
             },
             {
+              "file": "sprites/clusion.png",
+              "frame_width": 54,
+              "frame_height": 23,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [248, 341],
+              "fade": 0.05,
+              "frames": [
+                0
+              ],
+              "delay": 0.45
+            },
+            {
               "file": "sprites/dandelion_girl.png",
               "frame_width": 50,
               "frame_height": 61,
@@ -4141,14 +4193,14 @@
             }
           ],
           "effects": [],
-          "sounds": [],
-          "lines": [
+          "sounds": [
             {
-              "text": "\"...clusion!\"",
-              "pause": 0.35,
-              "voice": "audio/voice/mayor_001.mp3"
+              "file": "audio/voice/mayor_001.mp3",
+              "delay": 0.45,
+              "volume": 1
             }
           ],
+          "lines": [],
           "hold": 2.6,
           "tail": 0,
           "transition": "dissolve",
@@ -5976,7 +6028,7 @@
           "lines": [],
           "hold": 6.0,
           "tail": 0,
-          "transition": "dissolve",
+          "transition": "cut",
           "transition_seconds": 0.08
         }
       ]
@@ -7823,6 +7875,10 @@
             {
               "type": "has_item",
               "item": "skillet_bright"
+            },
+            {
+              "type": "not_has_item",
+              "item": "gold_tooth"
             }
           ],
           "nudge": "I'm as ready as I'll get on this side of the bridge."
@@ -8097,6 +8153,7 @@
         "nest",
         "glint",
         "glint_key",
+        "glint_gold",
         "glint_near",
         "beam_gone",
         "beam_piece"
@@ -8375,6 +8432,17 @@
             }
           ],
           "nudge": "Seeds, mirrors, cats. In that order."
+        },
+        {
+          "text": "He'll keep till tomorrow. The tower, and the clock.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "witch_gone",
+              "value": "true"
+            }
+          ],
+          "nudge": "I've somebody in a jar who's late."
         }
       ],
       "sprite_filter": "brightness(0.94)",
@@ -8654,6 +8722,10 @@
             {
               "type": "has_item",
               "item": "jar_seeds"
+            },
+            {
+              "type": "not_has_item",
+              "item": "gold_tooth"
             }
           ],
           "nudge": "I've something in a jar that she'll want to count."
@@ -9693,6 +9765,26 @@
               "item": "catmint"
             }
           ],
+          "nudge": "There was a label outside with his name on it."
+        },
+        {
+          "text": "That cat wants catmint. There's a bed of it outside, and it'll need snipping.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "cat_happy",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "catmint"
+            },
+            {
+              "type": "flag_is",
+              "flag": "lore_cat",
+              "value": "true"
+            }
+          ],
           "nudge": "He'd sell his soul, Absalom said. Did."
         },
         {
@@ -9795,6 +9887,17 @@
             }
           ],
           "nudge": "I'm as ready as I'm going to be."
+        },
+        {
+          "text": "Nothing else in here is mine. Out, over the bridge, and home.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "witch_gone",
+              "value": "true"
+            }
+          ],
+          "nudge": "I've what I came for, and a door that's open."
         }
       ],
       "sprite_filter": "brightness(0.86) sepia(0.12) saturate(1.08)",
@@ -10277,7 +10380,7 @@
       ],
       "result": "skillet_bright",
       "consumes": false,
-      "message": "Sand and elbow, for as long as it takes when nothing takes any time, and there I am at the bottom of it, looking back at me.",
+      "message": null,
       "then": [
         {
           "type": "play_pose",
@@ -10294,8 +10397,8 @@
               ]
             },
             {
-              "sprite_set": "scour",
-              "seconds": 1.4,
+              "sprite_set": "scour_bright",
+              "seconds": 1.6,
               "sound": "audio/sfx/scour.mp3",
               "effects": [
                 {
@@ -10309,8 +10412,20 @@
           "facing": "right",
           "then": [
             {
-              "type": "set_character",
-              "facing": "down"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "show_pan",
+                  "seconds": 10.44
+                }
+              ],
+              "facing": "down",
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "Sand and elbow, for as long as it takes when nothing takes any time, and there I am at the bottom of it, looking back at me.",
+              "position": "bottom"
             }
           ]
         }
@@ -11316,6 +11431,37 @@
             {
               "type": "message",
               "text": "Sorry about the cloves, missus. I'm sure to know a tooth."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "took_cider",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "met_troll",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "sorry_cider",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "sorry_cider",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "Sorry about the cloves, missus. It's for a sore tooth. You should see the size of it."
             }
           ]
         },
@@ -13943,9 +14089,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Well? Wind it, boy. Some of us have a prize to collect.",
-                              "speaker": "Honoria",
-                              "voice": "audio/voice/goose_011.mp3"
+                              "text": "So I hear. So would everyone, if they weren't furniture. The tower is behind you.",
+                              "speaker": "Honoria"
                             }
                           ]
                         }
@@ -15704,7 +15849,7 @@
                     {
                       "type": "message",
                       "text": "Ready? After you.",
-                      "speaker": "Tock",
+                      "speaker": "Tock, winding",
                       "lock_input": true,
                       "position": "bottom",
                       "voice": "audio/voice/tock_004.mp3"
@@ -15781,6 +15926,25 @@
                   "wait": 1.9,
                   "effects": [
                     {
+                      "type": "set_flag",
+                      "flag": "seven",
+                      "value": "true"
+                    },
+                    {
+                      "type": "set_view",
+                      "view": "green",
+                      "at": {
+                        "x": 268,
+                        "y": 549
+                      },
+                      "walk_in": false,
+                      "sound": null
+                    },
+                    {
+                      "type": "set_character",
+                      "facing": "down"
+                    },
+                    {
                       "type": "conditional_effect",
                       "when": [
                         {
@@ -15795,29 +15959,10 @@
                           "cutscene": "seven_six",
                           "then": [
                             {
-                              "type": "set_flag",
-                              "flag": "seven",
-                              "value": "true"
-                            },
-                            {
-                              "type": "set_view",
-                              "view": "green",
-                              "at": {
-                                "x": 268,
-                                "y": 549
-                              },
-                              "walk_in": false,
-                              "sound": null
-                            },
-                            {
-                              "type": "set_character",
-                              "facing": "down"
-                            },
-                            {
                               "type": "sequence",
                               "beats": [
                                 {
-                                  "wait": 0.3,
+                                  "wait": 0.1,
                                   "effects": [
                                     {
                                       "type": "move_object",
@@ -15836,7 +15981,7 @@
                                   ]
                                 },
                                 {
-                                  "wait": 1.6,
+                                  "wait": 0.7,
                                   "effects": [
                                     {
                                       "type": "play_pose",
@@ -15923,13 +16068,6 @@
                                           "text": "There's a wolf out at the crossroads with nothing to chase, and he'd like it known he isn't looking."
                                         },
                                         {
-                                          "when": [
-                                            {
-                                              "type": "flag_not",
-                                              "flag": "good_boy",
-                                              "value": "true"
-                                            }
-                                          ],
                                           "text": "Mossback waves every cart over free, and counts them, and likes it."
                                         },
                                         {
@@ -15965,29 +16103,10 @@
                           "cutscene": "seven",
                           "then": [
                             {
-                              "type": "set_flag",
-                              "flag": "seven",
-                              "value": "true"
-                            },
-                            {
-                              "type": "set_view",
-                              "view": "green",
-                              "at": {
-                                "x": 268,
-                                "y": 549
-                              },
-                              "walk_in": false,
-                              "sound": null
-                            },
-                            {
-                              "type": "set_character",
-                              "facing": "down"
-                            },
-                            {
                               "type": "sequence",
                               "beats": [
                                 {
-                                  "wait": 0.3,
+                                  "wait": 0.1,
                                   "effects": [
                                     {
                                       "type": "move_object",
@@ -16006,7 +16125,7 @@
                                   ]
                                 },
                                 {
-                                  "wait": 1.6,
+                                  "wait": 0.7,
                                   "effects": [
                                     {
                                       "type": "play_pose",
@@ -16093,13 +16212,6 @@
                                           "text": "There's a wolf out at the crossroads with nothing to chase, and he'd like it known he isn't looking."
                                         },
                                         {
-                                          "when": [
-                                            {
-                                              "type": "flag_not",
-                                              "flag": "good_boy",
-                                              "value": "true"
-                                            }
-                                          ],
                                           "text": "Mossback waves every cart over free, and counts them, and likes it."
                                         },
                                         {
@@ -16261,6 +16373,27 @@
               "type": "flag_is",
               "flag": "tick_home",
               "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "winding_key"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Now the key. It is up. In a beak.",
+              "speaker": "Tock"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
             }
           ],
           "then": [
@@ -16269,6 +16402,22 @@
               "text": "Now the key. In the hole. To the right. Until it argues.",
               "speaker": "Tock",
               "voice": "audio/voice/tock_010.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "jar_tick"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I can hear him. In your jar. Do not stand there. Set him down.",
+              "speaker": "Tock"
             }
           ]
         },
@@ -16346,6 +16495,13 @@
                       ],
                       "in_view": true
                     }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "jar_open",
+                      "value": "true"
+                    }
                   ]
                 },
                 {
@@ -16376,6 +16532,13 @@
                         }
                       ],
                       "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "jar_open",
+                      "value": "true"
                     }
                   ]
                 },
@@ -16429,6 +16592,13 @@
                         }
                       ],
                       "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "jar_open",
+                      "value": "true"
                     }
                   ]
                 },
@@ -16748,7 +16918,10 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": false,
-        "speaker": "Tock",
+        "speaker": [
+          "Tock",
+          "Tock, winding"
+        ],
         "filter": "brightness(0.95)",
         "talk": {
           "file": "sprites/tock_talk.png",
@@ -16902,6 +17075,27 @@
               "type": "flag_is",
               "flag": "tick_home",
               "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "winding_key"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Now the key. It is up. In a beak.",
+              "speaker": "Tock"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
             }
           ],
           "then": [
@@ -16910,6 +17104,22 @@
               "text": "Now the key. In the hole. To the right. Until it argues.",
               "speaker": "Tock",
               "voice": "audio/voice/tock_010.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "jar_tick"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I can hear him. In your jar. Do not stand there. Set him down.",
+              "speaker": "Tock"
             }
           ]
         },
@@ -16987,6 +17197,13 @@
                       ],
                       "in_view": true
                     }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "jar_open",
+                      "value": "true"
+                    }
                   ]
                 },
                 {
@@ -17017,6 +17234,13 @@
                         }
                       ],
                       "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "jar_open",
+                      "value": "true"
                     }
                   ]
                 },
@@ -17070,6 +17294,13 @@
                         }
                       ],
                       "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "jar_open",
+                      "value": "true"
                     }
                   ]
                 },
@@ -17389,7 +17620,10 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": false,
-        "speaker": "Tock",
+        "speaker": [
+          "Tock",
+          "Tock, winding"
+        ],
         "filter": "brightness(0.95)",
         "talk": {
           "file": "sprites/tock_talk.png",
@@ -19109,22 +19343,22 @@
                       "object": "glint_key",
                       "path": [
                         [760, 400],
-                        [620, 443],
-                        [572, 555]
+                        [632, 400],
+                        [558, 475]
                       ],
                       "seconds": 1.3,
-                      "facing": "left",
+                      "facing": "right",
                       "then": [
                         {
                           "type": "play_pose",
                           "steps": [
                             {
                               "sprite_set": "offer_tooth",
-                              "seconds": 1.5
+                              "seconds": 0.7
                             },
                             {
                               "sprite_set": "offer_key",
-                              "seconds": 3.43,
+                              "seconds": 0.8,
                               "sound": "audio/sfx/key_in.mp3",
                               "effects": [
                                 {
@@ -19141,7 +19375,33 @@
                                 },
                                 {
                                   "type": "show_object",
-                                  "object": "glint_near"
+                                  "object": "glint_gold"
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "offer_key",
+                              "seconds": 3.33,
+                              "effects": [
+                                {
+                                  "type": "move_object",
+                                  "object": "glint_gold",
+                                  "path": [
+                                    [572, 507],
+                                    [572, 555]
+                                  ],
+                                  "seconds": 0.5,
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "glint_gold"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "glint_near"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -19360,6 +19620,43 @@
       }
     },
     {
+      "id": "glint_gold",
+      "name": "Glint",
+      "description": "Glint.",
+      "position": {
+        "x": 558,
+        "y": 475
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/magpie_tooth.png",
+        "frame_width": 38,
+        "frame_height": 25,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "speaker": "Glint",
+        "frame_when": [
+          {
+            "when": [],
+            "frame": 0
+          }
+        ],
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
       "id": "glint_near",
       "name": "Glint",
       "description": "Glint, admiring a tooth.",
@@ -19467,19 +19764,15 @@
         "facing": "right"
       },
       "sprite": {
-        "file": "sprites/magpie.png",
-        "frame_width": 36,
-        "frame_height": 29,
-        "columns": 3,
+        "file": "sprites/magpie_tooth.png",
+        "frame_width": 38,
+        "frame_height": 25,
+        "columns": 2,
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
         "pass_through": false,
         "speaker": "Glint",
-        "talk": {
-          "file": "sprites/magpie_talk.png",
-          "rows": 3
-        },
         "sequence": [
           0,
           0,
@@ -20220,12 +20513,24 @@
                           ]
                         }
                       ],
-                      "facing": "right"
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [438, 565],
+                            [392, 573]
+                          ],
+                          "seconds": 0.5,
+                          "sprite_set": "walk",
+                          "facing": "right"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "wait": 4.1,
+                  "wait": 4.7,
                   "effects": [
                     {
                       "type": "set_character",
@@ -20659,6 +20964,42 @@
               "prompt": "\"Ask, dear boy, ask. I've all the time in the world, and so, just now, has everybody.\"",
               "choices": [
                 {
+                  "label": "\"It worked, Mister Quill.\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "It worked, Mister Quill."
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Did it? And what did she turn into? ...A cuckoo. Oh, how nice. She was always so particular about the time.",
+                              "speaker": "Absalom"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "witch_gone",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
                   "label": "\"How do you get a witch out of her house?\"",
                   "then": [
                     {
@@ -20726,6 +21067,13 @@
                       ],
                       "in_view": true
                     }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "witch_gone",
+                      "value": "true"
+                    }
                   ]
                 },
                 {
@@ -20784,6 +21132,13 @@
                       ],
                       "in_view": true
                     }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "witch_gone",
+                      "value": "true"
+                    }
                   ]
                 },
                 {
@@ -20841,6 +21196,13 @@
                         }
                       ],
                       "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "witch_gone",
+                      "value": "true"
                     }
                   ]
                 },
@@ -24952,7 +25314,7 @@
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "sit_up",
+                                      "sprite_set": "sit_down",
                                       "seconds": 1.2
                                     }
                                   ],
@@ -25317,7 +25679,7 @@
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "sit_up",
+                                      "sprite_set": "sit_down",
                                       "seconds": 1.2
                                     }
                                   ],
@@ -25826,7 +26188,7 @@
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "sit_up",
+                                      "sprite_set": "sit_down",
                                       "seconds": 1.2
                                     }
                                   ],
@@ -26191,7 +26553,7 @@
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "sit_up",
+                                      "sprite_set": "sit_down",
                                       "seconds": 1.2
                                     }
                                   ],
@@ -27302,32 +27664,64 @@
                       "type": "move_object",
                       "object": "troll_numb",
                       "path": [
+                        [607, 500],
+                        [599, 509],
+                        [594, 502],
+                        [586, 511],
+                        [581, 504],
+                        [574, 513],
+                        [568, 506],
+                        [561, 515],
+                        [556, 508],
                         [548, 517]
                       ],
-                      "seconds": 0.9,
-                      "facing": "left"
+                      "seconds": 1.3,
+                      "facing": "right"
                     }
                   ]
                 },
                 {
-                  "wait": 0.8,
+                  "wait": 1.4,
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "pull_0",
+                          "seconds": 3.47
+                        }
+                      ],
+                      "facing": "right",
+                      "ends_with_line": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "It's gone all numb. Do your worst.",
+                      "speaker": "Mossback",
+                      "voice": "audio/voice/troll_004.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.2,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "play_pose",
                       "steps": [
                         {
                           "sprite_set": "pull",
-                          "seconds": 1.5,
+                          "seconds": 1.3,
                           "sound": "audio/sfx/tooth_creak.mp3"
                         },
                         {
                           "sprite_set": "pull",
-                          "seconds": 1.2,
+                          "seconds": 1.0,
                           "sound": "audio/sfx/tooth_creak.mp3"
                         },
                         {
-                          "sprite_set": "pull",
-                          "seconds": 0.5,
+                          "sprite_set": "pull_3",
+                          "seconds": 0.4,
                           "sound": "audio/sfx/tooth_pop.mp3",
                           "effects": [
                             {
@@ -27340,7 +27734,8 @@
                               "path": [
                                 [548, 517]
                               ],
-                              "seconds": 0
+                              "seconds": 0,
+                              "facing": "right"
                             },
                             {
                               "type": "show_object",
@@ -27368,31 +27763,45 @@
                           ]
                         },
                         {
-                          "sprite_set": "sit_up",
-                          "seconds": 0.9
+                          "sprite_set": "sit_down",
+                          "seconds": 1.0
                         }
                       ],
                       "facing": "right"
-                    },
-                    {
-                      "type": "message",
-                      "text": "It's gone all numb. Do your worst.",
-                      "speaker": "Mossback",
-                      "voice": "audio/voice/troll_004.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 4.3,
+                  "wait": 3.8,
                   "effects": [
                     {
                       "type": "move_object",
                       "object": "troll_free",
                       "path": [
+                        [553, 508],
+                        [561, 515],
+                        [566, 506],
+                        [574, 513],
+                        [579, 504],
+                        [586, 511],
+                        [592, 502],
+                        [599, 509],
+                        [604, 500],
                         [612, 507]
                       ],
-                      "seconds": 1.2,
-                      "facing": "left"
+                      "seconds": 1.3,
+                      "facing": "right"
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "offer_tooth",
+                          "seconds": 4.41
+                        }
+                      ],
+                      "facing": "right",
+                      "ends_with_line": true
                     },
                     {
                       "type": "message",
@@ -36119,8 +36528,8 @@
                   "sound": "audio/sfx/scour.mp3"
                 },
                 {
-                  "sprite_set": "scour",
-                  "seconds": 1.2,
+                  "sprite_set": "scour_bright",
+                  "seconds": 1.4,
                   "sound": "audio/sfx/scour.mp3",
                   "effects": [
                     {
@@ -37605,6 +38014,21 @@
                       "type": "message",
                       "text": "Out it all goes, up the chimney. I take the wax out. Tick, tick, tick, tick. Is that all you are?",
                       "voice": "audio/voice/jory_026.mp3"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 2.3,
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "ears",
+                          "seconds": 1.3
+                        }
+                      ],
+                      "facing": "down"
                     }
                   ]
                 }
@@ -39964,6 +40388,141 @@
         },
         "scale": 2.0
       },
+      "sit_down": {
+        "file": "sprites/jory_sit_down.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 70,
+        "frame_height": 61,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_sit_up_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [28, 15]
+          ]
+        },
+        "scale": 2.0
+      },
+      "scour_bright": {
+        "file": "sprites/jory_scour_bright.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 6,
+        "frame_width": 68,
+        "frame_height": 67,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_scour_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 4,
+          "anchor": [
+            [29, 19],
+            [31, 19],
+            [29, 19],
+            [31, 19]
+          ]
+        },
+        "scale": 2.0
+      },
+      "pull_0": {
+        "file": "sprites/jory_pull_0.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 72,
+        "frame_height": 90,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_pull_0_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [40, 15]
+          ]
+        },
+        "scale": 2.0
+      },
+      "pull_1": {
+        "file": "sprites/jory_pull_1.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 72,
+        "frame_height": 90,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_pull_1_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [24, 16]
+          ]
+        },
+        "scale": 2.0
+      },
+      "pull_2": {
+        "file": "sprites/jory_pull_2.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 72,
+        "frame_height": 90,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_pull_2_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [22, 16]
+          ]
+        },
+        "scale": 2.0
+      },
+      "pull_3": {
+        "file": "sprites/jory_pull_3.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 72,
+        "frame_height": 90,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_pull_3_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [24, 16]
+          ]
+        },
+        "scale": 2.0
+      },
       "lift_dome_0": {
         "file": "sprites/jory_lift_dome_0.png",
         "columns": 1,
@@ -40654,24 +41213,35 @@
                       "facing": "down"
                     },
                     {
-                      "type": "message",
-                      "text": "Is it me, or has the fair gone very polite?",
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Is it me, or has the fair gone very polite?",
+                              "lock_input": true,
+                              "voice": "audio/voice/jory_003.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.35,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at.",
+                              "position": "bottom",
+                              "voice": "audio/voice/jory_002.mp3"
+                            }
+                          ]
+                        }
+                      ],
                       "lock_input": true,
-                      "voice": "audio/voice/jory_003.mp3"
+                      "in_view": false
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "wait": 3.7,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at.",
-                  "position": "bottom",
-                  "voice": "audio/voice/jory_002.mp3"
                 }
               ]
             }

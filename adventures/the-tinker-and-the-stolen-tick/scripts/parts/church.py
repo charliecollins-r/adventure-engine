@@ -2,6 +2,7 @@
 
 from .shared import *
 
+STONE_AT = SPOT('scrub', 261, 160, 'right', floor_y=212)
 READ = SEQ(
     BEAT(
         POSE(
@@ -9,9 +10,10 @@ READ = SEQ(
             STEP('scrub', 1.4, SHOW('stone_half'), sound='scrub'),
             STEP('scrub', 1.2, HIDE('stone_half'), SHOW('stone_clean'), SF('stone_read'), HIDE('ghost_sulk'), SHOW('ghost_joy'), sound='scrub'),
             facing='right',
+            then=[TRAVERSE([STONE_AT[:2], G(196, 215)], 0.5, 'walk', facing='right')],  # back, so the whole of his name can be read
         )
     ),
-    BEAT(FACE_US, SAY("\"Absalom Quill, Sexton. He Rang True.\""), wait=4.1),
+    BEAT(FACE_US, SAY("\"Absalom Quill, Sexton. He Rang True.\""), wait=4.7),
     BEAT(
         PLAY_ANIM('ghost_joy', [0, 0, 0, 0, 0, 0], 2),
         BY(GHOST, "Oh! Oh, say it again! No, don't, I'll cry, and I've nothing to do it with."),
@@ -32,6 +34,12 @@ LORE = DLG(
     '"Ask, dear boy, ask. I\'ve all the time in the world, and so, just now, has everybody."',
     [
         CH(
+            '"It worked, Mister Quill."',
+            [BY(GHOST, "Did it? And what did she turn into? ...A cuckoo. Oh, how nice. She was always so particular about the time.")],
+            [F('witch_gone')],
+            words="It worked, Mister Quill.",
+        ),
+        CH(
             '"How do you get a witch out of her house?"',
             [
                 SF('lore_seeds'),
@@ -44,6 +52,7 @@ LORE = DLG(
                     BY(GHOST, "Seed, mind. Something that would grow. Sand, she'd only sweep."),
                 ),
             ],
+            [NF('witch_gone')],
             words="How do you get a witch out of her house?",
         ),
         CH(
@@ -55,6 +64,7 @@ LORE = DLG(
                     BY(GHOST, "And here's why. A curse that meets a witch's own face goes home to her. All of it. With interest."),
                 ),
             ],
+            [NF('witch_gone')],
             words="What is a witch afraid of?",
         ),
         CH(
@@ -66,6 +76,7 @@ LORE = DLG(
                     BY(GHOST, "But he would sell his soul for catmint. Did, I'm told. He got a very good price."),
                 ),
             ],
+            [NF('witch_gone')],
             words="Does she live alone?",
         ),
         CH(
@@ -85,7 +96,6 @@ LORE = DLG(
     leave_label='"Rest well, Mister Quill."',
 )
 
-STONE_AT = SPOT('scrub', 261, 160, 'right', floor_y=212)
 church = [
     way_out(
         'church_out',
@@ -360,4 +370,5 @@ church_hints = [
         [F('lore_done')],
         nudge="Seeds, mirrors, cats. In that order.",
     ),
+    H("He'll keep till tomorrow. The tower, and the clock.", [F('witch_gone')], nudge="I've somebody in a jar who's late."),
 ]

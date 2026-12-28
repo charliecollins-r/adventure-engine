@@ -123,6 +123,8 @@ def play(out=None, keep_going=False):
     wt = os.path.join(SCN, 'walkthrough.md')  # his answers carry their own quotes, and a password check is no chapter
     text = open(wt, encoding='utf-8').read().replace('*""', '*"').replace('""*', '"*')
     text = re.sub(r'(?m)^## PASSWORD .*\n\n?', '', text)
+    text = re.sub(r'(to|on|at) the \*\*(Tock|Somebody Small|Absalom Quill|Mother Nettlebone|Gentleman Grisle|Glint|Dame Honoria|Mossback|Sootkin|Parsnip|The Tick)\b', r'\1 **\2', text)
+    text = re.sub(r'(?m)^(- Say: \*"(.+?)"\*) \*\2\*$', r'\1', text)  # the question said twice
     open(wt, 'w', encoding='utf-8').write(re.sub(r'\n{3,}', '\n\n', text))
     if failed: print('\nFAILED in this capture: ' + ', '.join(failed))
 

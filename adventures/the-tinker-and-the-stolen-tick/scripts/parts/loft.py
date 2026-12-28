@@ -62,6 +62,9 @@ GLINT_ASK = DLG(
 )
 
 BITE_IT = "Is that... is it... bite it. Bite it! Chack! GOLD!"
+# his palm (offer_tooth's hand point from where he stands), and where she hangs in the air with her beak at it
+PALM = (238 + J['offer_tooth']['hand'][0][0], 222 - J['offer_tooth']['hand'][0][1])
+BEAK = (PALM[0] + 13, PALM[1] + 18)
 TAKE_IT = "There. Take it. Nasty heavy brassy thing. I never liked it."
 TRADE = SEQ(
     BEAT(POSE(STEP('offer_tooth', clip_seconds(BITE_IT)), facing='right', holds=True), BY(MAGPIE, BITE_IT)),
@@ -70,21 +73,20 @@ TRADE = SEQ(
         SHOW('glint_key'),
         MOVE_OBJ(
             'glint_key',
-            [G(380, 150), G(310, 166), G(286, 208)],
+            [G(380, 150), G(316, 150), G(*BEAK)],
             1.3,
-            facing='left',
+            facing='right',  # as she is drawn: beak first, to the left
             then=[
                 POSE(
                     # his hand out all through her line, and the two things change hands on "Take it"
-                    STEP('offer_tooth', 1.5),
+                    STEP('offer_tooth', 0.7),
+                    STEP('offer_key', 0.8, REM('gold_tooth'), ADD('winding_key'), HIDE('glint_key'), SHOW('glint_gold'), sound='key_in'),
                     STEP(
                         'offer_key',
-                        clip_seconds(TAKE_IT) - 1.4,
-                        REM('gold_tooth'),
-                        ADD('winding_key'),
-                        HIDE('glint_key'),
-                        SHOW('glint_near'),
-                        sound='key_in',
+                        max(1.0, clip_seconds(TAKE_IT) - 1.5),
+                        MOVE_OBJ(
+                            'glint_gold', [G(286, 190)[:2], G(286, 208)[:2]], 0.5, facing='right', then=[HIDE('glint_gold'), SHOW('glint_near')]
+                        ),
                     ),
                     facing='right',
                     then=SHOWS('show_key', "The winding key, beak marks and all."),
@@ -325,12 +327,13 @@ loft = [
         sprite_kw={'speaker': MAGPIE},
         walk_to=False,
     ),
+    still('glint_gold', 'Glint', 'magpie_tooth', at=BEAK, visible=False, frame=0, layer='front', speaker=MAGPIE),
     who(
         'glint_near',
         'Glint',
         "Glint, admiring a tooth.",
         (286, 208),
-        'magpie',
+        'magpie_tooth',
         [
             I(
                 'look',
@@ -353,7 +356,7 @@ loft = [
         ],
         size=(50, 50),
         visible=False,
-        sprite_kw={'speaker': MAGPIE, 'talk': talk_sheet('magpie'), 'sequence': [0, 0, 1, 0, 0, 0, 1], 'frame_rate': 3, 'hit_min': 44},
+        sprite_kw={'speaker': MAGPIE, 'sequence': [0, 0, 1, 0, 0, 0, 1], 'frame_rate': 3, 'hit_min': 44},
         walk_to=G(238, 222, 'right'),
         fallbacks={
             'use_item': [

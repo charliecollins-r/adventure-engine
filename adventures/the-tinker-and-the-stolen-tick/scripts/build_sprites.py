@@ -680,6 +680,38 @@ for n_ in PROPS: front_mouth(f'show_{n_}', 16, 16, feet_mid(sm), sm.shape[0], (0
 # where the hand is when the face is the furthest skin ahead: read off the frames (fists low on the leaves, the root's neck, the pan's face, the jar's mouth)
 for _n, _h in {'heave': [[17, 15]] * 4, 'heave_up': [[27, 42]], 'pour': [[23, 40]], 'raise': [[15, 66]], 'raise_mid': [[27, 70]], 'recoil': [[7, 66]], 'jar_up': [[17, 104]], 'jar_up_stool': [[17, 120]], 'jar_on': [[21, 50]], 'jar_on_stool': [[21, 67]]}.items(): JORY[_n]['hand'] = _h
 for _n, _h in MEASURED.items(): JORY[_n]['hand'] = _h
+def sooty(name, x1, y0, y1):
+    """His pan as it is till he scours it: the bright steel of a drawing taken down to soot, a thin worn rim left on it."""
+    d = JORY[name]
+    f = np.array(Image.open(d['file']).convert('RGBA'))
+    r, g, b = rgb_(f)
+    steel = (f[..., 3] > 0) & (np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b) < 46) & (r + g + b > 150)
+    xx = np.arange(f.shape[1])[None] % d['frame_width']
+    yy = np.arange(f.shape[0])[:, None]
+    steel &= (xx < x1) & (yy >= y0) & (yy < y1) & ~((name == 'asleep') & (xx > 31) & (yy > 23))  # not his collar
+    lum = (r + g + b) / 3
+    f[steel, :3] = np.where((lum > 215)[..., None], (112, 116, 128), np.stack([lum * 0.26 + 4, lum * 0.27 + 5, lum * 0.30 + 10], -1))[steel]
+    Image.fromarray(f).save(d['file'])
+    return f, steel
+
+
+sooty('asleep', 43, 0, 36)
+sooty('rub_eyes', 36, 46, 64)
+_f, _pan = sooty('sit_up', 36, 46, 64)
+# the same sit with no pan by him, for when it is somebody else who has put him on the ground
+JORY['sit_down'] = {**json.loads(json.dumps(JORY['sit_up'])), 'file': 'sprites/jory_sit_down.png'}
+_b = _f.copy()
+_r, _gr, _bl = rgb_(_b)
+_grey = ndimage.binary_dilation(_pan, iterations=2) & (np.maximum(np.maximum(_r, _gr), _bl) - np.minimum(np.minimum(_r, _gr), _bl) < 46)
+_grey[:49] = False
+_grey[:54, 6:15] = False  # his cuff
+_b[_grey] = 0
+for y, x0, x1 in ((49, 20, 36), (50, 21, 36), (51, 22, 36), (52, 24, 35), (53, 26, 33)):  # the seat of his trousers, on the ground
+    for x in range(x0, x1):
+        if _b[y, x, 3] == 0 or _pan[y, x] or _b[y, x, :3].sum() < 90: _b[y, x] = (*((54, 30, 32) if y == 53 or x == x0 else (92, 54, 38) if y > 50 else (122, 74, 44)), 255)
+Image.fromarray(_b).save('sprites/jory_sit_down.png')
+
+
 def held(name):
     """Each frame of a set as a set of its own (<name>_0, _1 ...), for a pose whose steps say which frame is up."""
     d = JORY[name]
@@ -698,7 +730,17 @@ def held(name):
         JORY[f'{name}_{i}'] = e
 
 
-for k_ in ('lift_dome', 'set_jar', 'place_stool', 'place_stool_low'):
+# the same scouring once it has begun to shine
+_d = JORY['scour']
+_f = np.array(Image.open(_d['file']).convert('RGBA'))
+_r, _gr, _bl = rgb_(_f)
+_l = _r + _gr + _bl
+_xx, _yy = np.arange(_f.shape[1])[None] % _d['frame_width'], np.arange(_f.shape[0])[:, None]
+_m = (_f[..., 3] > 0) & (np.maximum(np.maximum(_r, _gr), _bl) - np.minimum(np.minimum(_r, _gr), _bl) < 26) & (_l > 75) & (_l < 330) & (_xx >= 25) & (_yy > 34) & (_yy < 54)
+_f[_m, :3] = np.stack([_l * 0.42 + 104, _l * 0.42 + 116, _l * 0.42 + 132], -1).clip(0, 255)[_m]
+Image.fromarray(_f).save('sprites/jory_scour_bright.png')
+JORY['scour_bright'] = {**json.loads(json.dumps(_d)), 'file': 'sprites/jory_scour_bright.png'}
+for k_ in ('pull', 'lift_dome', 'set_jar', 'place_stool', 'place_stool_low'):
     held(k_)
 json.dump(JORY, open('sprites/jory.json', 'w'), indent=1)
 
@@ -868,9 +910,23 @@ def alone(name, sheet_, frame, talk=False):
     m = json.load(open(f'sprites/{sheet_}.json')); w, h = m['frame_width'], m['frame_height']; im = np.array(Image.open(f'sprites/{sheet_}.png').convert('RGBA')); f = im[:h, frame * w:(frame + 1) * w]
     a = f[..., 3] > 0; ys, xs = np.nonzero(a); half = max(w // 2 - xs.min(), xs.max() + 1 - w // 2); box = (slice(ys.min(), h), slice(w // 2 - half, w // 2 + half))
     S.save_sheet([f[box]], f'sprites/{name}.png', frame_rate=0, scale=SCALE)
-    if talk: t = np.array(Image.open(f'sprites/{sheet_}_talk.png').convert('RGBA')); S.save(np.vstack([t[r * h:(r + 1) * h, frame * w:(frame + 1) * w][box] for r in range(3)]), f'sprites/{name}_talk.png')
+    if talk:  # only his head talks: `talk` rows of the open-mouthed drawing over the still body, whose arms would jump on every word
+        t = np.array(Image.open(f'sprites/{sheet_}_talk.png').convert('RGBA'))
+        rows = [f[box].copy() for _ in range(3)]
+        for r in (1, 2):
+            rows[r][:talk] = t[r * h : (r + 1) * h, frame * w : (frame + 1) * w][box][:talk]
+            rows[r][:talk, :8] = rows[r][:talk, -8:] = 0
+        S.save(np.vstack(rows), f'sprites/{name}_talk.png')
 for n_ in ('juggler', 'mayor', 'dandelion_girl', 'farmer', 'farmwife', 'ciderwife', 'chandler', 'jamseller'): alone(f'{n_}_still', n_, 0)
-alone('ghost_sulk', 'ghost', 0); alone('ghost_kind', 'ghost', 1, True); alone('ghost_joy', 'ghost', 2); alone('wolf_prick', 'wolf', 2); alone('magpie_key', 'magpie', 2)
+alone('ghost_sulk', 'ghost', 0); alone('ghost_kind', 'ghost', 1, 27); alone('ghost_joy', 'ghost', 2); alone('wolf_prick', 'wolf', 2); alone('magpie_key', 'magpie', 2); alone('magpie_tooth', 'magpie', 0)
+_m = json.load(open('sprites/magpie_tooth.json')); _t = np.array(Image.open('sprites/magpie_tooth.png').convert('RGBA'))
+_y, _x = [int(v[0]) for v in np.nonzero(_t[..., 3] * (np.arange(_t.shape[1])[None] == np.nonzero(_t[..., 3])[1].min()))]  # her beak's tip
+_g = np.pad(_t, ((0, 0), (3, 3), (0, 0)))
+for y, row in enumerate(('oooo.', 'ohllo', 'olbbo', '.obo.', '..o..')):
+    for x, c in enumerate(row):
+        if c != '.' and 0 <= _x + x < _g.shape[1]: _g[_y + y, _x + x] = (*{'o': (84, 44, 24), 'h': (255, 252, 214), 'l': (255, 220, 108), 'b': (228, 164, 46)}[c], 255)
+_g2 = shift(_g, (0, 10), dx=-1)
+S.save_sheet([_g, _g2], 'sprites/magpie_tooth.png', frame_rate=0, scale=SCALE)
 
 # ── mouths drawn by code on the poses whose sheet had none: a frame's lips, in cells from its top left ───────────────
 MOUTHS = {'witch_walk_l': [(22, 21), (23, 18), (24, 21), (24, 21)], 'witch_peer_l': [(14, 23)], 'witch_count_l': [(19, 26), (20, 26), (20, 22), (21, 22)], 'witch_glare': [(34, 23)], 'witch_hold': [(38, 17)] * 2, 'witch_wind': [(47, 28), (46, 28)], 'witch_cast': [(59, 17)] * 2, 'witch_cast_l': [(34, 17)] * 2, 'witch_wind_l': [(30, 28), (31, 28)], 'witch_horror': [(25, 21)] * 2,

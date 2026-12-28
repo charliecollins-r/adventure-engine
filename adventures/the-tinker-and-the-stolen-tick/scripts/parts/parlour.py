@@ -154,6 +154,7 @@ LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
     ),
     BEAT(*SFX('tick_roar'), wait=0.85),
     BEAT(FACE_US, SAY("Out it all goes, up the chimney. I take the wax out. Tick, tick, tick, tick. Is that all you are?"), wait=5.3),
+    BEAT(POSE(STEP('ears', 1.3), facing='down'), at_voice=2.3),  # and out it comes
     locked=True,
 )
 HISS = [PLAY_ANIM('cat', [2, 2, 2], 1.6), *SFX('hiss')]
@@ -295,7 +296,7 @@ parlour = [
                 [
                     POSE(
                         STEP('scour', 2.4, sound='scour'),
-                        STEP('scour', 1.2, REM('skillet'), ADD('skillet_bright'), SCORE('skillet', 3), sound='scour'),
+                        STEP('scour_bright', 1.4, REM('skillet'), ADD('skillet_bright'), SCORE('skillet', 3), sound='scour'),
                         facing='right',
                         then=SHOWS(
                             'show_pan',
@@ -653,6 +654,11 @@ parlour_hints = [
     H(
         "That cat wants catmint. There's a bed of it outside, and it'll need snipping.",
         [NF('cat_happy'), NHAS('catmint')],
+        nudge="There was a label outside with his name on it.",
+    ),
+    H(
+        "That cat wants catmint. There's a bed of it outside, and it'll need snipping.",
+        [NF('cat_happy'), NHAS('catmint'), F('lore_cat')],
         nudge="He'd sell his soul, Absalom said. Did.",
     ),
     H("The catmint, for Sootkin.", [HAS('catmint'), NF('cat_happy')], nudge="I've something in my pocket he isn't allowed."),
@@ -669,4 +675,5 @@ parlour_hints = [
         nudge="She'll look up for the ticking. What'll she see?",
     ),
     H("Out of the door, with the pan where I can reach it.", [F('have_tick'), HAS('skillet_bright')], nudge="I'm as ready as I'm going to be."),
+    H("Nothing else in here is mine. Out, over the bridge, and home.", [F('witch_gone')], nudge="I've what I came for, and a door that's open."),
 ]

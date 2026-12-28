@@ -86,7 +86,7 @@ goose_talk = DLG(
         ),
         CH(
             '"I\'ve got the Tick!"',
-            [BY(GOOSE, "Well? Wind it, boy. Some of us have a prize to collect.")],
+            [BY(GOOSE, "So I hear. So would everyone, if they weren't furniture. The tower is behind you.")],
             [HAS('jar_tick')],
             words="I've got the Tick!",
         ),
@@ -259,6 +259,11 @@ green = [
                 'talk',
                 [SF('sorry_cider'), SAY("Sorry about the cloves, missus. I'm sure to know a tooth.")],
                 [F('took_cider'), NF('met_troll'), NF('sorry_cider')],
+            ),
+            I(
+                'talk',
+                [SF('sorry_cider'), SAY("Sorry about the cloves, missus. It's for a sore tooth. You should see the size of it.")],
+                [F('took_cider'), F('met_troll'), NF('sorry_cider')],
             ),
             *sorry(
                 'cider',
@@ -966,7 +971,7 @@ green_hints = [  # the last one that holds is the one said: in the order the eve
     ),
     H(
         "I've seeds to keep her busy and a pan to show her. East, to the fen.",
-        [HAS('jar_seeds'), HAS('skillet_bright')],
+        [HAS('jar_seeds'), HAS('skillet_bright'), NHAS('gold_tooth')],
         nudge="I'm as ready as I'll get on this side of the bridge.",
     ),
     H(

@@ -29,7 +29,7 @@ WIN_CARD = WIN(
             'when': [F('good_boy'), F('ball_returned')],
             'text': "There's a wolf out at the crossroads with nothing to chase, and he'd like it known he isn't looking.",
         },
-        {'when': [NF('good_boy')], 'text': "Mossback waves every cart over free, and counts them, and likes it."},
+        {'text': "Mossback waves every cart over free, and counts them, and likes it."},
         {'when': [F('stone_read')], 'text': "And Absalom says the seven was a shade flat, and could he hear it again tomorrow."},
         {'text': WIN_NARR, 'narrator': True},
     ],
@@ -157,7 +157,7 @@ INTRO = [
         'music_volume': 0.42,
         'camera': {'from': {'zoom': 1.0, 'x': 0, 'y': 0}, 'to': {'zoom': 1.12, 'x': 0, 'y': -30}, 'seconds': 7},
         'sprites': [
-            placed('hand_minute', None, frames=[0, 1, 2, 3, 3, 3], frame_rate=4, loop=False, delay=3.4, until_cue='line:2'),
+            placed('hand_minute', None, frames=[0, 1, 2, 3, 3, 3], frame_rate=4, loop=False, delay=3.4, until_cue='line:2', fade=0.5),
             placed('hand_minute', 0, until=3.4),
             fig('green_thread', (-30, 90), None, frame_rate=9, delay=0.6, move={'to': list(G(236, 104)[:2]), 'seconds': 1.7}, until=2.5, fade=0.1),
             fig('tick', (240, 106), None, frame_rate=8, delay=1.9, until=2.5),
@@ -194,13 +194,13 @@ INTRO = [
                 frame_rate=9,
                 flip=True,
                 delay=2.2,
-                move={'to': list(G(150, 200)[:2]), 'seconds': 1.1},
+                move={'to': list(G(136, 212)[:2]), 'seconds': 1.1},  # onto the rim of the pan
                 until=3.3,
                 fade=0.1,
             ),
             fig(
                 'green_thread',
-                (150, 200),
+                (136, 212),
                 None,
                 frame_rate=9,
                 flip=True,
@@ -209,6 +209,10 @@ INTRO = [
                 until=4.1,
                 fade=0.1,
             ),
+        ],
+        'effects': [
+            {'type': 'sparks', 'at': list(G(108, 204)[:2]), 'color': [170, 255, 150], 'every': 9, 'delay': 3.25, 'until': 3.6},
+            {'type': 'shake', 'amount': 1.5, 'delay': 3.25, 'until': 3.45},
         ],
         'sounds': sound('snore', 1.0, 0.45) + sound('ricochet', 3.25, 0.4) + sound('snore', 4.4, 0.45),
         'lines': [narr(4, 0.5)],
@@ -222,14 +226,26 @@ if INTRO[0]['sprites'] == []:
 
 WAKE = ([STEP('asleep', 0.9)] if 'asleep' in J else []) + [STEP('rub_eyes', 1.3, sound='yawn'), STEP('sit_up', 1.1)]
 OPENING = SEQ(
-    BEAT(POSE(*WAKE, facing='right', then=[FACE_US, SAY("Is it me, or has the fair gone very polite?", lock=True)])),
     BEAT(
-        SAY(
-            "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at.",
-            position='bottom',
-        ),
-        after_voice=True,
-        wait=3.7,
+        POSE(
+            *WAKE,
+            facing='right',
+            then=[
+                FACE_US,
+                SEQ(  # said in turn from here, however long the waking takes
+                    BEAT(SAY("Is it me, or has the fair gone very polite?", lock=True)),
+                    BEAT(
+                        SAY(
+                            "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at.",
+                            position='bottom',
+                        ),
+                        after_voice=True,
+                        wait=0.35,
+                    ),
+                    locked=True,
+                ),
+            ],
+        )
     ),
     locked=True,
 )
@@ -296,6 +312,8 @@ def SEVEN(all_six):
         L.append(JORY('cheer', (134, 206), frames=[0, 1], frame_rate=2.4) if shot == 6 else JORY('idle', (134, 206)))
         L.append(fig('goose_free', (174, 210), None, frames=[0, 0, 1, 0, 0, 1, 1], frame_rate=2.4))
         L += two('mayor', 'mayor', (84, 212), 0.4)
+        if shot == WAKES['mayor']:
+            L.append(fig('clusion', (124, 128), delay=0.45, fade=0.05))
         L += two('girl', 'dandelion_girl', (316, 236), 0.5)
         ring = shot < 5
         L += [placed('balls_ring')] if ring else []
@@ -349,7 +367,9 @@ def SEVEN(all_six):
     # the shots: how each is framed (from, to), what else it has
     views_ = [
         dict(cam=(CAM(112, 60, 1.5), CAM(112, 44, 2.0)), sounds=sound('cuckoo', 1.5, 0.4)),
-        dict(cam=(CAM(92, 160, 2.0), CAM(88, 156, 2.2)), lines=[{'text': '"...clusion!"', 'pause': 0.35}]),
+        dict(
+            cam=(CAM(92, 160, 2.0), CAM(88, 156, 2.2)), sounds=[{'file': 'audio/voice/mayor_001.mp3', 'delay': 0.45, 'volume': 1}]
+        ),  # his word is up beside him (sprites/clusion.png)
         dict(cam=(CAM(190, 140, 2.0), CAM(194, 144, 2.3)), sounds=sound('slurp', 0.9, 0.42)),
         dict(cam=(CAM(300, 140, 2.0), CAM(326, 140, 2.0)), sounds=sound('glass', 1.1, 0.5)),
         dict(cam=(CAM(330, 200, 2.0), CAM(348, 194, 1.8)), sounds=sound('rustle', 0.4, 0.4), effects=[seeds(0.4)]),
@@ -404,6 +424,7 @@ def SEVEN(all_six):
                 **CUT,
             }
         )
+    out[-1].update(transition='cut')  # no black before the room it was all along
     return out
 
 
@@ -411,13 +432,11 @@ DUSK = 'backgrounds/green_dusk.webp' if have('backgrounds/green_dusk.webp') else
 CUTSCENES = {'seven': SEVEN(False), 'seven_six': SEVEN(True)}
 
 # back on the green, everybody going: the last words are his, at the tower door, and the card comes up over the fair
+BEHIND = [SF('seven'), VIEW('green', at=G(134, 206)[:2], walk_in=False, sound=None), FACE_US]  # the room is up behind the film: it ends on it
 AFTER = [
-    SF('seven'),
-    VIEW('green', at=G(134, 206)[:2], walk_in=False, sound=None),
-    FACE_US,
     SEQ(
-        BEAT(MOVE_OBJ('cuckoo_out', [G(152, 82)[:2], G(140, 104)[:2], G(114, 95)[:2]], 1.8), *SFX('cuckoo'), wait=0.3),
-        BEAT(*SHOWS('cheer', "Seven o'clock. Right on time.", 2.2, lock=True), wait=1.6),
+        BEAT(MOVE_OBJ('cuckoo_out', [G(152, 82)[:2], G(140, 104)[:2], G(114, 95)[:2]], 1.8), *SFX('cuckoo'), wait=0.1),
+        BEAT(*SHOWS('cheer', "Seven o'clock. Right on time.", 2.2, lock=True), wait=0.7),
         BEAT(WIN_CARD, after_voice=True, wait=1.6),
         locked=True,
     ),
@@ -425,4 +444,4 @@ AFTER = [
 
 
 def FINALE():
-    return [IF([F('ball_returned')], [CUTSCENE('seven_six', then=AFTER)], [CUTSCENE('seven', then=AFTER)])]
+    return [*BEHIND, IF([F('ball_returned')], [CUTSCENE('seven_six', then=AFTER)], [CUTSCENE('seven', then=AFTER)])]

@@ -164,6 +164,7 @@ The direct route finds none of them.
 
 - Exactly the approved concept: eight rooms, this cast, this chain, these deaths, these secrets.
 - While she counts, the witch looks up for nothing but the Tick. Jory may walk past her, talk to her, try items on her and ring the bell; she brushes him off ("Four thousand and six, shoo, four thousand and seven") and never kills him. A clear strip of floor runs round her.
+- Honoria's thank-you for the snip is the approved concept's own line, word for word ("That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat."). It stays; three Designers have asked for a vaguer one.
 - No timing or dexterity puzzles. Nothing on a clock: the kingdom has none.
 - Frozen people never move until the finale. Not a blink. Their stillness is the joke.
 - Scene 2 of the opening shows the back of the clock face, as the concept says, though play visits that room later.

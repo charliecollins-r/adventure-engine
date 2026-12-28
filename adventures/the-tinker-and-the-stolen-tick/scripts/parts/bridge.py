@@ -55,7 +55,7 @@ GRAB = SEQ(
             HIDE('troll_down'),
             SHOW('troll'),
             *SFX('flop'),
-            POSE(STEP('sit_up', 1.2), facing='right', then=[FACE_US, SAY("He put me down like a hat. He didn't even get up.")])
+            POSE(STEP('sit_down', 1.2), facing='right', then=[FACE_US, SAY("He put me down like a hat. He didn't even get up.")])
         )
     ],
     locked=True
@@ -101,30 +101,49 @@ FLICK = SEQ(
 
 PULL_AT = G(232, 202, 'right')
 NEAR, HOME_AT = G(274, 194)[:2], G(306, 190)[:2]  # he shuffles up to the bank for it, and back
+
+
+def SHUFFLE(who_, a, b, seconds):
+    """He goes along on his seat, a hitch at a time: up, over and down, five times."""
+    (x0, y0), (x1, y1) = a, b
+    path = []
+    for i in range(1, 6):
+        for t, up in ((i - 0.6, 8), (i, 0)):
+            path.append([round(x0 + (x1 - x0) * t / 5), round(y0 + (y1 - y0) * t / 5) - up])
+    return MOVE_OBJ(who_, path, seconds, facing='right')
+
+
+WORST = "It's gone all numb. Do your worst."
 PULL = SEQ(
-    BEAT(MOVE_OBJ('troll_numb', [NEAR], 0.9, facing='left')),
+    BEAT(SHUFFLE('troll_numb', HOME_AT, NEAR, 1.3)),
+    BEAT(POSE(STEP('pull_0', clip_seconds(WORST)), facing='right', holds=True), BY(TROLL, WORST), wait=1.4),
     BEAT(
         POSE(
-            STEP('pull', 1.5, sound='tooth_creak'),
-            STEP('pull', 1.2, sound='tooth_creak'),
+            STEP('pull', 1.3, sound='tooth_creak'),
+            STEP('pull', 1.0, sound='tooth_creak'),
             STEP(
-                'pull',
-                0.5,
+                'pull_3',
+                0.4,
                 HIDE('troll_numb'),
-                MOVE_OBJ('troll_free', [NEAR], 0),
+                MOVE_OBJ('troll_free', [NEAR], 0, facing='right'),
                 SHOW('troll_free'),
                 ADD('gold_tooth'),
                 SF('toll_paid'),
                 CUE('shake', shake=3),
                 sound='tooth_pop',
             ),
-            STEP('sit_up', 0.9),
+            STEP('sit_down', 1.0),
             facing='right',
         ),
-        BY(TROLL, "It's gone all numb. Do your worst."),
-        wait=0.8,
+        after_voice=True,
+        wait=0.2,
     ),
-    BEAT(MOVE_OBJ('troll_free', [HOME_AT], 1.2, facing='left'), BY(TROLL, "Oh. Oh, that's... it's stopped."), wait=4.3),
+    BEAT(
+        SHUFFLE('troll_free', NEAR, HOME_AT, 1.3),
+        POSE(STEP('offer_tooth', clip_seconds("Oh. Oh, that's... it's stopped.")), facing='right', holds=True),
+        BY(TROLL, "Oh. Oh, that's... it's stopped."),
+        wait=3.8,
+    ),
     BEAT(*SHOWS('show_tooth', "Most things have. You're the first that's glad of it."), after_voice=True, wait=0.4),
     BEAT(BY(TROLL, "That's toll. That's toll for life, that is. Mossback's word on it. Keep the tooth. Go over."), after_voice=True, wait=0.4),
     locked=True,
