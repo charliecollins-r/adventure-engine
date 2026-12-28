@@ -29179,8 +29179,8 @@
                   "type": "set_view",
                   "view": "green",
                   "at": {
-                    "x": 272,
-                    "y": 592
+                    "x": 212,
+                    "y": 624
                   }
                 }
               ]
@@ -29207,8 +29207,8 @@
                   "type": "set_view",
                   "view": "green",
                   "at": {
-                    "x": 272,
-                    "y": 592
+                    "x": 212,
+                    "y": 624
                   }
                 }
               ]
@@ -30986,7 +30986,16 @@
           [-40, 133]
         ],
         "seconds": 1.6,
-        "facing": "right"
+        "facing": "left",
+        "sprite": {
+          "file": "sprites/crow_fly.png",
+          "frame_width": 34,
+          "frame_height": 26,
+          "columns": 2,
+          "rows": 1,
+          "frame_rate": 6,
+          "scale": 2.0
+        }
       }
     },
     {
@@ -39250,7 +39259,7 @@
           [160, 619]
         ],
         "seconds": 0.8,
-        "facing": "right",
+        "facing": "left",
         "sprite": {
           "file": "sprites/frog_leap.png",
           "frame_width": 32,
@@ -41618,7 +41627,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "lift",
+                  "sprite_set": "heave_catmint",
                   "seconds": 2.57
                 }
               ],
@@ -41920,8 +41929,8 @@
         }
       ],
       "walk_to": {
-        "x": 784,
-        "y": 576,
+        "x": 776,
+        "y": 555,
         "facing": "right"
       },
       "sprite": {
@@ -44689,13 +44698,23 @@
                                   "object": "cuckoo",
                                   "path": [
                                     [428, 400],
-                                    [536, 299],
-                                    [460, 197],
-                                    [320, 160],
-                                    [230, 144]
+                                    [536, 299]
                                   ],
-                                  "seconds": 1.7,
-                                  "facing": "right"
+                                  "seconds": 0.6,
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "move_object",
+                                      "object": "cuckoo",
+                                      "path": [
+                                        [460, 197],
+                                        [320, 160],
+                                        [230, 144]
+                                      ],
+                                      "seconds": 1.08,
+                                      "facing": "left"
+                                    }
+                                  ]
                                 },
                                 {
                                   "type": "play_sound",
@@ -47854,13 +47873,23 @@
                                   "object": "cuckoo",
                                   "path": [
                                     [428, 400],
-                                    [536, 299],
-                                    [460, 197],
-                                    [320, 160],
-                                    [230, 144]
+                                    [536, 299]
                                   ],
-                                  "seconds": 1.7,
-                                  "facing": "right"
+                                  "seconds": 0.6,
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "move_object",
+                                      "object": "cuckoo",
+                                      "path": [
+                                        [460, 197],
+                                        [320, 160],
+                                        [230, 144]
+                                      ],
+                                      "seconds": 1.08,
+                                      "facing": "left"
+                                    }
+                                  ]
                                 },
                                 {
                                   "type": "play_sound",
@@ -56622,13 +56651,23 @@
                                   "object": "cuckoo",
                                   "path": [
                                     [428, 400],
-                                    [536, 299],
-                                    [460, 197],
-                                    [320, 160],
-                                    [230, 144]
+                                    [536, 299]
                                   ],
-                                  "seconds": 1.7,
-                                  "facing": "right"
+                                  "seconds": 0.6,
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "move_object",
+                                      "object": "cuckoo",
+                                      "path": [
+                                        [460, 197],
+                                        [320, 160],
+                                        [230, 144]
+                                      ],
+                                      "seconds": 1.08,
+                                      "facing": "left"
+                                    }
+                                  ]
                                 },
                                 {
                                   "type": "play_sound",
@@ -61660,6 +61699,31 @@
         ],
         "scale": 2.0
       },
+      "heave_catmint": {
+        "file": "sprites/jory_heave_catmint.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 5,
+        "frame_width": 72,
+        "frame_height": 75,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_heave_catmint_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [60, 23],
+            [60, 22],
+            [59, 21],
+            [60, 22]
+          ]
+        },
+        "scale": 2.0
+      },
       "sit_down": {
         "file": "sprites/jory_sit_down.png",
         "columns": 1,
@@ -62987,6 +63051,11 @@
                   "text": "Well? Wind it, boy. Some of us have a prize to collect.",
                   "speaker": "Honoria",
                   "position": "top",
+                  "portrait": {
+                    "image": "portraits/honoria_free.png",
+                    "name": "Dame Honoria",
+                    "side": "right"
+                  },
                   "voice": "audio/voice/goose_011.mp3"
                 }
               ]

@@ -272,7 +272,7 @@ GOES_HOME = [
         HIDE('witch_puff'),
         SHOW('feathers'),
         ZOOM(BETWEEN, 1, 1.3),  # and out, as she goes up
-        *RUN('cuckoo', (206, 200), [(214, 150), (268, 112), (230, 74), (160, 60), POST], 1.7, facing='right'),
+        *RUN('cuckoo', (206, 200), [(214, 150), (268, 112)], 0.6, facing='right', then=[MOVE_OBJ('cuckoo', [G(*p)[:2] for p in ((230, 74), (160, 60), POST)], 1.08, facing='left')]),
         *SFX('cuckoo'),
         wait=0.9,
     ),
@@ -489,7 +489,7 @@ garden = [
                 ],
             ),
             I('hand', SAY("I've a sprig. He's a cat, not a cow."), [HAS('catmint')]),
-            I('hand', REACH('left', SAY("Wiry stuff. It only bends. It wants cutting, not picking."), set_='lift')),
+            I('hand', REACH('left', SAY("Wiry stuff. It only bends. It wants cutting, not picking."), set_='heave_catmint')),
             I('talk', SAY("You smell like somebody's gran.")),
             I('use_item', SAY("I've enough for one cat."), [HAS('catmint')], item='snips'),
             I('use_item', SAY("He's had his. Look at him."), [F('cat_happy')], item='snips'),
@@ -536,7 +536,7 @@ garden = [
         ],
         size=(70, 70),
         sprite_kw={'filter': 'brightness(0.7)'},
-        walk_to=G(392, 216, 'right'),
+        walk_to=SPOT('kneel', 422, 0, 'right', floor_y=208),  # his fingers on the red one
         look_range=260,
     ),
     obj(

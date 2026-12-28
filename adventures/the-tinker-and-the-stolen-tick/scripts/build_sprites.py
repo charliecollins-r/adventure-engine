@@ -1746,6 +1746,15 @@ for _n, _h in {
     JORY[_n]['hand'] = _h
 for _n, _h in MEASURED.items():
     JORY[_n]['hand'] = _h
+# the same bend and tug, at the catmint: its leaves are greyer
+JORY['heave_catmint'] = {**json.loads(json.dumps(JORY['heave'])), 'file': 'sprites/jory_heave_catmint.png'}
+_hc = np.array(Image.open(JORY['heave']['file']).convert('RGBA'))
+_r, _gr, _bl = rgb_(_hc)
+_leaf = (_hc[..., 3] > 0) & (_gr >= _r - 2) & (np.arange(_hc.shape[0])[:, None] >= 51) & (np.arange(_hc.shape[1])[None] % JORY['heave']['frame_width'] >= 44)
+_lum = (_r + _gr + _bl) / 3
+_hc[_leaf, :3] = np.stack([_lum * 0.92, _lum * 1.18 + 8, _lum * 1.2 + 14], -1)[_leaf].clip(0, 255)
+S.save(_hc, JORY['heave_catmint']['file'])
+mouth('heave_catmint', [(61 + dx, 23 + dy) for dx, dy in ((0, 0), (0, -1), (-1, -2), (0, -1))], width=2, row='right')
 
 
 def sooty(name, x1, y0, y1):
@@ -2786,6 +2795,22 @@ crow_[_a & ~_b & (_l > 150), :3] = (86, 98, 138)
 crow_[_a & ~_b & (_l <= 150), :3] = (40, 42, 66)
 crow_[_b, :3] = (16, 14, 26)
 other('crow', [crow_])
+_fly = []  # going: laid flat along the air, wings up and wings down
+for up in (True, False):
+    f = np.zeros((26, 34, 4), np.uint8)
+    for x in range(5, 30):  # beak, head, back and tail
+        t = 1 if x < 8 else 5 if x < 13 else 6 if x < 20 else 4 if x < 25 else 3
+        for y in range(13 - t // 2, 13 - t // 2 + t):
+            f[y, x] = (*((16, 14, 26) if y in (13 - t // 2, 12 - t // 2 + t) or x < 8 else (40, 42, 66)), 255)
+    f[12, 10] = (150, 160, 190, 255)
+    for k in range(11):
+        a, z = 13 + k, 23 + k // 2  # swept back
+        for x in range(a, z):
+            y = 11 - k if up else 13 + k
+            edge = x in (a, z - 1) or k == 10 or (k > 6 and x % 3 == 0)
+            f[y, x] = (*((16, 14, 26) if edge else (86, 98, 138) if (x + k) % 5 == 0 else (40, 42, 66)), 255)
+    _fly.append(f[:, ::-1])
+other('crow_fly', _fly, fps=6, box=False)
 cu = [grab('cuckoo_flight', b, 9.0, loose=False) for b in ((30, 34, 376, 372), (386, 156, 730, 492), (706, 410, 992, 738), (1026, 410, 1326, 738))]
 
 
@@ -2810,7 +2835,14 @@ def needled(c, bx, by):
 
 
 cu = [needled(c, x, y) for c, (x, y) in zip(cu, ((27.5, 16.5), (27.0, 2.5), (20.5, 2.5), (21.0, 2.5)))]
-other('cuckoo', [M(c) for c in cu[:2]], fps=7, at=[c.shape[1] * 0.45 for c in cu[:2]])
+_low = cu[0].shape[0]  # with her wings up she ended on the frame's edge: round her off, feet tucked
+for y, trim_ in ((_low - 1, 5), (_low - 2, 2)):
+    _on = np.nonzero(cu[0][y, :, 3])[0]
+    cu[0][y, _on.min() : _on.min() + trim_, 3] = cu[0][y, _on.max() - trim_ + 1 : _on.max() + 1, 3] = 0
+    _on = np.nonzero(cu[0][y, :, 3])[0]
+    cu[0][y, _on[[0, -1]], :3] = OUT
+cu[0][_low - 1, cu[0][_low - 1, :, 3] > 0, :3] = OUT
+other('cuckoo', cu[:2], fps=7, at=[c.shape[1] * 0.55 for c in cu[:2]])  # drawn flying to the right, as move_object wants
 talking('cuckoo_perched', [M(cu[2]), shift(M(cu[2]), (0, 22), dy=1)], [M(cu[3])] * 2, at=[c.shape[1] * 0.52 for c in (cu[2], cu[2])])
 other('sparrow', [an((10, 766, 160, 868), 10, 93)])
 other('rabbit', [M(an((165, 668, 288, 868), 20, 192))])

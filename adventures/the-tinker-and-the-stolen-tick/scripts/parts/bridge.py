@@ -538,7 +538,7 @@ bridge = [
         [SAY("\"Croak.\" That's more than I got from the mayor."), *SFX('frog')],
         sheet('sprites/frog.png', root=SCN, sequence=IDLE_SEQ['frog'], pass_through=False, hit_min=34, flip=True),
         stateless=True,
-        flee=([G(116, 210), G(80, 232)], 0.8, 'right'),
+        flee=([G(116, 210), G(80, 232)], 0.8, 'left'),
         fly=sheet('sprites/frog_leap.png', root=SCN),
         size=(26, 24),
     ),

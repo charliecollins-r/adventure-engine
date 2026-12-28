@@ -1,6 +1,6 @@
 {
- "phase": "Round 9 done, its fixes under test; round 10 next",
- "updated": "2026-12-28T19:55:14Z",
+ "phase": "Round 10 fixes under test; round 11 next",
+ "updated": "2026-12-28T21:23:17Z",
  "spend": {
   "gemini_usd": 5.092,
   "elevenlabs_credits": 21059
@@ -211,6 +211,25 @@
     "builder": 9.35,
     "polish": 8.9
    }
+  },
+  {
+   "kind": "polish",
+   "round": 10,
+   "commit": "7417d105",
+   "average": 9.3,
+   "scores": {
+    "polish": 9.3
+   }
+  },
+  {
+   "kind": "first-room",
+   "round": 10,
+   "commit": "7417d105",
+   "average": 8.95,
+   "scores": {
+    "polish": 8.95
+   },
+   "note": "Polish Lead only"
   }
  ],
  "next": "Prove and push the fixed build, then a full fresh panel on it",

@@ -126,7 +126,7 @@ church = [
         (430, 200, 'right'),
         [(430, 200), (438, 190), (440, 182)],
         'green',
-        (136, 222),
+        (106, 234),
         arrow='right',
         talk="That hinge wants oil. I'll do it on the way back.",
     ),
@@ -360,7 +360,8 @@ church = [
         ],
         sheet('sprites/crow.png', root=SCN, sequence=IDLE_SEQ['crow'], pass_through=False, hit_min=36),
         stateless=True,
-        flee=([G(70, 90), G(-20, 50)], 1.6, 'right'),
+        flee=([G(70, 90), G(-20, 50)], 1.6, 'left'),
+        fly=sheet('sprites/crow_fly.png', root=SCN),
         size=(30, 30),
     ),
     *creature(

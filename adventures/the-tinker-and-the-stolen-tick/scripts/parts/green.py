@@ -1299,7 +1299,12 @@ HOME_GREEN = {
             [
                 POSE(STEP('jar_on', clip_seconds("Well? Wind it, boy. Some of us have a prize to collect.", 0.5)), facing='left', holds=True),
                 PLAY_ANIM('goose_proud', [1, 0, 1], 3),
-                BY(GOOSE, "Well? Wind it, boy. Some of us have a prize to collect.", position='top'),  # off her: she is at the foot of the picture
+                BY(
+                    GOOSE,
+                    "Well? Wind it, boy. Some of us have a prize to collect.",
+                    position='top',
+                    portrait={'image': 'portraits/honoria_free.png', 'name': 'Dame Honoria', 'side': 'right'},  # not over the clock
+                ),  # off her: she is at the foot of the picture
             ],
         )
     ],

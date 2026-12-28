@@ -242,6 +242,15 @@ def parlour(low):
         like = ring & (np.abs(q - m).sum(2) < 84)
         hit = like & (bay < np.clip((k - 32) / 14, 0, 1) * 1.05)
         low[hit, :3] = np.clip(wall + (q[hit] - m), 0, 255)
+    # and past the last of those steps the old edge still showed as a thin arc: that band is papered over from the clean wall by the chair
+    for y in range(94, 187):
+        for x in range(245, 353):
+            v = low[y, x, :3].astype(int)
+            if x >= 330 and y >= 138:  # her chair's arm
+                continue
+            if r[y, x] > 45.5 and np.abs(v - wall).sum() < 95 and v.sum() > 150:
+                u, w = (x - 245) % 76, (y - 94) % 100
+                low[y, x, :3] = low[63 + (w if w < 50 else 99 - w), 357 + (u if u < 38 else 75 - u), :3]
     # her mantel clock keeps the hour too: about seven, not four
     yy, xx = np.mgrid[0:270, 0:480]
     r = np.hypot(xx - 226, yy - 94)

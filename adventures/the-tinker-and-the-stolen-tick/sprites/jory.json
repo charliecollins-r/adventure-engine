@@ -2382,6 +2382,60 @@
    ]
   ]
  },
+ "heave_catmint": {
+  "file": "sprites/jory_heave_catmint.png",
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 5,
+  "frame_width": 72,
+  "frame_height": 75,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    17,
+    15
+   ],
+   [
+    17,
+    15
+   ],
+   [
+    17,
+    15
+   ],
+   [
+    17,
+    15
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_heave_catmint_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     60,
+     23
+    ],
+    [
+     60,
+     22
+    ],
+    [
+     59,
+     21
+    ],
+    [
+     60,
+     22
+    ]
+   ]
+  }
+ },
  "sit_down": {
   "file": "sprites/jory_sit_down.png",
   "columns": 1,
