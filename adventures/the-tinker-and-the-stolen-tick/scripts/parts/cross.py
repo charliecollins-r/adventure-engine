@@ -431,6 +431,7 @@ HOME_CROSS = [
                         ),
                         BEAT(HIDE('grisle_tempted'), SHOW('grisle_sulk'), at_voice=1.8),  # ...and down, and he looks anywhere else
                         BEAT(PLAY_ANIM('grisle_sulk', [1, 0, 1, 0, 1], 3), at_voice=5.7),
+                        locked=True
                     )
                 ],
             ),
