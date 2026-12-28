@@ -53,9 +53,14 @@ CUTS = {
     "That's MY catmint.": ('witch_037', 2.02),
     "What's all this on my nice clean... seeds.": ('witch_002', 3.3, 0.0, 'witch_002_a'),  # one take in two halves:
     "Dame Honoria. First prize, nine years running, and they tie me up like a common duck.": ('goose_005', 5.95),
+    "I saw a green thread come in off the fen, thin as spite, and go up the tower.": ('goose_008', 5.0),  # a band stops in the take:
+    "And the mayor stopped, and I thought: well, that's an improvement.": ('goose_008', None, 6.27, 'goose_008_b'),  # the fair has none
     "That's a woman who knows her customers.": ('jory_786', None, 3.42, 'jory_786_b'),
-    "Nobody's moving. Nobody but the goose, and she's no conversationalist.": ('jory_002', 5.2),
     "The clock's stopped, too. Now that I could take a look at.": ('jory_002', None, 5.4, 'jory_002_b'),
+    "Whatever I pick up goes in my pack. Choose a thing, then choose what to try it on.": ('jory_751', 5.35),
+    "Or try two things on each other: that's how you get soup.": ('jory_751', None, 5.45, 'jory_751_b'),
+    "Out it all goes, up the chimney.": ('jory_026', 2.35),
+    "I take the wax out. Tick, tick, tick, tick. Is that all you are?": ('jory_026', None, 2.45, 'jory_026_b'),
     "SEEDS. Oh, no. Oh, you horrible little... no, no, no.": ('witch_002', None, 3.3, 'witch_002_b'),  # her portrait turns between them
 }
 S = json.load(open('adventure.json', encoding='utf-8'))

@@ -1,0 +1,9 @@
+{
+  "file": "sprites/sparrow_fly.png",
+  "frame_width": 24,
+  "frame_height": 22,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 12,
+  "scale": 2.0
+}

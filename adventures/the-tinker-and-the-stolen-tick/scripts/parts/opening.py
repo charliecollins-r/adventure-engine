@@ -78,12 +78,12 @@ def crowd(goose=True, jar=True, ball=True, seeds=True):
         placed('sign_cloves'),
     ]
     if jar:
-        L.append(placed('jar_stall'))
+        L.append(fig('jar_stall', (328.5, 158)))  # where the room has it, to the unit
     L += [
-        fig('goose' if goose else 'goose_free', (174, 210), filter='brightness(0.9)'),
+        fig('goose' if goose else 'goose_free', (164, 210), filter='brightness(0.9)'),
         placed('ribbon_lead' if goose else 'ribbon_cut'),
         fig('mayor', (84, 212)),
-        fig('sparrow', (172, 260), flip=True),
+        fig('sparrow', (132, 262), flip=True),
         fig('dandelion_girl', (316, 236)),
         fig('sparrow', (158, 256)),
         fig('juggler', (237, 243)),
@@ -93,7 +93,7 @@ def crowd(goose=True, jar=True, ball=True, seeds=True):
         placed('balls_ring'),
     ]
     if ball:
-        L.append(placed('ball'))
+        L.append(fig('ball', (260.5, 163)))  # BALL_AT
     if seeds:
         L.append(placed('seed_clock'))
     return L
@@ -126,7 +126,7 @@ INTRO = [
         **music('fair'),
         'music_volume': 0.42,
         'fade_in': 2.0,
-        'camera': {'from': {'zoom': 1.0, 'x': 0, 'y': 0}, 'to': {'zoom': 1.14, 'x': 16, 'y': 16}, 'seconds': 12},
+        'camera': {'from': {'zoom': 1.0, 'x': 0, 'y': 0}, 'to': {'zoom': 1.1, 'x': 16, 'y': 16}, 'delay': 4.5, 'seconds': 8},
         'sprites': [
             *[  # suppers on
                 fig('cottage_smoke', at, None, frames=[(q + k) % 6 for k in range(6)], frame_rate=4)
@@ -151,8 +151,8 @@ INTRO = [
                 'dial_glint', None, frames=[0, 1, 2, 3, 2, 3, 2, 3], frame_rate=7, cue='line:2', delay=5.1, until=6.2, fade=0.1
             ),  # and in at the clock
         ],
-        'lines': [narr(0, 0.8), narr(1, 0.2)],
-        'hold': 9.0,
+        'lines': [narr(0, 0.3), narr(1, 0.1)],
+        'hold': 8.0,
         'tail': 0.2,
         'transition': 'dissolve',
         'transition_seconds': 1.4,
@@ -227,8 +227,10 @@ INTRO = [
 
 WAKE = ([STEP('asleep', 0.9)] if 'asleep' in J else []) + [
     STEP('rub_eyes', 1.3, sound='yawn'),
-    STEP('sit_up', 1.1),
-    STEP('rise', 0.5, sound='rustle'),
+    STEP('sit_up', 0.9),
+    STEP('sit_packed', 0.5, sound='rustle'),  # his arms through the straps
+    STEP('rise', 0.6, sound='rustle'),  # a knee, and the bedding in a bundle
+    STEP('stoop', 0.35),  # up, with the pan
     STEP('idle_side', 0.3),
 ]
 OPENING = SEQ(
@@ -240,13 +242,6 @@ OPENING = SEQ(
                 FACE_US,
                 SEQ(  # said in turn from here, however long the waking takes
                     BEAT(SAY("Is it me, or has the fair gone very polite?", lock=True)),
-                    BEAT(
-                        SAY(
-                            RETAKE("Not a soul moving. Only the birds, the donkey and that goose, and she's no conversationalist."), position='bottom'
-                        ),
-                        after_voice=True,
-                        wait=0.35,
-                    ),
                     BEAT(SAY("The clock's stopped, too. Now that I could take a look at.", position='bottom'), after_voice=True, wait=0.25),
                     locked=True,
                 ),
@@ -307,9 +302,9 @@ def SEVEN(all_six):
         if shot == 6 and DUSK:
             L.append(placed('clock_door_open_dusk', 0, delay=2.4))
         if shot == 0:
-            L.append(fig('cuckoo', (114, 95), None, frame_rate=5, delay=1.4, fade=0.1))
+            L.append(fig('cuckoo_perched', (114, 97), None, frame_rate=3, delay=1.4, fade=0.1))
         else:
-            L.append(fig('cuckoo', (114, 95), None, frame_rate=5))
+            L.append(fig('cuckoo_perched', (114, 97), None, frame_rate=3))
         L += [
             *two('ciderwife', 'ciderwife', (184, 157), 0.5),
             *two('stalls', 'chandler', (264, 157), 0.3),
@@ -450,11 +445,11 @@ def SEVEN(all_six):
         **CUT,
         **kw,
     }
-    still_ = [x for x in cast(0) if x['file'] not in ('sprites/clock_seven.png', 'sprites/clock_door_open.png', 'sprites/cuckoo.png')]
+    still_ = [x for x in cast(0) if x['file'] not in ('sprites/clock_seven.png', 'sprites/clock_door_open.png', 'sprites/cuckoo_perched.png')]
     seven = lambda **kw: placed('clock_seven', 0, **kw)
     BELL = STROKES[0] - 0.12
     out += [
-        clock([seven(delay=0.38), *still_], HELD, BELL, (CAM(112, 60, 1.5), CAM(112, 54, 1.66)), sounds=sound('key_in', 0.36, 0.4)),
+        clock([seven(delay=0.38), *still_], HELD, BELL, (CAM(112, 50, 2.0), CAM(112, 50, 2.2)), sounds=sound('key_in', 0.36, 0.4)),
         clock(
             [
                 placed('great_bell', None, frames=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], frame_rate=9),
@@ -467,10 +462,10 @@ def SEVEN(all_six):
             effects=[{'type': 'shake', 'amount': 3, 'delay': 0.12, 'until': 0.5}],
         ),
         clock(
-            [seven(), placed('clock_door_open', 0, delay=0.12), *still_, fig('cuckoo', (114, 95), None, frame_rate=5, delay=0.2, fade=0.1)],
+            [seven(), placed('clock_door_open', 0, delay=0.12), *still_, fig('cuckoo_perched', (114, 97), None, frame_rate=3, delay=0.2, fade=0.1)],
             BACK,
             STROKES[1],
-            (CAM(112, 56, 1.8), CAM(112, 44, 2.1)),
+            (CAM(112, 50, 2.2), CAM(112, 48, 2.4)),
             sounds=sound('cuckoo', 0.3, 0.4),
         ),
     ]
@@ -507,7 +502,7 @@ BEHIND = [
 ]  # the room is up behind the film: it ends on it
 AFTER = [
     SEQ(
-        BEAT(MOVE_OBJ('cuckoo_out', [G(152, 82)[:2], G(140, 104)[:2], G(114, 95)[:2]], 1.8), *SFX('cuckoo'), wait=0.1),
+        BEAT(*RUN('cuckoo_in', (152, 82), [(140, 104), (114, 97)], 1.5, facing='left', then=[HIDE('cuckoo_in'), SF('cuckoo_home')]), *SFX('cuckoo'), wait=0.1),
         BEAT(*SHOWS('cheer', "Seven o'clock. Right on time.", 2.2, lock=True), wait=0.7),
         BEAT(WIN_CARD, after_voice=True, wait=1.6),
         locked=True,

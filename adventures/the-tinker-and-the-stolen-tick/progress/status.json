@@ -1,8 +1,8 @@
 {
- "phase": "Round 9: checking the build, then a full fresh panel",
- "updated": "2026-12-28T17:28:51Z",
+ "phase": "Round 10 fixes under test; round 11 next",
+ "updated": "2026-12-28T21:23:17Z",
  "spend": {
-  "gemini_usd": 5.025,
+  "gemini_usd": 5.092,
   "elevenlabs_credits": 21059
  },
  "panels": [
@@ -174,9 +174,65 @@
     "builder": 9.3,
     "polish": 8.8
    }
+  },
+  {
+   "kind": "whole",
+   "round": 9,
+   "commit": "e0972a36",
+   "average": 9.44,
+   "scores": {
+    "critic": 9.5,
+    "player": 9.5,
+    "designer": 9.45,
+    "director": 9.4,
+    "builder": 9.4,
+    "polish": 9.4
+   }
+  },
+  {
+   "kind": "polish",
+   "round": 9,
+   "commit": "e0972a36",
+   "average": 9.4,
+   "scores": {
+    "polish": 9.4
+   }
+  },
+  {
+   "kind": "first-room",
+   "round": 9,
+   "commit": "e0972a36",
+   "average": 9.22,
+   "scores": {
+    "critic": 9.3,
+    "player": 9.3,
+    "designer": 9.3,
+    "director": 9.2,
+    "builder": 9.35,
+    "polish": 8.9
+   }
+  },
+  {
+   "kind": "polish",
+   "round": 10,
+   "commit": "7417d105",
+   "average": 9.3,
+   "scores": {
+    "polish": 9.3
+   }
+  },
+  {
+   "kind": "first-room",
+   "round": 10,
+   "commit": "7417d105",
+   "average": 8.95,
+   "scores": {
+    "polish": 8.95
+   },
+   "note": "Polish Lead only"
   }
  ],
- "next": "Six whole-game reviewers and the first-room six on one commit",
+ "next": "Prove and push the fixed build, then a full fresh panel on it",
  "blockers": [
   "Voices: about 620 lines wait for the credits on Dec 29"
  ],

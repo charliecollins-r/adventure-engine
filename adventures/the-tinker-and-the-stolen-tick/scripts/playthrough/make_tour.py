@@ -130,6 +130,8 @@ stop(
 # the walk home
 for r, o in (('bridge', 'troll_free'), ('cross', 'grisle_sulk'), ('green', 'goose_proud')):
     stop(f'home-{r}', HOME, r, film={'every': 1.5, 'max': 9}, expect={'visible': [o]})
+# in by the east road, as every player comes: her portrait comes up on the other side from the stop above
+stop('home-green-east', HOME, 'cross', do('cross_west', 'move'), film={'every': 1.0, 'max': 9}, expect={'visible': ['goose_proud']})
 # every way to go
 death('beam', START, 'loft', do('beam'), extra=[flag('beam_warned')], reason='waiting to be asked')
 death('brambles', START, 'cross', do('brambles'), extra=[flag('bramble_warned')], reason='still a wolf')

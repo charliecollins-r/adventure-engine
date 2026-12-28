@@ -2,7 +2,7 @@
   "file": "sprites/seed_clock.png",
   "frame_width": 92,
   "frame_height": 62,
-  "columns": 3,
+  "columns": 5,
   "rows": 1,
   "frame_rate": 1.1,
   "scale": 2.0,
