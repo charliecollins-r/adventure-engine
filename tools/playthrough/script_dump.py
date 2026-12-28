@@ -14,6 +14,7 @@ import _scn
 def main(argv):
     if len(argv) != 2:
         sys.exit(__doc__)
+    _scn.out_path(argv[1])
     _, s, title = _scn.load(argv[0])
     rows = []   # (kind, where, condition, text)
 

@@ -24,6 +24,13 @@ def locate(arg):
         sys.exit(f'no adventure at adventures/{arg}/adventure.json')
     return d, f
 
+def out_path(path):
+    """A report's output path, refused when it would overwrite an adventure.json (Dec 28 2026: a wrapper that put its
+    adventure first was given the shared tool's arguments, and the report replaced the game's adventure.json)."""
+    if os.path.basename(os.path.normpath(path)).lower() == 'adventure.json' or os.path.isdir(path):
+        sys.exit(f'refusing to write the report over {path}: give a report path (e.g. out.md)')
+    return path
+
 def load(adventure):
     """(folder, the parsed adventure, its title) for an adventure id or path (locate())."""
     d, f = locate(adventure)
