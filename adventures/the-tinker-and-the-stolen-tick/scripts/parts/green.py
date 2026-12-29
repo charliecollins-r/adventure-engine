@@ -84,7 +84,7 @@ GOOSE_AT = SPOT(
 SNIP_AT = SPOT('snip', 187, 0, 'left', floor_y=226)  # on her other side, where the lead is: the blades on it
 CHAIN_AT = SPOT('pluck', 81, 0, 'left', floor_y=243)  # his medal, up from the grass before the crate
 CLOVES_AT = SPOT('lift', 205, 0, 'right', floor_y=205)  # the bowl's near rim, from its left
-WAVE_AT = SPOT('pluck', 195, 0, 'left', floor_y=201)  # her face, from the bowl's end of the counter
+WAVE_AT = SPOT('pluck', 217, 0, 'left', floor_y=201)  # her face, from the bowl's end of the counter
 SHAKE_AT = SPOT('lift', 314, 0, 'right', floor_y=207)  # the jam-seller's hand, in his
 BALL_AT = (260.5, 163)
 EAR_AT = SPOT('lift', 446, 212, 'right')  # Parsnip's bent ear, with her head up
@@ -701,12 +701,12 @@ green = [
                         facing='right',
                         then=[
                             TRAVERSE(  # out from the counter, and the jar held up before the post between the stalls: nobody's face behind it
-                                [G(292, 214)[:2]],
+                                [G(318, 214)[:2]],
                                 0.5,
                                 'walk',
                                 facing='down',
                                 from_here=True,
-                                then=SHOWS('show_glass', GLASS_LINE),
+                                then=SHOWS('show_glass_m', GLASS_LINE),
                             )
                         ],
                     )

@@ -1634,12 +1634,13 @@ put('sign_wag', _wag, _x0, _y0)
 
 # ── the loft ladder's rails, carried up to where his hands take hold as he comes off it ──────────────────────────────
 _c = low('loft')
-_r = blank(50, 30)
-for _y in range(184, 206):
-    for _foot, _cx in ((92.5, 101), (123.5, 131)):
-        _m = _cx - (_y - 185) * (_cx - _foot) / 44
-        for _x in range(round(_m) - 4, round(_m) + 4):
-            _v = _c[_y, _x].astype(int)
-            if _v.sum() < 90 or _v[0] > _v[2] + 34 and _v[0] > 90:
-                _r[_y - 184 + 1, _x + 2 - 94] = (*_c[_y, _x], 255)
-put('rail_tops', _r[:24], 94, 173)
+_r = blank(56, 37)
+for _up, _over, _from in ((24, 5, 184), (11, 2, 189)):  # a length, and a length below it with no cap of its own
+    for _y in range(_from, 206):
+        for _foot, _cx in ((92.5, 101), (123.5, 131)):
+            _m = _cx - (_y - 185) * (_cx - _foot) / 44
+            for _x in range(round(_m) - 4, round(_m) + 4):
+                _v = _c[_y, _x].astype(int)
+                if (_v.sum() < 90 or _v[0] > _v[2] + 34 and _v[0] > 90) and 0 <= _y - _up - 160 < 37:
+                    _r[_y - _up - 160, _x + _over - 94] = (*_c[_y, _x], 255)
+put('rail_tops', _r, 94, 160)
