@@ -8,8 +8,10 @@
  *
  * Its catalog is our own small file, client/public/workshop-preview/catalog.json (PREVIEW_CATALOG_PATH): ten items in
  * one fixed order, The Tinker and the Stolen Tick first (status "available": played from its real folder), then nine
- * "coming_soon" items (a title, tagline, tags and a thumbnail under workshop-preview/thumbnails/; no folder yet): the
- * same card with a "Coming soon" ribbon and a button that can't be pressed. Releasing one = set its status to
+ * "coming_soon" items (a title, tagline and tags; no folder yet): the same card with a "Coming soon" ribbon and a button
+ * that can't be pressed, on a plain backdrop in its own hue (AdventureCard's NoCover) until it has a picture. A
+ * `thumbnail` under workshop-preview/thumbnails/ is still read: none today (owner, Dec 29 2026: the first pictures
+ * "all look too AI"; each gets one from its own opening, as the Tinker's came from its). Releasing one = set its status to
  * "available" and give it a `folder` under /adventures/ (docs/STEAM.md → The Workshop preview).
  *
  * Only the Workshop's side is mock. An available item plays the real adventure: `ws-<item>` is served from its folder
@@ -41,7 +43,7 @@ export const PREVIEW_FOLDER = 'the-tinker-and-the-stolen-tick';
 /** The catalog, under client/public (publicUrl). */
 export const PREVIEW_CATALOG_PATH = '/workshop-preview/catalog.json';
 
-/** One catalog entry as read and checked. An available item has a folder; a coming-soon one a thumbnail. */
+/** One catalog entry as read and checked. An available item has a folder; a coming-soon one may have a thumbnail. */
 export interface PreviewEntry {
   item: string;
   status: 'available' | 'coming_soon';

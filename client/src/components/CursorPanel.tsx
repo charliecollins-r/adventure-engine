@@ -3,7 +3,7 @@
  * for a set the player doesn't own, the way to get it (the desktop app opens its store page in the Steam overlay; a
  * browser says it is in the desktop app). The menu's Cursors pill and the game's ☰ → Cursors open the same panel.
  *
- * Also the Supporter Pack's banner on the Play page (SupporterBanner). Both are cosmetic: a set changes how the
+ * Also the Supporter Pack's banner on the Play page (SupporterBanner, hidden while SUPPORTER_BANNER_ON is false). Both are cosmetic: a set changes how the
  * pointer looks, never what a click does.
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
@@ -128,6 +128,15 @@ const panel: Record<string, CSSProperties> = {
 };
 
 const BANNER_KEY = 'ae.supporterBanner';
+
+/**
+ * The one switch for the Supporter Pack's banner at the top of the Play page. Off for early demos and first impressions
+ * (owner, Dec 29 2026: "its cluttering the menu too much ... we'll add it back eventually"; "you can keep cursors and keep
+ * the discovery of that within there ... i just meant the ad for them at the top"). Only the banner goes: the Cursors
+ * panel, its Supporter Pack set and its way to get it, the store bridge and desktop/store.cjs stay as they are. Flip it
+ * to true to bring the banner back.
+ */
+export const SUPPORTER_BANNER_ON: boolean = false;
 
 /**
  * The Supporter Pack's strip at the top of the Play page: what it is, its cursors, and the way to get it (the

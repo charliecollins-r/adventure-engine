@@ -1,5 +1,5 @@
 {
-  "_about": "The Workshop preview's catalog (client/src/workshopPreview.ts; docs/STEAM.md → The Workshop preview): the Tinker, then nine in-house adventures coming soon. Release one: status \"available\" and its \"folder\" under adventures/.",
+  "_about": "The Workshop preview's catalog (client/src/workshopPreview.ts; docs/STEAM.md → The Workshop preview): the Tinker, then nine in-house adventures coming soon (no pictures until each has its opening). Release one: status \"available\" and its \"folder\" under adventures/.",
   "items": [
     {
       "item": "9000000001",
@@ -18,8 +18,7 @@
         "theme: weather magic",
         "Cozy",
         "style: pixel art"
-      ],
-      "thumbnail": "thumbnails/the-weather-keeper-of-skerra.webp"
+      ]
     },
     {
       "item": "9000000003",
@@ -33,8 +32,7 @@
         "theme: 1930s",
         "feature: co-op",
         "style: pixel art"
-      ],
-      "thumbnail": "thumbnails/the-last-ferry-to-ostend.webp"
+      ]
     },
     {
       "item": "9000000004",
@@ -47,8 +45,7 @@
         "theme: theatre",
         "theme: 1920s",
         "style: pixel art"
-      ],
-      "thumbnail": "thumbnails/the-understudy.webp"
+      ]
     },
     {
       "item": "9000000005",
@@ -61,8 +58,7 @@
         "theme: ghost story",
         "theme: Victorian",
         "style: pixel art"
-      ],
-      "thumbnail": "thumbnails/frost-on-the-glass.webp"
+      ]
     },
     {
       "item": "9000000006",
@@ -74,8 +70,7 @@
         "Fairy tale",
         "theme: magic maps",
         "style: pixel art"
-      ],
-      "thumbnail": "thumbnails/the-cartographers-apprentice.webp"
+      ]
     },
     {
       "item": "9000000007",
@@ -88,8 +83,7 @@
         "theme: frontier",
         "theme: telegraph",
         "style: pixel art"
-      ],
-      "thumbnail": "thumbnails/silver-bell-gulch.webp"
+      ]
     },
     {
       "item": "9000000008",
@@ -102,8 +96,7 @@
         "theme: sky pirates",
         "theme: 1900s",
         "style: pixel art"
-      ],
-      "thumbnail": "thumbnails/the-halcyon-above-the-clouds.webp"
+      ]
     },
     {
       "item": "9000000009",
@@ -116,8 +109,7 @@
         "theme: spirits",
         "theme: mountain inn",
         "style: pixel art"
-      ],
-      "thumbnail": "thumbnails/the-lantern-inn-at-kurayami-pass.webp"
+      ]
     },
     {
       "item": "9000000010",
@@ -130,8 +122,7 @@
         "theme: ancient Egypt",
         "theme: village life",
         "style: pixel art"
-      ],
-      "thumbnail": "thumbnails/the-tomb-builders-daughter.webp"
+      ]
     }
   ]
 }

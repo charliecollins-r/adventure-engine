@@ -24,7 +24,7 @@ import { openAdventureFile } from '../packageLoader';
 import { resolveAsset, unloadPackage } from '../engine/assetResolver';
 import { PasswordScreen, wrongCodeLine } from './PasswordScreen';
 import { findPassword, loadReachedCodes } from '../engine/passwords';
-import { CursorPanel, SupporterBanner, SUPPORTER_CSS } from './CursorPanel';
+import { CursorPanel, SupporterBanner, SUPPORTER_BANNER_ON, SUPPORTER_CSS } from './CursorPanel';
 import { preloadUiSounds, playUiSound, playUiHover, holdUiHover, chooseSound, UI_CONTROL, setUiSoundMuted } from '../uiSound';
 import { publicUrl } from '../publicUrl';
 import { fetchAdventureJson } from '../adventureJson';
@@ -458,11 +458,9 @@ const MENU_SHELL_CSS = `
 @media (prefers-reduced-motion: reduce) { .ae-carousel-slot { transition: none; } }
 .ae-lobby-bottom { flex: none; }
 .ae-lobby-bottom:empty { display: none; }
-.ae-load { display: flex; align-items: center; gap: 0.8em; width: 100%; box-sizing: border-box; text-align: left; border-radius: 999px; padding: 0.5em 1.3em 0.5em 0.55em; cursor: pointer;
-  font-family: inherit; font-size: 0.92em; color: #f6efe1; transition: border-color 0.2s ease, background-color 0.2s ease; }
-.ae-load b { font-weight: 600; }
-.ae-load:hover, .ae-load:focus-visible { border-color: rgba(242,200,107,0.6); outline: none; }
-.ae-load-icon { display: grid; place-items: center; width: 1.9em; height: 1.9em; flex: none; border-radius: 50%; border: 0.12em dashed rgba(242,200,107,0.7); color: #f2c86b; font-size: 1.1em; }
+/* with nothing under the row (playing alone: Load an adventure file is the Workshop tile's lower third), room for the
+   shelf's glow and a lifted card's shadow so the page stays one screen */
+.ae-lobby-cards:has(+ .ae-lobby-bottom:empty) { margin-bottom: 1.2em; }
 @media (max-width: 760px), (max-height: 520px) {
   .ae-lobby-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(62%, 19em); grid-auto-rows: auto; min-height: min(30em, 64vh); max-height: none;
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: clamp(16px, 3.4vw, 64px);
@@ -470,7 +468,6 @@ const MENU_SHELL_CSS = `
   .ae-lobby-cards::-webkit-scrollbar { display: none; }
   .ae-lobby-cards > *, .ae-lobby-cards > [data-adventure-carousel] > * { scroll-snap-align: start; }
   .ae-lobby-title { font-size: 2em; }
-  .ae-load .ae-dim { display: none; }
   .ae-lobby-cards::after { display: none; }
 }
 /* a portrait phone: the dock stays at the foot while the page scrolls (a landscape phone is too short to give it up) */
@@ -1330,8 +1327,9 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
           <div data-community className="ae-lobby-frame">
             <div className="ae-lobby-top">
               <button data-menu-back className="ae-ghost" onClick={goBack}>{together ? 'Leave' : '‹ Menu'}</button>
-              {/* the Supporter Pack sits in this row, between Menu and the seats, to keep height for the cards (owner, Dec 18 2026) */}
-              <div className="ae-lobby-top-mid"><SupporterBanner onCursors={() => setCursorsOpen(true)} /></div>
+              {/* the Supporter Pack sits in this row, between Menu and the seats, to keep height for the cards (owner, Dec 18 2026);
+                  hidden for early demos (SUPPORTER_BANNER_ON, owner, Dec 29 2026): the Cursors pill still shows its set */}
+              <div className="ae-lobby-top-mid">{SUPPORTER_BANNER_ON && <SupporterBanner onCursors={() => setCursorsOpen(true)} />}</div>
               <LobbySeats lobby={lobby} />
             </div>
             <div className="ae-lobby-head">
@@ -1358,7 +1356,8 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
               ))}
               </AdventureCarousel>
               <WorkshopCard short={together} mode={!workshop.present ? 'browser' : workshop.preview ? 'preview' : workshop.ready ? 'ready' : 'no-steam'}
-                count={workshop.items.length} thumbs={workshopThumbs} onBrowse={browseWorkshop} onOpenSteam={openWorkshopInSteam} />
+                count={workshop.items.length} thumbs={workshopThumbs} onBrowse={browseWorkshop} onOpenSteam={openWorkshopInSteam}
+                load={together ? undefined : { onPick: () => fileRef.current?.click(), busy: pkgBusy, dragging }} />
             </div>
             <div className="ae-lobby-bottom">
               {together ? (
@@ -1366,14 +1365,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
                   <LobbyDock lobby={lobby} pickTitle={metas.find((m) => m.id === lobby.pick)?.title ?? lobby.pickTitle} />
                   <LobbyChat lobby={lobby} />
                 </div>
-              ) : (
-                <div data-community-more>
-                  <button data-load-file className="ae-glass ae-load" onClick={() => fileRef.current?.click()}>
-                    <span className="ae-load-icon" aria-hidden="true">+</span>
-                    <span><b>{pkgBusy ? `Opening ${pkgBusy}…` : 'Load an adventure file'}</b><span className="ae-dim"> · someone sent you one? A .zip or an adventure.json, or drop it on this page</span></span>
-                  </button>
-                </div>
-              )}
+              ) : null}
             </div>
           </div>
           {dragging && (

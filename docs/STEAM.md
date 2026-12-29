@@ -261,11 +261,12 @@ simply treat them similar to tinker."
 - **The catalog: the Tinker, then nine coming soon.** Each entry has an `item` (a fixed, made-up published file id:
   `9000000001` the Tinker, `9000000002`-`9000000010` the rest), a `slug` and a `status`. The Tinker is `available`
   with its `folder`; the nine in-house adventures still to be built by the dark factory are `coming_soon` with a
-  `title`, a spoiler-free `tagline`, `tags` (the panel's chips and `theme: …` tags) and a `thumbnail`
-  (`thumbnails/<slug>.webp`): The Weather Keeper of Skerra, The Last Ferry to Ostend, The Understudy, Frost on the
+  `title`, a spoiler-free `tagline` and `tags` (the panel's chips and `theme: …` tags), and no picture yet (an
+  optional `thumbnail`, `thumbnails/<slug>.webp`, is still read): The Weather Keeper of Skerra, The Last Ferry to Ostend, The Understudy, Frost on the
   Glass, The Cartographer's Apprentice, Silver Bell Gulch, The Halcyon Above the Clouds, The Lantern Inn at Kurayami
   Pass and The Tomb Builder's Daughter. A coming-soon item is the same card with the gold ribbon reading **Coming
-  soon**, its art dimmed a touch, and a button that reads Coming soon and can't be pressed (its tooltip says it isn't
+  soon**, on a plain backdrop in its own muted hue (`NoCover` in `AdventureCard.tsx`: one of eight dark hues picked
+  from the id by `plainHue`, in hard bands with a faint CSS dither; any card without a cover gets it), and a button that reads Coming soon and can't be pressed (its tooltip says it isn't
   out yet); it can't be subscribed, fetched or played and never joins the Play page's row. Every tab lists the
   playable items first, then the coming-soon ones, each in the catalog's order (no made-up popularity); Subscribed
   lists only what is subscribed; the tag chips filter across all ten. The catalog is ours, but it is read the careful
@@ -277,14 +278,18 @@ simply treat them similar to tinker."
   and the desktop app (`PREVIEW_FOLDERS`, read from the built catalog) pick up every available folder by themselves.
 - **The Workshop tile's thumbnails**: the first Most popular items' previews (`useWorkshopThumbs` in
   `WorkshopCard.tsx`, through the bridge's `workshopPreview`, so the same sniffed `data:` URLs and `safeCoverSrc`):
-  nine as a wall of three by three, the Tinker first, a coming-soon one dimmed with the ribbon's gold across its
-  corner; three or fewer make one row of tall frames; with Steam answering, Steam's own previews.
-- **The thumbnails' pictures** (Dec 28 2026): nine Gemini pictures (`gemini-3.1-flash-image`, 1376x768, house-style
+  items without a picture are skipped, so today the Tinker's alone; nine make a wall of three by three, a coming-soon
+  one dimmed with the ribbon's gold across its corner; three or fewer make one row of tall frames; with Steam
+  answering, Steam's own previews. Playing alone, the tile is split (owner, Dec 29 2026): the Workshop in its top two
+  thirds, **Load an adventure file** in its lower third (it replaced the bar under the row of cards).
+- **The thumbnails' pictures, removed** (Dec 29 2026, the owner: "they all look too AI to me so we'll wait until we
+  have actual intros for each of them before extracting thumbnails (similar to how we did tinker)"): each gets its
+  picture from its own opening once built. They were (Dec 28 2026) nine Gemini pictures (`gemini-3.1-flash-image`, 1376x768, house-style
   pixel art with a hero in the middle third so a tall centre crop works, "no text, no numbers or labels"), ten calls,
   $0.67 in all: Silver Bell Gulch was drawn twice, its first take having a lettered sign. Each prompt named the scene,
   the hero at its centre and the light (Frost on the Glass: "a fifteen-year-old housemaid in a grey dress, white apron
   and cap stands holding a brass oil lamp up to a tall sash window whose frosted glass glows faintly blue"). Saved as
-  WebP, 123-206 KB each.
+  WebP, 123-206 KB each, under `client/public/workshop-preview/thumbnails/` (deleted).
 - **Only the Workshop's side is mock.** The item (`ws-9000000001`, a fixed, made-up published file id) plays the real
   adventure, served from its own folder (`/adventures/the-tinker-and-the-stolen-tick/`, through
   `aliasAdventureFolder` in `assetResolver.ts`). Its title, tagline and tags are read from its adventure.json; it
@@ -313,12 +318,13 @@ simply treat them similar to tinker."
   `previewBridge()` fallbacks in `workshop.ts`, `client/public/workshop-preview/`, the `preview` prop of `WorkshopBrowser.tsx` and the `preview` mode of
   `WorkshopCard.tsx`, and `PREVIEW_FOLDERS` in `desktop/main.cjs`.
 - Tests: `client/src/workshopPreview.test.ts` (the catalog file: ten, the Tinker first, nine coming soon with a
-  thumbnail each; `parseCatalog` dropping bad ids, folders and thumbnail paths; one order on every tab and the tags
+  no picture yet; `parseCatalog` dropping bad ids, folders and thumbnail paths; one order on every tab and the tags
   across ten; a coming-soon item not subscribable, fetchable or playable; the ribbon and the disabled button in the
-  panel; the tile's nine thumbnails through the checked path; the item from the adventure's own words, cleaned, with no numbers; the
+  panel; a thumbnail added later handed over sniffed; the tile's covers through the checked path (the Tinker's alone
+  today, nine once all have pictures); the item from the adventure's own words, cleaned, with no numbers; the
   card state machine from Subscribe to ▶ Play; Unsubscribe; a lobby fetch; a missing folder; only a sniffed picture;
   hostile words as text in the panel; off when `MODE` is `pages`), `client/src/adventureJson.test.ts`,
-  `tools/playthrough/workshop-browse.cjs` (a plain browser on the dev server: the tile's nine thumbnails, ten in the panel with the nine marked Coming soon
+  `tools/playthrough/workshop-browse.cjs` (a plain browser on the dev server: the tile's one thumbnail (the Tinker's) and Load an adventure file under it, ten in the panel with the nine marked Coming soon
   and unpressable, the Tinker's Subscribe →
   ▶ Play into its first room; `--built` for the public site, which shows the preview too), `tools/playthrough/lobby-workshop.cjs` (the
   preview pick in a two-tab lobby; `--no-preview` skips it) and `tools/playthrough/menu.cjs`.
@@ -769,13 +775,16 @@ Report anything that differs with the step number and both machines' console out
 - **Buy** (`storeBuy(product, 'overlay')`) opens the DLC's store page in the Steam overlay
   (`overlay.activateToStore(appId, 0)`); `'steam'` opens it in Steam's own window (`steam://store/<id>`, checked
   against that exact shape before `shell.openExternal`). Both IPC calls check the sender is the app's own page.
-- **Where the player sees it**: a banner at the top of the Play page (Get the Supporter Pack, a preview of the five
-  cursors, hide for the session; a thank-you once owned), a **Cursors** pill on the main menu, and **Cursors** in the
-  game's ☰ menu; both open the same panel. In co-op each player's set travels with their cursor (Untrusted peers).
+- **Where the player sees it**: a **Cursors** pill on the main menu and **Cursors** in the game's ☰ menu; both open
+  the same panel, which lists the Supporter Pack's set, locked, with the way to get it. The banner at the top of the
+  Play page (Get the Supporter Pack, a preview of the five cursors, hide for the session; a thank-you once owned) is
+  built but hidden for early demos and first impressions (owner, Dec 29 2026: "its cluttering the menu too much ...
+  we'll add it back eventually"; "you can keep cursors and keep the discovery of that within there"):
+  `SUPPORTER_BANNER_ON` in `client/src/components/CursorPanel.tsx` is the one switch. In co-op each player's set travels with their cursor (Untrusted peers).
 - **Testing without Steam**: `ADVENTURE_STEAM_FAKE_DLC=supporter-pack` (or `all`, or `none`) stands in for Steam's
   answer in the desktop app; `?cursorDemo=owned|locked` does the same on the dev server only. Tests:
   `client/src/cursorSets.test.ts`, `desktop/test/store-unit.cjs`, the smoke run (`npm run smoke`), `menu.cjs`
-  (the banner at four sizes, the panel, the in-game cursor) and `lobby.cjs` (a guest's Moonsilver cursor on the host's
+  (no banner on the Play page at four sizes, the panel from the menu's pill, the in-game cursor) and `lobby.cjs` (a guest's Moonsilver cursor on the host's
   screen).
 - **AI-generated content.** Steam's content survey asks about AI-generated content and shows the disclosure on the
   store page. The showcases' pictures and voices are made with AI tools, so we disclose it plainly. Re-read Valve's
