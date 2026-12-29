@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 29 2026: a pose held for its line follows that line, whatever started it
+
+- **Engine, every game** (found by the Tinker session's staging scanner): `play_pose.ends_with_line` only heard a skip through the talk chain of the player's latest action (`hurries`, `poseCuts`), so a pose begun by a clock event or a timer (chain 0) stayed up after its line was skipped, and a pose that began after its line had already been skipped (Tilly's kneel at Biscuit, in the step over's `then`, after the purr line was skipped mid-walk) played its whole padded length. Each such pose is now tied to the lines it is held for (`poseTies`, `poseLines()`: the messages after it in its list and in its own steps, plus the line of its chain on screen as it begins); a skip or a new action that takes one of them off the screen ends it, deeds and `then` in order, under the same co-op gate (the host's word decides). Begun with no line of its own in a chain whose latest line was skipped or cut, it ends as it begins (no walk back after a cut). A staged moment's poses keep their own time; poses without the field are unchanged. Checked in the real player on the dev server: Esc during a timed `jar_on` pose held for Honoria's line ends it; without the field it holds. Tests: `AdventureEngine.poselinetie.test.ts` (an event pose skipped, cut by a new action, unchanged without the field, a pose begun after its line was skipped, co-op). Docs: ADVENTURE_SCHEMA (play_pose, held for a line), TECHNICAL_DEEP_DIVE (a pose held for a line).
+
 ## Dec 29 2026: a scripted walk faces its way from the first frame
 
 The Tinker session's staging scanner found that a `traverse` with no `route_facing` drew its first frame facing the way the hero would face at its end, so he flicked the wrong way for 30-110 ms as it began (every left-hand exit). `AdventurePlayer.tsx` now faces him along the walk's first leg on that frame, the rule every later frame already follows. Shared by every game.
