@@ -1730,6 +1730,22 @@ front_mouth('cheer', 28, 22, feet_mid(ch_), ch_.shape[0], (0, 0))
 for n_ in PROPS:
     front_mouth(f'show_{n_}', 16, 16, feet_mid(sm), sm.shape[0], (0, -1))
 # <<r2m
+for n_ in ('wax', 'glass'):  # held up on his other side, where somebody else's hand would be under it
+    d = JORY[f'show_{n_}_m'] = {**json.loads(json.dumps(JORY[f'show_{n_}'])), 'file': f'sprites/jory_show_{n_}_m.png'}
+    im, w = np.array(Image.open(JORY[f'show_{n_}']['file']).convert('RGBA')), d['frame_width']
+    S.save(np.concatenate([im[:, i * w : (i + 1) * w][:, ::-1] for i in range(d['columns'])], 1), d['file'])
+    front_mouth(f'show_{n_}_m', w - 1 - (w // 2 - int(round(feet_mid(sm))) + 16) - 2 - w // 2, 16, 0, sm.shape[0], (0, -1))
+# a wave: his arm up as it is to pluck, and only the forearm going over and back
+_pl = np.array(Image.open(JORY['pluck']['file']).convert('RGBA'))[:, : JORY['pluck']['frame_width']]
+_wv = _pl.copy()
+_wv[:24, 46:] = 0
+for y in range(24):  # over by a cell more the higher up the arm
+    dx = -round((24 - y) * 0.36)
+    for x in np.nonzero(_pl[y, 46:, 3])[0] + 46:
+        if _wv[y, x + dx, 3] == 0:
+            _wv[y, x + dx] = _pl[y, x]
+hero('wave', [_pl, _wv], fps=6, at=[_pl.shape[1] / 2] * 2)
+JORY['wave']['hand'] = [list(JORY['pluck']['hand'][0])] * 2
 # where the hand is when the face is the furthest skin ahead: read off the frames (fists low on the leaves, the root's neck, the pan's face, the jar's mouth)
 for _n, _h in {
     'heave': [[17, 15]] * 4,
@@ -2224,6 +2240,16 @@ for y, x in zip(*np.nonzero(_kw[..., 3])):
         _b[_py + y, _px + x] = _kw[y, x]
 _b = np.pad(_b, ((0, 0), (12, 0), (0, 0)))
 hero('stoop', [_b], at=[_b.shape[1] / 2])
+_id = np.array(Image.open(JORY['idle_side']['file']).convert('RGBA'))[:, : JORY['idle_side']['frame_width']]
+_id = np.pad(_id, ((0, 0), (10, 10), (0, 0)))
+_xs = np.nonzero(_id[..., 3].any(0))[0]
+for y in range(24):  # hung edge-on behind his pack, on its way to its hook
+    for x in range(7):
+        if ((x - 3) / 3.4) ** 2 + ((y - 12) / 12) ** 2 <= 1:
+            yy, xx = _id.shape[0] - 66 + y, _xs.min() - 4 + x
+            if _id[yy, xx, 3] == 0:
+                _id[yy, xx] = (*(OUT if x in (0, 6) or y in (0, 23) else (88, 90, 104) if x == 1 else (44, 46, 58)), 255)
+hero('stow', [_id], at=[_id.shape[1] / 2])
 _k = np.pad(np.array(Image.open(JORY['rise']['file']).convert('RGBA')), ((0, 0), (14, 14), (0, 0)))
 for _y, (_x0, _x1) in enumerate(((84, 95), (81, 98), (79, 100), (78, 101), (78, 101), (79, 100), (80, 99))):
     for _x in range(_x0, _x1):
@@ -2240,6 +2266,17 @@ tipped(_gi, with_seeds(small_jar()), 71, 24, 62)
 _gm = (_gh[..., 3] > 0) & (_gh[..., 0] > 150) & (_gh[..., 0] > _gh[..., 2].astype(int) + 30)
 _gi[16:34, 60:70][_gm] = _gh[_gm]
 S.save(_gi, JORY['gather_in']['file'])
+JORY['gather_mid'] = {**json.loads(json.dumps(JORY['gather'])), 'file': 'sprites/jory_gather_mid.png'}  # and on its way: a third full, more at its mouth
+_gi = np.array(Image.open(JORY['gather']['file']).convert('RGBA'))
+_j3, _jf = small_jar(), with_seeds(small_jar())
+_j3[14:] = _jf[14:]
+tipped(_gi, _j3, 71, 24, 62)
+_gi[16:34, 60:70][_gm] = _gh[_gm]
+_gi = np.pad(_gi, ((0, 0), (0, 0), (0, 0)))
+for x, y in ((80, 14), (78, 17), (81, 19), (76, 13), (79, 22)):
+    if y < _gi.shape[0] and x < _gi.shape[1]:
+        _gi[y, x] = (255, 248, 222, 255)
+S.save(_gi, JORY['gather_mid']['file'])
 contact('asleep')
 contact('rub_eyes')
 json.dump(JORY, open('sprites/jory.json', 'w'), indent=1)
@@ -2650,6 +2687,25 @@ def speaks(c):
 mg = lambda c: c.shape[1] * 0.5
 talking('goose', [goose_m, shift(goose_m, (0, 14), dx=-1)], [speaks(goose_m)] * 2, at=[mg(goose_m)] * 2)
 free = no_rosette(goose_m)
+# her waddle: one foot up and forward, then the other, her body a cell higher over each
+_ft = np.zeros(free.shape[:2], bool)
+_top = free.shape[0] - 7
+_ft[_top:, :16] = True
+_ft[free.shape[0] - 3 :, 14:16] = False
+_bodyw, _fa, _fb = free.copy(), np.zeros_like(free), np.zeros_like(free)
+_bodyw[_top:] = 0
+_fa[_ft], _fb[_top:] = free[_ft], np.where(_ft[_top:, :, None], 0, free[_top:])
+_walk = []
+for (ax, ay), (bx_, by_), up in (((0, 0), (0, 0), 0), ((-2, -2), (1, 0), 1), ((-3, 0), (3, 0), 0), ((0, 0), (0, -2), 1)):
+    f = np.zeros((free.shape[0] + 1, free.shape[1] + 8, 4), np.uint8)
+    for part, dx, dy in ((_fb, bx_, by_), (_fa, ax, ay), (_bodyw, 0, -up)):
+        ys_, xs_ = np.nonzero(part[..., 3])
+        f[ys_ + 1 + dy, xs_ + 4 + dx] = part[ys_, xs_]
+        if part is _bodyw and up:  # no gap over the legs
+            ys_, xs_ = np.nonzero(part[_top - 1 : _top, :, 3])
+            f[_top, xs_ + 4] = part[_top - 1, xs_]
+    _walk.append(f)
+other('goose_walk', _walk, fps=8, at=[mg(goose_m) + 4] * 4)
 talking('goose_free', [free, shift(free, (0, 14), dx=-1)], [speaks(free)] * 2, at=[mg(goose_m)] * 2)
 plain = honk.copy()
 don1, don2 = an((590, 22, 890, 378), 62, 345), an((905, 130, 1190, 378), 62, 345)
@@ -3056,10 +3112,14 @@ for y, row in enumerate(('.ll.', 'lllm', 'lhlm', '.mm.')):
     for x, c in enumerate(row):
         if c != '.':
             _cw[38 + y, 19 + x] = (*{'l': (255, 200, 98), 'h': (255, 238, 180), 'm': (226, 148, 50)}[c], 255)
-for y in range(45, 56):  # her sleeve rolled to the elbow, over the end of her forearm
-    for x in range(46, 53):
-        edge = y in (45, 55) or x == 46
-        _cw[y, x] = (*(OUT if edge else (232, 176, 54) if y < 48 or x == 47 else (150, 96, 34) if y > 52 else (206, 150, 42)), 255)
+for y in range(46, 55):  # her sleeve rolled to the elbow, over the end of her forearm and on into the rest of it
+    for x in range(46, 60):
+        v = _cw[y, x].astype(int)
+        gold = v[3] and v[0] > 120 and v[0] > v[2] + 70
+        if x < 53 or (y < 52 and not gold):
+            _cw[y, x] = (*(OUT if x == 46 else (232, 176, 54) if y < 48 or x == 47 else (150, 96, 34) if y > 52 else (206, 150, 42)), 255)
+for x in range(47, 53):
+    _cw[55, x] = (*OUT, 255)
 Image.fromarray(_cw).save('sprites/ciderwife.png')
 # the jam-seller stands lower behind his counter, his head under the awning and the hand he holds out just over the wood
 _js = np.array(Image.open('sprites/jamseller.png').convert('RGBA'))[:-10]

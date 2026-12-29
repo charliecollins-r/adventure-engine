@@ -156,13 +156,10 @@ jobs:
       # Play page's manifest), built by the dark factory: the validator, the
       # route, every autosave, no drift, and the showcase bar under --strict.
       # Its proof is run by hand (make.py prove), never here.
-      # The showcase bar runs without --strict until the Tinker's session clears the
-      # last stand-spot warning CI finds (talk to the cider wife stops on the goose);
-      # its errors still fail. Back to --strict once it passes there.
       - name: The Tinker and the Stolen Tick check --strict and showcase bar
         run: |
           python adventures/the-tinker-and-the-stolen-tick/scripts/make.py check --strict
-          python adventures/the-tinker-and-the-stolen-tick/scripts/make.py showcase
+          python adventures/the-tinker-and-the-stolen-tick/scripts/make.py showcase --strict
 
       - name: Build
         working-directory: client

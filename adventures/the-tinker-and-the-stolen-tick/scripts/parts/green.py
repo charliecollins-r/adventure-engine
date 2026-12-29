@@ -76,7 +76,7 @@ def person(id_, name, look, at, frame, acts, size, stand, sheet_=None, **kw):
 
 
 GLASS_LINE = "Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it."
-FREED = (153, 241)  # where she takes herself, once she can: out from under the stall
+FREED = (141, 241)  # where she takes herself, once she can: out from under the stall
 GOOSE_XY, LEAD_XY = (164, 210), (187, 190)
 GOOSE_AT = SPOT('offer_open', 154, 0, 'right', floor_y=233)  # on her left, on the open grass: his hand at her neck
 SNIP_AT = SPOT('snip', 187, 0, 'left', floor_y=226)  # on her other side, where the lead is: the blades on it
@@ -105,7 +105,7 @@ GOOSE_IS = {
 # counter he is behind the juggler, or in front of her.
 OUT_FRONT = G(199, 248, 'up')  # between the goose, tied or loose, and the juggler, and a step nearer us than either
 AND_BACK = lambda *then: [TRAVERSE([OUT_FRONT[:2]], 0.5, 'walk', facing='down', from_here=True, then=list(then))]
-AND_SHOW = lambda *then: [TRAVERSE([G(124, 250)[:2]], 0.9, 'walk', facing='down', from_here=True, then=list(then))]  # on open grass, clear of the juggler
+AND_SHOW = lambda *then: [TRAVERSE([G(110, 257)[:2]], 1.0, 'walk', facing='down', from_here=True, then=list(then))]  # on open grass, clear of the juggler
 UP_TO = lambda spot, *then: TRAVERSE([spot[:2]], 0.55, 'walk', facing=spot[2], from_here=True, then=list(then))
 AT_STALL = dict(walk_to=OUT_FRONT)
 
@@ -208,7 +208,7 @@ def from_above(e):
 def loose_goose(id_, desc, at, look, hand, stand, height, talk=None, light=0.9, extra=()):
     b = {'filter': f'brightness({light}) sepia(0.06)', 'frame_rate': 0.8}
     if talk:
-        b.update(speaker=GOOSE, talk=talk)
+        b.update(speaker=[GOOSE, 'Dame Honoria, waiting'], talk=talk)
     return who(
         id_,
         'Dame Honoria',
@@ -275,7 +275,7 @@ SNIP = I(
                     'snip',
                     0.15,
                     HIDE('goose'),
-                    *RUN('rosette', (160, 204), [(168, 205), (180, 217)], 0.4),
+                    *RUN('rosette', (160, 204), [(182, 206), (206, 220)], 0.4),
                     HIDE('ribbon'),
                     SF('goose_free'),
                     IF([NF('seeds_down')], [SF('goose_roams')]),
@@ -284,15 +284,16 @@ SNIP = I(
                     MOVE_OBJ('goose_free', [G(*GOOSE_XY)[:2]], 0),
                     sound='snip',
                 ),
-                STEP('idle_side', 0.55),  # the blades are away as the bow drops
+                STEP('idle_side', 0.22),  # the blades are away as the bow drops
+                STEP('idle_side', 0.33, SHOW('rosette_there')),  # under the rosette as it lands, so no frame there is empty
                 facing='left',
             )
         ),
         # she shakes herself out, and walks off as far as she cares to
-        BEAT(PLAY_ANIM('goose_free', [1, 0, 1, 0, 1, 0], 8), *SFX('goose'), wait=1.3),
-        BEAT(MOVE_OBJ('goose_free', [G(158, 226)[:2], G(*FREED)[:2]], 2.2), TRAVERSE([G(195, 253)[:2]], 0.7, 'walk', facing='left', from_here=True), wait=0.8),  # and he comes out from behind the juggler
-        BEAT(SHOW('goose_there'), wait=2.1),  # under her as she stops, so no frame between the walk and the standing goose is empty
-        BEAT(HIDE('goose_there'), *THANKED, wait=0.3),
+        BEAT(HIDE('rosette_there'), PLAY_ANIM('goose_free', [1, 0, 1, 0, 1, 0], 8), *SFX('goose'), wait=1.3),
+        BEAT(HIDE('goose_free'), *RUN('goose_walk', GOOSE_XY, [(152, 226), FREED], 2.2, hide_at_end=True), MOVE_OBJ('goose_free', [G(*FREED)[:2]], 0), TRAVERSE([G(172, 253)[:2]], 0.9, 'walk', facing='left', from_here=True), wait=0.8),  # and he comes out from behind the juggler
+        BEAT(SHOW('goose_free'), wait=2.1),  # under her as she stops, so no frame between the walk and the standing goose is empty
+        BEAT(*THANKED, wait=0.3),
         locked=True,
         ),  # nobody asks her anything with the snips at her neck
     ),
@@ -487,8 +488,7 @@ green = [
                 UP_TO(
                     WAVE_AT,
                     POSE(
-                        *[STEP(s, 0.28) for s in ('pluck', 'offer_open') * 3],
-                        STEP('pluck', 0.4),
+                        STEP('wave', 2.2),
                         facing='left',
                         then=AND_BACK(FACE_US),
                     ),
@@ -634,7 +634,7 @@ green = [
                                 'walk',
                                 facing='down',
                                 from_here=True,
-                                then=SHOWS('show_wax', "I pinch a lump off the end. There's always something wants stopping up."),
+                                then=SHOWS('show_wax_m', "I pinch a lump off the end. There's always something wants stopping up."),
                             )
                         ],
                     )
@@ -684,7 +684,7 @@ green = [
                         STEP('lift', 0.35),
                         STEP('lift', 0.35, sound='glass'),
                         STEP(
-                            'show_glass',
+                            'show_glass_m',
                             clip_seconds(GLASS_LINE, 1.2),
                             HIDE('jar_stall'),
                             ADD('jar'),
@@ -903,7 +903,8 @@ green = [
                 'use_item',
                 [
                     POSE(
-                        STEP(GATHER, 0.5),
+                        STEP(GATHER, 0.45),
+                        STEP('gather_mid', 0.3),
                         STEP('gather_in', 0.9, PLAY_ANIM('seed_clock', [3, 4, 4, 3, 0], 5), {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'),
                         facing='left',
                         then=SHOWS('show_seeds', "One jar of o'clock, corked. There must be ten thousand in there, and I've hardly dented it."),
@@ -917,7 +918,8 @@ green = [
                 'use_item',
                 [
                     POSE(
-                        STEP(GATHER, 0.5),
+                        STEP(GATHER, 0.45),
+                        STEP('gather_mid', 0.3),
                         STEP('gather_in', 0.9, PLAY_ANIM('seed_clock', [3, 4, 4, 3, 0], 5), {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'),
                         facing='left',
                         then=SHOWS('show_seeds', "A jar full of dandelion seed. No earthly use to me. Pretty, though."),
@@ -1069,7 +1071,7 @@ green = [
             'sequence': [0, 0, 0, 1, 0, 0, 0, 0, 1, 1],
             'frame_rate': 2,
         },
-        walk_to=SPOT('offer_open', 142, 0, 'right', floor_y=258),  # his hand at her neck, a step nearer us than she is
+        walk_to=SPOT('offer_open', 130, 0, 'right', floor_y=258),  # his hand at her neck, a step nearer us than she is
         talk_range=150,
         shadow=SHADOW(48),
         fallbacks={
@@ -1084,7 +1086,7 @@ green = [
         'rosette',
         'First-Prize Rosette',
         "The prize goose's rosette, on the grass.",
-        (180, 217),
+        (206, 220),
         'rosette',
         [
             I('look', SAY("First prize, face up in the grass. She hasn't looked down at it once.")),
@@ -1103,17 +1105,18 @@ green = [
         'rosette_dusk',
         'Rosette',
         'rosette',
-        at=(180, 217),
+        at=(206, 220),
         visible_when=[F('seven'), F('goose_free')],
         layer='floor',
         filter='brightness(0.5) saturate(0.7)',
     ),
-    still('goose_there', 'Dame Honoria', 'goose_free', at=FREED, visible=False, filter='brightness(0.9)', frame=0, shadow=SHADOW(48)),
+    still('rosette_there', 'First-Prize Rosette', 'rosette', at=(206, 220), visible=False, layer='floor'),
+    still('goose_walk', 'Dame Honoria', 'goose_walk', at=GOOSE_XY, visible=False, filter='brightness(0.9)', shadow=SHADOW(48)),
     # once she is loose she is somewhere else each time he comes back (GOOSE_IS)
     loose_goose(
         'goose_nibble',
         "The prize goose, with her beak at the counter.",
-        (201, 207),
+        (171, 208),
         "She's found where the cider's hanging, and she's waiting underneath. She's prepared to wait longer than it is.",
         [SAY("She doesn't stop. She moves the other foot."), *SFX('goose')],
         GOOSE_AT,
@@ -1131,10 +1134,10 @@ green = [
     loose_goose(
         'goose_proud',
         "The prize goose, in front of the mayor.",
-        (168, 238),  # clear of her own portrait, whichever side it comes up on
+        (152, 239),  # clear of whoever stands at the cider stall
         "She's got between the mayor and his applause, and she's taking it.",
         [BY(GOOSE, "Mind the feathers. I'm to be looked at in a minute."), PLAY_ANIM('goose_proud', [1, 0, 1], 3), *SFX('goose')],
-        G(126, 246, 'right'),
+        G(112, 248, 'right'),
         height=120,
         talk=talk_sheet('goose_proud'),
         extra=[I('use_item', [BY(GOOSE, "Don't wave him at me, boy. Wind him."), PLAY_ANIM('goose_proud', [1, 0, 1], 3)], item='jar_tick')],
@@ -1218,13 +1221,13 @@ green = [
         'green_sparrow',
         'Sparrow',
         "A sparrow, hopping about between everybody's boots.",
-        G(158, 256),
+        G(146, 261),
         "A sparrow, going in and out of the mayor's shadow. Birds don't keep the hours. They just keep turning up.",
         "Off it goes. It'll be back. There's a whole fair's crumbs, and no competition.",
         "You've the place to yourself. Make the most of it.",
         sheet('sprites/sparrow.png', root=SCN, sequence=IDLE_SEQ['sparrow'], pass_through=False, hit_min=30),
         stateless=True,
-        flee=([G(206, 190), G(262, 60), G(300, -14)], 1.7, 'right'),
+        flee=([G(120, 200), G(60, 60), G(24, -14)], 1.7, 'left'),
         fly=sheet('sprites/sparrow_fly.png', root=SCN),
         size=(24, 24),
     ),
@@ -1232,13 +1235,13 @@ green = [
         'green_sparrow2',
         'Sparrow',
         "A second sparrow, after crumbs.",
-        G(132, 262),
+        G(344, 260),
         "Another one. It's found a crumb of something with currants in.",
         "It's off before I've finished having the idea.",
         "Leave some for the wasps.",
         sheet('sprites/sparrow.png', root=SCN, sequence=[0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0], pass_through=False, hit_min=30, flip=True),
         stateless=True,
-        flee=([G(104, 200), G(40, 60), G(10, -14)], 1.7, 'left'),
+        flee=([G(384, 200), G(436, 80), G(476, -14)], 1.7, 'right'),
         fly=sheet('sprites/sparrow_fly.png', root=SCN),
         size=(24, 24),
     ),
@@ -1277,8 +1280,7 @@ green.insert(
 )
 green += [
     still('clock_door', 'Little Door', 'clock_door_open_dusk', visible_when=AWAKE, layer='floor'),
-    still('cuckoo_in', 'Cuckoo', 'cuckoo', at=(114, 97), visible=False, frame_rate=7, layer='front'),  # home from a turn round the tower
-    still('cuckoo_out', 'Cuckoo', 'cuckoo_perched', at=(114, 97), visible_when=[*AWAKE, F('cuckoo_home')], sequence=[0, 0, 0, 1], frame_rate=3),
+    still('cuckoo_out', 'Cuckoo', 'cuckoo_perched', at=(114, 97), visible_when=AWAKE, sequence=[0, 0, 0, 1], frame_rate=3),
     going('ciderwife', 'Cider-Wife', (184, 157)),
     going('chandler', 'Chandler', (264, 157)),
     going('jamseller', 'Jam-Seller', (348, 157)),
@@ -1300,7 +1302,7 @@ HOME_GREEN = {
                 POSE(STEP('jar_on', clip_seconds("Well? Wind it, boy. Some of us have a prize to collect.", 0.5)), facing='left', holds=True),
                 PLAY_ANIM('goose_proud', [1, 0, 1], 3),
                 BY(
-                    GOOSE,
+                    'Dame Honoria, waiting',
                     "Well? Wind it, boy. Some of us have a prize to collect.",
                     position='top',
                 ),  # off her: she is at the foot of the picture

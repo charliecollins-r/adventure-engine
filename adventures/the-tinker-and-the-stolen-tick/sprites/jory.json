@@ -2382,6 +2382,103 @@
    ]
   ]
  },
+ "show_wax_m": {
+  "file": "sprites/jory_show_wax_m.png",
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 1.2,
+  "frame_width": 84,
+  "frame_height": 100,
+  "directions": [
+   "down"
+  ],
+  "hand": [
+   [
+    29,
+    66
+   ],
+   [
+    29,
+    67
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_show_wax_m_mouth.png",
+   "frame_width": 3,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     38,
+     28
+    ],
+    [
+     38,
+     27
+    ]
+   ]
+  }
+ },
+ "show_glass_m": {
+  "file": "sprites/jory_show_glass_m.png",
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 1.2,
+  "frame_width": 84,
+  "frame_height": 100,
+  "directions": [
+   "down"
+  ],
+  "hand": [
+   [
+    29,
+    70
+   ],
+   [
+    29,
+    71
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_show_glass_m_mouth.png",
+   "frame_width": 3,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     38,
+     28
+    ],
+    [
+     38,
+     27
+    ]
+   ]
+  }
+ },
+ "wave": {
+  "file": "sprites/jory_wave.png",
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 6,
+  "frame_width": 68,
+  "frame_height": 91,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    29,
+    85
+   ],
+   [
+    29,
+    85
+   ]
+  ]
+ },
  "heave_catmint": {
   "file": "sprites/jory_heave_catmint.png",
   "columns": 4,
@@ -3239,8 +3336,55 @@
    ]
   ]
  },
+ "stow": {
+  "file": "sprites/jory_stow.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 68,
+  "frame_height": 90,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    7,
+    56
+   ]
+  ]
+ },
  "gather_in": {
   "file": "sprites/jory_gather_in.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 82,
+  "frame_height": 89,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    26,
+    63
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_gather_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     45,
+     16
+    ]
+   ]
+  }
+ },
+ "gather_mid": {
+  "file": "sprites/jory_gather_mid.png",
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,

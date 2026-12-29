@@ -1,6 +1,6 @@
 {
- "phase": "Round 10 fixes under test; round 11 next",
- "updated": "2026-12-28T21:23:17Z",
+ "phase": "Round 12 fixes building; round 13 next",
+ "updated": "2026-12-29T01:33:51Z",
  "spend": {
   "gemini_usd": 5.092,
   "elevenlabs_credits": 21059
@@ -230,9 +230,46 @@
     "polish": 8.95
    },
    "note": "Polish Lead only"
+  },
+  {
+   "kind": "polish",
+   "round": 11,
+   "commit": "38ff1e63",
+   "average": 9.35,
+   "scores": {
+    "polish": 9.35
+   }
+  },
+  {
+   "kind": "first-room",
+   "round": 11,
+   "commit": "38ff1e63",
+   "average": 9.1,
+   "scores": {
+    "polish": 9.1
+   },
+   "note": "Polish Lead only"
+  },
+  {
+   "kind": "polish",
+   "round": 12,
+   "commit": "40d3e9a6",
+   "average": 9.4,
+   "scores": {
+    "polish": 9.4
+   }
+  },
+  {
+   "kind": "first-room",
+   "round": 6,
+   "commit": "40d3e9a6",
+   "average": 9.2,
+   "scores": {
+    "polish": 9.2
+   }
   }
  ],
- "next": "Prove and push the fixed build, then a full fresh panel on it",
+ "next": "Whole-game Polish Lead on the new build, then the full panel on the same commit",
  "blockers": [
   "Voices: about 620 lines wait for the credits on Dec 29"
  ],
