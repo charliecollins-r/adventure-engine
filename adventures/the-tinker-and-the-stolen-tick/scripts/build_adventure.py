@@ -962,7 +962,7 @@ adventure = {
                     'why': 'frames of one sheet, his arm up, his arm down and the flick, or leaning and amazed; the check reads only the first',
                 },
                 'sprite-not-lit-like-its-room': {
-                    'count': 16,
+                    'count': 17,
                     'why': 'fresh splintered wood, a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms',
                 },
             },

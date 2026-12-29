@@ -15,12 +15,20 @@ PITY, LAST_ONE = "Oh, for pity's sake.", "This is the last time. ...Is it a high
 
 def FETCH(first, last=False):
     """The ball goes past him; he argues with himself, and loses."""
-    after = [TALK(BY(WOLF, "I am not a dog."), BY(WOLF, "You will tell no one."), SAY("Tell them what? ...Good boy."), deeds=[], lock=True)] if first else []
+    after = (
+        [TALK(BY(WOLF, "I am not a dog."), BY(WOLF, "You will tell no one."), SAY("Tell them what? ...Good boy."), deeds=[], lock=True)]
+        if first
+        else []
+    )
     return SEQ(
         BEAT(POSE(STEP('throw', 1.1, sound='throw'), facing='right'), REM('ball')),
         BEAT(
             *RUN('ball_fly', (262, 150), [(300, 118), (372, 150), BALL_LAND], 0.9),
-            *([HIDE('grisle'), SHOW('grisle_prick'), BY(WOLF, "I am not a dog. I am NOT a...")] if first else [BY(WOLF, RETAKE(LAST_ONE) if last else PITY)]),
+            *(
+                [HIDE('grisle'), SHOW('grisle_prick'), BY(WOLF, "I am not a dog. I am NOT a...")]
+                if first
+                else [BY(WOLF, RETAKE(LAST_ONE) if last else PITY)]
+            ),
             wait=0.5,
         ),
         BEAT(
@@ -276,7 +284,13 @@ cross = [
         *BOX(206, 60, 264, 184),
         [
             I('look', SAY("Three arms, all blank. Somebody's painted them out, and it's somebody who'd rather you asked him the way.")),
-            I('hand', [REACH('right', SAY("It turns. All of them turn. I've put it back, I think."), set_='pluck'), PLAY_ANIM('sign_wag', [1, 2, 1, 0, 1, 0], 4)]),
+            I(
+                'hand',
+                [
+                    REACH('right', SAY("It turns. All of them turn. I've put it back, I think."), set_='pluck'),
+                    PLAY_ANIM('sign_wag', [1, 2, 1, 0, 1, 0], 4),
+                ],
+            ),
             I('talk', SAY("Which way to the fen? It points at everything.")),
             I('use_item', SAY("I could pull its nails and it'd be no less use."), item='pliers'),
         ],

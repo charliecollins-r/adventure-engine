@@ -1,8 +1,8 @@
 {
   "file": "sprites/ghost_joy.png",
   "frame_width": 112,
-  "frame_height": 81,
-  "columns": 1,
+  "frame_height": 83,
+  "columns": 3,
   "rows": 1,
   "frame_rate": 0,
   "scale": 2.0
