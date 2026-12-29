@@ -366,11 +366,21 @@ def turn_head(f, frac):
     return c
 
 
-def turned_mouth(f, frac, at):
-    """Where a mouth point lands once turn_head has mirrored the head."""
+def turned_mouth(f, frac, at, width=3):
+    """Where a mouth patch's top-left lands once turn_head has mirrored the head. The patch (`width` wide) is
+    mirrored whole: its right edge becomes its left (Dec 29 2026, the mouth audit: mirroring the top-left corner
+    alone put Teo's and Odile's turned mouths two pixels out on the cheek)."""
     y0, y1 = head_rows(f, frac)
     xs = np.where(f[y0:y1, :, 3].any(0))[0]
-    return [int(xs[0] + xs[-1] - at[0]), at[1]]
+    x = int(xs[0] + xs[-1] - at[0] - (width - 1))
+    # the opening hangs a row or two below the mouth's line, where the jaw may sit under the mirrored block unmirrored
+    # (Odile's hair meets her cheek there): nudge it, a pixel at a time, until it opens on the face, not the outline
+    turned = turn_head(f, frac)
+
+    def on_face(x):
+        cells = turned[at[1]:at[1] + 2, x:x + width]
+        return int(((cells[..., 3] > 0) & (cells[..., :3].astype(int).sum(-1) > 180)).sum())
+    return [max((x, x + 1, x - 1, x + 2, x - 2), key=lambda v: (on_face(v), -abs(v - x))), at[1]]
 
 
 # each sheet's talk_overlay anchors, one per frame (the mouth moves with a nodded head)

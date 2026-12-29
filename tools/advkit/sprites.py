@@ -702,7 +702,8 @@ def changed_only(base, edit, threshold=60, ignore=()):
 
 # ── talking ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def talk_overlay(base_sheet, talk_sheet, frame_w, frame_h, columns, shapes, threshold=24, pad=2, out=None):
+def talk_overlay(base_sheet, talk_sheet, frame_w, frame_h, columns, shapes, threshold=24, pad=2, out=None,
+                 keep_nose=False):
     """Cut a full talking sheet (the base sheet repeated once per mouth shape: `shapes` rows of `columns` frames,
     row 0 closed to the last row wide open) down to the mouth patches, for a sprite's `talk_overlay`.
 
@@ -710,6 +711,12 @@ def talk_overlay(base_sheet, talk_sheet, frame_w, frame_h, columns, shapes, thre
     in any shape row is part of the mouth; the patch is the box around them, grown by `pad`. All patches share one
     size (the largest box, clamped to the frame), so the overlay sheet is `columns` x `shapes` patches. When every
     column's patch is the same picture, the sheet is a single column and the anchors are still one per base column.
+
+    keep_nose: a talk sheet whose mouths were blended in from other drawings can repaint the nose above them (Tilly's:
+    a slimmer nose on every open row, so the nose jumped with each syllable; the mouth audit, Dec 29 2026). Give the
+    nose's height in rows: the first open row's changes in that many rows from the top of the changed area, their
+    widest run of columns, is the nose box, and in it every open row keeps the base frame down to the first dark pixel
+    of its own mouth (a lip's outline) in each column, blended over two rows.
 
     base_sheet, talk_sheet: RGBA arrays or paths (base is columns x 1 frames; talk is columns x shapes).
     Returns (overlay_rgba, spec): spec is the JSON for `talk_overlay` minus `file`:
@@ -756,7 +763,10 @@ def talk_overlay(base_sheet, talk_sheet, frame_w, frame_h, columns, shapes, thre
         x0 = int(min(max(0, cx - pw // 2), frame_w - pw))
         y0 = int(min(max(0, cy - ph // 2), frame_h - ph))
         anchors.append([x0, y0])
-        patches.append([frame(talk, c, r)[y0:y0 + ph, x0:x0 + pw] for r in range(shapes)])
+        rows = [frame(talk, c, r)[y0:y0 + ph, x0:x0 + pw].copy() for r in range(shapes)]
+        if keep_nose and shapes > 1:
+            _keep_nose(rows, frame(base, c, 0)[y0:y0 + ph, x0:x0 + pw], int(keep_nose), threshold)
+        patches.append(rows)
     same = all(np.array_equal(np.stack(p), np.stack(patches[0])) for p in patches[1:])
     cols_out = 1 if same else columns
     sheet = np.zeros((shapes * ph, cols_out * pw, 4), np.uint8)
@@ -769,6 +779,47 @@ def talk_overlay(base_sheet, talk_sheet, frame_w, frame_h, columns, shapes, thre
         save(sheet, out)
         spec = {"file": out, **spec}
     return sheet, spec
+
+
+def _keep_nose(rows, b0, nose_h, threshold):
+    """talk_overlay(keep_nose=): the base frame's nose kept in each open row's patch, down to that row's lip."""
+    d1 = np.abs(rows[1] - b0).max(2) > threshold
+    ys = np.nonzero(d1.any(1))[0]
+    if not len(ys):
+        return
+    top = int(ys[0])
+    band = d1[top:top + nose_h].any(0)
+    xs = np.nonzero(band)[0]
+    runs, start = [], xs[0]                       # the widest run of columns, gaps of two or less closed
+    for a, b in zip(xs, list(xs[1:]) + [None]):
+        if b is None or b - a > 3:
+            runs.append((start, a))
+            start = b
+    x0, x1 = max(runs, key=lambda r: r[1] - r[0])
+    x0, x1 = max(0, x0 - 2), min(b0.shape[1], x1 + 3)
+    y0, y1 = max(0, top - 2), min(b0.shape[0], top + nose_h + 2)
+    import cv2
+    n, lab, stats, _ = cv2.connectedComponentsWithStats((b0[..., :3].sum(2) < 330).astype(np.uint8), connectivity=8)
+    smile = lab == 1 + int(np.argmax(stats[1:, cv2.CC_STAT_WIDTH])) if n > 1 else np.zeros(b0.shape[:2], bool)
+    smile = cv2.dilate(smile.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0          # with its soft edge
+    for r in range(1, len(rows)):
+        px = rows[r][..., :3]
+        n, lab, stats, _ = cv2.connectedComponentsWithStats((px.sum(2) < 330).astype(np.uint8), connectivity=8)
+        if n < 2:
+            continue
+        dark = lab == 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))    # the mouth: its biggest dark shape, not a nostril
+        dark |= px.min(2) > 215                                           # and its teeth, where the lip line breaks
+        stops = []
+        for x in range(x0, x1):
+            col = np.nonzero(dark[y0:y1, x])[0]
+            stops.append(y0 + int(col[0]) if len(col) else y1)
+        for i, x in enumerate(range(x0, x1)):
+            stop = min(stops[max(0, i - 1):i + 2])     # a thin spot in the lip line never lets the nose run into it
+            for y in range(y0, stop):
+                if smile[y, x]:                       # the base's own closed mouth is never kept over an open one
+                    continue
+                w = 1.0 if y < stop - 2 else (stop - y) / 3.0       # blend the last two rows into the lip
+                rows[r][y, x] = np.round(w * b0[y, x] + (1 - w) * rows[r][y, x]).astype(rows[r].dtype)
 
 
 def drawn_mouth_overlay(base_sheet, frame_w, frame_h, columns, mouths, width=3, shapes=4, colours=None, out=None,
