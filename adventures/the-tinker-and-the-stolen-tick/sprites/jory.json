@@ -204,7 +204,7 @@
    "columns": 1,
    "anchor": [
     [
-     60,
+     59,
      21
     ]
    ]
@@ -535,7 +535,7 @@
    "columns": 1,
    "anchor": [
     [
-     58,
+     57,
      19
     ]
    ]
@@ -774,25 +774,25 @@
   ],
   "talk_overlay": {
    "file": "sprites/jory_scour_mouth.png",
-   "frame_width": 2,
+   "frame_width": 3,
    "frame_height": 2,
    "shapes": 3,
    "columns": 4,
    "anchor": [
     [
-     29,
+     30,
+     18
+    ],
+    [
+     30,
      19
     ],
     [
-     31,
+     30,
      19
     ],
     [
-     29,
-     19
-    ],
-    [
-     31,
+     30,
      19
     ]
    ]
@@ -949,7 +949,7 @@
    "columns": 1,
    "anchor": [
     [
-     54,
+     53,
      19
     ]
    ]
@@ -1458,11 +1458,11 @@
    "columns": 1,
    "anchor": [
     [
-     58,
+     57,
      18
     ],
     [
-     58,
+     57,
      18
     ]
    ]
@@ -1496,11 +1496,11 @@
    "columns": 1,
    "anchor": [
     [
-     58,
+     57,
      18
     ],
     [
-     58,
+     57,
      18
     ]
    ]
@@ -2647,26 +2647,26 @@
    ]
   ],
   "talk_overlay": {
-   "file": "sprites/jory_scour_mouth.png",
-   "frame_width": 2,
+   "file": "sprites/jory_scour_bright_mouth.png",
+   "frame_width": 3,
    "frame_height": 2,
    "shapes": 3,
    "columns": 4,
    "anchor": [
     [
-     29,
+     30,
+     18
+    ],
+    [
+     30,
      19
     ],
     [
-     31,
+     30,
      19
     ],
     [
-     29,
-     19
-    ],
-    [
-     31,
+     30,
      19
     ]
    ]
@@ -2959,14 +2959,14 @@
    ]
   ],
   "talk_overlay": {
-   "file": "sprites/jory_place_stool_mouth.png",
+   "file": "sprites/jory_place_stool_0_mouth.png",
    "frame_width": 2,
    "frame_height": 2,
    "shapes": 3,
    "columns": 1,
    "anchor": [
     [
-     58,
+     57,
      18
     ]
    ]
@@ -2989,14 +2989,14 @@
    ]
   ],
   "talk_overlay": {
-   "file": "sprites/jory_place_stool_mouth.png",
+   "file": "sprites/jory_place_stool_1_mouth.png",
    "frame_width": 2,
    "frame_height": 2,
    "shapes": 3,
    "columns": 1,
    "anchor": [
     [
-     58,
+     57,
      18
     ]
    ]
@@ -3019,14 +3019,14 @@
    ]
   ],
   "talk_overlay": {
-   "file": "sprites/jory_place_stool_low_mouth.png",
+   "file": "sprites/jory_place_stool_low_0_mouth.png",
    "frame_width": 2,
    "frame_height": 2,
    "shapes": 3,
    "columns": 1,
    "anchor": [
     [
-     58,
+     57,
      18
     ]
    ]
@@ -3049,14 +3049,14 @@
    ]
   ],
   "talk_overlay": {
-   "file": "sprites/jory_place_stool_low_mouth.png",
+   "file": "sprites/jory_place_stool_low_1_mouth.png",
    "frame_width": 2,
    "frame_height": 2,
    "shapes": 3,
    "columns": 1,
    "anchor": [
     [
-     58,
+     57,
      18
     ]
    ]
@@ -3338,7 +3338,7 @@
    "columns": 1,
    "anchor": [
     [
-     74,
+     73,
      21
     ]
    ]

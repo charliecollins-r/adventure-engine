@@ -2325,6 +2325,12 @@ contact('rub_eyes')
 #    for lips. (left, top) of the opening in each frame, and how wide it is. Last of all, so no copy of a pose keeps an old one
 SHOWN = [(41, 27), (41, 26)]  # facing us with a thing held up
 MOUTH_AT = {
+    'kneel': ([(59, 21)], 2),
+    'pour': ([(57, 19)], 2),
+    'heave_up': ([(53, 19)], 2),
+    **{n: ([(57, 18)] * 2, 2) for n in ('place_stool', 'place_stool_low')},
+    **{f'{n}_{k}': ([(57, 18)], 2) for n in ('place_stool', 'place_stool_low') for k in (0, 1)},
+    **{n: ([(30, 18), (30, 19), (30, 19), (30, 19)], 3) for n in ('scour', 'scour_bright')},
     'walk': ([(21, 17), (22, 16), (23, 17), (22, 16)], 3),
     **{n: ([(40, 18)], 2) for n in ('pluck', 'pluck_ball')},
     'wave': ([(40 + (JORY['wave']['frame_width'] - JORY['pluck']['frame_width']) // 2, 18)] * 2, 2),
@@ -2357,7 +2363,7 @@ MOUTH_AT = {
     'idle_side': ([(27, 15)], 2),
     'tug': ([(35, 15), (31, 15)], 3),
     'tooth_out': ([(28, 15)], 3),
-    'rise': ([(74, 21)], 2),
+    'rise': ([(73, 21)], 2),
     'hide': ([(36, 18)], 2),
     'startle': ([(37, 18)], 2),
 }
@@ -2777,7 +2783,7 @@ def speaks(c):
 
 
 mg = lambda c: c.shape[1] * 0.5
-talking('goose', [goose_m, shift(goose_m, (0, 14), dx=-1)], [speaks(goose_m)] * 2, at=[mg(goose_m)] * 2)
+talking('goose', [goose_m, shift(goose_m, (0, 14), dx=-1)], [speaks(goose_m), shift(speaks(goose_m), (0, 14), dx=-1)], at=[mg(goose_m)] * 2)
 free = no_rosette(goose_m)
 # her waddle: one foot up and forward, then the other, her body a cell higher over each
 _ft = np.zeros(free.shape[:2], bool)
@@ -2798,7 +2804,7 @@ for (ax, ay), (bx_, by_), up in (((0, 0), (0, 0), 0), ((-2, -2), (1, 0), 1), ((-
             f[_top, xs_ + 4] = part[_top - 1, xs_]
     _walk.append(f)
 other('goose_walk', _walk, fps=8, at=[mg(goose_m) + 4] * 4)
-talking('goose_free', [free, shift(free, (0, 14), dx=-1)], [speaks(free)] * 2, at=[mg(goose_m)] * 2)
+talking('goose_free', [free, shift(free, (0, 14), dx=-1)], [speaks(free), shift(speaks(free), (0, 14), dx=-1)], at=[mg(goose_m)] * 2)
 plain = honk.copy()
 don1, don2 = an((590, 22, 890, 378), 62, 345), an((905, 130, 1190, 378), 62, 345)
 other('donkey', [M(don1), M(don2), shift(M(don2), (0, 26), dy=1)], at=[c.shape[1] * 0.5 for c in (don1, don2, don2)])
@@ -2887,7 +2893,12 @@ def beak_open(c):
     return c
 
 
-talking('goose_proud', [proud, shift(proud, (0, 14), dx=-1)], [beak_open(proud)] * 2, at=[feet_mid(proud)] * 2)
+talking(
+    'goose_proud',
+    [proud, shift(proud, (0, 14), dx=-1)],
+    [beak_open(proud), shift(beak_open(proud), (0, 14), dx=-1)],
+    at=[feet_mid(proud)] * 2,
+)
 r_, g_, b_ = rgb_(goose_m)
 _m = (goose_m[..., 3] > 0) & (r_ > g_ + 50) & (b_ > g_ - 30)
 _m[:12] = _m[33:] = False
@@ -3325,7 +3336,7 @@ S.save_sheet([_g, _g2], 'sprites/magpie_tooth.png', frame_rate=0, scale=SCALE)
 MOUTHS = {
     'witch_walk_l': [(22, 20), (23, 17), (23, 20), (23, 20)],
     'witch_peer_l': [(16, 21)],
-    'witch_count_l': [(22, 25), (23, 25), (20, 22), (21, 22)],
+    'witch_count_l': [(22, 25), (23, 25), (21, 22), (22, 22)],
     'witch_glare': [(34, 23)],
     'witch_hold': [(38, 17)] * 2,
     'witch_wind': [(47, 28), (46, 28)],
@@ -3442,7 +3453,33 @@ def _tock(c, get):
     return [f, half, wide]
 
 
-for n_, fix_ in (('troll', _troll), ('wolf', _wolf), ('magpie', _magpie), ('tock', _tock)):
+def _ghost(c, get):
+    f = get(c, 1)
+    y, shut_, half = 22 - c, f.copy(), f.copy()
+    skin = f[y + 2, 24:30].copy()
+    shut_[y - 1 : y + 2, 24:30] = skin
+    shut_[y, 24:30] = (132, 122, 190, 255)
+    half[y + 1, 24:30] = skin
+    return [shut_, half, f]
+
+
+def _cuckoo(c, get):
+    f = get(c, 1)
+    g, bill = f.copy(), f[19, 9].copy()
+    g[15:21, 7:10] = 0
+    g[15, 8:10] = bill
+    g[16:20, 10:12] = f[16:20, 12:14]
+    return [g, f, f]
+
+
+for n_, fix_ in (
+    ('ghost_kind', _ghost),
+    ('cuckoo_perched', _cuckoo),
+    ('troll', _troll),
+    ('wolf', _wolf),
+    ('magpie', _magpie),
+    ('tock', _tock),
+):
     talk_rows(n_, fix_)
 json.dump(SPECS, open('sprites/mouths.json', 'w'), indent=1)
 
