@@ -228,7 +228,8 @@ for k in range(1, 4):
     rows.append(row)
 italk = np.concatenate(rows, 0).clip(0, 255).astype(np.uint8)
 Image.fromarray(italk, "RGBA").save("sprites/source/tilly_idle_talk.png")
-_, spec = S.talk_overlay("sprites/tilly_idle.png", italk, IW, IH, IC, 4, out="sprites/tilly_idle_mouth.png")
+_, spec = S.talk_overlay("sprites/tilly_idle.png", italk, IW, IH, IC, 4, out="sprites/tilly_idle_mouth.png",
+                        keep_nose=10)   # the talk drawings' slimmer nose never jumps in (the mouth audit, Dec 29 2026)
 specs = json.load(open("scripts/talk_overlays.json"))
 specs["tilly_idle"] = spec
 json.dump(specs, open("scripts/talk_overlays.json", "w"), indent=1)
