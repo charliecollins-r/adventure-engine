@@ -71,7 +71,7 @@ import { TestStartsPanel } from './TestStartsPanel';
 import { loadTestStarts, fullSnap, startHoldsItems, type TestStart } from '../testStarts';
 import { heroMouthMoves, npcMouthNames, unnamedClipMoves, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
 import { uiSoundFile } from '../uiSound';
-import { trayPlacement, coversAny, tabSide, tabCandidates, type TrayPlace, type PxBox } from '../itemTray';
+import { trayPlacement, coversAny, tabSide, tabCandidates, trayPlaceHeld, type TrayPlace, type PxBox } from '../itemTray';
 /** A touch screen (no hover, a coarse pointer): the item tip says "tap" there (itemTip.ts). */
 const TOUCH_SCREEN = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
 
@@ -1607,12 +1607,22 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const [fxCam, setFxCam] = useState<{ z: number; tx: number; ty: number; seconds: number; out?: boolean } | null>(null);
   const fxCamRaf = useRef(0);
   const fxCamOut = useRef(0);
+  // the camera_zoom push (or its ease back out) still under way: the item tray holds its place till it settles
+  // (itemTray.trayPlaceHeld; the tab hopped edges as the room's things slid under it during the Tinker's standoff push)
+  const [camEasing, setCamEasing] = useState(false);
+  const camEaseTimer = useRef(0);
+  const easeCamFor = (seconds: number) => {
+    clearTimeout(camEaseTimer.current);
+    setCamEasing(true);
+    camEaseTimer.current = window.setTimeout(() => setCamEasing(false), seconds * 1000 + 150);
+  };
   useEffect(() => {
     const c = engine.takeCameraZoom();
     if (!c) return;
     const z = Math.max(1, c.zoom);
     if (z === 1) {
       setFxCam((f) => (f ? { z: 1, tx: 0, ty: 0, seconds: c.seconds, out: true } : f));
+      easeCamFor(c.seconds);
       clearTimeout(fxCamOut.current);
       fxCamOut.current = window.setTimeout(() => setFxCam((f) => (f && f.out ? { ...f, out: false } : f)), c.seconds * 1000);
       return;
@@ -1626,18 +1636,19 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     let tx = Math.min(0, Math.max(960 - 960 * zz, 480 - fx * zz)), ty = Math.min(0, Math.max(540 - 540 * zz, 270 - fy * zz));
     if (adventure.setting.pixel_art) { tx = Math.round(tx); ty = Math.round(ty); }
     setFxCam({ z: 1, tx: 0, ty: 0, seconds: c.seconds });
+    easeCamFor(c.seconds + 0.05);   // two frames before the push starts, then its seconds
     // the push starts two frames later (so the transition runs from 1). Not cancelled by a re-render in between: the
     // zoom has been taken from the engine, so a cancelled push would never come back (it once never ran at all).
     cancelAnimationFrame(fxCamRaf.current);
     fxCamRaf.current = requestAnimationFrame(() => { fxCamRaf.current = requestAnimationFrame(() => setFxCam({ z: zz, tx, ty, seconds: c.seconds })); });
   });
-  useEffect(() => () => { cancelAnimationFrame(fxCamRaf.current); clearTimeout(fxCamOut.current); }, []);
+  useEffect(() => () => { cancelAnimationFrame(fxCamRaf.current); clearTimeout(fxCamOut.current); clearTimeout(camEaseTimer.current); }, []);
   const fxCamUp = useRef(false);
   useEffect(() => {   // a cutscene ending, or another room, puts the camera back at once
     if (cinematicUp) { fxCamUp.current = true; return; }
-    if (fxCamUp.current) { fxCamUp.current = false; setFxCam(null); }
+    if (fxCamUp.current) { fxCamUp.current = false; setFxCam(null); clearTimeout(camEaseTimer.current); setCamEasing(false); }
   }, [cinematicUp]);
-  useEffect(() => { cancelAnimationFrame(fxCamRaf.current); setFxCam(null); }, [camView]);
+  useEffect(() => { cancelAnimationFrame(fxCamRaf.current); setFxCam(null); clearTimeout(camEaseTimer.current); setCamEasing(false); }, [camView]);
   const finishEnterCam = () => { setCameraQuiet(false); setEnterCam((c) => (c && c.going ? { ...c, seconds: 0.45, z: 1, tx: 0, ty: 0 } : c)); };
 
   const prevViewRef = useRef(engine.currentViewId);
@@ -4458,7 +4469,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   };
   // the room's hotspots settle after this render (a room's fade, an outgoing layer, a sprite that walks in): measure
   // again a moment later, so the fold and the tab never go by the room before
-  const [, setTrayTick] = useState(0);
+  const [trayTick, setTrayTick] = useState(0);
+  // the room and the things it was placed for, last time the tray was placed (itemTray.trayPlaceHeld)
+  const trayPlacedFor = useRef<{ view: string; key: string } | null>(null);
   useEffect(() => {
     if (!fullscreen || !trayInside) return;
     const t = [500, 1400].map((ms) => window.setTimeout(() => setTrayTick((n) => n + 1), ms));
@@ -4468,6 +4481,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     if (!fullscreen || !trayInside) return;
     const stage = stageRef.current, tray = trayEl.current;
     if (!stage || !tray) return;
+    // while the camera eases or a staged moment plays, the room's things slide under the tray: it keeps its place
+    // and is placed again once the camera is at rest and the moment is over (a breathing camera_drift room: once per
+    // room state and settle tick)
+    const placeKey = `${coverKey}|${trayTick}|${itemsOpen ? 1 : 0}`;
+    const placedFor = trayPlacedFor.current && trayPlacedFor.current.view === engine.currentViewId ? trayPlacedFor.current.key : null;
+    const drifting = !enterCam && !cinematicUp && !!engine.getCurrentView().camera_drift;
+    if (trayPlaceHeld({ moving: !!enterCam || camEasing, locked: engine.isLockedMoment(), drift: drifting, key: placeKey }, placedFor)) return;
+    trayPlacedFor.current = { view: engine.currentViewId, key: placeKey };
     const sr = stage.getBoundingClientRect();
     const rel = (r: DOMRect): PxBox => ({ x0: r.left - sr.left, y0: r.top - sr.top, x1: r.right - sr.left, y1: r.bottom - sr.top });
     // what a click in the room can reach: hotspots, sprites and hit pads that take clicks (never the hero)

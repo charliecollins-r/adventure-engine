@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stripNamePx, trayNamePx, wordWidthPx, blocksExit, boxesOverlap, tabSide, coversAny, freeTabTop, tabCandidates, trayButtonSize, trayPlacement } from './itemTray';
+import { stripNamePx, trayNamePx, wordWidthPx, blocksExit, boxesOverlap, tabSide, coversAny, freeTabTop, tabCandidates, trayButtonSize, trayPlacement, trayPlaceHeld } from './itemTray';
 
 describe('itemTray: where the full-screen item tray goes', () => {
   it('goes in the bar under the picture of a window taller than 16:9 (the playtester\'s 1016x900)', () => {
@@ -89,5 +89,51 @@ describe('trayNamePx: one name size for the whole tray', () => {
   it('keeps the full size when every name fits, and with no items', () => {
     expect(trayNamePx(['Pencil', 'Walnut boat'], 17, 69)).toBe(17);
     expect(trayNamePx([], 17, 69)).toBe(17);
+  });
+});
+
+describe('trayPlaceHeld: the tray keeps its place while the camera moves or a moment plays', () => {
+  const rest = { moving: false, locked: false, key: 'k' };
+  it('places a tray that has no place yet, even mid-move', () => {
+    expect(trayPlaceHeld({ ...rest, moving: true }, null)).toBe(false);
+    expect(trayPlaceHeld({ ...rest, locked: true }, null)).toBe(false);
+  });
+  it('holds through a camera_zoom push and a locked moment, then places again at rest', () => {
+    // the Tinker's standoff: placed at rest, the push starts, the things slide, the push settles, the moment ends
+    const frames = [
+      { moving: false, locked: false },
+      { moving: true, locked: true },
+      { moving: true, locked: true },
+      { moving: false, locked: true },   // camera at rest, the moment still playing
+      { moving: false, locked: false },
+    ];
+    const held = frames.map((f) => trayPlaceHeld({ ...f, key: 'k' }, 'k'));
+    expect(held).toEqual([false, true, true, true, false]);
+  });
+  it('places again once at rest even for the same room state', () => {
+    expect(trayPlaceHeld(rest, 'k')).toBe(false);
+  });
+  it('in a camera_drift room places once per room state and holds between', () => {
+    expect(trayPlaceHeld({ ...rest, drift: true }, 'k')).toBe(true);
+    expect(trayPlaceHeld({ ...rest, drift: true, key: 'k2' }, 'k')).toBe(false);
+  });
+  it('a held tab with the placement loop: its edge never changes while the camera moves', () => {
+    // simulate: each frame the things move so tabSide would pick another edge; the held loop keeps the first pick
+    const exitRight = { box: { x0: 880, y0: 0, x1: 960, y1: 540 }, exit: true };
+    const exitLeft = { box: { x0: 0, y0: 0, x1: 80, y1: 540 }, exit: true };
+    const cands = tabCandidates(60, 460, 40);
+    let placed: string | null = null;
+    let side: string | null = null;
+    const sides: string[] = [];
+    [false, true, true, true, false].forEach((moving, i) => {
+      const things = i % 2 ? [exitRight] : [exitLeft];
+      if (!trayPlaceHeld({ moving, locked: false, key: 'k' }, placed)) {
+        side = tabSide(cands, 30, 40, 960, 6, things).side;
+        placed = 'k';
+      }
+      sides.push(side!);
+    });
+    expect(sides.slice(0, 4)).toEqual(['right', 'right', 'right', 'right']);
+    expect(sides[4]).toBe('right');
   });
 });

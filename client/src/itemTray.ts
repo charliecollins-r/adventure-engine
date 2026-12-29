@@ -107,6 +107,21 @@ export function tabSide(candidates: number[], tabW: number, tabH: number, picW: 
   return left.level < right.level ? { side: 'left', top: left.top } : { side: 'right', top: right.top };
 }
 
+/**
+ * Does the tray keep the place it has instead of being placed again now? While the camera eases (a camera_zoom push
+ * in or back out, an enter_camera move) or a staged moment plays (engine.isLockedMoment()), the room's clickable things
+ * slide across the screen under it, and re-picking the tab's spot at each frame made it hop from one edge to the other
+ * and back (the Tinker's witch standoff push-in, Dec 29 2026). So it holds where it was when the move began and is
+ * placed again once the camera is at rest and the moment has ended. In a room whose picture breathes (camera_drift,
+ * never at rest) it is placed once per `key` (the room as it stands and the settle ticks) and held between.
+ * A tray with no place yet is always placed.
+ */
+export function trayPlaceHeld(now: { moving: boolean; locked: boolean; drift?: boolean; key: string }, placedFor: string | null): boolean {
+  if (placedFor === null) return false;
+  if (now.moving || now.locked) return true;
+  return !!now.drift && placedFor === now.key;
+}
+
 /** Candidate tops for the tab: from `top` down in `step` px while the tab still ends above `bottom`. */
 export function tabCandidates(top: number, bottom: number, tabH: number, step = 12): number[] {
   const out: number[] = [];
