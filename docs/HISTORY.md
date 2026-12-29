@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 29 2026: no beds made of noise
+
+The owner, on the Tinker's fair green: "what is the like static background sound … sounds like shit". The Tinker's seven room beds were band-passed noise with a hum, made in code; its session cut them (only the parlour's recorded fire stays) and the music carries those rooms. The agent guide now says a bed is a recorded take or nothing (Ground Rule 13, the First-Try Checklist), and a room the music carries accepts `--showcase`'s room-sound warning with that reason.
+
+---
+
 ## Dec 29 2026: the mouth audit, every talking sprite in the five games
 
 The owner: "some of them are disjointed and break the great effect." `tools/advkit/mouth_audit.py` composites every frame's mouth wide open exactly where the engine draws it (a `talk_overlay` patch at its anchor with `talkOverlay.ts`'s facing rules, a `mouth` ellipse, a `talk` set) and writes contact sheets to `playthrough-out/mouth-audit/<id>/` (every frame at 300%, the faces closed beside open at 800%), flagging a mouth off the figure, one that drifts from its head between frames, a lone far frame and a talk frame that changes more than a mouth (tests in `tools/advkit/tests/test_mouth_audit.py`). Audited and looked at: Follow the Water 75 talking sprites (148 frames), the Marguerite 34 (68), Halfmoon 48 (83), Blackmarsh 47 (549), Tilly 6 (78). Fixed at their builders: the Marguerite's turned heads mirrored only the patch's corner, so Teo's and Odile's open mouths sat two pixels out on the cheek and hair (`build_reactions.py` `turned_mouth`); Blackmarsh's Ruiz looking up had his mouth two pixels high though only his crown lifts (`build_mouths.py`); Follow the Water's half crouch had its profile mouth a pixel past the outline (`build_pose_talk.py`); Tilly's nose changed shape on every syllable in the chair and standing, her talk drawings' slimmer nose cut in with each mouth (`advkit.sprites.talk_overlay(keep_nose=)`). Halfmoon needed nothing. The Marguerite's bubbles beside the helmet are by design (a note, not a fault). No pictures or credits spent; no proof (no condition a move reads changed).
