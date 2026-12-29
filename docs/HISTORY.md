@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 29 2026: the Workshop thumbnails redrawn in the Tinker's look
+
+The owner: "the preview thumbnails on these look very AI generated for most of them. please resolve", then "i love the tinker one btw, align with that". The nine Coming soon pictures were redrawn one at a time with the Tinker's green and its cover attached as the style and framing, each checked before the next (nine calls, all first try; three earlier tries in the muted jungle style set aside; about $0.80). Each is cut around its hero so the card's crop shows the face clear of the ribbon (docs/STEAM.md → The thumbnails' pictures).
+
+---
+
+## Dec 28 2026: green adventures join the trailers
+
+The owner: "whenever we get a new adventure to green/done, please incorporate a couple scenes of it into our trailers." Written into CLAUDE.md (User Preferences) and the agent guide's hand-off report (item 7: two or three wordless, spoiler-free scenes picked for the trailers). The trailer project files (v11.4, builder v9) did not survive an old container, so the next re-cut also puts its cut list and build steps in the repo.
+
+---
+
 ## Dec 28 2026: ten in the Workshop preview, nine coming soon; As Big and the Millpond abandoned
 
 The owner: "honestly lets just abandon big as it looks ans millpond for now completely. I want 10 (including tinker) beautiful options in workshop ... mark them with a banner saying coming soon", and "make sure we have thumbnail for a few of our workshop adventures" on the blue Workshop tile.

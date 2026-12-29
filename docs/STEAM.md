@@ -279,12 +279,14 @@ simply treat them similar to tinker."
   `WorkshopCard.tsx`, through the bridge's `workshopPreview`, so the same sniffed `data:` URLs and `safeCoverSrc`):
   nine as a wall of three by three, the Tinker first, a coming-soon one dimmed with the ribbon's gold across its
   corner; three or fewer make one row of tall frames; with Steam answering, Steam's own previews.
-- **The thumbnails' pictures** (Dec 28 2026): nine Gemini pictures (`gemini-3.1-flash-image`, 1376x768, house-style
-  pixel art with a hero in the middle third so a tall centre crop works, "no text, no numbers or labels"), ten calls,
-  $0.67 in all: Silver Bell Gulch was drawn twice, its first take having a lettered sign. Each prompt named the scene,
-  the hero at its centre and the light (Frost on the Glass: "a fifteen-year-old housemaid in a grey dress, white apron
-  and cap stands holding a brass oil lamp up to a tall sash window whose frosted glass glows faintly blue"). Saved as
-  WebP, 123-206 KB each.
+- **The thumbnails' pictures** (redrawn Dec 29 2026): the owner found the first nine (Dec 28, $0.67) looked plainly
+  AI-made (glossy portraits) and asked for the Tinker's look. Each was redrawn by Gemini (`gemini-3.1-flash-image`,
+  1376x768) with two of the Tinker's own pictures attached, its green (`backgrounds/green.webp`) for the style and
+  its card cover for the framing: VGA pixel art on the 480x270 grid, bold dark outlines, flat warm colours, the hero
+  large and cheerful with the place drawn round them, "No text, no letters or numbers anywhere". Nine calls, each
+  first try and checked before the next, plus three earlier tries in the muted jungle style that were set aside:
+  twelve calls, about $0.80. Each picture is cut to 800x768 around its hero (the hero about 42% across, The Weather
+  Keeper mirrored) so a card's centre crop shows the face clear of the Coming soon ribbon. WebP, 80-115 KB each.
 - **Only the Workshop's side is mock.** The item (`ws-9000000001`, a fixed, made-up published file id) plays the real
   adventure, served from its own folder (`/adventures/the-tinker-and-the-stolen-tick/`, through
   `aliasAdventureFolder` in `assetResolver.ts`). Its title, tagline and tags are read from its adventure.json; it
