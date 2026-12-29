@@ -1,13 +1,13 @@
 {
   "file": "sprites/rail_tops.png",
-  "frame_width": 50,
-  "frame_height": 24,
+  "frame_width": 56,
+  "frame_height": 37,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
   "scale": 2.0,
   "anchor": [
-    238.0,
+    244.0,
     525.3
   ]
 }

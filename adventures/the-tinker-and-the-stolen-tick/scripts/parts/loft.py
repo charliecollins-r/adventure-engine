@@ -123,7 +123,7 @@ DOWN = [
             SF('climbing'),
             *SFX('ladder'),
             TRAVERSE(
-                [G(113, 228), G(113, 330)],
+                [G(113, 226), G(113, 240), G(113, 330)],
                 1.7,
                 'climb',
                 facing='up',
@@ -151,11 +151,19 @@ UP = [
             SF('climbing'),
             *SFX('ladder'),
             TRAVERSE(
-                [G(113, 330), G(113, 228)],
-                1.7,
+                [G(113, 330), G(113, 240)],  # no higher: above that his fists have run out of rail
+                1.55,
                 'climb',
                 facing='up',
-                then=[SF('climbing', 'false'), TRAVERSE([G(113, 226), G(142, 222), G(172, 230)], 0.8, 'walk', facing='right')],
+                then=[
+                    TRAVERSE(
+                        [G(113, 240), G(116, 226)],
+                        0.2,
+                        'climb',
+                        facing='up',
+                        then=[SF('climbing', 'false'), TRAVERSE([G(116, 226), G(142, 222), G(172, 230)], 0.8, 'walk', facing='right')],
+                    )
+                ],
             ),
         ],
     ),

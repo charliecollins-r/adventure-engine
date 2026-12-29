@@ -893,6 +893,18 @@ adventure = {
         ],
         'credits': CREDITS,
         'lint': {
+            # tools/advkit/mouth_audit.py; every head was looked at (scripts/mouths.py)
+            'mouth_audit': {
+                **{
+                    n: 'he takes his hand from his cheek, or his finger down, when he starts to speak and keeps that pose for the whole line; only the mouth moves'
+                    for n in ('troll', 'troll_chew', 'troll_numb', 'troll_free')
+                },
+                'grisle': 'a paw comes up as he starts to speak and stays up for the whole line; only the muzzle moves',
+                'ghost': 'his face lifts as he starts to speak and stays so for the whole line; only the mouth moves',
+                'cuckoo_post': 'she draws herself up to shout and stays so for the whole line; only the bill moves',
+                **{n: 'an open bill is bigger than a shut one' for n in ('goose', 'goose_free')},
+                **{n: 'a muzzle opens downward, into the air under it' for n in ('grisle_prick', 'grisle_tempted', 'grisle_sulk')},
+            },
             'design_opening': True,
             'locale': 'en-GB',
             'told_deed': True,

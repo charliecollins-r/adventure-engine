@@ -107,8 +107,26 @@ EMPTY = SEQ(
 GNOMED = SEQ(
     *OUT_SHE_COMES(BY(WITCH, "Twice. Somebody has rung my bell twice."), (146, 226)),
     BEAT(SHOW('witch_peer'), HIDE('witch_walk'), BY(WITCH, "Peep-o."), after_voice=True, wait=0.3),
-    BEAT(HIDE('witch_peer'), SHOW('witch_wind_l'), dict(STOP_HIDING), POSE(STEP('startle', 1.6), facing='right'), after_voice=True, wait=0.15),
-    BEAT(HIDE('witch_wind_l'), SHOW('witch_cast_l'), *SFX('zap'), SHOW('curse_hit_l'), wait=0.6),
+    BEAT(  # over the pile the way he went, and she is ready for him
+        dict(STOP_HIDING),
+        POSE(
+            STEP('over_pile', 0.4),
+            facing='down',
+            then=[
+                TRAVERSE(
+                    [G(148, 207), G(150, 214)],
+                    0.25,
+                    'walk',
+                    facing='right',
+                    route_facing='right',
+                    then=[HIDE('witch_peer'), SHOW('witch_wind_l'), POSE(STEP('startle', 1.6), facing='right')],
+                )
+            ],
+        ),
+        after_voice=True,
+        wait=0.15,
+    ),
+    BEAT(HIDE('witch_wind_l'), SHOW('witch_cast_l'), *SFX('zap'), SHOW('curse_hit_l'), wait=1.25),
     BEAT(
         HIDE('curse_hit_l'),
         PLAY_ANIM('witch_cast_l', [1] * 6, 1),
