@@ -6,6 +6,12 @@ DOOR = (373, 206)
 COUNT_AT = (194, 232)
 BELL_SPOT = SPOT('pluck', 133, 134, 'left', floor_y=222)
 HIDE_AT = (160, 192)
+# the woodpile in front of him there: its top is the logs' own black outline, column by column, so the fence behind the
+# logs is never drawn over him
+LOG_TOPS = [(124, 153), (130, 152), (135, 153), (140, 151), (141, 150), (143, 149), (147, 150), (151, 148), (159, 149), (160, 150), (164, 149)]
+LOG_TOPS += [(165, 148), (170, 149), (174, 144), (180, 153), (183, 154), (184, 155), (185, 156), (187, 147), (188, 146), (193, 147)]
+LOGS = [[x * 2, round(y * 8 / 3, 3)] for (x0, y), (x1, _) in zip(LOG_TOPS, [*LOG_TOPS[1:], (194, 0)]) for x in (x0, x1)]
+LOGS += [[x * 2, round(y * 8 / 3, 3)] for x, y in ((194, 190), (140, 199), (124, 196))]
 FACING = [NF('standoff')]
 NOT_NOW = SAY("Not with my back to her.", position='top')  # an open tray lies over the foot of the picture
 
@@ -472,13 +478,14 @@ garden = [
         *BOX(126, 146, 194, 198),
         [
             I('look', SAY("Split, stacked and square. Room behind there for one tinker, folded.")),
+            I('hand', SAY("Been there. I've a splinter to remember it by."), [ANY(F('witch_counting'), F('witch_gone'))]),
             I('hand', SAY("I'll hide when there's something to hide from. I'd feel daft.")),
             I('talk', SAY("You never saw me.")),
         ],
         walk_to=G(160, 218, 'up'),
     ),
     still('hide_pose', 'Jory hiding', 'jory_hide', at=HIDE_AT, visible=False),
-    still('hide_low', 'Jory hiding', 'jory_hide_low', at=HIDE_AT, visible=False),
+    still('hide_low', 'Jory hiding', 'jory_hide_low', at=(HIDE_AT[0], HIDE_AT[1] + 4), visible=False),
     obj(
         'mandrakes',
         'Mandrake Bed',

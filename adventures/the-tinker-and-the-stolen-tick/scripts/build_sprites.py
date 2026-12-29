@@ -2159,7 +2159,26 @@ _sit = np.array(Image.open('sprites/jory_sit_down.png').convert('RGBA'))
 _full = np.zeros_like(_sit)
 over(_full, _pack[: _sit.shape[0], :], 0, 1)
 over(_full, _sit, 0, 0)
+_on_pan = _full.copy()  # as he sat on the skillet, that much off the ground
+
+
+def sat_down(f, by=5):
+    """The same sit with nothing under him: his boots and the hand he leans on come up to where his seat is."""
+    yy, xx = np.mgrid[0 : f.shape[0], 0 : f.shape[1]]
+    shins = np.where(xx < 49, yy > 50 - (xx - 38) * 7 / 9, yy > 43.5 - (xx - 49) * 1.1) & (xx > 37)
+    hand = (yy > 50) & (xx < 14)
+    up = np.zeros_like(f)
+    up[:-by][(shins | hand)[by:]] = f[by:][(shins | hand)[by:]]
+    body = f.copy()
+    body[shins | hand] = 0
+    body[46:, :14] = 0
+    over(up, body, 0, 0)
+    return up[:-by]
+
+
+_full = sat_down(_full)
 Image.fromarray(_full).save('sprites/jory_sit_down.png')
+JORY['sit_down']['frame_height'] = _full.shape[0]
 _show = np.array(Image.open(JORY['show_tooth']['file']).convert('RGBA'))[:, : JORY['show_tooth']['frame_width']]
 _gold = _show[16:32, 61:71].copy()  # the pliers stood up, the tooth in their jaws
 r_, g_, b_ = rgb_(_gold)
@@ -2266,13 +2285,13 @@ for n in ('asleep', 'rub_eyes', 'sit_up'):
     json.dump(m, open(f'sprites/jory_{n}.json', 'w'), indent=1)
 # then his pack is on, the blanket and the pan still by him; then a knee and the bedding in a bundle; then up, with the pan
 _su = np.array(Image.open(JORY['sit_up']['file']).convert('RGBA'))
-_sd = np.array(Image.open(JORY['sit_down']['file']).convert('RGBA'))
+_sd = _on_pan
 _su = _su[-_sd.shape[0] :]
 _pan_only = _su.copy()
 _pan_only[:44] = 0
 _pan_only[:, 38:] = 0
 _sk = np.where(_sd[..., 3:] > 0, _sd, _pan_only)
-JORY['sit_packed'] = {**json.loads(json.dumps(JORY['sit_down'])), 'file': 'sprites/jory_sit_packed.png'}
+JORY['sit_packed'] = {**json.loads(json.dumps(JORY['sit_down'])), 'file': 'sprites/jory_sit_packed.png', 'frame_height': _sd.shape[0]}
 S.save(_sk, JORY['sit_packed']['file'])
 blanketed('sit_packed', 35, 31)
 _b = _hv0 = np.array(Image.open(JORY['heave']['file']).convert('RGBA'))[:, : JORY['heave']['frame_width']].copy()

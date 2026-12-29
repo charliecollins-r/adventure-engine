@@ -320,6 +320,8 @@ WARM, SHADE, WOOD_F, INSIDE = (
     'brightness(0.94)',
     'brightness(0.86) sepia(0.12) saturate(1.08)',
 )
+from parts.garden import LOGS
+
 garden_floor = floor('garden')
 busy = json.loads(json.dumps(garden_floor))
 busy['blocked'] = busy.get('blocked', []) + [[list(G(*p)[:2]) for p in ((140, 216), (252, 216), (252, 246), (140, 246))]]
@@ -468,9 +470,7 @@ views = [
         ],
         foreground=[
             {
-                'polygon': [
-                    list(G(*p)[:2]) for p in ((124, 156), (134, 150), (170, 146), (188, 150), (194, 154), (194, 190), (140, 199), (124, 196))
-                ],
+                'polygon': LOGS,
                 'baseline': G(0, 199)[1],
             }
         ],

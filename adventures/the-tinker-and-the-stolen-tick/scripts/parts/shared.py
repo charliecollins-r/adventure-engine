@@ -207,6 +207,8 @@ SETS['walk'].update(frame_rate=PACE['frame_rate'], walk_stride=J['walk']['stride
 SETS['topple'].update(loop=False)
 for k in ('flat', 'stiff', 'fall', 'topple', 'dangle_in', 'asleep', 'rub_eyes', 'thorns'):
     SETS[k]['shadow'] = False
+for k in ('sit_down', 'sit_tooth'):  # one shadow under all of him: his hand, his seat and his heels
+    SETS[k]['shadow'] = {'width': 104, 'height': 12, 'offset_x': -8, 'offset_y': -8, 'color': 'rgba(30,24,60,0.75)', 'opacity': 0.7}
 SETS['wind_key'].update(frame_rate=3)
 SETS['mantel'].update(frame_rate=1.7, loop=False)  # up goes one hand, then both
 
