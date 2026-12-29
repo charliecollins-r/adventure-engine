@@ -594,7 +594,7 @@ parlour = [
         'bell_jar_empty',
         [
             I('look', SAY("It's still ringing a bit, if you put your ear to it.")),
-            I('hand', SAY("I set it straight.")),
+            I('hand', SAY("Nothing in it now but fingermarks, and they're mine.")),
             I('talk', SAY("Nobody in.")),
         ],
         size=(54, 90),
@@ -721,7 +721,7 @@ parlour = [
                 [
                     SEQ(
                         BEAT(POSE(STEP('lift', 0.8, sound='bubble'), STEP('startle', 0.7), facing='right')),
-                        BEAT(FACE_US, SAY("One sniff and my eyelids stick, and I have to push them up again with a finger."), wait=1.5),
+                        BEAT(FACE_US, SAY("One sniff, and my eyelids start coming down like shutters. That's near enough."), wait=1.5),
                         locked=True,
                     )
                 ],

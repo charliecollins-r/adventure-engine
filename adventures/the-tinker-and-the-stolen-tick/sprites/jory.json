@@ -562,6 +562,27 @@
    ]
   ]
  },
+ "climb_lean": {
+  "file": "sprites/jory_climb_lean.png",
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "frame_width": 86,
+  "frame_height": 90,
+  "directions": [
+   "up"
+  ],
+  "hand": [
+   [
+    36,
+    82
+   ],
+   [
+    35,
+    86
+   ]
+  ]
+ },
  "turn_key": {
   "file": "sprites/jory_turn_key.png",
   "columns": 4,
@@ -1595,17 +1616,17 @@
   ],
   "talk_overlay": {
    "file": "sprites/jory_show_pan_mouth.png",
-   "frame_width": 2,
+   "frame_width": 3,
    "frame_height": 2,
    "shapes": 3,
    "columns": 1,
    "anchor": [
     [
-     28,
+     27,
      17
     ],
     [
-     28,
+     27,
      16
     ]
    ]
@@ -2170,11 +2191,11 @@
    "anchor": [
     [
      27,
-     23
+     22
     ],
     [
      27,
-     23
+     22
     ]
    ]
   }
@@ -3232,7 +3253,7 @@
    "anchor": [
     [
      17,
-     16
+     15
     ]
    ]
   }

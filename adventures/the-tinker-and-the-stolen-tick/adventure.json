@@ -16869,7 +16869,7 @@
         "use_item": [
           "He'd boil it with sugar and see if it set. He's that sort of man.",
           "It's not what he's reaching for. You can tell by the fingers.",
-          "I put it an inch from his hand, for company. No. That's just cruel."
+          "I could put it an inch from his hand, for company. No. That's just cruel."
         ]
       },
       "visible_when": [
@@ -22188,7 +22188,7 @@
       },
       "fallbacks": {
         "use_item": [
-          "She sniffs it all over in case there's hay on the far side.",
+          "She can smell it from there, and it isn't hay.",
           {
             "text": "She'd eat it, and then we'd both be sorry.",
             "react": {
@@ -23785,11 +23785,11 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [226, 880],
-                    [226, 640]
+                    [178, 880],
+                    [212, 640]
                   ],
                   "seconds": 1.55,
-                  "sprite_set": "climb",
+                  "sprite_set": "climb_lean",
                   "facing": "up",
                   "then": [
                     {
@@ -23859,11 +23859,11 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [226, 880],
-                    [226, 640]
+                    [178, 880],
+                    [212, 640]
                   ],
                   "seconds": 1.55,
-                  "sprite_set": "climb",
+                  "sprite_set": "climb_lean",
                   "facing": "up",
                   "then": [
                     {
@@ -28194,17 +28194,23 @@
         "rows": 1,
         "frame_rate": 9,
         "scale": 2.0,
+        "filter": "none",
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_not",
+                "flag": "works_going",
+                "value": "true"
+              }
+            ],
+            "frame": 0
+          }
+        ],
         "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": true,
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "works_going",
-          "value": "true"
-        }
-      ],
       "layer": "floor"
     },
     {
@@ -29166,12 +29172,12 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [226, 603],
-                    [226, 640],
-                    [226, 880]
+                    [218, 608],
+                    [212, 640],
+                    [178, 880]
                   ],
                   "seconds": 1.7,
-                  "sprite_set": "climb",
+                  "sprite_set": "climb_lean",
                   "facing": "up",
                   "hide_at_end": true,
                   "then": [
@@ -29240,12 +29246,12 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [226, 603],
-                    [226, 640],
-                    [226, 880]
+                    [218, 608],
+                    [212, 640],
+                    [178, 880]
                   ],
                   "seconds": 1.7,
-                  "sprite_set": "climb",
+                  "sprite_set": "climb_lean",
                   "facing": "up",
                   "hide_at_end": true,
                   "then": [
@@ -32232,9 +32238,9 @@
       },
       "fallbacks": {
         "use_item": [
-          "It goes straight through him, and he looks hurt, and apologises to it.",
+          "I'd only be handing it to the wall behind him. He'd be too polite to say so.",
           "He says that's very kind, but where would he put it?",
-          "He'd love to. He puts out a hand to show me, and it goes straight through."
+          "He'd love to, he says, but he hasn't been able to hold a thing since the funeral."
         ]
       },
       "talk_range": false,
@@ -36678,7 +36684,17 @@
               "fps": 3
             }
           },
-          "He flinches, in case I throw it, and looks sorry when I don't.",
+          {
+            "text": "He flinches, in case I throw it, and looks sorry when I don't.",
+            "react": {
+              "frames": [
+                1,
+                0,
+                1
+              ],
+              "fps": 3
+            }
+          },
           "He's not in the mood for presents."
         ]
       },
@@ -40171,7 +40187,17 @@
             }
           },
           "He'd only have to chew it, and he can't chew.",
-          "He holds it up against his bad tooth, waits, and gives it back."
+          {
+            "text": "He feels round his bad tooth with his tongue, and thinks about it. No.",
+            "react": {
+              "frames": [
+                1,
+                1,
+                1
+              ],
+              "fps": 2
+            }
+          }
         ]
       },
       "look_range": false,
@@ -41045,9 +41071,9 @@
       },
       "fallbacks": {
         "use_item": [
-          "He pushes it back at me with one finger. I've paid.",
+          "Up goes one large finger. I've paid.",
           "He gives it a long look, one finger up, and forgets what the finger was for.",
-          "He looks pleased to be asked, and shakes his head till the moss comes off."
+          "He's pleased to be asked. It's still no."
         ]
       },
       "look_range": false,
@@ -56694,7 +56720,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I set it straight."
+              "text": "Nothing in it now but fingermarks, and they're mine."
             }
           ]
         },
@@ -57535,7 +57561,7 @@
                                 },
                                 {
                                   "type": "message",
-                                  "text": "One sniff and my eyelids stick, and I have to push them up again with a finger."
+                                  "text": "One sniff, and my eyelids start coming down like shutters. That's near enough."
                                 }
                               ]
                             }
@@ -62794,6 +62820,18 @@
         ],
         "scale": 2.0
       },
+      "climb_lean": {
+        "file": "sprites/jory_climb_lean.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "frame_width": 86,
+        "frame_height": 90,
+        "directions": [
+          "up"
+        ],
+        "scale": 2.0
+      },
       "turn_key": {
         "file": "sprites/jory_turn_key.png",
         "columns": 4,
@@ -63418,13 +63456,13 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_show_pan_mouth.png",
-          "frame_width": 2,
+          "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [28, 17],
-            [28, 16]
+            [27, 17],
+            [27, 16]
           ]
         },
         "scale": 2.0
@@ -63786,8 +63824,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 23],
-            [27, 23]
+            [27, 22],
+            [27, 22]
           ]
         },
         "scale": 2.0
@@ -64482,7 +64520,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [17, 16]
+            [17, 15]
           ]
         },
         "scale": 2.0

@@ -415,7 +415,7 @@ bridge = [
             'use_item': [
                 {'text': "He looks it over from both sides, and shakes his head. It isn't toll.", 'react': {'frames': [1, 0], 'fps': 1.5}},
                 "He'd only have to chew it, and he can't chew.",
-                "He holds it up against his bad tooth, waits, and gives it back.",
+                RE("He feels round his bad tooth with his tongue, and thinks about it. No.", (1, 1, 1), 2),
             ]
         },
         **troll_kw,
@@ -507,9 +507,9 @@ bridge = [
         sprite_kw=tk(0, sequence=[6, 5, 5, 5, 5, 5, 5, 5], frame_rate=0.7),
         fallbacks={
             'use_item': [
-                "He pushes it back at me with one finger. I've paid.",
+                "Up goes one large finger. I've paid.",
                 "He gives it a long look, one finger up, and forgets what the finger was for.",
-                "He looks pleased to be asked, and shakes his head till the moss comes off.",
+                "He's pleased to be asked. It's still no.",
             ]
         },
         **troll_kw,

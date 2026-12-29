@@ -43,7 +43,7 @@ OWN_NO = {  # what each of them would say to being handed something, if anybody 
     'jamseller': [
         "He'd boil it with sugar and see if it set. He's that sort of man.",
         "It's not what he's reaching for. You can tell by the fingers.",
-        "I put it an inch from his hand, for company. No. That's just cruel.",
+        "I could put it an inch from his hand, for company. No. That's just cruel.",
     ],
     'dandelion_girl': [
         "She'd blow on it. She's blowing on everything today.",
@@ -1212,7 +1212,7 @@ green = [
         shadow=SHADOW(80),
         fallbacks={
             'use_item': [
-                "She sniffs it all over in case there's hay on the far side.",
+                "She can smell it from there, and it isn't hay.",
                 {'text': "She'd eat it, and then we'd both be sorry.", 'react': {'frames': [1, 2, 1], 'fps': 3}},
                 "Parsnip has never borrowed a thing in her life and doesn't mean to start now.",
             ]

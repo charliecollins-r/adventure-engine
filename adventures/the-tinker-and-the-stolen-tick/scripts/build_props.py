@@ -384,20 +384,18 @@ def stands(cx, cy, R, s_, see):
 
 
 def wheels(k):
-    """The painting's own wheels as they stand, and then the same wheels turned: its spoke angles, its widths, its browns."""
+    """The painting's four front wheels drawn again: its spoke angles, its widths, its browns. The first frame stands in the room
+    from the start, so nothing about them changes when they turn but that they turn."""
     f = np.zeros((270, 480, 4), np.uint8)
     for (cx, cy), R, s_, n_, way, _, see in WHEELS:
         d = np.hypot(xx - cx, yy - cy)
         zone = see & (d <= R + 2.2)
-        if k == 0:
-            f[zone] = np.dstack([TL, np.full(TL.shape[:2], 255)])[zone]
-            continue
         own = TL[zone & warm & (d > R - 4)]
         own = own[np.argsort(own.sum(1))]
         sh, md, hi = (own[int(len(own) * q)] for q in (0.2, 0.55, 0.88))
-        bare = zone & ~warm & ~dark
-        idx = ndimage.distance_transform_edt(~bare, return_distances=False, return_indices=True)
-        f[zone, :3] = TL[idx[0][zone], idx[1][zone]]
+        wall = zone & (TL[..., 2] > TL[..., 0] - 4) & ~dark & ~ndimage.binary_dilation(warm | dark, np.ones((3, 3)))
+        idx = ndimage.distance_transform_edt(~wall, return_distances=False, return_indices=True)
+        f[zone, :3] = TL[idx[0][zone], idx[1][zone]]  # through the spokes: the wall, and none of the wheel that stood there
         f[zone, 3] = 255
         turn = stands(cx, cy, R, s_, see) + way * k * 2 * np.pi / s_ / 8
         a = np.arctan2(yy - cy, xx - cx) - turn

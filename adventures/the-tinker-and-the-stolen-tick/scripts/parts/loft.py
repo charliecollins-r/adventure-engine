@@ -123,9 +123,9 @@ DOWN = [
             SF('climbing'),
             *SFX('ladder'),
             TRAVERSE(
-                [G(113, 226), G(113, 240), G(113, 330)],
+                [G(109, 228), G(106, 240), G(89, 330)],
                 1.7,
-                'climb',
+                'climb_lean',
                 facing='up',
                 hide_at_end=True,
                 then=[
@@ -151,9 +151,9 @@ UP = [
             SF('climbing'),
             *SFX('ladder'),
             TRAVERSE(
-                [G(113, 330), G(113, 240)],  # no higher: above that his fists have run out of rail
+                [G(89, 330), G(106, 240)],  # as the ladder leans; and no higher, or his fists run out of rail
                 1.55,
-                'climb',
+                'climb_lean',
                 facing='up',
                 then=[SF('climbing', 'false'), TRAVERSE([G(116, 228), G(142, 222), G(172, 230)], 0.8, 'walk', facing='right')],
             ),
