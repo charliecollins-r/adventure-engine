@@ -2191,7 +2191,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       setCineWalk(true);
     }
     walkRef.current = job;
-    setPose({ x: route.path[0].x, y: route.path[0].y, facing: route.route_facing ?? placed?.facing, sprite_set: walkSet, frame: 0 });
+    // his first frame faces the way the walk starts, as every later frame does (the tick's own rule), never the way
+    // he will face at its end: that flicked him the wrong way for a frame or two at the start (the Tinker, Dec 29 2026)
+    const p0 = route.path[0];
+    const p1 = route.path.find((q) => Math.hypot(q.x - p0.x, q.y - p0.y) >= 1) ?? p0;
+    const startFacing = route.route_facing
+      ?? (p1 !== p0 ? resolveFacing(facingFromDelta(p1.x - p0.x, p1.y - p0.y), directionsOf(walkSet), p1.x - p0.x) : placed?.facing);
+    setPose({ x: p0.x, y: p0.y, facing: startFacing, sprite_set: walkSet, frame: 0 });
     rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
   };
 

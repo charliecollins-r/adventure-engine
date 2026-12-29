@@ -274,6 +274,14 @@ export class AdventureEngine {
   private hurries: { chain: number; run: () => void }[] = [];
   /** ends_with_line poses under way: a new action (cutTalk) ends them too, as a skip does (they are also in hurries). */
   private poseCuts: { chain: number; run: () => void }[] = [];
+  /** ends_with_line poses under way, by the lines they are held for (the message after them in their list, the lines
+   *  their own steps say, or the line on screen as they began): a skip (or a new action) that takes one of those lines
+   *  off the screen ends the pose, whatever started it: an event or a timer as well as an action (whose chain alone
+   *  hurries poseCuts). `staged`: begun in a staged moment's chain, which keeps its poses to their own time. */
+  private poseTies: { texts: Set<string>; voices: Set<string>; staged: boolean; skip: () => void; cut: () => void }[] = [];
+  /** Chains whose latest line the player skipped (0: lines said outside any action): an ends_with_line pose that
+   *  begins in one with no line of its own to come is held for a line already gone, so it ends as it begins. */
+  private skippedLineChains = new Set<number>();
   /** The voiced line a sequence beat said (or queued), wherever it sat: a conditional_effect branch counts too. */
   private beatSaid: { voice: string; text: string } | null = null;
   /** The unvoiced lines a sequence beat said (or queued): an `after_voice` beat after it waits their reading time. */
@@ -1304,6 +1312,7 @@ export class AdventureEngine {
     this.talkFloorMs = lineFloorSeconds(lines.join(' ')) * 1000;
     this.talkVoice = null;   // a message effect sets its voice right after
     this.lineChain = this.talkChain;
+    this.skippedLineChains.delete(this.lineChain);
   }
 
   /** Is a line being said right now: its voice playing, or its words still within their reading time? */
@@ -1382,11 +1391,20 @@ export class AdventureEngine {
     const shown = new Set(this._messages);
     // an unvoiced line on screen: a beat waiting out its reading time goes on, as a voiced one does when its clip ends
     const read = this.readingWaiters.filter((w) => w.lines.some((l) => shown.has(l)));
+    const ties = this.tiesOn(shown, voices);
+    if (shown.size || voices.size) this.skippedLineChains.add(this.lineChain);
     this._messages = [];
     this.skipping = true;
     try { for (const v of voices) this.voiceEnded(v); } finally { this.skipping = false; }
     for (const w of read) w.run();
     for (const h of hurry) h.run();
+    for (const t of ties) t.skip();
+  }
+
+  /** The ends_with_line poses held for one of these lines (on screen, or the voice being said); not a staged
+   *  moment's, whose poses keep their own time. */
+  private tiesOn(shown: Set<string>, voices: Set<string>): AdventureEngine['poseTies'] {
+    return this.poseTies.filter((t) => !t.staged && ([...shown].some((l) => t.texts.has(l)) || [...voices].some((v) => t.voices.has(v))));
   }
 
   /**
@@ -1398,7 +1416,10 @@ export class AdventureEngine {
    */
   cutTalk(): void {
     const c = this.playerChain;
+    // a pose held for a line on screen (an event's as well as an action's) ends with it, as it would on a skip
+    const ties = c && this.stagedChains.has(c) ? [] : this.tiesOn(new Set(this._messages), new Set([this.talkVoice].filter((v): v is string => !!v)));
     this._messages = [];
+    for (const t of ties) t.cut();
     if (!c || this.stagedChains.has(c) || this.hushedChains.has(c)) return;
     this.hushedChains.add(c);
     for (const q of this.lineQueue) if (q.chain === c) { if (q.effect.text) this.logLine(q.effect.text, q.effect.journal); q.g?.skip(); }
@@ -2643,7 +2664,7 @@ export class AdventureEngine {
    *  A step with `sprite_set` plays one of his own sets on him where he stands (getCharacterPlacement draws him in it):
    *  it ends as the pose does, or when he walks, acts, hides or changes room. If the game has ended by then, or ends
    *  in `then`, he stays on the set's last frame under the end card. */
-  private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[]; insteadOf?: string[]; speed?: number; endsWithLine?: boolean }): string[] {
+  private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[]; insteadOf?: string[]; speed?: number; endsWithLine?: boolean; lines?: { texts: string[]; voices: string[] } }): string[] {
     const key = `pose:${this._currentViewId}:${run.steps.map((st) => st.object ?? `set ${st.sprite_set}`).join('>')}`;
     const fast = this.replaySpeed(key, run.speed);
     // begun in a staged moment's beat (Marguerite's MARCHAND struck on the plates, its `then` the rest of the scene):
@@ -2717,6 +2738,7 @@ export class AdventureEngine {
     let cutEntry: { chain: number; run: () => void } | null = null;
     let actionCut: { chain: number; run: () => void } | null = null;
     let cutGate: { drop: () => void } | null = null;
+    let tie: AdventureEngine['poseTies'][number] | null = null;
     // cut short by a new action (cutTalk), not a skip: the player has just clicked somewhere else, so its `then` keeps
     // its deeds without walking him back (Tilly's round 7: the kneel at Biscuit, cut by a click on the shelf, walked
     // her back to the pouf over the walk to the shelf)
@@ -2725,6 +2747,7 @@ export class AdventureEngine {
       if (ended) return;
       ended = true;
       if (cutEntry) { const e = cutEntry, a = actionCut; this.hurries = this.hurries.filter((h) => h !== e); this.poseCuts = this.poseCuts.filter((h) => h !== a); }
+      if (tie) { const t = tie; this.poseTies = this.poseTies.filter((x) => x !== t); }
       if (!skipped) cutGate?.drop();
       // watched to the end (not cut short by a walk, a room change or a skipped line): next time it may play faster
       if (still(last) && !skipped) this.seenPoses.add(key);
@@ -2778,15 +2801,38 @@ export class AdventureEngine {
         else finish(cur);
       });
     };
-    // ends_with_line: a skip of a line of this action (or a new action) ends the pose now; the host's word decides
+    // ends_with_line: the pose follows the line it is held for, whatever started it. A skip of that line (or of any
+    // line of the action that started it), or a new action, ends the pose now; the host's word decides. Begun after
+    // its line was already skipped (or its action's words cut off), with no line of its own still to come, it has
+    // nothing left to hold for and ends as it begins: deeds and `then` in order, as at its end (Tilly's kneel at
+    // Biscuit, begun as her walk to the pouf ends, after the purr line was skipped)
     const chain = this.talkChain;
-    if (run.endsWithLine && chain && !this.immediateDelays) {
+    if (run.endsWithLine && !this.immediateDelays) {
+      const own = run.lines ?? { texts: [], voices: [] };
+      if (!own.texts.length && (this.hushedChains.has(chain) || this.skippedLineChains.has(chain))) {
+        cutByAction = this.hushedChains.has(chain);
+        finish(run.steps[0], true);
+        return out;
+      }
+      let fired = false;
       const g = this.gate('wait', () => finish(run.steps[shown], true));
+      const fire = (byAction: boolean) => { if (fired) return; fired = true; if (byAction) cutByAction = true; g.trigger(); };
       cutGate = g;
-      cutEntry = { chain, run: () => g.trigger() };
-      this.hurries.push(cutEntry);
-      actionCut = { chain, run: () => { cutByAction = true; g.trigger(); } };
-      this.poseCuts.push(actionCut);
+      if (chain) {
+        cutEntry = { chain, run: () => fire(false) };
+        this.hurries.push(cutEntry);
+        actionCut = { chain, run: () => fire(true) };
+        this.poseCuts.push(actionCut);
+      }
+      // the lines it is held for: its own (after it in its list, or said by its steps), and the line of the same
+      // chain on screen as it begins (said just before it: "I take it down…", then the pose)
+      const texts = new Set(own.texts), voices = new Set(own.voices);
+      if (this.lineChain === chain) {
+        for (const l of this._lines) texts.add(l);
+        if (this.talkVoice) voices.add(this.talkVoice);
+      }
+      tie = { texts, voices, staged: chain !== 0 && this.stagedChains.has(chain), skip: () => fire(false), cut: () => fire(true) };
+      this.poseTies.push(tie);
     }
     show(run.steps[0]);
     cueStep(0, false);
@@ -4028,7 +4074,7 @@ export class AdventureEngine {
             if (this._characterPos) this._characterPos = { ...this._characterPos, facing: e.facing };
             else this._characterOverride = { ...this._characterOverride, facing: e.facing };
           }
-          if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [], insteadOf: e.instead_of ?? [], speed: e.replay_speed, endsWithLine: e.ends_with_line === true }));
+          if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [], insteadOf: e.instead_of ?? [], speed: e.replay_speed, endsWithLine: e.ends_with_line === true, lines: e.ends_with_line === true ? AdventureEngine.poseLines(e, effects.slice(effects.indexOf(e) + 1)) : undefined }));
           break;
         }
 
@@ -4344,6 +4390,8 @@ export class AdventureEngine {
     this.lineQueue = [];
     this.hurries = [];
     this.poseCuts = [];
+    this.poseTies = [];
+    this.skippedLineChains.clear();
     if (this.lineTimer) { clearTimeout(this.lineTimer); this.lineTimer = null; }
     this.voicePlaying = null; this.talkUntil = 0; this.talkVoice = null;
     this.lockedTexts.clear();
@@ -4430,6 +4478,23 @@ export class AdventureEngine {
    *  line in them is locked. */
   private static lockedSequences = new WeakSet<object>();
   /** Does a sequence say a `lock_input` line anywhere (a staged moment)? */
+  /** The lines an ends_with_line pose is held for, written beside it: the messages its own steps say, and those after
+   *  it in its effect list (in a conditional_effect's branches or a sequence's beats there too). */
+  private static poseLines(pose: Effect, after: Effect[]): { texts: string[]; voices: string[] } {
+    const texts: string[] = [], voices: string[] = [];
+    const scan = (list: Effect[] | undefined) => {
+      for (const e of list ?? []) {
+        if (!e) continue;
+        if (e.type === 'message' && e.text) { texts.push(e.text); if (e.voice) voices.push(e.voice); }
+        if (e.type === 'conditional_effect') { scan(e.then); scan(e.else); }
+        if (e.type === 'sequence') for (const b of e.beats ?? []) scan(b.effects);
+      }
+    };
+    for (const st of pose.steps ?? []) scan(st?.effects);
+    scan(after);
+    return { texts, voices };
+  }
+
   private static saysLockedLine(beats: SequenceStep[] | undefined): boolean {
     if (!beats) return false;
     let v = AdventureEngine.lockedLineCache.get(beats);

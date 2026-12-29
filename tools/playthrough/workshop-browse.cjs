@@ -157,6 +157,9 @@ function fakeBridge({ pics, hostile, subscribed = [] }) {
     await step('the Workshop tile opens the browse panel, Most popular first', async () => {
       await page.click('[data-door="community"]');
       await until('the tile is live', () => page.$eval('[data-workshop-card]', (e) => e.getAttribute('data-workshop-card') === 'ready'));
+      // Steam answering: the tile's thumbnails are the first Most popular items' previews, as the app hands them over
+      await until('the tile\'s thumbnails', () => page.$$eval('[data-workshop-card] [data-workshop-thumb]', (els) => els.length === 9
+        && els.every((e) => e.style.backgroundImage.startsWith('url("data:image/'))));
       await page.click('[data-workshop-browse]');
       await until('the panel', () => page.$(panel));
       await until('cards', () => page.$$eval(`${panel} [data-browse-item]`, (els) => els.length === 50));
@@ -306,7 +309,7 @@ function fakeBridge({ pics, hostile, subscribed = [] }) {
     });
 
     // a plain browser: no bridge. On the dev server the Workshop preview stands in (client/src/workshopPreview.ts): its
-    // one item, the Tinker, played from its real folder; the public site (--built) shows it too since Dec 28 2026.
+    // catalog of ten, the Tinker played from its real folder and nine coming soon; the public site (--built) shows it too since Dec 28 2026.
     const plain = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const bp = await plain.newPage();
     bp.on('pageerror', (e) => errors.push(e.message));
@@ -315,15 +318,34 @@ function fakeBridge({ pics, hostile, subscribed = [] }) {
     {
       const TINKER = '9000000001';
       const card = `${panel} [data-browse-item="${TINKER}"]`;
-      await step('with no bridge, the Workshop preview lists the Tinker in the browse panel', async () => {
+      await step('with no bridge, the Workshop tile shows the catalog\'s covers: the Tinker first, the rest coming soon', async () => {
         await bp.click('[data-door="community"]');
         await until('preview tile', () => bp.$eval('[data-workshop-card]', (e) => e.getAttribute('data-workshop-card') === 'preview'));
+        await until('nine thumbnails', () => bp.$$eval('[data-workshop-card] [data-workshop-thumb]', (els) => els.length === 9
+          && els.every((e) => e.style.backgroundImage.startsWith('url("data:image/webp;base64,'))));
+        const marks = await bp.$$eval('[data-workshop-card] [data-workshop-thumb]', (els) => els.map((e) => e.getAttribute('data-workshop-thumb')));
+        if (marks[0] !== '' || marks.slice(1).some((m) => m !== 'soon')) throw new Error(`thumbnail marks ${marks}`);
+        if (await bp.$('[data-adventure-grid] [data-adventure-card^="ws-900000000"]:not([data-adventure-card="ws-${TINKER}"])')) throw new Error('a coming-soon item on the Play row');
+        if (shots) await bp.screenshot({ path: path.join(shots, 'workshop-preview-tile.png') });
+      });
+      await step('with no bridge, the Workshop preview lists the Tinker, then nine coming soon that can\'t be pressed', async () => {
         if (await bp.$('[data-adventure-grid] [data-adventure-card^="ws-"]')) throw new Error('a Workshop card on the row before subscribing');
         await bp.click('[data-workshop-browse]');
         await until('the panel', () => bp.$(panel));
         await until('the Tinker', () => bp.$(card));
-        const n = await bp.$$eval(`${panel} [data-browse-item]`, (els) => els.length);
-        if (n !== 1) throw new Error(`${n} items`);
+        const order = await bp.$$eval(`${panel} [data-browse-item]`, (els) => els.map((e) => e.getAttribute('data-browse-item')));
+        if (order.length !== 10 || order[0] !== TINKER) throw new Error(`items ${order}`);
+        const soon = await bp.$$eval(`${panel} [data-browse-item]`, (els) => els.map((e) => {
+          const btn = e.querySelector('[data-play-community]');
+          return { ribbon: e.querySelector('[data-card-construction] .ae-uc-band')?.textContent ?? '', btn: btn?.textContent, off: !!btn?.disabled };
+        }));
+        if (soon[0].ribbon || soon[0].off) throw new Error(`the Tinker marked ${JSON.stringify(soon[0])}`);
+        for (const x of soon.slice(1)) if (x.ribbon !== 'Coming soon' || x.btn !== 'Coming soon' || !x.off) throw new Error(`a coming-soon card ${JSON.stringify(x)}`);
+        const names = await bp.$$eval(`${panel} [data-browse-item] .ae-card-name`, (els) => els.map((e) => e.textContent));
+        if (names.some((x) => /Big as It|Millpond|Wren/.test(x))) throw new Error(`names ${names}`);
+        await bp.click(`${panel} [data-browse-item="9000000002"] [data-play-community]`, { force: true }).catch(() => {});
+        await bp.waitForTimeout(400);
+        if ((await bp.$eval(`${panel} [data-browse-item="9000000002"]`, (e) => e.getAttribute('data-browse-state'))) !== 'soon') throw new Error('a coming-soon card changed on a click');
         const title = await bp.$eval(`${card} .ae-card-name`, (e) => e.textContent);
         if (!/Tinker/.test(title)) throw new Error(`title "${title}"`);
         if (!(await bp.$(`${panel} [data-browse-preview]`))) throw new Error('the header does not say it is a preview');
@@ -333,7 +355,8 @@ function fakeBridge({ pics, hostile, subscribed = [] }) {
         await bp.click(`${card} [data-made-toggle]`);
         if (await bp.$(`${card} [data-workshop-stats]`)) throw new Error('numbers shown for the preview item');
         await bp.keyboard.press('Escape');
-        await until('the Fairy tale chip narrows to it', async () => { await bp.click(`${panel} [data-browse-tag="Fairy tale"]`); return bp.$(card); });
+        await bp.click(`${panel} [data-browse-tag="Fairy tale"]`);
+        await until('the Fairy tale chip narrows to the Tinker and the Cartographer', async () => (await bp.$$eval(`${panel} [data-browse-item]`, (els) => els.map((e) => e.getAttribute('data-browse-item')))).join(',') === `${TINKER},9000000006`);
         await bp.click(`${panel} [data-browse-clear]`);
         await assertInert(bp, 'the preview panel');
         if (shots) { await bp.waitForTimeout(400); await bp.screenshot({ path: path.join(shots, 'workshop-preview-tinker.png') }); }

@@ -8,6 +8,65 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 29 2026: a pose held for its line follows that line, whatever started it
+
+- **Engine, every game** (found by the Tinker session's staging scanner): `play_pose.ends_with_line` only heard a skip through the talk chain of the player's latest action (`hurries`, `poseCuts`), so a pose begun by a clock event or a timer (chain 0) stayed up after its line was skipped, and a pose that began after its line had already been skipped (Tilly's kneel at Biscuit, in the step over's `then`, after the purr line was skipped mid-walk) played its whole padded length. Each such pose is now tied to the lines it is held for (`poseTies`, `poseLines()`: the messages after it in its list and in its own steps, plus the line of its chain on screen as it begins); a skip or a new action that takes one of them off the screen ends it, deeds and `then` in order, under the same co-op gate (the host's word decides). Begun with no line of its own in a chain whose latest line was skipped or cut, it ends as it begins (no walk back after a cut). A staged moment's poses keep their own time; poses without the field are unchanged. Checked in the real player on the dev server: Esc during a timed `jar_on` pose held for Honoria's line ends it; without the field it holds. Tests: `AdventureEngine.poselinetie.test.ts` (an event pose skipped, cut by a new action, unchanged without the field, a pose begun after its line was skipped, co-op). Docs: ADVENTURE_SCHEMA (play_pose, held for a line), TECHNICAL_DEEP_DIVE (a pose held for a line).
+
+## Dec 29 2026: a scripted walk faces its way from the first frame
+
+The Tinker session's staging scanner found that a `traverse` with no `route_facing` drew its first frame facing the way the hero would face at its end, so he flicked the wrong way for 30-110 ms as it began (every left-hand exit). `AdventurePlayer.tsx` now faces him along the walk's first leg on that frame, the rule every later frame already follows. Shared by every game.
+
+---
+
+## Dec 29 2026: no beds made of noise
+
+The owner, on the Tinker's fair green: "what is the like static background sound … sounds like shit". The Tinker's seven room beds were band-passed noise with a hum, made in code; its session cut them (only the parlour's recorded fire stays) and the music carries those rooms. The agent guide now says a bed is a recorded take or nothing (Ground Rule 13, the First-Try Checklist), and a room the music carries accepts `--showcase`'s room-sound warning with that reason.
+
+---
+
+## Dec 29 2026: the mouth audit, every talking sprite in the five games
+
+The owner: "some of them are disjointed and break the great effect." `tools/advkit/mouth_audit.py` composites every frame's mouth wide open exactly where the engine draws it (a `talk_overlay` patch at its anchor with `talkOverlay.ts`'s facing rules, a `mouth` ellipse, a `talk` set) and writes contact sheets to `playthrough-out/mouth-audit/<id>/` (every frame at 300%, the faces closed beside open at 800%), flagging a mouth off the figure, one that drifts from its head between frames, a lone far frame and a talk frame that changes more than a mouth (tests in `tools/advkit/tests/test_mouth_audit.py`). Audited and looked at: Follow the Water 75 talking sprites (148 frames), the Marguerite 34 (68), Halfmoon 48 (83), Blackmarsh 47 (549), Tilly 6 (78). Fixed at their builders: the Marguerite's turned heads mirrored only the patch's corner, so Teo's and Odile's open mouths sat two pixels out on the cheek and hair (`build_reactions.py` `turned_mouth`); Blackmarsh's Ruiz looking up had his mouth two pixels high though only his crown lifts (`build_mouths.py`); Follow the Water's half crouch had its profile mouth a pixel past the outline (`build_pose_talk.py`); Tilly's nose changed shape on every syllable in the chair and standing, her talk drawings' slimmer nose cut in with each mouth (`advkit.sprites.talk_overlay(keep_nose=)`). Halfmoon needed nothing. The Marguerite's bubbles beside the helmet are by design (a note, not a fault). No pictures or credits spent; no proof (no condition a move reads changed).
+
+---
+
+## Dec 29 2026: the Marguerite's hose, simple, tan and on from the first frame
+
+The owner: "in the beginning of marguerite the hose gets connected in a jarring way after showing it not connected. if you're going to attach it for this scene just do it from the VERY beginning", then "i hate what you did with the air hose throughout marguerite ... its jarringly sticking out everywhere and i'd like to just go back to what we had a while back where it was simple and like tan colored". The cause of the pop: the opening's last shot drew a stale `sprites/hose_landing.png` (read on Dec 27, when the hose lay along the planks to her boots), mostly hidden under the caption band, and at the cut to play the game's own hose (since laid beside her and up to her helmet) appeared at once, about 24 s in. The fix is data only (`scripts/build_adventure.py`): every room's hose is one plain line, `hose_tether()`, from where it comes in (`HOSE_FROM`, unchanged) to the back of her helmet (`anchor: "hose"`), `sag` 60, width 3, a canvas tan (196, 170, 120) topside and below; the floor runs, vias, `rest`/`rest_behind`/`rest_side`/`rest_floor`, `slack`, `from_dark`, `front_anchor` and the prone sets' `tether_trail` are gone (HOSE_VIA, HOSE_IN_VIA, HOSE_REST_FLOOR, HOSE_SEABED, HOSE_SLACK, HOSE_FROM_DARK, HOSE_TOPSIDE, PRONE_TRAIL removed); the launch keeps one `via` by the bulwark's gap while she goes over the side (`over_side`), so the line never runs off the frame's foot. Sully's hose line takes the same tan. `hose_landing.png` was read again from the running game (`build_hose_landing.py`), so the opening's last shot shows the line already on her and play starts on the same picture. The engine's tether features stay for other games. Checks: the validator (0 errors), `make.py check --strict` (every warning accepted; the proof was already stale), `route-check.mjs` (102 steps, wins), `intro.cjs` (all passed); the opening filmed every 0.1 s before and after, and the launch, the bow, Amidships, the stair hall, the dining saloon, the hold, the boiler room and afloat in the stair hall, the music salon, the funnel and the engine room shot before and after. The First-Try Checklist has the lesson.
+
+---
+
+## Dec 29 2026: the first Workshop thumbnails back
+
+The owner, on the Tinker-style redraw: "thats even worse by a LOT - just revert to version 1 i guess and we'll keep it for now". The nine Coming soon thumbnails and their notes in docs/STEAM.md are back to the Dec 28 set; the redraw (about $0.80) is set aside.
+
+---
+
+## Dec 29 2026: the Workshop thumbnails redrawn in the Tinker's look
+
+The owner: "the preview thumbnails on these look very AI generated for most of them. please resolve", then "i love the tinker one btw, align with that". The nine Coming soon pictures were redrawn one at a time with the Tinker's green and its cover attached as the style and framing, each checked before the next (nine calls, all first try; three earlier tries in the muted jungle style set aside; about $0.80). Each is cut around its hero so the card's crop shows the face clear of the ribbon (docs/STEAM.md → The thumbnails' pictures).
+
+---
+
+## Dec 28 2026: green adventures join the trailers
+
+The owner: "whenever we get a new adventure to green/done, please incorporate a couple scenes of it into our trailers." Written into CLAUDE.md (User Preferences) and the agent guide's hand-off report (item 7: two or three wordless, spoiler-free scenes picked for the trailers). The trailer project files (v11.4, builder v9) did not survive an old container, so the next re-cut also puts its cut list and build steps in the repo.
+
+---
+
+## Dec 28 2026: ten in the Workshop preview, nine coming soon; As Big and the Millpond abandoned
+
+The owner: "honestly lets just abandon big as it looks ans millpond for now completely. I want 10 (including tinker) beautiful options in workshop ... mark them with a banner saying coming soon", and "make sure we have thumbnail for a few of our workshop adventures" on the blue Workshop tile.
+
+- **The catalog** (`client/public/workshop-preview/catalog.json`): the Tinker (`ws-9000000001`, playable) and nine in-house adventures `coming_soon` (`ws-9000000002`-`10`): The Weather Keeper of Skerra, The Last Ferry to Ostend, The Understudy, Frost on the Glass, The Cartographer's Apprentice, Silver Bell Gulch, The Halcyon Above the Clouds, The Lantern Inn at Kurayami Pass, The Tomb Builder's Daughter. `workshopPreview.ts` reads it with `parseCatalog` (ids, folders and thumbnail paths checked, words cleaned) and lists the playable items first, then the rest in its order on every tab; a coming-soon card wears the gold ribbon reading "Coming soon" (`comingSoon()` in AdventureCard.tsx), dimmed, with a disabled "Coming soon" button (`browseCardState` `soon`), never subscribable or on the Play row. Releasing one: its folder, then `"status": "available"` and `"folder"` in the catalog; `stage-pages.mjs` and `desktop/main.cjs` (`PREVIEW_FOLDERS`) read the available folders from it.
+- **The tile's thumbnails** (`useWorkshopThumbs` in `WorkshopCard.tsx`): the first Most popular items' previews through the bridge's checked path (sniffed, at most 1 MB, `data:` URLs, `safeCoverSrc`), a wall of three by three with the Tinker first and the coming-soon ones dimmed with a gold corner; one row of tall frames for three or fewer.
+- **Pictures**: nine Gemini thumbnails by the coordinating session (`gemini-3.1-flash-image`, 1376x768, house-style pixel art, the hero in the middle third), ten calls, $0.67 (Silver Bell Gulch re-prompted: its first take had a lettered sign); WebP, 123-206 KB each, in `client/public/workshop-preview/thumbnails/`.
+- **As Big as It Looks and The Moon Fell in the Millpond abandoned**: their validate, route-check and `make.py check --strict`/proof steps left CI; their folders stay as a record (CLAUDE.md).
+- **Two owner rules written down**: our in-house Workshop adventures play 45-60 minutes ("the adventures we do should be 45+ minute adventures with good complexity, clever jokes and good items usages and such. similar to tinker. loved it but could even be a tad longer but not much more"; CLAUDE.md and the agent guide's concept doc template), and the Workshop opens with ten in-house adventures, each built by the dark factory after its own approved concept doc.
+- Tests: `workshopPreview.test.ts` (17), `workshop-browse.cjs` and `menu.cjs` for ten items, the ribbon, the disabled button and the tile's nine thumbnails.
+
+---
+
 ## Dec 28 2026: the Tinker's Workshop preview on the website
 
 The owner, after playing the Tinker: "I want Tinker deployed to basically my website as fast as possible ... mock in

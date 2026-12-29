@@ -93,29 +93,21 @@ jobs:
       - name: Validate The Light at Halfmoon Ledge
         run: node tools/validate-adventure.mjs adventures/halfmoon-ledge/adventure.json
 
-      - name: Validate The Moon Fell in the Millpond
-        run: node tools/validate-adventure.mjs adventures/moon-in-the-millpond/adventure.json
-
       - name: Validate Follow the Water
         run: node tools/validate-adventure.mjs adventures/follow-the-water/adventure.json
 
       - name: Validate The Wreck of the Marguerite
         run: node tools/validate-adventure.mjs adventures/wreck-of-the-marguerite/adventure.json
 
-      - name: Validate As Big as It Looks
-        run: node tools/validate-adventure.mjs adventures/as-big-as-it-looks/adventure.json
-
       # The winning routes play.cjs plays in a browser, replayed through the
       # engine in Node: a step a player couldn't take, or no win (or for a
       # part of a game, not reaching its "reach" step), fails.
-      - name: Route check (Tilly, Blackmarsh, Halfmoon Ledge, the Millpond, Follow the Water, the Marguerite, As Big as It Looks)
+      - name: Route check (the five shipped adventures)
         run: |
           node tools/playthrough/route-check.mjs tilly-and-the-attic-door
           node tools/playthrough/route-check.mjs halfmoon-ledge
-          node tools/playthrough/route-check.mjs moon-in-the-millpond
           node tools/playthrough/route-check.mjs follow-the-water
           node tools/playthrough/route-check.mjs wreck-of-the-marguerite
-          node tools/playthrough/route-check.mjs as-big-as-it-looks
           node tools/playthrough/route-check.mjs blackmarsh
 
       # Every autosave a player gets along the shipped games' routes, restored
@@ -146,13 +138,6 @@ jobs:
           python adventures/halfmoon-ledge/scripts/make.py check --strict
           python adventures/halfmoon-ledge/scripts/make.py prove
 
-      # Built one-shot and timed, pictures and voices by the agent: two rooms,
-      # a whole proof of about six hundred states, so it runs here too.
-      - name: The Moon Fell in the Millpond check --strict and proof
-        run: |
-          python adventures/moon-in-the-millpond/scripts/make.py check --strict
-          python adventures/moon-in-the-millpond/scripts/make.py prove
-
       # Fifteen screens, pictures and voices by the agent: the showcase bar
       # under --strict, the route, every floor, no drift. Its proof (two
       # segments of up to 6 M states, over an hour since Dec 22 2026) is
@@ -167,24 +152,14 @@ jobs:
       - name: The Wreck of the Marguerite check --strict (showcase bar, floors, no drift)
         run: python adventures/wreck-of-the-marguerite/scripts/make.py check --strict
 
-      # Four screens of size play, pictures by the agent, no voices yet; its
-      # whole proof (under a hundred states) runs in a second.
-      - name: As Big as It Looks check --strict and proof
-        run: |
-          python adventures/as-big-as-it-looks/scripts/make.py check --strict
-          python adventures/as-big-as-it-looks/scripts/make.py prove
-
       # The first Workshop adventure (the Workshop preview plays it, never on the
       # Play page's manifest), built by the dark factory: the validator, the
-      # route, every autosave, no drift, and the showcase bar.
+      # route, every autosave, no drift, and the showcase bar under --strict.
       # Its proof is run by hand (make.py prove), never here.
-      # The showcase bar runs without --strict while the Tinker is still in its own
-      # review rounds on claude/tinker-factory (its errors still fail; its warnings
-      # are that session's to close); back to --strict at its hand-off.
       - name: The Tinker and the Stolen Tick check --strict and showcase bar
         run: |
           python adventures/the-tinker-and-the-stolen-tick/scripts/make.py check --strict
-          python adventures/the-tinker-and-the-stolen-tick/scripts/make.py showcase
+          python adventures/the-tinker-and-the-stolen-tick/scripts/make.py showcase --strict
 
       - name: Build
         working-directory: client

@@ -355,6 +355,27 @@ class TalkOverlay(unittest.TestCase):
             S.talk_overlay(base, same, fw, fh, cols, shapes)
 
 
+    def test_keep_nose_keeps_the_base_nose(self):
+        # the talk drawings repaint the nose (a pale band at rows 20-23) above every open mouth (rows 30+)
+        fw, fh, shapes = 40, 60, 4
+        base = np.zeros((fh, fw, 4), np.uint8)
+        base[5:55, 5:35] = (230, 190, 160, 255)
+        base[20:24, 16:24] = (190, 140, 150, 255)                      # the nose
+        talk = np.concatenate([base] * shapes, 0).copy()
+        for r in range(1, shapes):
+            talk[r * fh + 20:r * fh + 23, 17:23] = (240, 200, 175, 255)   # a slimmer, paler nose
+            talk[r * fh + 30:r * fh + 33 + r * 2, 12:28] = (60, 20, 20, 255)
+        for keep in (0, 6):
+            sheet, spec = S.talk_overlay(base, talk, fw, fh, 1, shapes, keep_nose=keep)
+            x, y = spec["anchor"][0]
+            ph, pw = spec["frame_height"], spec["frame_width"]
+            for r in range(1, shapes):
+                f = base.copy()
+                f[y:y + ph, x:x + pw] = sheet[r * ph:(r + 1) * ph, :pw]
+                same_nose = np.array_equal(f[20:24, 16:24], base[20:24, 16:24])
+                self.assertEqual(same_nose, bool(keep))
+                np.testing.assert_array_equal(f[30:33, 12:28], talk[r * fh + 30:r * fh + 33, 12:28])   # mouth kept
+
 class Decal(unittest.TestCase):
     def test_lies_in_the_floor_quad(self):
         flat = np.zeros((20, 40, 4), np.uint8); flat[...] = (200, 180, 120, 255)

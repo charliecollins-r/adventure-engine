@@ -54,9 +54,19 @@ function inside(root, rel) {
 
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
 const WORKSHOP_ID = /^ws-\d+$/i; // a Workshop item's adventure id; a local folder can't take one
-/** Folders beside the showcases served for the Workshop preview (client/src/workshopPreview.ts PREVIEW_FOLDER) until
- *  the real Workshop has them: the Tinker, our first Workshop adventure. Absent from a build, nothing is served. */
-const PREVIEW_FOLDERS = ['the-tinker-and-the-stolen-tick'];
+/** Folders beside the showcases served for the Workshop preview until the real Workshop has them: the Tinker, our first
+ *  Workshop adventure, and any other "available" item in the preview's catalog (client/public/workshop-preview/
+ *  catalog.json, read from the build; client/src/workshopPreview.ts). Absent from a build, nothing is served. */
+const PREVIEW_FOLDERS = (() => {
+  const out = ['the-tinker-and-the-stolen-tick'];
+  try {
+    const c = JSON.parse(fs.readFileSync(path.join(DIST, 'workshop-preview', 'catalog.json'), 'utf8'));
+    for (const e of Array.isArray(c && c.items) ? c.items : []) {
+      if (e && e.status === 'available' && typeof e.folder === 'string' && ID.test(e.folder) && !out.includes(e.folder)) out.push(e.folder);
+    }
+  } catch { /* no catalog: the Tinker alone */ }
+  return out;
+})();
 
 function showcaseIds() {
   try {

@@ -60,7 +60,11 @@ const manifest = JSON.parse(readFileSync(join(ROOT, 'adventures/manifest.json'),
 const only = opt('--only')?.split(',');
 // the Workshop preview's adventures (client/src/workshopPreview.ts): staged beside the shipped ones but never added to
 // the menu's manifest, so they show only through the Workshop panel (owner, Dec 28 2026: the Tinker on the website)
-const PREVIEW_ADVENTURES = ['the-tinker-and-the-stolen-tick'];
+// (the Tinker, and every "available" item in client/public/workshop-preview/catalog.json; its coming-soon items have
+// no folder, only their thumbnails, which go out with client/public)
+const PREVIEW_CATALOG = JSON.parse(readFileSync(join(ROOT, 'client/public/workshop-preview/catalog.json'), 'utf8'));
+const PREVIEW_ADVENTURES = [...new Set(['the-tinker-and-the-stolen-tick',
+  ...PREVIEW_CATALOG.items.filter((e) => e.status === 'available' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(e.folder ?? '')).map((e) => e.folder)])];
 const ids = [...manifest, ...PREVIEW_ADVENTURES].filter((id) => !only || only.includes(id));
 const tmp = join(tmpdir(), `stage-pages-${process.pid}`);
 mkdirSync(tmp, { recursive: true });

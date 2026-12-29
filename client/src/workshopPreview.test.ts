@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
-  createPreviewBridge, PREVIEW_DOWNLOAD_MS, PREVIEW_FOLDER, PREVIEW_ID, PREVIEW_ITEM, previewTags, sniffImage,
+  createPreviewBridge, parseCatalog, PREVIEW_DOWNLOAD_MS, PREVIEW_FOLDER, PREVIEW_ID, PREVIEW_ITEM, previewTags, sniffImage,
 } from './workshopPreview';
+import { readFileSync } from 'node:fs';
+import { WorkshopCard, workshopThumbs } from './components/WorkshopCard';
 import { adventureFolder, resolveAsset } from './engine/assetResolver';
 import { browseButton, browseCardState, canBrowse, isWorkshopId, type WorkshopItem } from './workshop';
 import { WorkshopBrowser } from './components/WorkshopBrowser';
@@ -34,7 +36,7 @@ function fakeServer(doc: unknown = adventure(), cover: Uint8Array = WEBP) {
 }
 const memStore = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); } }; };
 
-describe('the Workshop preview (the Tinker as a stand-in Workshop item)', () => {
+describe('the Workshop preview with no catalog (the Tinker alone)', () => {
   it('is one ws- item played from the real folder', () => {
     expect(isWorkshopId(PREVIEW_ID)).toBe(true);
     expect(PREVIEW_ID).toBe(`ws-${PREVIEW_ITEM}`);
@@ -150,6 +152,152 @@ describe('the Workshop preview (the Tinker as a stand-in Workshop item)', () => 
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
     expect(html).not.toMatch(/subscriber|liked/);
+  });
+});
+
+/** The repo's own catalog file (client/public/workshop-preview/catalog.json). */
+const CATALOG = JSON.parse(readFileSync(new URL('../public/workshop-preview/catalog.json', import.meta.url), 'utf8'));
+const SOON = ['9000000002', '9000000003', '9000000004', '9000000005', '9000000006', '9000000007', '9000000008', '9000000009', '9000000010'];
+/** The fake server, with a catalog and its thumbnails too. */
+function catalogServer(catalog: unknown = CATALOG, thumb: Uint8Array = WEBP) {
+  const base = fakeServer();
+  const asked: string[] = [];
+  const f = (async (u: RequestInfo | URL) => {
+    const url = String(u);
+    asked.push(url);
+    if (url.endsWith('/workshop-preview/catalog.json')) return new Response(JSON.stringify(catalog), { status: 200 });
+    if (/\/workshop-preview\/thumbnails\/[a-z0-9-]+\.webp$/.test(url)) return new Response(thumb, { status: 200 });
+    return base.f(u);
+  }) as typeof fetch;
+  return { f, asked };
+}
+
+describe('the Workshop preview’s catalog: the Tinker and nine coming soon (owner, Dec 28 2026)', () => {
+  it('the file lists ten, the Tinker first and playable, nine coming soon with a thumbnail each, never the abandoned games', () => {
+    const list = parseCatalog(CATALOG);
+    expect(list.map((e) => e.item)).toEqual([PREVIEW_ITEM, ...SOON]);
+    expect(list[0]).toEqual({ item: PREVIEW_ITEM, status: 'available', folder: PREVIEW_FOLDER });
+    for (const e of list.slice(1)) {
+      expect(e.status).toBe('coming_soon');
+      expect(e.folder).toBeUndefined();
+      expect(e.thumbnail).toMatch(/^thumbnails\/[a-z0-9-]+\.webp$/);
+      expect(readFileSync(new URL(`../public/workshop-preview/${e.thumbnail}`, import.meta.url)).length).toBeGreaterThan(1000);
+      expect(e.tags).toContain('Pixel art');
+    }
+    expect(list.map((e) => e.title ?? '')).toContain('The Weather Keeper of Skerra');
+    expect(JSON.stringify(CATALOG)).not.toMatch(/as-big|millpond|wren|harvest/i);
+  });
+
+  it('reads the catalog carefully: bad ids, folders, statuses and thumbnail paths dropped, words cleaned, the Tinker kept', () => {
+    const list = parseCatalog({ items: [
+      { item: '../x', status: 'available', folder: 'a' },
+      { item: '7', status: 'available', folder: '../../etc' },
+      { item: '8', status: 'nope', title: 'x' },
+      { item: '9', status: 'coming_soon', title: `Hi ${hostile}`, tagline: 'Tag\u0000line', tags: ['theme: x'], thumbnail: 'https://evil.example/a.webp' },
+      { item: '9', status: 'coming_soon', title: 'Twice' },
+      { item: '10', status: 'coming_soon', title: '' },
+      { item: '11', status: 'coming_soon', title: 'Ok', thumbnail: 'thumbnails/../../a.webp' },
+    ] });
+    expect(list.map((e) => e.item)).toEqual([PREVIEW_ITEM, '9', '11']);
+    expect(list[1].title).toBe('Hi <img src=x onerror=alert(1)>gnp.exe');
+    expect(list[1].tagline).toBe('Tagline');
+    expect(list[1].thumbnail).toBeUndefined();
+    expect(list[2].thumbnail).toBeUndefined();
+    expect(parseCatalog(null).map((e) => e.item)).toEqual([PREVIEW_ITEM]);
+  });
+
+  it('browses ten in one fixed order on every tab, no numbers; tags filter across all ten', async () => {
+    const b = createPreviewBridge({ fetch: catalogServer().f, storage: memStore() });
+    for (const sort of ['popular', 'newest', 'trending'] as const) {
+      const r = await b.workshopBrowse({ sort });
+      expect(r.ok && r.items.map((x) => x.item)).toEqual([PREVIEW_ITEM, ...SOON]);
+    }
+    const r = await b.workshopBrowse({ sort: 'popular' });
+    if (!r.ok) throw new Error('browse');
+    expect(r.items[0].status).toBeUndefined();
+    for (const x of r.items.slice(1)) {
+      expect(x.status).toBe('coming_soon');
+      expect(x.preview).toBe(true);
+      expect(x.description).toBeTruthy();
+    }
+    for (const x of r.items) for (const k of ['subscribers', 'upvotes', 'downvotes', 'updated'] as const) expect(x[k]).toBeUndefined();
+    const ids = async (tags: string[]) => ((await b.workshopBrowse({ sort: 'newest', tags })) as { items: { item: string }[] }).items.map((x) => x.item);
+    expect(await ids(['Pixel art'])).toHaveLength(10);
+    const mystery = await ids(['Mystery']);
+    expect(mystery.length).toBeGreaterThan(2);
+    expect(mystery).not.toContain(PREVIEW_ITEM);
+    expect(await ids(['Fairy tale'])).toEqual([PREVIEW_ITEM, '9000000006']);
+    expect(await ids(['Prison break'])).toEqual([]);
+  });
+
+  it('a coming-soon item can’t be subscribed, fetched or played; the Subscribed tab never lists one', async () => {
+    let t = 0;
+    const b = createPreviewBridge({ fetch: catalogServer().f, storage: memStore(), now: () => t });
+    expect(await b.workshopSubscribe('9000000002')).toEqual({ ok: false, reason: 'not-listed' });
+    expect(await b.workshopFetch!('9000000002')).toEqual({ ok: false, reason: 'bad-item' });
+    expect(await b.workshopUnsubscribe('9000000002')).toBe(false);
+    expect(await b.workshopSubscribe(PREVIEW_ITEM)).toEqual({ ok: true });
+    t += PREVIEW_DOWNLOAD_MS * 2;
+    const l = await b.workshopList();
+    expect(l.ok && l.items.map((x) => [x.id, x.state])).toEqual([[PREVIEW_ID, 'installed']]);
+    expect(((await b.workshopBrowse({ sort: 'subscribed' })) as { items: { item: string }[] }).items.map((x) => x.item)).toEqual([PREVIEW_ITEM]);
+    const st = browseCardState('9000000002', [], false, true);
+    expect(st).toEqual({ kind: 'soon' });
+    expect(browseButton(st)).toEqual({ label: 'Coming soon', kind: 'glass', disabled: true });
+  });
+
+  it('hands over each thumbnail sniffed, as a data: URL; anything else is refused', async () => {
+    const b = createPreviewBridge({ fetch: catalogServer().f, storage: memStore() });
+    expect(await b.workshopPreview('9000000005')).toMatch(/^data:image\/webp;base64,/);
+    expect(await b.workshopPreview('123')).toBeNull();
+    const svg = createPreviewBridge({ fetch: catalogServer(CATALOG, new TextEncoder().encode('<svg onload=alert(1)>')).f, storage: memStore() });
+    expect(await svg.workshopPreview('9000000005')).toBeNull();
+  });
+
+  it('the panel shows the "Coming soon" ribbon and a button that can’t be pressed on the nine, never on the Tinker', async () => {
+    const b = createPreviewBridge({ fetch: catalogServer().f, storage: memStore() });
+    const result = await b.workshopBrowse({ sort: 'popular' });
+    const html = renderToStaticMarkup(createElement(WorkshopBrowser, {
+      bridge: b, mine: [], preview: true, onClose: () => {}, onPlay: () => {}, onSubscribed: () => {}, onOpenSteam: () => {}, onOpenItem: () => {},
+      initial: { result },
+    }));
+    const cells = Object.fromEntries(html.split('data-browse-item="').slice(1).map((c) => [c.slice(0, 10), c]));
+    expect(Object.keys(cells)).toEqual([PREVIEW_ITEM, ...SOON]);
+    expect(cells[PREVIEW_ITEM]).not.toContain('data-card-construction');
+    expect(cells[PREVIEW_ITEM]).toContain('>Subscribe<');
+    for (const id of SOON) {
+      expect(cells[id]).toContain('data-card-construction');
+      expect(cells[id]).toContain('aria-label="Coming soon"');
+      expect(cells[id]).toMatch(/<button[^>]*disabled=""[^>]*>Coming soon<\/button>/);
+      expect(cells[id]).toContain('isn&#x27;t out yet');
+      expect(cells[id]).not.toContain('Still being built');
+    }
+  });
+
+  it('gives the Workshop tile nine covers through the same checked path: the Tinker first, the rest marked coming soon', async () => {
+    const b = createPreviewBridge({ fetch: catalogServer().f, storage: memStore() });
+    const thumbs = await workshopThumbs(b);
+    expect(thumbs).toHaveLength(9);
+    expect(thumbs.map((t) => !!t.soon)).toEqual([false, true, true, true, true, true, true, true, true]);
+    for (const t of thumbs) expect(t.src).toMatch(/^data:image\/webp;base64,/);
+    const html = renderToStaticMarkup(createElement(WorkshopCard, { onBrowse: () => {}, mode: 'preview', thumbs }));
+    expect(html).toContain('data-workshop-thumbs="9"');
+    expect(html).toContain('ae-ws-wall');
+    expect((html.match(/data-workshop-thumb="soon"/g) ?? [])).toHaveLength(8);
+    expect(html).toContain('Steam Workshop');
+    expect(html).toContain('Browse the Workshop');
+    // three or fewer: one row of tall frames
+    const few = renderToStaticMarkup(createElement(WorkshopCard, { onBrowse: () => {}, mode: 'preview', thumbs: thumbs.slice(0, 2) }));
+    expect(few).toContain('data-workshop-thumbs="2"');
+    expect(few).not.toContain('ae-ws-wall');
+    // nothing but checked data: URLs reaches the tile; none at all keeps the grid of empty frames
+    const bad = renderToStaticMarkup(createElement(WorkshopCard, { onBrowse: () => {}, mode: 'preview',
+      thumbs: ['https://evil.example/x.png', 'javascript:alert(1)', 'data:image/svg+xml;base64,PHN2Zz4='].map((src) => ({ src })) }));
+    expect(bad).not.toContain('data-workshop-thumb');
+    expect(bad).not.toContain('evil.example');
+    expect(bad).toContain('ae-ws-grid');
+    expect(await workshopThumbs(null)).toEqual([]);
+    expect(await workshopThumbs({ ...b, workshopBrowse: async () => ({ ok: false as const, reason: 'no-steam' as const }) })).toEqual([]);
   });
 });
 

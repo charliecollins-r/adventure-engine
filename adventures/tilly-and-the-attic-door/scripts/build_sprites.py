@@ -623,8 +623,10 @@ import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit import sprites as S
 specs = {}
-for name, fw, fh, cols in (('tilly_sit', 366, 592, 11), ('tilly_ride', 467, 415, 12)):
-    _, spec = S.talk_overlay(f'sprites/{name}.png', f'sprites/source/{name}_talk.png', fw, fh, cols, 4,
+# The chair's talk frames repaint her nose a little slimmer above each mouth: keep_nose keeps the sitting frame's nose
+# (13 rows) so only the mouth moves (the mouth audit, Dec 29 2026); the ride's small face changes only at the mouth.
+for name, fw, fh, cols, nose in (('tilly_sit', 366, 592, 11, 13), ('tilly_ride', 467, 415, 12, 0)):
+    _, spec = S.talk_overlay(f'sprites/{name}.png', f'sprites/source/{name}_talk.png', fw, fh, cols, 4, keep_nose=nose,
                              out=f'sprites/{name}_mouth.png')
     specs[name] = spec
     print(f'sprites/{name}_mouth.png', spec['frame_width'], 'x', spec['frame_height'], spec['columns'], 'columns')

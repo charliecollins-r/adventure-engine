@@ -399,8 +399,8 @@ const M_PATTERNS = (() => {
 
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'adventures/manifest.json'), 'utf8'));
 // where a use is looked for first: the small games read best in a tile
-// Only the adventures on the Play page are read or filmed (owner, Dec 27 2026: five shipped adventures; The Harvest
-// is abandoned, As Big as It Looks, the Millpond and Wren are Workshop candidates): --check fails any tile from a game
+// Only the adventures on the Play page are read or filmed (owner, Dec 27 2026: five shipped adventures; The Harvest,
+// As Big as It Looks and the Millpond are abandoned; Wren is its author's to publish): --check fails any tile from a game
 // not in adventures/manifest.json, with no exemption
 const SEARCH = [TL, HM, FW, MG, BM].filter((x) => MANIFEST.includes(x));
 const NOT_PLAY = new Set(['dev_skip', 'passwords', 'metadata', 'lint']);   // tester shortcuts aren't a use

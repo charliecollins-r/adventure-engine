@@ -72,12 +72,14 @@ Her lamp is a wearable on a `chest` anchor (`wearable.anchor`, points per frame 
 breastplate, lit (a glow light in the dark rooms' `lighting_variants`). In the hold (round 12) the lamp's light is
 real: the room is graded dark and her lamp is a tight white pool that goes where she goes (a light with
 `follow: "hero"`, `ambient_lighting.blend: "screen"`), so "My lamp makes a white room in the dark" is what the
-screen shows. The hold's hose comes down the ladder from the galley's hatch and along the plates, and she steps off
+screen shows. The hold's hose comes down from the galley's hatch, and she steps off
 the ladder onto the plates in front of the motor car, clear of the scorpionfish's crates.
 
-Her hose clips to the back of her helmet; swimming toward where it comes from it clips under her waist instead
-(tether `front_anchor`, her swim and float sets' `hose_front` points), so it never seems to end at her outstretched
-glove (round 12).
+Her hose is one plain tan line (owner, Dec 29 2026: back to the simple hose it was, after the later floor runs,
+slack bows and rises up her back stuck out everywhere): from where it comes into each room (`HOSE_FROM`) to the back
+of her helmet, sagging a little, standing or swimming (`hose_tether` in the generator). On the launch it runs from
+Teo's coil, and the opening's last shot draws the same line (`sprites/hose_landing.png`), so it is on her from the
+first frame she is seen.
 
 ## The map (19 screens)
 
