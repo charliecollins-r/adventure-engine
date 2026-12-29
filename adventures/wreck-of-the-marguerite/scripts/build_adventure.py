@@ -293,20 +293,6 @@ def hero_set(name, **kw):
     return s
 
 
-# polish round 5: where her hose runs afloat before it clips onto the back of her helmet (960x720 units from the clip,
-# x toward her boots, y down): just over her shoulders, along over her back to past her boots, then sagging off
-# polish round 6 (the -6 lifted it into a handle over her back, and a far point past her boots made it double back in
-# big U's wherever the hose's next point lay ahead): never above the clip, and the engine keeps only the points short
-# of the line's next fixed point (tetherPath.ts trailPoints `toward`), one short point when that is ahead of her
-# polish round 9 (at rest in the music salon the line ran from her back over her stocking foot, out past its sole):
-# the far point under her hip, inside her silhouette, so the line goes behind her back and drops from under her
-# thigh, never across her legs
-# polish round 10 (cabin 14, the teacup, the wireless room, the music salon: from a far point at her hip's lower edge
-# the line ran on along the underside of her legs and showed again at her stocking toe, as if tied to her foot): the
-# far point a few game pixels below her body at the hip (frame (44, 58) on the float sheet, her body's foot there is
-# about 50), and on down about 20 game pixels under her belly, so the line hangs from under her and her legs lie
-# clear of it, whichever side it then runs to
-PRONE_TRAIL = [[32, 4], [50, 106]]
 character = {
     'name': 'Ida',
     'sprite_sets': {
@@ -321,15 +307,10 @@ character = {
         # prone swim, side-on (owner, Dec 20 2026): one row each, and the sidecars carry the click box and the
         # shadow build_sprites.py measured on the body (`hitbox`, `shadow`), so a click just under her body reaches
         # what is there instead of her, and her shadow lies under her, not a body length below
-        # polish round 4: afloat the hose was drawn in front of her (`tether_front`): drawn behind her, a hose rising
-        # from the floor vanished behind her body and seemed to clip on at her belt. Polish round 5: in front it
-        # dropped ruler-straight from the crown of her helmet across her torso and arm. Now it is drawn behind her
-        # and leaves the back of the helmet over her shoulders and her back, off past her boots, and only then
-        # sags to the boards (`tether_trail`, PRONE_TRAIL)
-        'float': {**hero_set('ida_float'), 'walk': 'swim', 'bob': {'amount': 3, 'period': 2.4}, **TALK('ida_float_voice'),
-                  'tether_trail': PRONE_TRAIL},
-        'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}, **TALK('ida_swim_voice'),
-                 'tether_trail': PRONE_TRAIL},
+        # afloat the hose is the same plain line to the back of her helmet (owner, Dec 29 2026: no trail over her
+        # back; hose_tether)
+        'float': {**hero_set('ida_float'), 'walk': 'swim', 'bob': {'amount': 3, 'period': 2.4}, **TALK('ida_float_voice')},
+        'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}, **TALK('ida_swim_voice')},
         # first-room panel round 7 (the director and the polish lead: a ground shadow hung under her boots in open
         # water while she came down the shot line): on a rope or a ladder, and astride the rail, she is off the floor,
         # so these sets cast no shadow (sprite set `shadow: false`)
@@ -355,18 +336,18 @@ character = {
         # polish round 4: one glove raised toward Sully (the half-way strike with the hammer taken out of her hand,
         # build_sprites.py glove_up); her mouth from the strike's own overlay (the same frame)
         'glove_up': {**S('ida_glove_up'), **POSE_TALK('ida_strike_mid')},
-        'reach_float': {**S('ida_reach_float'), 'tether_trail': PRONE_TRAIL},   # afloat: the same reach, lying prone in the water
+        'reach_float': {**S('ida_reach_float')},   # afloat: the same reach, lying prone in the water
         # taking a thing in her hand (Dec 22 2026, ida_grab.png): the near arm straight out at shoulder height
         # standing (the bench, the spanner on the store's door), forward and up past her helmet afloat (Pomme)
         # polish round 1 (afloat in Cabin 14 the reach dropped a standing shadow on the boards under her): the prone
         # reach casts the float's own shadow (its cell is the float's, padded above, so the body sits the same)
         'grab_high': S('ida_grab_high'),
-        'grab_float': {**S('ida_grab_float'), **POSE_TALK('ida_grab_float'), 'tether_trail': PRONE_TRAIL, **({'shadow': hero_set('ida_float')['shadow']}
+        'grab_float': {**S('ida_grab_float'), **POSE_TALK('ida_grab_float'), **({'shadow': hero_set('ida_float')['shadow']}
                                                   if 'shadow' in hero_set('ida_float') else {'shadow': False})},
         # polish round 8: the glide with the forearm reaching down (build_dip.py), for a touch below her (the seahorse)
-        'dip_float': {**S('ida_dip_float'), **POSE_TALK('ida_dip_float'), 'tether_trail': PRONE_TRAIL},
+        'dip_float': {**S('ida_dip_float'), **POSE_TALK('ida_dip_float')},
         # polish round 2: the reach with the knife in her glove, sawing (two strokes at 4 fps)
-        'saw_float': {**S('ida_saw_float'), **POSE_TALK('ida_saw_float'), 'tether_trail': PRONE_TRAIL, **({'shadow': hero_set('ida_float')['shadow']}
+        'saw_float': {**S('ida_saw_float'), **POSE_TALK('ida_saw_float'), **({'shadow': hero_set('ida_float')['shadow']}
                                               if 'shadow' in hero_set('ida_float') else {'shadow': False})},
         'settle': S('ida_settle'),
         # a one-off reaction before each death card (ida_deaths.png, Dec 19 2026): from her idle frame into the
@@ -760,7 +741,7 @@ LADDER_SILL = [[840, 593], [960, 593], [960, 720], [840, 720]]
 # First-room panel round 6 (the director: once she was over the sill the hose on deck ran from the coil off the frame's
 # foot, laid down to her feet line far below the picture): from the moment she swings a leg over the sill until she is
 # on the reef (`over_side`, set by the over_rail step, cleared as the descent opens, so never true at rest), the hose
-# runs from the coil across the planks to the gap and over it (HOSE_VIA's `when` point, hidden behind LADDER_SILL)
+# runs from the coil across the planks to the gap and over it (hose_tether's `via`, hidden behind LADDER_SILL)
 LADDER_GAP_HOSE = (852, 604)
 OVER_RAIL_HOLD = 0.5
 OVER_THE_SIDE = [CHAIN({'type': 'play_pose', 'facing': 'right', 'replay_speed': 1,
@@ -2701,11 +2682,10 @@ def _edge_dist(poly, x, y):
     return best
 
 
-HOSE = (30, 32, 34)
-# polish round 11 (the launch's hose was the deep rooms' near-black beside Teo's painted grey coil, so it read as a
-# second hose): topside the line is the painted coil's own mid grey (launch.webp, the coil's body; its black outline
-# and lit edge are drawn by the engine on the game grid, engine/pixelTether.ts)
-HOSE_TOPSIDE = {'launch': (90, 94, 97)}
+# the air hose (owner, Dec 29 2026: back to the simple tan line it was): a plain canvas tan, one colour topside and
+# under water (the engine draws its dark outline and lit edge on the game grid, engine/pixelTether.ts)
+HOSE = (196, 170, 120)
+HOSE_SAG = 60
 # Where the air hose comes into each room (owner, Dec 19 2026: "the air pipe always needs to be coming essentially from
 # that porthole that we entered the ship in from, unless there's a different entrance"). The rooms make a tree from the
 # shot line (outside) and from the stair hall's porthole (inside): each room has one way back toward where she came
@@ -2713,12 +2693,12 @@ HOSE_TOPSIDE = {'launch': (90, 94, 97)}
 # and the bow, from forward along the hull outside, from the porthole in the stair hall, and through the doorway, hatch
 # or shaft back toward the hall everywhere else. (960x720: the middle of the opening, about chest height.)
 HOSE_FROM = {
-    # first-room panel (Dec 27 2026: Teo is the man on the pump, but nothing reached her helmet on deck): the coil's
-    # free end by the pump crate, lying along the planks to her feet and up to the helmet (HOSE_VIA, `rest`)
+    # first-room panel (Dec 27 2026: Teo is the man on the pump, but nothing reached her helmet on deck): from the
+    # coil's free end by the pump crate up to her helmet
     'launch': (318, 684),
     'descent': (490, 0),        # down beside the shot line
     # round 15 (the director): on the sand rooms it came in at helmet height across the hull (and the promenade's
-    # lifebuoy): now it comes in along the sand at the frame's foot and rises at her side (HOSE_VIA, `rest`)
+    # lifebuoy): now it comes in low at the frame's left edge
     'bow': (0, 668),            # from the reef at the left, where she walked in along the line's hose
     'promenade': (0, 668),      # from the bow, forward along the hull
     'funnel': (0, 668),         # from the promenade
@@ -2729,7 +2709,7 @@ HOSE_FROM = {
                                 # polish round 11: at (95, 525) its cut end lay on the boards outside the doorway's
                                 # dark, in front of the hatbox: now inside the dark, so it comes in through the door;
                                 # polish round 13: at (90, 485) its drawn tip still showed on the threshold's boards,
-                                # so it starts higher in the dark and its dark stretch (HOSE_FROM_DARK) ends inside it)
+                                # so it starts higher in the dark)
     'dining': (55, 482),        # the doorway's foot, from the stair hall: under the tables, never across them
     'galley': (280, 500),       # the arch's foot, from the dining saloon
     'music': (0, 470),          # the left edge's floor, from the stair hall (polish round 10: at (70, 402), the
@@ -2738,121 +2718,24 @@ HOSE_FROM = {
     'wireless': (215, 655),     # up out of the shaft's hole in the floor
     'bridge': (35, 482),        # the door's foot, from the wireless room: under the wheel, never across it
     'hold': (128, 20),          # from the galley's hatch at the ladder's head (round 12: it came out of the plates
-                                # mid-floor, a hook with nothing above it); down the ladder by HOSE_VIA, never across the car
+                                # mid-floor, a hook with nothing above it)
     'engine': (108, 520),       # the doorway's foot, from the hold: along the floor in front of the desk and cage
                                 # (polish round 12: at (100, 545) its cut end lay on the toolbox, outside the dark)
     'boiler': (100, 512),       # the round hatch's lower lip, from the engine room: down to the floor, under the
     'stokehold': (110, 525),    # the bulkhead doorway's sill, from the boiler room: along the floor
 }                               # catwalk railing and round the ladder's foot
-# Round 7: in the deep rooms the hose lies on the floor (tether `via` and `rest`): off the ladder's foot or the door's
-# sill down to the front of the floor, in front of the crates, the desk and the cage, along the boards to under her and
-# up her back; in the boiler room, up the ladder with her while she is on the ledge (a `via` point with `when`).
-HOSE_VIA = {
-    'launch': [{'at': list(LADDER_GAP_HOSE), 'when': [F('over_side')]}],   # straight off the coil's end onto the
-                                # planks (rest); going over the side, to the gap in the bulwark (LADDER_GAP_HOSE)
-    'hold': [(150, 200), (180, 400), (206, 588), (300, 640)],   # down the ladder's right rail to its foot, then past
-                                # the mail sacks along the plates (round 12)
-    # polish round 12 (it started on the toolbox, ran ruled past the oil can and turned a right angle at her heel):
-    # out of the dark behind the toolbox's lid, slack along the floor behind the oil can, the corner at her heel
-    # rounded (engine/tetherPath.ts filletPoints)
-    'engine': [(150, 580), (214, 664)],
-    # polish round 3 (up on the ledge the line shot up past the lip and doubled back in an S: the smooth curve through
-    # a long climb then a sharp turn onto the deck overshoots): a point just under the lip as well as the lip, so the
-    # turn from the ladder onto the deck is short and the line goes on to the boards behind her (rest)
-    # polish round 5 (an S-kink was left at the lip by her boots: the line came up to a point under the deck's edge and
-    # the curve dipped below the boards to reach her): over the lip and along the deck's top to her heels, where the
-    # floor corner (rest) sits behind her boots
-    # polish round 6 (it ran along the deck's front face at 326, her feet line, and sagged to the waterline before
-    # rising to her): onto the boards' top at 314, and the floor corner leaves along the rise (tetherPath liftPoint);
-    # the point at 606 went (at the tin, a step right of the ladder, the line ran on past her boots to it and back)
-    # polish round 13 (the riser climbed plumb over the ladder's rungs, between its rails at 457-512): up beside the
-    # ladder's left rail instead, then over the lip onto the deck
-    'boiler': [(255, 668), {'at': [446, 604], 'when': [F('on_ledge')]}, {'at': [446, 352], 'when': [F('on_ledge')]},
-               {'at': [458, 316], 'when': [F('on_ledge')]}, {'at': [496, 314], 'when': [F('on_ledge')]}],
-    'stokehold': [(360, 600)],
-    'bow': [(330, 676)], 'promenade': [(240, 676)], 'funnel': [(200, 676)], 'stern': [(240, 676)],
-}
-# Round 6: a hose drawn from a doorway's middle cut across the desk, the cage door and the catwalk railing. Where it
-# comes in at a door's foot it is given more slack, so it lies along the floor in front of the furniture and rises
-# only to her helmet.
-# Polish round 4: afloat inside, the hose came straight from the doorway to her in mid-water, strung like a
-# clothesline over the stair hall's banister, across the piano's keys and over the dining tables. Inside, afloat, it
-# comes down to the boards under her (tether `rest_floor`, this y, 960x720: about the middle of the room's clear floor)
-# and rises to the back of her helmet; HOSE_IN_VIA lays it from the opening down to that floor first.
-HOSE_REST_FLOOR = {'staircase': 664, 'ballroom': 650, 'cabin14': 630, 'dining': 612, 'galley': 650, 'music': 640,
-                   'purser': 650, 'wireless': 660, 'bridge': 548, 'hold': 640, 'engine': 668}
-# polish round 9: the bridge's boards at 548, in front of the telegraph's and the table's feet and above the fallen
-# lantern (at 620 the run from the door crossed the lantern's top on its way to the hatch)
-HOSE_SEABED = {'promenade': 668}     # outside: the sand at the hull's foot (polish round 8)
-HOSE_IN_VIA = {
-    # polish round 10 (afloat the line crossed the cabin to the door as one taut span at waist height): off the door's
-    # foot onto the boards between the hatbox and her boots, so it rests on the floor and rises to her from there
-    # polish round 11 (afloat over the lower bunk it still ran from there to her belly in one straight taut span):
-    # on along the boards toward the rug, so it lies on the floor and rises to her from there, slack (HOSE_SLACK);
-    # no further right: she arrives afloat by the photograph, and a point past her laid the line out and back in a U
-    'cabin14': [(165, 562), {'at': [185, 602], 'when': [AFLOAT]}],
-    # down the wainscot under the porthole to the boards, clear of the banister; polish round 13 (it fell from the rim in
-    # a ruled vertical, a rod at 200%): a slack bow out to the left and back in to the boards
-    'staircase': [(324, 506), (306, 590), (312, 654)],
-    # off the doorway's foot behind the plate rack, in front of the tables (polish round 5: afloat the second point,
-    # right of where she floats, laid the line on past her and back in a crossing loop: in boots only)
-    'dining': [(150, 525), {'at': [330, 600], 'when': [BOOTED]}],
-    # off the doorway's foot, in front of the piano's legs (polish round 8: in boots only; afloat at the keys' front
-    # that point, right of her, laid the line along the boards and back in a U: from the doorway's foot it comes
-    # down behind her and rises to her back, clear of the piano)
-    'music': [(130, 540), {'at': [300, 662], 'when': [BOOTED]}],   # polish round 10: on the boards past the stand's foot
-    # polish round 6: afloat she rests high above the sets (FLOAT_AT); out of the hole the hose climbs the left wall,
-    # clear of the desk's face, and over to her back
-    # polish round 7 (that point was the open lid's top edge: on both arrivals the hose came out over the lid and, from
-    # the bridge, ran taut through the water to the floor): out over the hole's near lip at its left corner, low on
-    # the floor by the lid's foot, then along the boards (rest) until it rises to her
-    # polish round 8 (up the shaft that point laid the line in a J at the lip and one taut diagonal across the
-    # receiver's face): out over the hole's back rim at the bench's left leg, up the leg to the bench's end, up the
-    # wall left of the receiver to above its corner, then over to her
-    # polish round 9 (back from the bridge the hose still ran only up out of the hatch, as if she had never gone
-    # through the door): once she has been on the bridge (`hose_bridge`, cleared as she goes down the shaft) it lies
-    # out of the hatch's right lip along the front of the boards to the bridge door's foot, comes back along the back
-    # under the bench to its left leg, and climbs the wall there as on the way up (never through the water over the
-    # sets' faces)
-    # polish round 13 (the turn hairpinned on the boards behind the stool, a few cells short of the door's dark): out
-    # along the front past the stool's foot, up into the bridge doorway's dark and back out of it, so both strands meet
-    # at the door, the line going out to the bridge and coming back
-    'wireless': [{'at': p, 'when': [F('hose_bridge')]} for p in ([400, 668], [720, 676], [876, 630], [884, 522],
-                                                                  [852, 520], [700, 560], [400, 562])]
-                # polish round 11 (from that arc's top at (234, 262), level with her shins, the line ran on along
-                # the underside of her legs to her belly, strapped to them): over the wall's corner onto the
-                # receiver's top and along it, so it rises to her belly from below, clear of her legs
-                # polish round 12 (back from the bridge the run along the back came forward to the hatch's lip
-                # before climbing, so three strands crossed over the papers): the hatch lip only on the way up; from
-                # the bridge the back run goes on under the bench to the wall's foot and climbs from there, one route
-                + [{'at': [212, 606], 'when': [AFLOAT, NF('hose_bridge')]},
-                   {'at': [214, 560], 'when': [AFLOAT, F('hose_bridge')]}]
-                + [{'at': p, 'when': [AFLOAT]} for p in ([200, 452], [238, 300], [330, 282])],
-    # polish round 7 (afloat arriving, the hose arced from her back down across the ledger's open pages): from the
-    # arch's foot behind the waste basket, along the boards in front of the desk's leg and the inkwell, and up past
-    # the desk's right-hand pedestal, clear of the book
-    'purser': [{'at': p, 'when': [AFLOAT]} for p in ([180, 622], [345, 632], [446, 602])],
-    # polish round 9 (afloat at the door the line fell from her belt to the door's foot in one diagonal, and at the
-    # log it rose to her in one long taut stretch): out of the doorway onto the boards just inside it, right of the
-    # fallen bell's crown, so at the door it rises from the floor behind her legs and at the log it lies along the
-    # boards and comes up under her
-    # polish round 10 (arriving, it still dropped from her hip to the threshold in one ruled diagonal with a hard
-    # corner there): just inside the door, right of the fallen bell's crown (never over the bell), then on along the
-    # back of the boards to under her, and up to her belly
-    'bridge': [{'at': p, 'when': [AFLOAT]} for p in ([105, 505], [130, 545])],
-}
+
+
+def hose_tether(hose_from, via=None):
+    """Her air hose in a room: one plain line from where it comes in (HOSE_FROM) to the back of her helmet (the sets'
+    `hose` anchors, build_sprites.py), sagging HOSE_SAG. Through a fall or a sink the body stays where it lies and
+    the line follows the helmet down; a pose prop carries the same line (pose_props)."""
+    return {'from': list(hose_from), 'attach': [0.5, 0.18], 'anchor': 'hose', 'sag': HOSE_SAG,
+            'color': list(HOSE), 'width': 3, **({'via': via} if via else {})}
+
+
 # the prone sets inside: no shadow (the water column takes in the painted wall, so it hung on the wall)
 FLOAT_SETS = ('float', 'swim', 'grab_float', 'saw_float', 'reach_float', 'dip_float')
-# polish round 10 (the teacup tap: from the floor under her the line still rose some 300 px near-vertical in front of
-# the iron door): more slack in the dining saloon, so the long rise leans well into its floor run (riseShift)
-# polish round 11 (back from the purser's office the salon's rise fell from under her in a ruled vertical and turned
-# a square corner onto the boards): the same slack, so it leans down into the floor run and meets it at a slant
-HOSE_SLACK = {'dining': 0.14, 'music': 0.14, 'cabin14': 0.14}
-# polish round 12 (cabin 14: the line's cut end showed as a round tip at the door's foot, over the hatbox): where it
-# comes out of a dark doorway its first stretch is drawn in the outline's black alone (tether `from_dark`), lost in
-# the dark
-HOSE_FROM_DARK = {'cabin14': (40, [23, 30, 46]), 'engine': (30, [2, 13, 19])}   # (units, the doorway's dark)
-HOSE_SAG = dict.fromkeys(('purser', 'engine', 'boiler', 'cabin14', 'dining', 'galley', 'music', 'bridge', 'hold'), 120)
 
 
 def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_from=None, float_area=True):
@@ -2864,33 +2747,12 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
         if hose_from:
             # the hose clips onto her helmet on every frame (the sets' `hose` anchors, build_sprites.py): through a
             # fall or a sink the body stays where it lies and the line follows the helmet down
-            v['character']['tether'] = {'from': list(hose_from), 'attach': [0.5, 0.18], 'anchor': 'hose',
-                                        'front_anchor': 'hose_front',   # round 12: swimming toward it, her waist
-                                        'sag': 6 if id in HOSE_VIA else HOSE_SAG.get(id, 60),
-                                        'color': list(HOSE_TOPSIDE.get(id, HOSE)), 'width': 3,
-                                        # polish round 8: a long run over the floor lies slack, never ruled straight
-                                        'slack': HOSE_SLACK.get(id, 0.05),
-                                        **({'from_dark': HOSE_FROM_DARK[id][0], 'from_dark_color': HOSE_FROM_DARK[id][1]}
-                                           if id in HOSE_FROM_DARK else {}),
-                                        **({'via': [list(p) if isinstance(p, tuple) else p for p in HOSE_VIA[id]],
-                                            # round 13: up her back side-on (round 14: 26 behind, 14 rose hidden behind her);
-                                            # facing us or away, down beside her, not out between her legs
-                                            # (polish round 1: at 36 the rising stretch still showed in the gap
-                                            # between her legs facing us, and met the deck at a right angle; at 60
-                                            # it comes down outside her boot and meets the deck at a slant)
-                                            # (polish round 3: at 60 the rise met her silhouette at her hanging glove,
-                                            # as if she held it like a leash; at 120 it slants in to meet her at the
-                                            # upper arm, going behind her shoulder to the helmet; side-on the same:
-                                            # at 26 behind it rose straight up her back to her hanging hand, at 60 it
-                                            # slants in to meet her back at the shoulder)
-                                            'rest': True, 'rest_behind': 60, 'rest_side': 120} if id in HOSE_VIA else {})}
-            if id == 'launch':
-                # on deck (first-room panel, Dec 27 2026) the hose drops close beside her to the planks, as a hose
-                # hangs off a standing diver's helmet in the air; under water the 120 slant reads as floating line
-                # polish round 11 (at 40 beside her it stood straight up in open air to the side of her helmet, a
-                # stiff rod in gravity): it hangs from the back of the helmet down behind her, under her far leg
-                # facing us and close behind her back side-on, so only the run along the planks shows
-                v['character']['tether'].update({'rest_side': 4, 'rest_behind': 8})
+            # the owner (Dec 29 2026: "it looks like you tried to make it more realistic but its jarringly sticking
+            # out everywhere ... go back to what we had a while back where it was simple and like tan colored"): one
+            # plain tan line from where the hose comes in to her helmet, sagging a little, in every room and every
+            # mode (no floor runs, vias, slack bows, front anchors or rises up her back; HOSE_PLAIN)
+            v['character']['tether'] = hose_tether(hose_from, [{'at': list(LADDER_GAP_HOSE), 'when': [F('over_side')]}]
+                                                   if id == 'launch' else None)   # over the side: by the gap
         v['walk_area'] = area(id)
         floor = STEP_SET('sand') if id in OUTSIDE else STEP_SET('boot') if id == 'launch' else None
         if floor and STEP_SET('iron'):          # the booted floor's own surface (the variant, when she can float)
@@ -2922,18 +2784,6 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
                 v['walk_area_variants'].insert(0, {'when': [F('rising')], 'walk_area': area(f'{id}_float_rest')})
             if id not in OUTSIDE:
                 v['character']['set_shadows'] = dict.fromkeys(FLOAT_SETS, False)
-                teth = v['character'].get('tether')
-                if teth and id in HOSE_REST_FLOOR:
-                    if id in HOSE_IN_VIA:
-                        teth['via'] = [list(p) if isinstance(p, tuple) else p for p in HOSE_IN_VIA[id]] + teth.get('via', [])
-                    teth['sag'] = 6         # it lies on the boards from the opening; a deep sag dipped off the floor
-                    teth.update({'rest': True, 'rest_behind': teth.get('rest_behind', 60),
-                                 'rest_side': teth.get('rest_side', 120),
-                                 'rest_floor': {'y': HOSE_REST_FLOOR[id], 'when': [AFLOAT]}})
-            elif v['character'].get('tether') and id in HOSE_SEABED:
-                # polish round 8 (afloat cutting the net, the line turned a corner in open water, level with her
-                # feet, before slanting down to the sand): outside too it comes down to the seabed under her
-                v['character']['tether']['rest_floor'] = {'y': HOSE_SEABED[id], 'when': [AFLOAT]}
     if particles:
         v['particles'] = list(particles)
     v['hints'] = HINTS.get(id, [])
