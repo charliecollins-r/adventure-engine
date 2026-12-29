@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 29 2026: the first Workshop thumbnails back
+
+The owner, on the Tinker-style redraw: "thats even worse by a LOT - just revert to version 1 i guess and we'll keep it for now". The nine Coming soon thumbnails and their notes in docs/STEAM.md are back to the Dec 28 set; the redraw (about $0.80) is set aside.
+
+---
+
 ## Dec 29 2026: the Workshop thumbnails redrawn in the Tinker's look
 
 The owner: "the preview thumbnails on these look very AI generated for most of them. please resolve", then "i love the tinker one btw, align with that". The nine Coming soon pictures were redrawn one at a time with the Tinker's green and its cover attached as the style and framing, each checked before the next (nine calls, all first try; three earlier tries in the muted jungle style set aside; about $0.80). Each is cut around its hero so the card's crop shows the face clear of the ribbon (docs/STEAM.md → The thumbnails' pictures).
