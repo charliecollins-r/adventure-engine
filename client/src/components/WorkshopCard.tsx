@@ -7,6 +7,7 @@ export const WORKSHOP_NO_STEAM = 'Start Steam (signed in), then come back: the W
 
 import { useEffect, useState } from 'react';
 import { safeCoverSrc } from './AdventureCard';
+import { DISPLAY } from './menuStyle';
 import { canBrowse, type WorkshopBridge } from '../workshop';
 
 /** How many Workshop covers the tile shows at most: a wall of three by three (three or fewer: one tall row). */
@@ -59,16 +60,23 @@ export function useWorkshopThumbs(bridge: WorkshopBridge | null, active: boolean
  * `thumbs` (useWorkshopThumbs: checked data: URLs only) puts the first items' covers on the tile: one row of tall
  * frames for up to three, a wall of three by three for more (one coming soon dimmed a touch, with the ribbon's gold
  * across its corner); without them it shows a grid of empty frames. Nothing on it animates.
+ *
+ * With `load` (the Play page alone, not with friends in) the tile keeps its size and splits (owner, Dec 29 2026: "split
+ * 2/3 filled with steam workshop and a 1/3 separate button that will allow them to load their own adventure file"): the
+ * Workshop in its top two thirds, and below it its own button to open an adventure file (a .zip package or a bare
+ * adventure.json: AdventureLoader's file input, packageLoader.ts, the same checks as ever; a file dropped anywhere on
+ * the page opens too, and the button lights while one is dragged over). It replaced the stand-alone bar under the row.
  */
-export function WorkshopCard({ onBrowse, onOpenSteam, short, mode = 'browser', count = 0, thumbs = [] }: {
+export function WorkshopCard({ onBrowse, onOpenSteam, short, mode = 'browser', count = 0, thumbs = [], load }: {
   onBrowse: () => void; onOpenSteam?: () => void; short?: boolean; mode?: 'browser' | 'no-steam' | 'ready' | 'preview'; count?: number;
   thumbs?: WorkshopThumb[];
+  load?: { onPick: () => void; busy?: string | null; dragging?: boolean };
 }) {
   const pics = thumbs.flatMap((t) => { const src = safeCoverSrc(t?.src); return src ? [{ src, soon: !!t.soon }] : []; }).slice(0, WS_THUMBS);
   const ready = mode === 'ready';
   const line = ready || mode === 'preview' ? (count ? `${count} subscribed` : mode === 'preview' ? 'A preview: subscribe, then play' : 'Subscribe, then play here')
     : mode === 'no-steam' ? 'Steam is not running' : 'In the desktop app';
-  return (
+  const card = (
     <article data-workshop-card={mode} className="ae-card ae-ws" aria-label="Steam Workshop">
       <div className="ae-card-cover ae-ws-cover" data-ws-shelf={pics.length ? '' : undefined} onClick={onBrowse}>
         {pics.length ? (
@@ -99,10 +107,41 @@ export function WorkshopCard({ onBrowse, onOpenSteam, short, mode = 'browser', c
       </div>
     </article>
   );
+  if (!load) return card;
+  return (
+    <div data-workshop-tile className="ae-ws-tile">
+      {card}
+      <button type="button" data-load-file className="ae-ws-load" data-dragging={load.dragging ? '' : undefined} disabled={!!load.busy}
+        aria-label="Load an adventure file: a .zip package or an adventure.json" onClick={load.onPick}>
+        <span className="ae-ws-load-icon" aria-hidden="true">+</span>
+        <span className="ae-ws-load-name">{load.busy ? 'Opening…' : 'Load an adventure file'}</span>
+        <span className="ae-ws-load-sub">{load.busy ? load.busy : load.dragging ? 'Let go to open it'
+          : <>A .zip or an adventure.json someone sent you<span className="ae-ws-load-drop">, or drop it here</span></>}</span>
+      </button>
+    </div>
+  );
 }
 
 export const WORKSHOP_CSS = `
 .ae-ws { background: #0d1520; }
+/* the split tile: the Workshop's two thirds over the load button's third, together the size of one adventure card */
+.ae-ws-tile { display: flex; flex-direction: column; gap: 0.8em; min-width: 0; min-height: 0; }
+.ae-ws-tile > .ae-ws { flex: 2 1 0; }
+.ae-ws-tile .ae-ws-cover { min-height: 6em; }
+.ae-ws-load { flex: 1 1 0; min-height: 6.4em; display: grid; align-content: center; justify-items: center; gap: 0.3em; padding: 0.9em 1.1em; box-sizing: border-box;
+  border-radius: 1.05em; border: 1px solid rgba(242,200,107,0.24); color: #f6efe1; font: inherit; text-align: center; cursor: pointer;
+  background: linear-gradient(180deg, rgba(30,23,15,0.82), rgba(16,12,8,0.9)); box-shadow: 0 0.6em 1.6em rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,240,210,0.06);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+.ae-ws-load:hover, .ae-ws-load:focus-visible, .ae-ws-load[data-dragging] { border-color: rgba(242,200,107,0.62); outline: none;
+  box-shadow: 0 0.6em 1.6em rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,240,210,0.08), 0 0 0 0.18em rgba(242,200,107,0.16); }
+.ae-ws-load[data-dragging] { background: linear-gradient(180deg, rgba(52,39,20,0.88), rgba(24,18,10,0.92)); }
+.ae-ws-load:disabled { cursor: progress; opacity: 0.85; }
+.ae-ws-load-icon { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; border: 0.1em dashed rgba(242,200,107,0.7); color: #f2c86b; font-size: 1.05em; line-height: 1; }
+.ae-ws-load-name { font-family: ${DISPLAY}; font-weight: 600; font-size: 1.08em; line-height: 1.15; color: #f2e6c8; }
+.ae-ws-load-sub { font-size: 0.76em; line-height: 1.35; color: rgba(233,222,200,0.62); max-width: 17em; text-wrap: balance; }
+@media (max-height: 640px) { .ae-ws-load-sub { display: none; } }
+@media (hover: none), (pointer: coarse) { .ae-ws-load-drop { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ae-ws-load { transition: none; } }
 .ae-ws-cover { background: radial-gradient(120% 80% at 80% 0%, rgba(102,192,244,0.35), transparent 60%), linear-gradient(160deg, #16263a, #0d1520); }
 .ae-ws-cover::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(13,21,32,0) 25%, rgba(13,21,32,0.96) 72%); }
 .ae-ws-grid { position: absolute; left: 1em; right: 1em; top: 1em; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5em; opacity: 0.55; }

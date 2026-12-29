@@ -318,13 +318,15 @@ function fakeBridge({ pics, hostile, subscribed = [] }) {
     {
       const TINKER = '9000000001';
       const card = `${panel} [data-browse-item="${TINKER}"]`;
-      await step('with no bridge, the Workshop tile shows the catalog\'s covers: the Tinker first, the rest coming soon', async () => {
+      // the coming-soon items have no pictures until each has its opening (owner, Dec 29 2026): the tile shows the Tinker's alone
+      await step('with no bridge, the Workshop tile shows the covers the catalog has: the Tinker\'s alone', async () => {
         await bp.click('[data-door="community"]');
         await until('preview tile', () => bp.$eval('[data-workshop-card]', (e) => e.getAttribute('data-workshop-card') === 'preview'));
-        await until('nine thumbnails', () => bp.$$eval('[data-workshop-card] [data-workshop-thumb]', (els) => els.length === 9
+        await until('one thumbnail', () => bp.$$eval('[data-workshop-card] [data-workshop-thumb]', (els) => els.length === 1
           && els.every((e) => e.style.backgroundImage.startsWith('url("data:image/webp;base64,'))));
         const marks = await bp.$$eval('[data-workshop-card] [data-workshop-thumb]', (els) => els.map((e) => e.getAttribute('data-workshop-thumb')));
-        if (marks[0] !== '' || marks.slice(1).some((m) => m !== 'soon')) throw new Error(`thumbnail marks ${marks}`);
+        if (marks.join() !== '') throw new Error(`thumbnail marks ${marks}`);
+        if (!(await bp.$('[data-workshop-tile] [data-load-file]'))) throw new Error('no Load an adventure file under the Workshop tile');
         if (await bp.$('[data-adventure-grid] [data-adventure-card^="ws-900000000"]:not([data-adventure-card="ws-${TINKER}"])')) throw new Error('a coming-soon item on the Play row');
         if (shots) await bp.screenshot({ path: path.join(shots, 'workshop-preview-tile.png') });
       });

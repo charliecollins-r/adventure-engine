@@ -173,15 +173,15 @@ function catalogServer(catalog: unknown = CATALOG, thumb: Uint8Array = WEBP) {
 }
 
 describe('the Workshop preview’s catalog: the Tinker and nine coming soon (owner, Dec 28 2026)', () => {
-  it('the file lists ten, the Tinker first and playable, nine coming soon with a thumbnail each, never the abandoned games', () => {
+  it('the file lists ten, the Tinker first and playable, nine coming soon with no picture yet (owner, Dec 29 2026), never the abandoned games', () => {
     const list = parseCatalog(CATALOG);
     expect(list.map((e) => e.item)).toEqual([PREVIEW_ITEM, ...SOON]);
     expect(list[0]).toEqual({ item: PREVIEW_ITEM, status: 'available', folder: PREVIEW_FOLDER });
     for (const e of list.slice(1)) {
       expect(e.status).toBe('coming_soon');
       expect(e.folder).toBeUndefined();
-      expect(e.thumbnail).toMatch(/^thumbnails\/[a-z0-9-]+\.webp$/);
-      expect(readFileSync(new URL(`../public/workshop-preview/${e.thumbnail}`, import.meta.url)).length).toBeGreaterThan(1000);
+      expect(e.thumbnail).toBeUndefined();
+      expect(e.title && e.tagline).toBeTruthy();
       expect(e.tags).toContain('Pixel art');
     }
     expect(list.map((e) => e.title ?? '')).toContain('The Weather Keeper of Skerra');
@@ -217,7 +217,7 @@ describe('the Workshop preview’s catalog: the Tinker and nine coming soon (own
     expect(r.items[0].status).toBeUndefined();
     for (const x of r.items.slice(1)) {
       expect(x.status).toBe('coming_soon');
-      expect(x.preview).toBe(true);
+      expect(x.preview).toBe(false);
       expect(x.description).toBeTruthy();
     }
     for (const x of r.items) for (const k of ['subscribers', 'upvotes', 'downvotes', 'updated'] as const) expect(x[k]).toBeUndefined();
@@ -246,11 +246,14 @@ describe('the Workshop preview’s catalog: the Tinker and nine coming soon (own
     expect(browseButton(st)).toEqual({ label: 'Coming soon', kind: 'glass', disabled: true });
   });
 
-  it('hands over each thumbnail sniffed, as a data: URL; anything else is refused', async () => {
+  it('a coming-soon item has no picture today; one given a thumbnail later is handed over sniffed, as a data: URL', async () => {
     const b = createPreviewBridge({ fetch: catalogServer().f, storage: memStore() });
-    expect(await b.workshopPreview('9000000005')).toMatch(/^data:image\/webp;base64,/);
+    expect(await b.workshopPreview('9000000005')).toBeNull();
     expect(await b.workshopPreview('123')).toBeNull();
-    const svg = createPreviewBridge({ fetch: catalogServer(CATALOG, new TextEncoder().encode('<svg onload=alert(1)>')).f, storage: memStore() });
+    const withThumb = { items: CATALOG.items.map((e: { item: string }) => (e.item === '9000000005' ? { ...e, thumbnail: 'thumbnails/later.webp' } : e)) };
+    const later = createPreviewBridge({ fetch: catalogServer(withThumb).f, storage: memStore() });
+    expect(await later.workshopPreview('9000000005')).toMatch(/^data:image\/webp;base64,/);
+    const svg = createPreviewBridge({ fetch: catalogServer(withThumb, new TextEncoder().encode('<svg onload=alert(1)>')).f, storage: memStore() });
     expect(await svg.workshopPreview('9000000005')).toBeNull();
   });
 
@@ -274,8 +277,14 @@ describe('the Workshop preview’s catalog: the Tinker and nine coming soon (own
     }
   });
 
-  it('gives the Workshop tile nine covers through the same checked path: the Tinker first, the rest marked coming soon', async () => {
-    const b = createPreviewBridge({ fetch: catalogServer().f, storage: memStore() });
+  it('gives the Workshop tile covers through the same checked path: only items with a picture (today the Tinker alone)', async () => {
+    const real = await workshopThumbs(createPreviewBridge({ fetch: catalogServer().f, storage: memStore() }));
+    expect(real).toHaveLength(1);
+    expect(real[0].soon).toBeFalsy();
+    expect(real[0].src).toMatch(/^data:image\/webp;base64,/);
+    // once the coming-soon items have pictures of their own, the tile takes up to nine, those marked coming soon
+    const pictured = { items: CATALOG.items.map((e: { item: string; status: string }) => (e.status === 'coming_soon' ? { ...e, thumbnail: `thumbnails/${e.item}.webp` } : e)) };
+    const b = createPreviewBridge({ fetch: catalogServer(pictured).f, storage: memStore() });
     const thumbs = await workshopThumbs(b);
     expect(thumbs).toHaveLength(9);
     expect(thumbs.map((t) => !!t.soon)).toEqual([false, true, true, true, true, true, true, true, true]);

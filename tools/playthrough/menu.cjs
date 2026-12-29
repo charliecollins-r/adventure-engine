@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The menu and splash, checked in a real browser: splash → menu → each door → back, the Build tabs, the agent prompt
 // (copy and the full view), the guide reader (desktop and phone), the keyboard (focus stays on the page you can see),
-// the title theme, the lobby (seats, the Workshop tile, ?lobbyDemo's host and guest), the Supporter Pack banner and the
-// Cursors panel (?cursorDemo stands in for Steam), no console errors and no sideways
+// the title theme, the lobby (seats, the Workshop tile split with Load an adventure file, ?lobbyDemo's host and guest),
+// the Supporter Pack (no banner on the Play page; the Cursors panel) (?cursorDemo stands in for Steam), no console errors and no sideways
 // scroll at phone width.
 //
 //   node tools/playthrough/menu.cjs [out-dir] [--base url] [--built]     (dev server running; exits 1 on any failure;
@@ -306,7 +306,7 @@ async function desktop(browser) {
   check((await clippedTitles(page, '[data-adventure-card] h2')).length === 0, 'no card title is cut off', (await clippedTitles(page, '[data-adventure-card] h2')).join(', '));
   // the Steam Workshop is the row's last tile (the owner's approved lobby mockups, Dec 2026; round 7 had no Workshop
   // tile): it says it is coming, and its button answers with a notice, never a dead click
-  check(!!(await page.$('[data-adventure-grid] > [data-workshop-card]:last-child')), 'the Steam Workshop tile ends the row of cards');
+  check(!!(await page.$('[data-adventure-grid] > [data-workshop-card]:last-child, [data-adventure-grid] > [data-workshop-tile]:last-child > [data-workshop-card]')), 'the Steam Workshop tile ends the row of cards');
   // more than three adventures turn in one row (owner, Dec 16 2026): three in view, the next faded at the right edge
   if (cards.length > 3) {
     const inView = () => page.$$eval('[data-carousel-slot]', (els) => els.filter((e) => !e.inert)
@@ -350,8 +350,9 @@ async function desktop(browser) {
   const wsMode = await page.$eval('[data-workshop-card]', (e) => e.getAttribute('data-workshop-card')).catch(() => '');
   if (wsMode === 'preview') {
     const thumbs = await page.waitForFunction(() => [...document.querySelectorAll('[data-workshop-card] [data-workshop-thumb]')]
-      .filter((e) => e.style.backgroundImage.startsWith('url("data:image/')).length === 9, null, { timeout: 8000 }).then(() => 9, () => page.$$eval('[data-workshop-card] [data-workshop-thumb]', (els) => els.length));
-    check(thumbs === 9, 'the Workshop tile shows nine Workshop adventures\' covers as thumbnails', `${thumbs}`);
+      .filter((e) => e.style.backgroundImage.startsWith('url("data:image/')).length >= 1, null, { timeout: 8000 }).then(() => page.$$eval('[data-workshop-card] [data-workshop-thumb]', (els) => els.length), () => 0);
+    // only items with a picture of their own: today the Tinker (the coming-soon ones wait for their openings, owner, Dec 29 2026)
+    check(thumbs === 1, 'the Workshop tile shows the Workshop adventures that have a picture (the Tinker)', `${thumbs}`);
   }
   await page.click('[data-workshop-browse]');
   if (wsMode === 'preview') {
@@ -368,7 +369,15 @@ async function desktop(browser) {
   // the seat bar: you, and three empty seats that say co-op needs the desktop app (a browser has no Steam)
   const seats = await page.$$eval('[data-lobby-seats] [role="listitem"], [data-lobby-seats] button', (els) => els.map((e) => e.getAttribute('data-seat-empty') ?? (e.hasAttribute('data-seat-you') ? 'you' : 'seat')));
   check(seats.length === 4 && seats[0] === 'you' && seats.slice(1).every((x) => x === 'desktop'), 'the seat bar shows you and three "Desktop app" seats in a browser', seats.join(', '));
-  check(!!(await page.$('[data-community-more] [data-load-file]')), 'Load an adventure file is on the Play page');
+  check(!!(await page.$('[data-workshop-tile] [data-load-file]')) && !(await page.$('[data-community-more]')), 'Load an adventure file is the Workshop tile\'s lower third (no bar under the row)');
+  {
+    const split = await page.evaluate(() => {
+      const r = (s) => document.querySelector(s)?.getBoundingClientRect();
+      const tile = r('[data-workshop-tile]'), ws = r('[data-workshop-card]'), load = r('[data-workshop-tile] [data-load-file]'), card = r('[data-adventure-card]');
+      return tile && ws && load && card ? { tileH: Math.round(tile.height), cardH: Math.round(card.height), share: +(ws.height / (ws.height + load.height)).toFixed(2), tileW: Math.round(tile.width), cardW: Math.round(card.width) } : null;
+    });
+    check(!!split && Math.abs(split.tileH - split.cardH) <= 2 && Math.abs(split.share - 0.667) < 0.06, 'the split tile is as tall as a card, the Workshop two thirds of it', JSON.stringify(split));
+  }
   // every card's tag row: the chips that fit, then a visible "+N" for the rest (round 2: the count was clipped away)
   const tagRows = await page.$$eval('[data-card-tags]', (rows) => rows.map((r) => {
     const box = r.getBoundingClientRect(), more = r.querySelector('[data-card-tags-more]');
@@ -602,13 +611,14 @@ async function lobbyDemo(browser) {
 }
 
 /**
- * The Supporter Pack (CursorPanel.tsx, cursorChoice.ts): the banner on the Play page in a browser (no store: it says
- * the pack is in the desktop app), as the desktop app sees it before and after buying (?cursorDemo=locked|owned, the
- * dev server's stand-in for Steam's answer), the Cursors panel from the foot and from the banner, Wear, the set
- * remembered and worn in a game, and the page still one screen with the banner on it.
+ * The Supporter Pack (CursorPanel.tsx, cursorChoice.ts). Its banner on the Play page is off for early demos
+ * (SUPPORTER_BANNER_ON, owner, Dec 29 2026), so the Play page must not show it; the set is found in the Cursors panel
+ * (the menu's Cursors pill): every set, the Supporter Pack's locked with where to get it, as the desktop app sees it
+ * before and after buying (?cursorDemo=locked|owned, the dev server's stand-in for Steam's answer), Wear, the set
+ * remembered and worn in a game.
  */
 async function supporter(browser) {
-  console.log('\nThe Supporter Pack: the banner, the Cursors panel, a set worn in a game');
+  console.log('\nThe Supporter Pack: no banner on the Play page, the Cursors panel, a set worn in a game');
   const openPlay = async (page, q) => {
     await page.goto(`${base}/?menu&framed${q}`);
     await page.click('[data-door="community"]');
@@ -624,16 +634,14 @@ async function supporter(browser) {
   for (const [w, h] of [[1440, 900], [1280, 720], [1024, 600], [390, 844]]) {
     const { ctx, page, errors } = await newPage(browser, w, h);
     await openPlay(page, '');
-    check(await page.$eval('[data-supporter-banner]', (e) => e.getAttribute('data-supporter-banner')).catch(() => null) === 'browser', `${w}: the Play page shows the Supporter Pack banner, in its browser form`);
-    check(await page.$eval('[data-supporter-get]', (e) => e.disabled && /desktop app/i.test(e.textContent)).catch(() => false), `${w}: in a browser its button says the pack is in the desktop app (no dead click)`);
-    const words = await page.$eval('[data-supporter-banner]', (e) => e.textContent);
-    check(/Support Adventure Engine/.test(words) && /never the play/.test(words) && !/\b(studio|Sierra|LucasArts|Nintendo|PlayStation|Xbox)\b/i.test(words), `${w}: the banner says what it is and that it is cosmetic, with no studio or console names`, words.slice(0, 120));
+    check(!(await page.$('[data-supporter-banner]')), `${w}: the Play page shows no Supporter Pack banner (off for early demos)`);
     const f = await fits(page);
-    if (w > 760) check(f.scroll <= 0 && f.cardsBottom <= f.h, `${w}x${h}: with the banner the Play page is still one screen`, JSON.stringify(f));
-    check(await overflow(page) <= 0, `${w}: no sideways scroll with the banner`, `${await overflow(page)} px`);
-    await shot(page, `supporter_${w}_browser`);
-    // Preview opens the Cursors panel: every set, the paid one locked
-    await page.click('[data-supporter-cursors]');
+    if (w > 760) check(f.scroll <= 0 && f.cardsBottom <= f.h, `${w}x${h}: the Play page is one screen`, JSON.stringify(f));
+    check(await overflow(page) <= 0, `${w}: no sideways scroll on the Play page`, `${await overflow(page)} px`);
+    // the menu's Cursors pill opens the Cursors panel: every set, the paid one locked
+    await page.click('[data-menu-back]');
+    await page.waitForTimeout(500);
+    await page.click('[data-menu-cursors]');
     await page.waitForSelector('[data-cursor-panel]');
     const sets = await page.$$eval('[data-cursor-set]', (els) => els.map((e) => `${e.getAttribute('data-cursor-set')}${e.hasAttribute('data-owned') ? '' : ' (locked)'}${e.hasAttribute('data-wearing') ? ' (wearing)' : ''}`));
     check(sets.join() === 'classic (wearing),moonsilver (locked)', `${w}: the Cursors panel lists every set, the Supporter Pack's locked`, sets.join(', '));
@@ -643,13 +651,7 @@ async function supporter(browser) {
     await shot(page, `supporter_${w}_panel`);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(200);
-    check(!(await page.$('[data-cursor-panel]')) && await pageOpen(page) === 'community', `${w}: Esc closes the panel and leaves the Play page open`);
-    // ✕ hides the banner for this session; the cards stay
-    await page.click('[data-supporter-hide]');
-    await page.waitForTimeout(200);
-    check(!(await page.$('[data-supporter-banner]')) && (await page.$$('[data-adventure-card]')).length >= 3, `${w}: ✕ hides the banner, the cards stay`);
-    await openPlay(page, '');
-    check(!(await page.$('[data-supporter-banner]')), `${w}: and it stays hidden for this session`);
+    check(!(await page.$('[data-cursor-panel]')), `${w}: Esc closes the panel`);
     check(!errors.length, `no console errors (supporter, ${w})`, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
@@ -657,13 +659,16 @@ async function supporter(browser) {
   {
     const { ctx, page, errors } = await newPage(browser, 1440, 900);
     await openPlay(page, '&cursorDemo=locked');
-    check(await page.$eval('[data-supporter-banner]', (e) => e.getAttribute('data-supporter-banner')) === 'for-sale' && await page.$eval('[data-supporter-get]', (e) => !e.disabled && /Get the Supporter Pack/.test(e.textContent)),
-      'in the desktop app, not owned: the banner offers Get the Supporter Pack');
+    check(!(await page.$('[data-supporter-banner]')), 'in the desktop app, not owned: still no banner on the Play page');
+    await page.click('[data-menu-back]');
+    await page.waitForTimeout(500);
+    await page.click('[data-menu-cursors]');
+    await page.waitForSelector('[data-cursor-panel]');
+    check(/Get the Supporter Pack/.test(await page.$eval('[data-cursor-set="moonsilver"]', (e) => e.textContent)), 'in the desktop app, not owned: the Cursors panel offers Get the Supporter Pack');
     await shot(page, 'supporter_locked');
+    await page.keyboard.press('Escape');
     await openPlay(page, '&cursorDemo=owned');
-    check(await page.$eval('[data-supporter-banner]', (e) => e.getAttribute('data-supporter-banner')) === 'owned' && /Thank you/.test(await page.$eval('[data-supporter-banner]', (e) => e.textContent)),
-      'owned: the banner becomes a small thanks');
-    await shot(page, 'supporter_owned');
+    check(!(await page.$('[data-supporter-banner]')), 'owned: no banner on the Play page either');
     // the foot's Cursors pill opens the same panel; Wear puts the set on, and it is remembered
     await page.click('[data-menu-back]');
     await page.waitForTimeout(500);
