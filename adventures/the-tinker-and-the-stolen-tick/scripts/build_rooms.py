@@ -246,7 +246,7 @@ def parlour(low):
     for y in range(94, 187):
         for x in range(245, 353):
             v = low[y, x, :3].astype(int)
-            if x >= 330 and y >= 138:  # her chair's arm
+            if x >= 330 and y >= 160:  # her chair's arm
                 continue
             if r[y, x] > 45.5 and np.abs(v - wall).sum() < 95 and v.sum() > 150:
                 u, w = (x - 245) % 76, (y - 94) % 100

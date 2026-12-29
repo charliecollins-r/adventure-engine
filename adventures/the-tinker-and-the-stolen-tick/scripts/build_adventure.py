@@ -337,7 +337,7 @@ views = [
         talk_range=240,
         subtitle_position='bottom',  # the top of this picture is the clock
         name_corner='left',
-        ambient_lighting=L(light(0.08, 0.5, 0.34, GOLD, 0.25, 0.12, 0.22)),
+        ambient_lighting=L(light(0.08, 0.5, 0.34, GOLD, 0.25, 0.12, 0.1)),
         particles=[
             {
                 'kind': 'twinkle',
@@ -651,6 +651,7 @@ SPEAKERS['The cuckoo'] = {
     'name': WITCH,
     **({'portrait': {'image': 'portraits/cuckoo.png', 'name': WITCH}} if have('portraits/cuckoo.png') else {}),
 }
+SPEAKERS['Dame Honoria, waiting'] = {'name': 'Dame Honoria'}  # flapping in plain sight: no portrait, and nothing over the clock
 SPEAKERS['Tock, winding'] = {'name': TOCK}  # she is in the picture and has a face: no portrait over the works
 SPEAKERS['The witch'] = {'name': WITCH}
 SPEAKERS[WITCH]['variants'] = [
@@ -908,7 +909,7 @@ adventure = {
             'secrets_off_route': True,
             'early_hint': True,
             'climax_hold': True,
-            'no_portrait': ['The cuckoo', 'The witch', 'Tock, winding'],
+            'no_portrait': ['The cuckoo', 'The witch', 'Tock, winding', 'Dame Honoria, waiting'],
             'reactions_strict': True,
             'fine_sprites': {  # whole pictures shown at another size than the room's: the pan in the camera's own close-up, two cards kept ready
                 'backgrounds/pan_face.webp': 1.5,
@@ -927,7 +928,7 @@ adventure = {
                     (('look:grisle_dim', 'look:grisle_dark'), 'there for under half a second, on his way into the tunnel'),
                     (('arrive:green:284,549',), 'out of the tower door: the rosette lies a pace to his right on the grass, filmed'),
                     (('look:sign_wag', 'look:cuckoo_post'), 'drawn things with no clicks of their own'),
-                    (('talk:goose_proud', 'goose_free', 'talk:goose_free'), 'the goose he would stop on is that goose: she is only ever in one of the two places'),
+                    (('talk:goose_proud', 'goose_free', 'talk:goose_free', 'goose', 'ribbon', 'goose_nibble', 'goose_proud', 'talk:goose', 'talk:ribbon', 'talk:goose_nibble'), 'the goose he would stop on is that goose: she is only ever in one of the two places'),
                     (('mayor', 'mayor_robe', 'talk:mayor'), 'he keeps back from the crate while Honoria has it (walk_to_variants)'),
                     (('farmer',), 'only on the last crossing, with Honoria come to take his applause'),
                     (('foxgloves',), 'the bed is behind the grass verge; he does not touch them'),
@@ -937,6 +938,7 @@ adventure = {
             },
             'vanish': {'tick': 'gone into the jar, which Jory holds up lit on the next step'},
             'pop_in': {
+                'goose_free': 'ends the walk of goose_walk on the same spot',
                 **{k: 'sat where he was a moment before with his arm up (troll_down, troll_flick)' for k in ('troll', 'troll_numb')},
                 'glint_near': 'lands there at the end of glint_key flying in',
                 'jar_on_works': 'set down there by his own hands (set_jar)',
@@ -960,7 +962,7 @@ adventure = {
                     'why': 'frames of one sheet, his arm up, his arm down and the flick, or leaning and amazed; the check reads only the first',
                 },
                 'sprite-not-lit-like-its-room': {
-                    'count': 15,
+                    'count': 16,
                     'why': 'fresh splintered wood, a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms',
                 },
             },

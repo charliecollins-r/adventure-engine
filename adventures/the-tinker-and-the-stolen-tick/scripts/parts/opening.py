@@ -83,9 +83,9 @@ def crowd(goose=True, jar=True, ball=True, seeds=True):
         fig('goose' if goose else 'goose_free', (164, 210), filter='brightness(0.9)'),
         placed('ribbon_lead' if goose else 'ribbon_cut'),
         fig('mayor', (84, 212)),
-        fig('sparrow', (132, 262), flip=True),
+        fig('sparrow', (344, 260), flip=True),
         fig('dandelion_girl', (316, 236)),
-        fig('sparrow', (158, 256)),
+        fig('sparrow', (146, 261)),
         fig('juggler', (237, 243)),
         fig('donkey', (450, 262), None, frames=[0, 0, 0, 0, 1, 2, 1, 2], frame_rate=1.6),
         fig('farmer', (58, 250)),
@@ -228,9 +228,9 @@ INTRO = [
 WAKE = ([STEP('asleep', 0.9)] if 'asleep' in J else []) + [
     STEP('rub_eyes', 1.3, sound='yawn'),
     STEP('sit_up', 0.9),
-    STEP('sit_packed', 0.5, sound='rustle'),  # his arms through the straps
     STEP('rise', 0.6, sound='rustle'),  # a knee, and the bedding in a bundle
     STEP('stoop', 0.35),  # up, with the pan
+    STEP('stow', 0.3),  # and that on its hook behind him
     STEP('idle_side', 0.3),
 ]
 OPENING = SEQ(
@@ -320,11 +320,15 @@ def SEVEN(all_six):
             L.append(JORY(set_, (142, 206), **({'flip': True} if left else {}), **({'until': turn} if turn else {})))
             if turn:
                 L.append(JORY('idle_grin', (142, 206), delay=turn))
-        L.append(fig('goose_proud', (100, 242), None, frames=[0, 0, 1, 0, 0, 1, 1], frame_rate=2.4))
         L += two('mayor', 'mayor', (84, 212), 0.4)
         if shot == WAKES['mayor']:
             L.append(fig('clusion', (112, 128), delay=0.45, fade=0.05))
         L += two('girl', 'dandelion_girl', (316, 236), 0.5)
+        dim = dict(filter='brightness(0.5) saturate(0.7)')  # and once the lanterns are up, as dark as the grass
+        for prop_ in (('ribbon_cut',), ('rosette', (206, 220))):
+            put_ = (lambda **kw: fig('rosette', prop_[1], 0, **kw)) if len(prop_) > 1 else (lambda **kw: placed('ribbon_cut', 0, **kw))
+            L += [put_(until=2.6), put_(delay=2.4, **dim)] if shot == 6 and DUSK else [put_()]
+        L.append(fig('goose_proud', (152, 239), None, frames=[0, 0, 1, 0, 0, 1, 1], frame_rate=2.4, filter='brightness(0.9) sepia(0.06)'))
         ring = shot < 5
         L += [placed('balls_ring')] if ring else []
         L += [placed('ball')] if ring and all_six else []
@@ -341,7 +345,7 @@ def SEVEN(all_six):
                 if shot < 5
                 else fig('juggler', (237, 243), 2) if all_six else fig('juggler', (237, 243), None, **busy('juggler'))
             )
-        L += [fig('donkey', (450, 262), None, frames=[0, 1, 2, 1, 2], frame_rate=2)]
+        L += [fig('donkey_bunting', (450, 262), None, frames=[0, 1, 0, 1, 1], frame_rate=2)]
         L += [*clap('farmer', (58, 250), 0.3), *clap('farmwife', (28, 254), 0.55)]
         if shot < 4:
             L.append(placed('seed_clock'))
@@ -497,13 +501,18 @@ CUTSCENES = {'seven': SEVEN(False), 'seven_six': SEVEN(True)}
 # back on the green, everybody going: the last words are his, at the tower door, and the card comes up over the fair
 BEHIND = [
     SF('seven'),
+    # nobody goes on being tied up at seven o'clock: set, never asked, since asking would hold her knot open through the whole proof
+    SF('goose_free'),
+    SF('goose_roams'),
+    HIDE('goose'),
+    HIDE('ribbon'),
+    SHOW('rosette'),
     VIEW('green', at=G(142, 206)[:2], walk_in=False, sound=None),
     SET_CHAR(sprite_set='cheer', facing='down'),
 ]  # the room is up behind the film: it ends on it
 AFTER = [
     SEQ(
-        BEAT(*RUN('cuckoo_in', (152, 82), [(140, 104), (114, 97)], 1.5, facing='left', then=[HIDE('cuckoo_in'), SF('cuckoo_home')]), *SFX('cuckoo'), wait=0.1),
-        BEAT(*SHOWS('cheer', "Seven o'clock. Right on time.", 2.2, lock=True), wait=0.7),
+        BEAT(*SHOWS('cheer', "Seven o'clock. Right on time.", 2.2, lock=True), wait=0.5),
         BEAT(WIN_CARD, after_voice=True, wait=1.6),
         locked=True,
     ),

@@ -62,6 +62,16 @@ def patch(room, x0, y0, x1, y1):
     return np.dstack([low(room)[y0:y1, x0:x1], np.full((y1 - y0, x1 - x0), 255, np.uint8)])
 
 
+def behind_stool(f, x0, y0, at=(151, 222)):
+    """The low stool stands on the hearth, nearer us than the fire: what pours into the grate goes behind it (its spot: parlour.CAT_UP)."""
+    s = np.array(Image.open('sprites/stool_low.png').convert('RGBA'))
+    w = json.load(open('sprites/stool_low.json'))['frame_width']
+    for y, x in zip(*np.nonzero(s[:, :w, 3])):
+        yy, xx = at[1] - s.shape[0] + y - y0, at[0] - w // 2 + x - x0
+        if 0 <= yy < f.shape[0] and 0 <= xx < f.shape[1]:
+            f[yy, xx] = 0
+
+
 def glint(f, x, y, big=True, c=(255, 250, 226)):
     for d in range(-2 if big else -1, 3 if big else 2):
         dot(f, x + d, y, c)
@@ -1255,6 +1265,8 @@ def evening():
                 pixfont.draw(im, at, hour, fill=(120, 58, 26), scale=1, anchor='mm')
                 f = np.array(im)
         fr.append(f)
+    for f in fr:
+        behind_stool(f, X0, Y0)
     put('evening_stream', fr, X0, Y0, 11)
     # the last of it: no more comes down, and all that went in goes up. The fire leaps to the lintel and is drawn away
     # up the flue, thinner each time
@@ -1281,6 +1293,8 @@ def evening():
             dot(f, x - X0, y - Y0, (255, 252, 224))
             dot(f, x - X0, y + 1 - Y0, (255, 214, 110))
         up.append(f)
+    for f in up:
+        behind_stool(f, X0, Y0)
     put('evening_up', up, X0, Y0, 8)
 
 

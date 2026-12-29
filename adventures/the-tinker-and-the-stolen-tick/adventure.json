@@ -36,7 +36,8 @@
       "no_portrait": [
         "The cuckoo",
         "The witch",
-        "Tock, winding"
+        "Tock, winding",
+        "Dame Honoria, waiting"
       ],
       "reactions_strict": true,
       "fine_sprites": {
@@ -63,6 +64,13 @@
         "talk:goose_proud": "the goose he would stop on is that goose: she is only ever in one of the two places",
         "goose_free": "the goose he would stop on is that goose: she is only ever in one of the two places",
         "talk:goose_free": "the goose he would stop on is that goose: she is only ever in one of the two places",
+        "goose": "the goose he would stop on is that goose: she is only ever in one of the two places",
+        "ribbon": "the goose he would stop on is that goose: she is only ever in one of the two places",
+        "goose_nibble": "the goose he would stop on is that goose: she is only ever in one of the two places",
+        "goose_proud": "the goose he would stop on is that goose: she is only ever in one of the two places",
+        "talk:goose": "the goose he would stop on is that goose: she is only ever in one of the two places",
+        "talk:ribbon": "the goose he would stop on is that goose: she is only ever in one of the two places",
+        "talk:goose_nibble": "the goose he would stop on is that goose: she is only ever in one of the two places",
         "mayor": "he keeps back from the crate while Honoria has it (walk_to_variants)",
         "mayor_robe": "he keeps back from the crate while Honoria has it (walk_to_variants)",
         "talk:mayor": "he keeps back from the crate while Honoria has it (walk_to_variants)",
@@ -75,6 +83,7 @@
         "tick": "gone into the jar, which Jory holds up lit on the next step"
       },
       "pop_in": {
+        "goose_free": "ends the walk of goose_walk on the same spot",
         "troll": "sat where he was a moment before with his arm up (troll_down, troll_flick)",
         "troll_numb": "sat where he was a moment before with his arm up (troll_down, troll_flick)",
         "glint_near": "lands there at the end of glint_key flying in",
@@ -117,7 +126,7 @@
           "why": "frames of one sheet, his arm up, his arm down and the flick, or leaning and amazed; the check reads only the first"
         },
         "sprite-not-lit-like-its-room": {
-          "count": 15,
+          "count": 16,
           "why": "fresh splintered wood, a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms"
         }
       },
@@ -490,6 +499,9 @@
           "image": "portraits/cuckoo.png",
           "name": "Mother Nettlebone"
         }
+      },
+      "Dame Honoria, waiting": {
+        "name": "Dame Honoria"
       },
       "Tock, winding": {
         "name": "Tock"
@@ -1081,7 +1093,7 @@
             "columns": 2,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [264, 699],
+            "at": [688, 693],
             "fade": 0,
             "frames": [
               0
@@ -1108,7 +1120,7 @@
             "columns": 2,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [316, 683],
+            "at": [292, 696],
             "fade": 0,
             "frames": [
               0
@@ -1708,25 +1720,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -1751,6 +1744,52 @@
               "frames": [
                 0
               ]
+            },
+            {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
             },
             {
               "file": "sprites/balls_ring.png",
@@ -1779,10 +1818,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -1790,9 +1829,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -2054,25 +2093,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -2097,6 +2117,52 @@
               "frames": [
                 0
               ]
+            },
+            {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
             },
             {
               "file": "sprites/balls_ring.png",
@@ -2125,10 +2191,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -2136,9 +2202,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -2368,25 +2434,6 @@
               "delay": 1.0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -2442,6 +2489,52 @@
               ]
             },
             {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
+            },
+            {
               "file": "sprites/balls_ring.png",
               "frame_width": 80,
               "frame_height": 40,
@@ -2468,10 +2561,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -2479,9 +2572,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -2699,25 +2792,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -2748,6 +2822,52 @@
               ]
             },
             {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
+            },
+            {
               "file": "sprites/balls_ring.png",
               "frame_width": 80,
               "frame_height": 40,
@@ -2774,10 +2894,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -2785,9 +2905,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -3031,25 +3151,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -3080,6 +3181,52 @@
               ]
             },
             {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
+            },
+            {
               "file": "sprites/balls_ring.png",
               "frame_width": 80,
               "frame_height": 40,
@@ -3106,10 +3253,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -3117,9 +3264,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -3347,25 +3494,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -3411,6 +3539,52 @@
               "delay": 0.5
             },
             {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
+            },
+            {
               "file": "sprites/balls_ring.png",
               "frame_width": 80,
               "frame_height": 40,
@@ -3437,10 +3611,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -3448,9 +3622,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -3719,25 +3893,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -3773,6 +3928,52 @@
                 3,
                 1
               ]
+            },
+            {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
             },
             {
               "file": "sprites/balls_ring.png",
@@ -3836,10 +4037,10 @@
               "delay": 0.85
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -3847,9 +4048,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -4078,25 +4279,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -4134,6 +4316,84 @@
               ]
             },
             {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ],
+              "until": 2.6
+            },
+            {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ],
+              "delay": 2.4,
+              "filter": "brightness(0.5) saturate(0.7)"
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ],
+              "until": 2.6
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ],
+              "delay": 2.4,
+              "filter": "brightness(0.5) saturate(0.7)"
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
+            },
+            {
               "file": "sprites/juggler.png",
               "frame_width": 64,
               "frame_height": 97,
@@ -4155,10 +4415,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -4166,9 +4426,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -4602,25 +4862,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -4645,6 +4886,52 @@
               "frames": [
                 0
               ]
+            },
+            {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
             },
             {
               "file": "sprites/balls_ring.png",
@@ -4686,10 +4973,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -4697,9 +4984,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -4961,25 +5248,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -5004,6 +5272,52 @@
               "frames": [
                 0
               ]
+            },
+            {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
             },
             {
               "file": "sprites/balls_ring.png",
@@ -5045,10 +5359,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -5056,9 +5370,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -5288,25 +5602,6 @@
               "delay": 1.0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -5362,6 +5657,52 @@
               ]
             },
             {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
+            },
+            {
               "file": "sprites/balls_ring.png",
               "frame_width": 80,
               "frame_height": 40,
@@ -5401,10 +5742,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -5412,9 +5753,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -5632,25 +5973,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -5679,6 +6001,52 @@
               "frames": [
                 0
               ]
+            },
+            {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
             },
             {
               "file": "sprites/balls_ring.png",
@@ -5720,10 +6088,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -5731,9 +6099,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -5977,25 +6345,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -6024,6 +6373,52 @@
               "frames": [
                 0
               ]
+            },
+            {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
             },
             {
               "file": "sprites/balls_ring.png",
@@ -6065,10 +6460,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -6076,9 +6471,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -6306,25 +6701,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -6370,6 +6746,52 @@
               "delay": 0.5
             },
             {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
+            },
+            {
               "file": "sprites/balls_ring.png",
               "frame_width": 80,
               "frame_height": 40,
@@ -6409,10 +6831,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -6420,9 +6842,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -6691,25 +7113,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -6745,6 +7148,52 @@
                 3,
                 1
               ]
+            },
+            {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ]
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
             },
             {
               "file": "sprites/balls_ring.png",
@@ -6841,10 +7290,10 @@
               "delay": 0.85
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -6852,9 +7301,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -7083,25 +7532,6 @@
               "fade": 0
             },
             {
-              "file": "sprites/goose_proud.png",
-              "frame_width": 58,
-              "frame_height": 50,
-              "columns": 2,
-              "frame_rate": 2.4,
-              "scale": 2.0,
-              "at": [200, 645],
-              "fade": 0,
-              "frames": [
-                0,
-                0,
-                1,
-                0,
-                0,
-                1,
-                1
-              ]
-            },
-            {
               "file": "sprites/mayor.png",
               "frame_width": 74,
               "frame_height": 87,
@@ -7139,6 +7569,84 @@
               ]
             },
             {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ],
+              "until": 2.6
+            },
+            {
+              "file": "sprites/ribbon_cut.png",
+              "frame_width": 54,
+              "frame_height": 18,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [374, 507],
+              "fade": 0,
+              "frames": [
+                0
+              ],
+              "delay": 2.4,
+              "filter": "brightness(0.5) saturate(0.7)"
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ],
+              "until": 2.6
+            },
+            {
+              "file": "sprites/rosette.png",
+              "frame_width": 38,
+              "frame_height": 13,
+              "columns": 1,
+              "frame_rate": 0,
+              "scale": 2.0,
+              "at": [412, 587],
+              "fade": 0,
+              "frames": [
+                0
+              ],
+              "delay": 2.4,
+              "filter": "brightness(0.5) saturate(0.7)"
+            },
+            {
+              "file": "sprites/goose_proud.png",
+              "frame_width": 58,
+              "frame_height": 50,
+              "columns": 2,
+              "frame_rate": 2.4,
+              "scale": 2.0,
+              "at": [304, 637],
+              "fade": 0,
+              "frames": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              "filter": "brightness(0.9) sepia(0.06)"
+            },
+            {
               "file": "sprites/juggler.png",
               "frame_width": 64,
               "frame_height": 97,
@@ -7152,10 +7660,10 @@
               ]
             },
             {
-              "file": "sprites/donkey.png",
-              "frame_width": 54,
-              "frame_height": 62,
-              "columns": 3,
+              "file": "sprites/donkey_bunting.png",
+              "frame_width": 68,
+              "frame_height": 63,
+              "columns": 2,
               "frame_rate": 2,
               "scale": 2.0,
               "at": [900, 699],
@@ -7163,9 +7671,9 @@
               "frames": [
                 0,
                 1,
-                2,
+                0,
                 1,
-                2
+                1
               ]
             },
             {
@@ -8818,7 +9326,8 @@
         "goose_free",
         "rosette",
         "rosette_dusk",
-        "goose_there",
+        "rosette_there",
+        "goose_walk",
         "goose_nibble",
         "goose_nap",
         "goose_proud",
@@ -8829,7 +9338,6 @@
         "green_sparrow",
         "green_sparrow2",
         "clock_door",
-        "cuckoo_in",
         "cuckoo_out",
         "ciderwife_awake",
         "chandler_awake",
@@ -9297,7 +9805,7 @@
             ],
             "pulse_speed": 0.25,
             "pulse_amount": 0.12,
-            "alpha": 0.22
+            "alpha": 0.1
           }
         ]
       },
@@ -13487,32 +13995,8 @@
                   "type": "play_pose",
                   "steps": [
                     {
-                      "sprite_set": "pluck",
-                      "seconds": 0.28
-                    },
-                    {
-                      "sprite_set": "offer_open",
-                      "seconds": 0.28
-                    },
-                    {
-                      "sprite_set": "pluck",
-                      "seconds": 0.28
-                    },
-                    {
-                      "sprite_set": "offer_open",
-                      "seconds": 0.28
-                    },
-                    {
-                      "sprite_set": "pluck",
-                      "seconds": 0.28
-                    },
-                    {
-                      "sprite_set": "offer_open",
-                      "seconds": 0.28
-                    },
-                    {
-                      "sprite_set": "pluck",
-                      "seconds": 0.4
+                      "sprite_set": "wave",
+                      "seconds": 2.2
                     }
                   ],
                   "facing": "left",
@@ -14056,9 +14540,9 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [248, 667]
+                        [220, 685]
                       ],
-                      "seconds": 0.9,
+                      "seconds": 1.0,
                       "sprite_set": "walk",
                       "facing": "down",
                       "from_here": true,
@@ -14400,7 +14884,7 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "show_wax",
+                          "sprite_set": "show_wax_m",
                           "seconds": 5.41
                         }
                       ],
@@ -14730,7 +15214,7 @@
                   "sound": "audio/sfx/glass.mp3"
                 },
                 {
-                  "sprite_set": "show_glass",
+                  "sprite_set": "show_glass_m",
                   "seconds": 7.65,
                   "effects": [
                     {
@@ -16218,7 +16702,11 @@
               "steps": [
                 {
                   "sprite_set": "gather",
-                  "seconds": 0.5
+                  "seconds": 0.45
+                },
+                {
+                  "sprite_set": "gather_mid",
+                  "seconds": 0.3
                 },
                 {
                   "sprite_set": "gather_in",
@@ -16287,7 +16775,11 @@
               "steps": [
                 {
                   "sprite_set": "gather",
-                  "seconds": 0.5
+                  "seconds": 0.45
+                },
+                {
+                  "sprite_set": "gather_mid",
+                  "seconds": 0.3
                 },
                 {
                   "sprite_set": "gather_in",
@@ -16681,8 +17173,8 @@
                                   "type": "move_object",
                                   "object": "rosette",
                                   "path": [
-                                    [336, 547],
-                                    [360, 579]
+                                    [364, 549],
+                                    [412, 587]
                                   ],
                                   "seconds": 0.4
                                 },
@@ -16734,7 +17226,17 @@
                             },
                             {
                               "sprite_set": "idle_side",
-                              "seconds": 0.55
+                              "seconds": 0.22
+                            },
+                            {
+                              "sprite_set": "idle_side",
+                              "seconds": 0.33,
+                              "effects": [
+                                {
+                                  "type": "show_object",
+                                  "object": "rosette_there"
+                                }
+                              ]
                             }
                           ],
                           "facing": "left",
@@ -16744,6 +17246,10 @@
                               "beats": [
                                 {
                                   "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "rosette_there"
+                                    },
                                     {
                                       "type": "play_animation",
                                       "object": "goose_free",
@@ -16767,20 +17273,45 @@
                                   "wait": 0.8,
                                   "effects": [
                                     {
+                                      "type": "hide_object",
+                                      "object": "goose_free"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "goose_walk",
+                                      "path": [
+                                        [328, 560]
+                                      ],
+                                      "seconds": 0
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "goose_walk"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "goose_walk",
+                                      "path": [
+                                        [304, 603],
+                                        [282, 643]
+                                      ],
+                                      "seconds": 2.2,
+                                      "hide_at_end": true
+                                    },
+                                    {
                                       "type": "move_object",
                                       "object": "goose_free",
                                       "path": [
-                                        [316, 603],
-                                        [306, 643]
+                                        [282, 643]
                                       ],
-                                      "seconds": 2.2
+                                      "seconds": 0
                                     },
                                     {
                                       "type": "traverse",
                                       "path": [
-                                        [390, 675]
+                                        [344, 675]
                                       ],
-                                      "seconds": 0.7,
+                                      "seconds": 0.9,
                                       "sprite_set": "walk",
                                       "facing": "left",
                                       "from_here": true
@@ -16792,17 +17323,13 @@
                                   "effects": [
                                     {
                                       "type": "show_object",
-                                      "object": "goose_there"
+                                      "object": "goose_free"
                                     }
                                   ]
                                 },
                                 {
                                   "wait": 0.3,
                                   "effects": [
-                                    {
-                                      "type": "hide_object",
-                                      "object": "goose_there"
-                                    },
                                     {
                                       "type": "conditional_effect",
                                       "when": [
@@ -17351,8 +17878,8 @@
                                   "type": "move_object",
                                   "object": "rosette",
                                   "path": [
-                                    [336, 547],
-                                    [360, 579]
+                                    [364, 549],
+                                    [412, 587]
                                   ],
                                   "seconds": 0.4
                                 },
@@ -17404,7 +17931,17 @@
                             },
                             {
                               "sprite_set": "idle_side",
-                              "seconds": 0.55
+                              "seconds": 0.22
+                            },
+                            {
+                              "sprite_set": "idle_side",
+                              "seconds": 0.33,
+                              "effects": [
+                                {
+                                  "type": "show_object",
+                                  "object": "rosette_there"
+                                }
+                              ]
                             }
                           ],
                           "facing": "left",
@@ -17414,6 +17951,10 @@
                               "beats": [
                                 {
                                   "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "rosette_there"
+                                    },
                                     {
                                       "type": "play_animation",
                                       "object": "goose_free",
@@ -17437,20 +17978,45 @@
                                   "wait": 0.8,
                                   "effects": [
                                     {
+                                      "type": "hide_object",
+                                      "object": "goose_free"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "goose_walk",
+                                      "path": [
+                                        [328, 560]
+                                      ],
+                                      "seconds": 0
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "goose_walk"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "goose_walk",
+                                      "path": [
+                                        [304, 603],
+                                        [282, 643]
+                                      ],
+                                      "seconds": 2.2,
+                                      "hide_at_end": true
+                                    },
+                                    {
                                       "type": "move_object",
                                       "object": "goose_free",
                                       "path": [
-                                        [316, 603],
-                                        [306, 643]
+                                        [282, 643]
                                       ],
-                                      "seconds": 2.2
+                                      "seconds": 0
                                     },
                                     {
                                       "type": "traverse",
                                       "path": [
-                                        [390, 675]
+                                        [344, 675]
                                       ],
-                                      "seconds": 0.7,
+                                      "seconds": 0.9,
                                       "sprite_set": "walk",
                                       "facing": "left",
                                       "from_here": true
@@ -17462,17 +18028,13 @@
                                   "effects": [
                                     {
                                       "type": "show_object",
-                                      "object": "goose_there"
+                                      "object": "goose_free"
                                     }
                                   ]
                                 },
                                 {
                                   "wait": 0.3,
                                   "effects": [
-                                    {
-                                      "type": "hide_object",
-                                      "object": "goose_there"
-                                    },
                                     {
                                       "type": "conditional_effect",
                                       "when": [
@@ -17936,7 +18498,7 @@
       "name": "Dame Honoria",
       "description": "The prize goose, at liberty.",
       "position": {
-        "x": 306,
+        "x": 282,
         "y": 643
       },
       "size": {
@@ -18266,7 +18828,7 @@
         }
       ],
       "walk_to": {
-        "x": 228,
+        "x": 204,
         "y": 688,
         "facing": "right"
       },
@@ -18371,8 +18933,8 @@
       "name": "First-Prize Rosette",
       "description": "The prize goose's rosette, on the grass.",
       "position": {
-        "x": 360,
-        "y": 579
+        "x": 412,
+        "y": 587
       },
       "size": {
         "width": 44,
@@ -18449,8 +19011,8 @@
       "name": "Rosette",
       "description": "Rosette.",
       "position": {
-        "x": 360,
-        "y": 579
+        "x": 412,
+        "y": 587
       },
       "size": {
         "width": 10,
@@ -18488,12 +19050,12 @@
       "layer": "floor"
     },
     {
-      "id": "goose_there",
-      "name": "Dame Honoria",
-      "description": "Dame Honoria.",
+      "id": "rosette_there",
+      "name": "First-Prize Rosette",
+      "description": "First-Prize Rosette.",
       "position": {
-        "x": 306,
-        "y": 643
+        "x": 412,
+        "y": 587
       },
       "size": {
         "width": 10,
@@ -18504,20 +19066,44 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/goose_free.png",
-        "frame_width": 34,
-        "frame_height": 43,
-        "columns": 2,
+        "file": "sprites/rosette.png",
+        "frame_width": 38,
+        "frame_height": 13,
+        "columns": 1,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor"
+    },
+    {
+      "id": "goose_walk",
+      "name": "Dame Honoria",
+      "description": "Dame Honoria.",
+      "position": {
+        "x": 328,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/goose_walk.png",
+        "frame_width": 42,
+        "frame_height": 44,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
         "filter": "brightness(0.9)",
-        "frame_when": [
-          {
-            "when": [],
-            "frame": 0
-          }
-        ],
         "pass_through": true
       },
       "initial_state": "default",
@@ -18535,8 +19121,8 @@
       "name": "Dame Honoria",
       "description": "The prize goose, with her beak at the counter.",
       "position": {
-        "x": 402,
-        "y": 552
+        "x": 342,
+        "y": 555
       },
       "size": {
         "width": 80,
@@ -19241,8 +19827,8 @@
       "name": "Dame Honoria",
       "description": "The prize goose, in front of the mayor.",
       "position": {
-        "x": 336,
-        "y": 635
+        "x": 304,
+        "y": 637
       },
       "size": {
         "width": 80,
@@ -19573,8 +20159,8 @@
         }
       ],
       "walk_to": {
-        "x": 252,
-        "y": 656,
+        "x": 224,
+        "y": 661,
         "facing": "right"
       },
       "sprite": {
@@ -19587,7 +20173,10 @@
         "scale": 2.0,
         "pass_through": false,
         "filter": "brightness(0.9) sepia(0.06)",
-        "speaker": "Honoria",
+        "speaker": [
+          "Honoria",
+          "Dame Honoria, waiting"
+        ],
         "talk": {
           "file": "sprites/goose_proud_talk.png",
           "rows": 3
@@ -20264,8 +20853,8 @@
       "name": "Sparrow",
       "description": "A sparrow, hopping about between everybody's boots.",
       "position": {
-        "x": 316,
-        "y": 683
+        "x": 292,
+        "y": 696
       },
       "size": {
         "width": 24,
@@ -20377,12 +20966,12 @@
       "look_range": false,
       "leave": {
         "path": [
-          [412, 507],
-          [524, 160],
-          [600, -37]
+          [240, 533],
+          [120, 160],
+          [48, -37]
         ],
         "seconds": 1.7,
-        "facing": "right",
+        "facing": "left",
         "sprite": {
           "file": "sprites/sparrow_fly.png",
           "frame_width": 24,
@@ -20405,8 +20994,8 @@
       "name": "Sparrow",
       "description": "A second sparrow, after crumbs.",
       "position": {
-        "x": 264,
-        "y": 699
+        "x": 688,
+        "y": 693
       },
       "size": {
         "width": 24,
@@ -20519,12 +21108,12 @@
       "look_range": false,
       "leave": {
         "path": [
-          [208, 533],
-          [80, 160],
-          [20, -37]
+          [768, 533],
+          [872, 213],
+          [952, -37]
         ],
         "seconds": 1.7,
-        "facing": "left",
+        "facing": "right",
         "sprite": {
           "file": "sprites/sparrow_fly.png",
           "frame_width": 24,
@@ -20580,36 +21169,6 @@
       "layer": "floor"
     },
     {
-      "id": "cuckoo_in",
-      "name": "Cuckoo",
-      "description": "Cuckoo.",
-      "position": {
-        "x": 228,
-        "y": 259
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/cuckoo.png",
-        "frame_width": 46,
-        "frame_height": 41,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 7,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "front"
-    },
-    {
       "id": "cuckoo_out",
       "name": "Cuckoo",
       "description": "Cuckoo.",
@@ -20647,11 +21206,6 @@
         {
           "type": "flag_is",
           "flag": "seven",
-          "value": "true"
-        },
-        {
-          "type": "flag_is",
-          "flag": "cuckoo_home",
           "value": "true"
         }
       ]
@@ -22093,6 +22647,28 @@
                                               "value": "true"
                                             },
                                             {
+                                              "type": "set_flag",
+                                              "flag": "goose_free",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "goose_roams",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "hide_object",
+                                              "object": "goose"
+                                            },
+                                            {
+                                              "type": "hide_object",
+                                              "object": "ribbon"
+                                            },
+                                            {
+                                              "type": "show_object",
+                                              "object": "rosette"
+                                            },
+                                            {
                                               "type": "set_view",
                                               "view": "green",
                                               "at": {
@@ -22125,50 +22701,7 @@
                                                       "type": "sequence",
                                                       "beats": [
                                                         {
-                                                          "wait": 0.1,
-                                                          "effects": [
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [304, 219]
-                                                              ],
-                                                              "seconds": 0,
-                                                              "facing": "left"
-                                                            },
-                                                            {
-                                                              "type": "show_object",
-                                                              "object": "cuckoo_in"
-                                                            },
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [280, 277],
-                                                                [228, 259]
-                                                              ],
-                                                              "seconds": 1.5,
-                                                              "facing": "left",
-                                                              "then": [
-                                                                {
-                                                                  "type": "hide_object",
-                                                                  "object": "cuckoo_in"
-                                                                },
-                                                                {
-                                                                  "type": "set_flag",
-                                                                  "flag": "cuckoo_home",
-                                                                  "value": "true"
-                                                                }
-                                                              ]
-                                                            },
-                                                            {
-                                                              "type": "play_sound",
-                                                              "sound": "audio/sfx/cuckoo.mp3"
-                                                            }
-                                                          ]
-                                                        },
-                                                        {
-                                                          "wait": 0.7,
+                                                          "wait": 0.5,
                                                           "effects": [
                                                             {
                                                               "type": "play_pose",
@@ -22293,50 +22826,7 @@
                                                       "type": "sequence",
                                                       "beats": [
                                                         {
-                                                          "wait": 0.1,
-                                                          "effects": [
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [304, 219]
-                                                              ],
-                                                              "seconds": 0,
-                                                              "facing": "left"
-                                                            },
-                                                            {
-                                                              "type": "show_object",
-                                                              "object": "cuckoo_in"
-                                                            },
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [280, 277],
-                                                                [228, 259]
-                                                              ],
-                                                              "seconds": 1.5,
-                                                              "facing": "left",
-                                                              "then": [
-                                                                {
-                                                                  "type": "hide_object",
-                                                                  "object": "cuckoo_in"
-                                                                },
-                                                                {
-                                                                  "type": "set_flag",
-                                                                  "flag": "cuckoo_home",
-                                                                  "value": "true"
-                                                                }
-                                                              ]
-                                                            },
-                                                            {
-                                                              "type": "play_sound",
-                                                              "sound": "audio/sfx/cuckoo.mp3"
-                                                            }
-                                                          ]
-                                                        },
-                                                        {
-                                                          "wait": 0.7,
+                                                          "wait": 0.5,
                                                           "effects": [
                                                             {
                                                               "type": "play_pose",
@@ -22912,6 +23402,28 @@
                                   "value": "true"
                                 },
                                 {
+                                  "type": "set_flag",
+                                  "flag": "goose_free",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "goose_roams",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "goose"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "ribbon"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "rosette"
+                                },
+                                {
                                   "type": "set_view",
                                   "view": "green",
                                   "at": {
@@ -22944,50 +23456,7 @@
                                           "type": "sequence",
                                           "beats": [
                                             {
-                                              "wait": 0.1,
-                                              "effects": [
-                                                {
-                                                  "type": "move_object",
-                                                  "object": "cuckoo_in",
-                                                  "path": [
-                                                    [304, 219]
-                                                  ],
-                                                  "seconds": 0,
-                                                  "facing": "left"
-                                                },
-                                                {
-                                                  "type": "show_object",
-                                                  "object": "cuckoo_in"
-                                                },
-                                                {
-                                                  "type": "move_object",
-                                                  "object": "cuckoo_in",
-                                                  "path": [
-                                                    [280, 277],
-                                                    [228, 259]
-                                                  ],
-                                                  "seconds": 1.5,
-                                                  "facing": "left",
-                                                  "then": [
-                                                    {
-                                                      "type": "hide_object",
-                                                      "object": "cuckoo_in"
-                                                    },
-                                                    {
-                                                      "type": "set_flag",
-                                                      "flag": "cuckoo_home",
-                                                      "value": "true"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "play_sound",
-                                                  "sound": "audio/sfx/cuckoo.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.7,
+                                              "wait": 0.5,
                                               "effects": [
                                                 {
                                                   "type": "play_pose",
@@ -23112,50 +23581,7 @@
                                           "type": "sequence",
                                           "beats": [
                                             {
-                                              "wait": 0.1,
-                                              "effects": [
-                                                {
-                                                  "type": "move_object",
-                                                  "object": "cuckoo_in",
-                                                  "path": [
-                                                    [304, 219]
-                                                  ],
-                                                  "seconds": 0,
-                                                  "facing": "left"
-                                                },
-                                                {
-                                                  "type": "show_object",
-                                                  "object": "cuckoo_in"
-                                                },
-                                                {
-                                                  "type": "move_object",
-                                                  "object": "cuckoo_in",
-                                                  "path": [
-                                                    [280, 277],
-                                                    [228, 259]
-                                                  ],
-                                                  "seconds": 1.5,
-                                                  "facing": "left",
-                                                  "then": [
-                                                    {
-                                                      "type": "hide_object",
-                                                      "object": "cuckoo_in"
-                                                    },
-                                                    {
-                                                      "type": "set_flag",
-                                                      "flag": "cuckoo_home",
-                                                      "value": "true"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "play_sound",
-                                                  "sound": "audio/sfx/cuckoo.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.7,
+                                              "wait": 0.5,
                                               "effects": [
                                                 {
                                                   "type": "play_pose",
@@ -24193,6 +24619,28 @@
                                               "value": "true"
                                             },
                                             {
+                                              "type": "set_flag",
+                                              "flag": "goose_free",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "goose_roams",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "hide_object",
+                                              "object": "goose"
+                                            },
+                                            {
+                                              "type": "hide_object",
+                                              "object": "ribbon"
+                                            },
+                                            {
+                                              "type": "show_object",
+                                              "object": "rosette"
+                                            },
+                                            {
                                               "type": "set_view",
                                               "view": "green",
                                               "at": {
@@ -24225,50 +24673,7 @@
                                                       "type": "sequence",
                                                       "beats": [
                                                         {
-                                                          "wait": 0.1,
-                                                          "effects": [
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [304, 219]
-                                                              ],
-                                                              "seconds": 0,
-                                                              "facing": "left"
-                                                            },
-                                                            {
-                                                              "type": "show_object",
-                                                              "object": "cuckoo_in"
-                                                            },
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [280, 277],
-                                                                [228, 259]
-                                                              ],
-                                                              "seconds": 1.5,
-                                                              "facing": "left",
-                                                              "then": [
-                                                                {
-                                                                  "type": "hide_object",
-                                                                  "object": "cuckoo_in"
-                                                                },
-                                                                {
-                                                                  "type": "set_flag",
-                                                                  "flag": "cuckoo_home",
-                                                                  "value": "true"
-                                                                }
-                                                              ]
-                                                            },
-                                                            {
-                                                              "type": "play_sound",
-                                                              "sound": "audio/sfx/cuckoo.mp3"
-                                                            }
-                                                          ]
-                                                        },
-                                                        {
-                                                          "wait": 0.7,
+                                                          "wait": 0.5,
                                                           "effects": [
                                                             {
                                                               "type": "play_pose",
@@ -24393,50 +24798,7 @@
                                                       "type": "sequence",
                                                       "beats": [
                                                         {
-                                                          "wait": 0.1,
-                                                          "effects": [
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [304, 219]
-                                                              ],
-                                                              "seconds": 0,
-                                                              "facing": "left"
-                                                            },
-                                                            {
-                                                              "type": "show_object",
-                                                              "object": "cuckoo_in"
-                                                            },
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [280, 277],
-                                                                [228, 259]
-                                                              ],
-                                                              "seconds": 1.5,
-                                                              "facing": "left",
-                                                              "then": [
-                                                                {
-                                                                  "type": "hide_object",
-                                                                  "object": "cuckoo_in"
-                                                                },
-                                                                {
-                                                                  "type": "set_flag",
-                                                                  "flag": "cuckoo_home",
-                                                                  "value": "true"
-                                                                }
-                                                              ]
-                                                            },
-                                                            {
-                                                              "type": "play_sound",
-                                                              "sound": "audio/sfx/cuckoo.mp3"
-                                                            }
-                                                          ]
-                                                        },
-                                                        {
-                                                          "wait": 0.7,
+                                                          "wait": 0.5,
                                                           "effects": [
                                                             {
                                                               "type": "play_pose",
@@ -25567,6 +25929,28 @@
                                               "value": "true"
                                             },
                                             {
+                                              "type": "set_flag",
+                                              "flag": "goose_free",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "goose_roams",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "hide_object",
+                                              "object": "goose"
+                                            },
+                                            {
+                                              "type": "hide_object",
+                                              "object": "ribbon"
+                                            },
+                                            {
+                                              "type": "show_object",
+                                              "object": "rosette"
+                                            },
+                                            {
                                               "type": "set_view",
                                               "view": "green",
                                               "at": {
@@ -25599,50 +25983,7 @@
                                                       "type": "sequence",
                                                       "beats": [
                                                         {
-                                                          "wait": 0.1,
-                                                          "effects": [
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [304, 219]
-                                                              ],
-                                                              "seconds": 0,
-                                                              "facing": "left"
-                                                            },
-                                                            {
-                                                              "type": "show_object",
-                                                              "object": "cuckoo_in"
-                                                            },
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [280, 277],
-                                                                [228, 259]
-                                                              ],
-                                                              "seconds": 1.5,
-                                                              "facing": "left",
-                                                              "then": [
-                                                                {
-                                                                  "type": "hide_object",
-                                                                  "object": "cuckoo_in"
-                                                                },
-                                                                {
-                                                                  "type": "set_flag",
-                                                                  "flag": "cuckoo_home",
-                                                                  "value": "true"
-                                                                }
-                                                              ]
-                                                            },
-                                                            {
-                                                              "type": "play_sound",
-                                                              "sound": "audio/sfx/cuckoo.mp3"
-                                                            }
-                                                          ]
-                                                        },
-                                                        {
-                                                          "wait": 0.7,
+                                                          "wait": 0.5,
                                                           "effects": [
                                                             {
                                                               "type": "play_pose",
@@ -25767,50 +26108,7 @@
                                                       "type": "sequence",
                                                       "beats": [
                                                         {
-                                                          "wait": 0.1,
-                                                          "effects": [
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [304, 219]
-                                                              ],
-                                                              "seconds": 0,
-                                                              "facing": "left"
-                                                            },
-                                                            {
-                                                              "type": "show_object",
-                                                              "object": "cuckoo_in"
-                                                            },
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [280, 277],
-                                                                [228, 259]
-                                                              ],
-                                                              "seconds": 1.5,
-                                                              "facing": "left",
-                                                              "then": [
-                                                                {
-                                                                  "type": "hide_object",
-                                                                  "object": "cuckoo_in"
-                                                                },
-                                                                {
-                                                                  "type": "set_flag",
-                                                                  "flag": "cuckoo_home",
-                                                                  "value": "true"
-                                                                }
-                                                              ]
-                                                            },
-                                                            {
-                                                              "type": "play_sound",
-                                                              "sound": "audio/sfx/cuckoo.mp3"
-                                                            }
-                                                          ]
-                                                        },
-                                                        {
-                                                          "wait": 0.7,
+                                                          "wait": 0.5,
                                                           "effects": [
                                                             {
                                                               "type": "play_pose",
@@ -26359,6 +26657,28 @@
                                               "value": "true"
                                             },
                                             {
+                                              "type": "set_flag",
+                                              "flag": "goose_free",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "goose_roams",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "hide_object",
+                                              "object": "goose"
+                                            },
+                                            {
+                                              "type": "hide_object",
+                                              "object": "ribbon"
+                                            },
+                                            {
+                                              "type": "show_object",
+                                              "object": "rosette"
+                                            },
+                                            {
                                               "type": "set_view",
                                               "view": "green",
                                               "at": {
@@ -26391,50 +26711,7 @@
                                                       "type": "sequence",
                                                       "beats": [
                                                         {
-                                                          "wait": 0.1,
-                                                          "effects": [
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [304, 219]
-                                                              ],
-                                                              "seconds": 0,
-                                                              "facing": "left"
-                                                            },
-                                                            {
-                                                              "type": "show_object",
-                                                              "object": "cuckoo_in"
-                                                            },
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [280, 277],
-                                                                [228, 259]
-                                                              ],
-                                                              "seconds": 1.5,
-                                                              "facing": "left",
-                                                              "then": [
-                                                                {
-                                                                  "type": "hide_object",
-                                                                  "object": "cuckoo_in"
-                                                                },
-                                                                {
-                                                                  "type": "set_flag",
-                                                                  "flag": "cuckoo_home",
-                                                                  "value": "true"
-                                                                }
-                                                              ]
-                                                            },
-                                                            {
-                                                              "type": "play_sound",
-                                                              "sound": "audio/sfx/cuckoo.mp3"
-                                                            }
-                                                          ]
-                                                        },
-                                                        {
-                                                          "wait": 0.7,
+                                                          "wait": 0.5,
                                                           "effects": [
                                                             {
                                                               "type": "play_pose",
@@ -26559,50 +26836,7 @@
                                                       "type": "sequence",
                                                       "beats": [
                                                         {
-                                                          "wait": 0.1,
-                                                          "effects": [
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [304, 219]
-                                                              ],
-                                                              "seconds": 0,
-                                                              "facing": "left"
-                                                            },
-                                                            {
-                                                              "type": "show_object",
-                                                              "object": "cuckoo_in"
-                                                            },
-                                                            {
-                                                              "type": "move_object",
-                                                              "object": "cuckoo_in",
-                                                              "path": [
-                                                                [280, 277],
-                                                                [228, 259]
-                                                              ],
-                                                              "seconds": 1.5,
-                                                              "facing": "left",
-                                                              "then": [
-                                                                {
-                                                                  "type": "hide_object",
-                                                                  "object": "cuckoo_in"
-                                                                },
-                                                                {
-                                                                  "type": "set_flag",
-                                                                  "flag": "cuckoo_home",
-                                                                  "value": "true"
-                                                                }
-                                                              ]
-                                                            },
-                                                            {
-                                                              "type": "play_sound",
-                                                              "sound": "audio/sfx/cuckoo.mp3"
-                                                            }
-                                                          ]
-                                                        },
-                                                        {
-                                                          "wait": 0.7,
+                                                          "wait": 0.5,
                                                           "effects": [
                                                             {
                                                               "type": "play_pose",
@@ -61701,6 +61935,64 @@
         ],
         "scale": 2.0
       },
+      "show_wax_m": {
+        "file": "sprites/jory_show_wax_m.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "frame_width": 84,
+        "frame_height": 100,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_wax_m_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [38, 28],
+            [38, 27]
+          ]
+        },
+        "scale": 2.0
+      },
+      "show_glass_m": {
+        "file": "sprites/jory_show_glass_m.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "frame_width": 84,
+        "frame_height": 100,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_glass_m_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [38, 28],
+            [38, 27]
+          ]
+        },
+        "scale": 2.0
+      },
+      "wave": {
+        "file": "sprites/jory_wave.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 6,
+        "frame_width": 68,
+        "frame_height": 91,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0
+      },
       "heave_catmint": {
         "file": "sprites/jory_heave_catmint.png",
         "columns": 4,
@@ -62288,8 +62580,42 @@
         ],
         "scale": 2.0
       },
+      "stow": {
+        "file": "sprites/jory_stow.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 68,
+        "frame_height": 90,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0
+      },
       "gather_in": {
         "file": "sprites/jory_gather_in.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 82,
+        "frame_height": 89,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_gather_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [45, 16]
+          ]
+        },
+        "scale": 2.0
+      },
+      "gather_mid": {
+        "file": "sprites/jory_gather_mid.png",
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -63051,7 +63377,7 @@
                 {
                   "type": "message",
                   "text": "Well? Wind it, boy. Some of us have a prize to collect.",
-                  "speaker": "Honoria",
+                  "speaker": "Dame Honoria, waiting",
                   "position": "top",
                   "voice": "audio/voice/goose_011.mp3"
                 }
@@ -63158,11 +63484,6 @@
                       "seconds": 0.9
                     },
                     {
-                      "sprite_set": "sit_packed",
-                      "seconds": 0.5,
-                      "sound": "audio/sfx/rustle.mp3"
-                    },
-                    {
                       "sprite_set": "rise",
                       "seconds": 0.6,
                       "sound": "audio/sfx/rustle.mp3"
@@ -63170,6 +63491,10 @@
                     {
                       "sprite_set": "stoop",
                       "seconds": 0.35
+                    },
+                    {
+                      "sprite_set": "stow",
+                      "seconds": 0.3
                     },
                     {
                       "sprite_set": "idle_side",
