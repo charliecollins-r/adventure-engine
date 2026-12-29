@@ -8,10 +8,23 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
-### Dec 29 2026: the mouth audit, every talking sprite in the five games
+## Dec 29 2026: the mouth audit, every talking sprite in the five games
 
 The owner: "some of them are disjointed and break the great effect." `tools/advkit/mouth_audit.py` composites every frame's mouth wide open exactly where the engine draws it (a `talk_overlay` patch at its anchor with `talkOverlay.ts`'s facing rules, a `mouth` ellipse, a `talk` set) and writes contact sheets to `playthrough-out/mouth-audit/<id>/` (every frame at 300%, the faces closed beside open at 800%), flagging a mouth off the figure, one that drifts from its head between frames, a lone far frame and a talk frame that changes more than a mouth (tests in `tools/advkit/tests/test_mouth_audit.py`). Audited and looked at: Follow the Water 75 talking sprites (148 frames), the Marguerite 34 (68), Halfmoon 48 (83), Blackmarsh 47 (549), Tilly 6 (78). Fixed at their builders: the Marguerite's turned heads mirrored only the patch's corner, so Teo's and Odile's open mouths sat two pixels out on the cheek and hair (`build_reactions.py` `turned_mouth`); Blackmarsh's Ruiz looking up had his mouth two pixels high though only his crown lifts (`build_mouths.py`); Follow the Water's half crouch had its profile mouth a pixel past the outline (`build_pose_talk.py`); Tilly's nose changed shape on every syllable in the chair and standing, her talk drawings' slimmer nose cut in with each mouth (`advkit.sprites.talk_overlay(keep_nose=)`). Halfmoon needed nothing. The Marguerite's bubbles beside the helmet are by design (a note, not a fault). No pictures or credits spent; no proof (no condition a move reads changed).
 
+---
+
+## Dec 29 2026: the Marguerite's hose, simple, tan and on from the first frame
+
+The owner: "in the beginning of marguerite the hose gets connected in a jarring way after showing it not connected. if you're going to attach it for this scene just do it from the VERY beginning", then "i hate what you did with the air hose throughout marguerite ... its jarringly sticking out everywhere and i'd like to just go back to what we had a while back where it was simple and like tan colored". The cause of the pop: the opening's last shot drew a stale `sprites/hose_landing.png` (read on Dec 27, when the hose lay along the planks to her boots), mostly hidden under the caption band, and at the cut to play the game's own hose (since laid beside her and up to her helmet) appeared at once, about 24 s in. The fix is data only (`scripts/build_adventure.py`): every room's hose is one plain line, `hose_tether()`, from where it comes in (`HOSE_FROM`, unchanged) to the back of her helmet (`anchor: "hose"`), `sag` 60, width 3, a canvas tan (196, 170, 120) topside and below; the floor runs, vias, `rest`/`rest_behind`/`rest_side`/`rest_floor`, `slack`, `from_dark`, `front_anchor` and the prone sets' `tether_trail` are gone (HOSE_VIA, HOSE_IN_VIA, HOSE_REST_FLOOR, HOSE_SEABED, HOSE_SLACK, HOSE_FROM_DARK, HOSE_TOPSIDE, PRONE_TRAIL removed); the launch keeps one `via` by the bulwark's gap while she goes over the side (`over_side`), so the line never runs off the frame's foot. Sully's hose line takes the same tan. `hose_landing.png` was read again from the running game (`build_hose_landing.py`), so the opening's last shot shows the line already on her and play starts on the same picture. The engine's tether features stay for other games. Checks: the validator (0 errors), `make.py check --strict` (every warning accepted; the proof was already stale), `route-check.mjs` (102 steps, wins), `intro.cjs` (all passed); the opening filmed every 0.1 s before and after, and the launch, the bow, Amidships, the stair hall, the dining saloon, the hold, the boiler room and afloat in the stair hall, the music salon, the funnel and the engine room shot before and after. The First-Try Checklist has the lesson.
+
+---
+
+## Dec 29 2026: the first Workshop thumbnails back
+
+The owner, on the Tinker-style redraw: "thats even worse by a LOT - just revert to version 1 i guess and we'll keep it for now". The nine Coming soon thumbnails and their notes in docs/STEAM.md are back to the Dec 28 set; the redraw (about $0.80) is set aside.
+
+---
 
 ## Dec 29 2026: the Workshop thumbnails redrawn in the Tinker's look
 
