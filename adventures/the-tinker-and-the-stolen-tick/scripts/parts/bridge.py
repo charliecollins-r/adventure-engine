@@ -508,7 +508,7 @@ bridge = [
         fallbacks={
             'use_item': [
                 "He pushes it back at me with one finger. I've paid.",
-                "He holds it up to the gap in his teeth to see if it fits.",
+                "He gives it a long look, one finger up, and forgets what the finger was for.",
                 "He looks pleased to be asked, and shakes his head till the moss comes off.",
             ]
         },

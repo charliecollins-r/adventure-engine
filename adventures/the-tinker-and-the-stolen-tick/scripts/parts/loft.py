@@ -4,14 +4,14 @@ from .shared import *
 
 BEAM = [(258, 214), (290, 214), (318, 211)]
 WARN = SEQ(
-    BEAT(TRAVERSE([G(256, 216), G(284, 214)], 0.8, 'walk', facing='right'), *SFX('beam_creak')),
+    BEAT(TRAVERSE([G(240, 220), G(284, 214)], 0.8, 'walk', facing='right'), *SFX('beam_creak')),
     BEAT(POSE(STEP('startle', 0.9, CUE('shake', shake=2)), facing='right'), wait=0.85),
     BEAT(TRAVERSE([G(284, 214), G(238, 222)], 0.7, 'walk', facing='right'), wait=1.0),
     BEAT(FACE_US, SAY("No. No, it's fine where it is."), wait=0.8),
     locked=True,
 )
 FALL = SEQ(
-    BEAT(TRAVERSE([G(256, 216), G(290, 214), G(344, 210)], 1.7, 'walk', facing='right'), *SFX('beam_creak')),
+    BEAT(TRAVERSE([G(240, 220), G(290, 214), G(344, 210)], 1.7, 'walk', facing='right'), *SFX('beam_creak')),
     BEAT(POSE(STEP('tip', 0.8), facing='right'), wait=1.5),
     BEAT(
         SHOW('beam_gone'),
@@ -23,7 +23,7 @@ FALL = SEQ(
         TRAVERSE([G(346, 212), G(356, 250), G(360, 380)], 1.0, 'fall', facing='right', hide_at_end=True),
         wait=0.8
     ),
-    BEAT(*SFX('far_thud'), CUE('shake', shake=3), wait=1.4),
+    BEAT(*SFX('far_thud'), CUE('shake', shake=3), wait=0.75),  # he is gone under the boards, and the card has him still going
     BEAT(
         DIE(
             'Ding, Dong, Down',
@@ -155,15 +155,7 @@ UP = [
                 1.55,
                 'climb',
                 facing='up',
-                then=[
-                    TRAVERSE(
-                        [G(113, 240), G(116, 226)],
-                        0.2,
-                        'climb',
-                        facing='up',
-                        then=[SF('climbing', 'false'), TRAVERSE([G(116, 226), G(142, 222), G(172, 230)], 0.8, 'walk', facing='right')],
-                    )
-                ],
+                then=[SF('climbing', 'false'), TRAVERSE([G(116, 228), G(142, 222), G(172, 230)], 0.8, 'walk', facing='right')],
             ),
         ],
     ),

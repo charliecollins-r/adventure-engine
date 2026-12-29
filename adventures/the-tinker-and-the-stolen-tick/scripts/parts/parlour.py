@@ -11,8 +11,20 @@ CATCH = (252 - J['jar_up_stool']['hand'][0][0], 224 - J['jar_up_stool']['hand'][
 
 
 STOOL_AT = (250, 206)  # where the one stool stands when he isn't on it: by the fire's right side (at first, by its left)
-UP_ON = lambda stool, up: POSE(  # a boot on the bar and up
-    STEP('climb_up', 0.4), facing='left', then=[TRAVERSE([list(up)], 0.12, 'climb_up', facing='left', from_here=True, then=[HIDE(stool)])]
+UP_ON = lambda stool, up, from_=None: POSE(  # a boot on the bar and up
+    STEP('climb_up', 0.4),
+    facing='left',
+    then=[
+        TRAVERSE(
+            [list(from_), list(up)] if from_ else [list(up)],
+            0.12,
+            'climb_up',
+            facing='left',
+            route_facing='left',
+            from_here=not from_,
+            then=[HIDE(stool)],
+        )
+    ],
 )
 
 
@@ -55,7 +67,7 @@ CLIMB = [
                 STEP('place_stool_0', 0.4, HIDE('stool_rest')),
                 STEP('place_stool_1', 0.4, sound='boot_drop'),
                 facing='left',
-                then=[SHOW('stool'), UP_ON('stool', G(*UP_HERE)[:2])],
+                then=[SHOW('stool'), UP_ON('stool', G(*UP_HERE)[:2], G(241, 204)[:2])],
             )
         ],
     )

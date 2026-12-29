@@ -108,7 +108,7 @@ GOOSE_IS = {
 OUT_FRONT = G(199, 248, 'up')  # between the goose, tied or loose, and the juggler, and a step nearer us than either
 AND_BACK = lambda *then: [TRAVERSE([OUT_FRONT[:2]], 0.5, 'walk', facing='down', from_here=True, then=list(then))]
 AND_SHOW = lambda *then: [
-    TRAVERSE([G(110, 257)[:2]], 1.0, 'walk', facing='down', from_here=True, then=list(then))
+    TRAVERSE([G(180, 257)[:2]], 0.8, 'walk', facing='down', from_here=True, then=list(then))
 ]  # on open grass, clear of the juggler
 UP_TO = lambda spot, *then: TRAVERSE([spot[:2]], 0.55, 'walk', facing=spot[2], from_here=True, then=list(then))
 AT_STALL = dict(walk_to=OUT_FRONT)

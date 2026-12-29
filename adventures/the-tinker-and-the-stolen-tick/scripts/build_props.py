@@ -357,7 +357,7 @@ WHEELS = [
         & ~((xx >= 211) & (xx <= 213) & (yy > 130)),
     ),
     ((275.5, 103), 15.4, 4, 28, -1, ((78, 52, 40), (128, 90, 58), (164, 120, 74)), (xx > bell_r + 1) & (xx < 294)),
-    ((242, 166), 20.4, 6, 36, -1, ((74, 48, 38), (116, 78, 52), (148, 104, 66)), yy > 161),
+    ((242, 166), 20.4, 4, 36, -1, ((74, 48, 38), (116, 78, 52), (148, 104, 66)), yy > 161),
     (
         (280, 151),
         26.4,
@@ -370,35 +370,48 @@ WHEELS = [
 ]
 
 
+def spokes(cx, cy, s_, turn, wide):
+    d, a = np.hypot(xx - cx, yy - cy), np.arctan2(yy - cy, xx - cx) - turn
+    a = (a + np.pi / s_) % (2 * np.pi / s_) - np.pi / s_
+    return (np.abs(d * np.sin(a)) < wide) & (d * np.cos(a) > 0)
+
+
+def stands(cx, cy, R, s_, see):
+    """The angle the painting's own spokes stand at: where drawn ones cover the most of its brass and the least of its gaps."""
+    ring = see & (np.hypot(xx - cx, yy - cy) < R - 4.5) & (np.hypot(xx - cx, yy - cy) > 5)
+    turns = np.arange(0, 2 * np.pi / s_, 0.02)
+    return max(turns, key=lambda t: (warm[ring & spokes(cx, cy, s_, t, 1.6)].mean() if (ring & spokes(cx, cy, s_, t, 1.6)).any() else 0))
+
+
 def wheels(k):
+    """The painting's own wheels as they stand, and then the same wheels turned: its spoke angles, its widths, its browns."""
     f = np.zeros((270, 480, 4), np.uint8)
-    for (cx, cy), R, s_, n_, way, (sh, md, hi), see in WHEELS:
+    for (cx, cy), R, s_, n_, way, _, see in WHEELS:
         d = np.hypot(xx - cx, yy - cy)
-        a = np.arctan2(yy - cy, xx - cx) - way * k * 2 * np.pi / s_ / 8
         zone = see & (d <= R + 2.2)
-        # what shows between the spokes: the painting's own dark, carried in where its still wheel was
+        if k == 0:
+            f[zone] = np.dstack([TL, np.full(TL.shape[:2], 255)])[zone]
+            continue
+        own = TL[zone & warm & (d > R - 4)]
+        own = own[np.argsort(own.sum(1))]
+        sh, md, hi = (own[int(len(own) * q)] for q in (0.2, 0.55, 0.88))
         bare = zone & ~warm & ~dark
         idx = ndimage.distance_transform_edt(~bare, return_distances=False, return_indices=True)
         f[zone, :3] = TL[idx[0][zone], idx[1][zone]]
         f[zone, 3] = 255
-        sp = np.zeros_like(zone)
-        for i in range(s_):
-            b_ = i * 2 * np.pi / s_
-            u = d * np.cos(a - b_)
-            v = d * np.sin(a - b_)
-            sp |= (u > 0) & (np.abs(v) < 1.35) & (d < R - 1)
-        rim = (d > R - 3) & (d <= R)
-        teeth = (d > R) & (d <= R + 1.7) & (np.cos(a * n_) > 0.1)
-        hub = d < 3.6
-        g = sp | rim | teeth | hub
-        out = zone & ~g & ndimage.binary_dilation(g, np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]])) & (d < R + 1.8)
+        turn = stands(cx, cy, R, s_, see) + way * k * 2 * np.pi / s_ / 8
+        a = np.arctan2(yy - cy, xx - cx) - turn
+        rim = (d > R - 2.6) & (d <= R + 0.2)
+        teeth = (d > R) & (d <= R + 1.6) & (np.cos(a * n_) > 0.1)
+        g = (spokes(cx, cy, s_, turn, 1.45) & (d < R - 1)) | rim | teeth | (d < 3.4)
+        out = zone & ~g & ndimage.binary_dilation(g, np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]]))
         f[out, :3] = (18, 12, 24)
-        lit = (xx - cx) + (yy - cy)
-        col = np.where((lit < -R * 0.35)[..., None], hi, np.where((lit < R * 0.5)[..., None], md, sh))
-        m_ = zone & g
-        f[m_, :3] = col[m_]
-        e = zone & (d < 1.3)
-        f[e, :3] = (30, 20, 28)
+        lit = ((xx - cx) + (yy - cy)) / R  # the light comes from up and to the left, whatever has turned under it
+        edge = spokes(cx, cy, s_, turn, 1.45) & ~spokes(cx + 1, cy + 1, s_, turn, 1.45)
+        col = np.where((lit < -0.55)[..., None] | (edge & (d < R - 3))[..., None], hi, np.where((lit < 1.0)[..., None], md, sh))
+        col = np.where((rim & (d < R - 1.5))[..., None], np.minimum(col, md), col)
+        f[zone & g, :3] = col[zone & g]
+        f[zone & (d < 4.2), :3] = TL[zone & (d < 4.2)]  # its own axle
     return f[Y0:Y1, X0:X1]
 
 
@@ -1634,13 +1647,13 @@ put('sign_wag', _wag, _x0, _y0)
 
 # ── the loft ladder's rails, carried up to where his hands take hold as he comes off it ──────────────────────────────
 _c = low('loft')
-_r = blank(56, 37)
-for _up, _over, _from in ((24, 5, 184), (11, 2, 189)):  # a length, and a length below it with no cap of its own
+_r = blank(56, 45)
+for _up, _over, _from in ((32, 7, 184), (21, 5, 189), (11, 2, 189)):  # a length, and two below it with no cap of their own
     for _y in range(_from, 206):
         for _foot, _cx in ((92.5, 101), (123.5, 131)):
             _m = _cx - (_y - 185) * (_cx - _foot) / 44
             for _x in range(round(_m) - 4, round(_m) + 4):
                 _v = _c[_y, _x].astype(int)
-                if (_v.sum() < 90 or _v[0] > _v[2] + 34 and _v[0] > 90) and 0 <= _y - _up - 160 < 37:
-                    _r[_y - _up - 160, _x + _over - 94] = (*_c[_y, _x], 255)
-put('rail_tops', _r, 94, 160)
+                if (_v.sum() < 90 or _v[0] > _v[2] + 34 and _v[0] > 90) and 0 <= _y - _up - 152 < 45:
+                    _r[_y - _up - 152, _x + _over - 94] = (*_c[_y, _x], 255)
+put('rail_tops', _r, 94, 152)

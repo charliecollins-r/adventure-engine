@@ -14762,6 +14762,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "left",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -14773,7 +14774,8 @@
                     "y": 544
                   }
                 }
-              ]
+              ],
+              "route_facing": "left"
             }
           ]
         },
@@ -14790,6 +14792,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "left",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -14801,7 +14804,8 @@
                     "y": 544
                   }
                 }
-              ]
+              ],
+              "route_facing": "left"
             }
           ]
         },
@@ -15054,6 +15058,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "up",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -15065,7 +15070,8 @@
                     "y": 576
                   }
                 }
-              ]
+              ],
+              "route_facing": "up"
             }
           ]
         },
@@ -15081,6 +15087,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "up",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -15092,7 +15099,8 @@
                     "y": 576
                   }
                 }
-              ]
+              ],
+              "route_facing": "up"
             }
           ]
         },
@@ -15400,6 +15408,7 @@
               ],
               "seconds": 1.0,
               "sprite_set": "walk",
+              "facing": "right",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -15411,7 +15420,8 @@
                     "y": 512
                   }
                 }
-              ]
+              ],
+              "route_facing": "right"
             }
           ]
         },
@@ -15428,6 +15438,7 @@
               ],
               "seconds": 1.0,
               "sprite_set": "walk",
+              "facing": "right",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -15439,7 +15450,8 @@
                     "y": 512
                   }
                 }
-              ]
+              ],
+              "route_facing": "right"
             }
           ]
         },
@@ -16242,9 +16254,9 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [220, 685]
+                        [360, 685]
                       ],
-                      "seconds": 1.0,
+                      "seconds": 0.8,
                       "sprite_set": "walk",
                       "facing": "down",
                       "from_here": true,
@@ -23636,6 +23648,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "left",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -23647,7 +23660,8 @@
                     "y": 533
                   }
                 }
-              ]
+              ],
+              "route_facing": "left"
             }
           ]
         },
@@ -23664,6 +23678,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "left",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -23675,7 +23690,8 @@
                     "y": 533
                   }
                 }
-              ]
+              ],
+              "route_facing": "left"
             }
           ]
         },
@@ -23777,32 +23793,21 @@
                   "facing": "up",
                   "then": [
                     {
+                      "type": "set_flag",
+                      "flag": "climbing",
+                      "value": "false"
+                    },
+                    {
                       "type": "traverse",
                       "path": [
-                        [226, 640],
-                        [232, 603]
+                        [232, 608],
+                        [284, 592],
+                        [344, 613]
                       ],
-                      "seconds": 0.2,
-                      "sprite_set": "climb",
-                      "facing": "up",
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "climbing",
-                          "value": "false"
-                        },
-                        {
-                          "type": "traverse",
-                          "path": [
-                            [232, 603],
-                            [284, 592],
-                            [344, 613]
-                          ],
-                          "seconds": 0.8,
-                          "sprite_set": "walk",
-                          "facing": "right"
-                        }
-                      ]
+                      "seconds": 0.8,
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "route_facing": "right"
                     }
                   ]
                 }
@@ -23862,32 +23867,21 @@
                   "facing": "up",
                   "then": [
                     {
+                      "type": "set_flag",
+                      "flag": "climbing",
+                      "value": "false"
+                    },
+                    {
                       "type": "traverse",
                       "path": [
-                        [226, 640],
-                        [232, 603]
+                        [232, 608],
+                        [284, 592],
+                        [344, 613]
                       ],
-                      "seconds": 0.2,
-                      "sprite_set": "climb",
-                      "facing": "up",
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "climbing",
-                          "value": "false"
-                        },
-                        {
-                          "type": "traverse",
-                          "path": [
-                            [232, 603],
-                            [284, 592],
-                            [344, 613]
-                          ],
-                          "seconds": 0.8,
-                          "sprite_set": "walk",
-                          "facing": "right"
-                        }
-                      ]
+                      "seconds": 0.8,
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "route_facing": "right"
                     }
                   ]
                 }
@@ -29104,7 +29098,7 @@
       "sprite": {
         "file": "sprites/rail_tops.png",
         "frame_width": 56,
-        "frame_height": 37,
+        "frame_height": 45,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -29214,7 +29208,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "route_facing": "left"
             }
           ]
         },
@@ -29287,7 +29282,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "route_facing": "left"
             }
           ]
         },
@@ -29706,13 +29702,14 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [512, 576],
+                        [480, 587],
                         [580, 571],
                         [688, 560]
                       ],
                       "seconds": 1.7,
                       "sprite_set": "walk",
-                      "facing": "right"
+                      "facing": "right",
+                      "route_facing": "right"
                     },
                     {
                       "type": "play_sound",
@@ -29789,7 +29786,7 @@
                               ]
                             },
                             {
-                              "wait": 1.4,
+                              "wait": 0.75,
                               "effects": [
                                 {
                                   "type": "play_sound",
@@ -29854,12 +29851,13 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [512, 576],
+                        [480, 587],
                         [568, 571]
                       ],
                       "seconds": 0.8,
                       "sprite_set": "walk",
                       "facing": "right",
+                      "route_facing": "right",
                       "then": [
                         {
                           "type": "sequence",
@@ -29902,6 +29900,7 @@
                                               "seconds": 0.7,
                                               "sprite_set": "walk",
                                               "facing": "right",
+                                              "route_facing": "left",
                                               "then": [
                                                 {
                                                   "type": "sequence",
@@ -29967,13 +29966,14 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [512, 576],
+                        [480, 587],
                         [580, 571],
                         [688, 560]
                       ],
                       "seconds": 1.7,
                       "sprite_set": "walk",
-                      "facing": "right"
+                      "facing": "right",
+                      "route_facing": "right"
                     },
                     {
                       "type": "play_sound",
@@ -30050,7 +30050,7 @@
                               ]
                             },
                             {
-                              "wait": 1.4,
+                              "wait": 0.75,
                               "effects": [
                                 {
                                   "type": "play_sound",
@@ -30115,12 +30115,13 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [512, 576],
+                        [480, 587],
                         [568, 571]
                       ],
                       "seconds": 0.8,
                       "sprite_set": "walk",
                       "facing": "right",
+                      "route_facing": "right",
                       "then": [
                         {
                           "type": "sequence",
@@ -30163,6 +30164,7 @@
                                               "seconds": 0.7,
                                               "sprite_set": "walk",
                                               "facing": "right",
+                                              "route_facing": "left",
                                               "then": [
                                                 {
                                                   "type": "sequence",
@@ -31211,6 +31213,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "up",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -31222,7 +31225,8 @@
                     "y": 624
                   }
                 }
-              ]
+              ],
+              "route_facing": "up"
             }
           ]
         },
@@ -31239,6 +31243,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "up",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -31250,7 +31255,8 @@
                     "y": 624
                   }
                 }
-              ]
+              ],
+              "route_facing": "up"
             }
           ]
         },
@@ -31848,7 +31854,8 @@
                           ],
                           "seconds": 0.5,
                           "sprite_set": "walk",
-                          "facing": "right"
+                          "facing": "right",
+                          "route_facing": "left"
                         }
                       ]
                     }
@@ -33306,6 +33313,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "left",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -33328,9 +33336,11 @@
                   ],
                   "seconds": 3.2,
                   "sprite_set": "walk",
-                  "facing": "left"
+                  "facing": "left",
+                  "route_facing": "left"
                 }
-              ]
+              ],
+              "route_facing": "left"
             }
           ]
         },
@@ -33347,6 +33357,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "left",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -33369,9 +33380,11 @@
                   ],
                   "seconds": 3.2,
                   "sprite_set": "walk",
-                  "facing": "left"
+                  "facing": "left",
+                  "route_facing": "left"
                 }
-              ]
+              ],
+              "route_facing": "left"
             }
           ]
         },
@@ -33570,6 +33583,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "right",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -33581,7 +33595,8 @@
                     "y": 408
                   }
                 }
-              ]
+              ],
+              "route_facing": "right"
             }
           ]
         },
@@ -33598,6 +33613,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "right",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -33609,7 +33625,8 @@
                     "y": 408
                   }
                 }
-              ]
+              ],
+              "route_facing": "right"
             }
           ]
         },
@@ -33828,7 +33845,8 @@
                           "type": "play_sound",
                           "sound": "audio/sfx/brambles.mp3"
                         }
-                      ]
+                      ],
+                      "route_facing": "up"
                     }
                   ]
                 },
@@ -34017,6 +34035,7 @@
                       "seconds": 0.8,
                       "sprite_set": "walk",
                       "facing": "up",
+                      "route_facing": "up",
                       "then": [
                         {
                           "type": "sequence",
@@ -34040,6 +34059,7 @@
                                   "seconds": 0.8,
                                   "sprite_set": "walk",
                                   "facing": "left",
+                                  "route_facing": "right",
                                   "then": [
                                     {
                                       "type": "sequence",
@@ -34120,7 +34140,8 @@
                           "type": "play_sound",
                           "sound": "audio/sfx/brambles.mp3"
                         }
-                      ]
+                      ],
+                      "route_facing": "up"
                     }
                   ]
                 },
@@ -34309,6 +34330,7 @@
                       "seconds": 0.8,
                       "sprite_set": "walk",
                       "facing": "up",
+                      "route_facing": "up",
                       "then": [
                         {
                           "type": "sequence",
@@ -34332,6 +34354,7 @@
                                   "seconds": 0.8,
                                   "sprite_set": "walk",
                                   "facing": "left",
+                                  "route_facing": "right",
                                   "then": [
                                     {
                                       "type": "sequence",
@@ -36987,6 +37010,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "left",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -36998,7 +37022,8 @@
                     "y": 523
                   }
                 }
-              ]
+              ],
+              "route_facing": "left"
             }
           ]
         },
@@ -37015,6 +37040,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "left",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -37026,7 +37052,8 @@
                     "y": 523
                   }
                 }
-              ]
+              ],
+              "route_facing": "left"
             }
           ]
         },
@@ -37131,7 +37158,8 @@
                     "y": 571
                   }
                 }
-              ]
+              ],
+              "route_facing": "right"
             }
           ]
         },
@@ -37169,7 +37197,8 @@
                     "y": 571
                   }
                 }
-              ]
+              ],
+              "route_facing": "right"
             }
           ]
         },
@@ -37201,6 +37230,7 @@
                       "seconds": 2.4,
                       "sprite_set": "walk",
                       "facing": "right",
+                      "route_facing": "right",
                       "then": [
                         {
                           "type": "sequence",
@@ -37441,6 +37471,7 @@
                       "seconds": 2.3,
                       "sprite_set": "walk",
                       "facing": "right",
+                      "route_facing": "right",
                       "then": [
                         {
                           "type": "sequence",
@@ -37651,6 +37682,7 @@
                       "seconds": 2.4,
                       "sprite_set": "walk",
                       "facing": "right",
+                      "route_facing": "right",
                       "then": [
                         {
                           "type": "sequence",
@@ -37891,6 +37923,7 @@
                       "seconds": 2.3,
                       "sprite_set": "walk",
                       "facing": "right",
+                      "route_facing": "right",
                       "then": [
                         {
                           "type": "sequence",
@@ -38175,7 +38208,8 @@
                     "y": 571
                   }
                 }
-              ]
+              ],
+              "route_facing": "right"
             }
           ]
         },
@@ -38213,7 +38247,8 @@
                     "y": 571
                   }
                 }
-              ]
+              ],
+              "route_facing": "right"
             }
           ]
         },
@@ -38245,6 +38280,7 @@
                       "seconds": 2.4,
                       "sprite_set": "walk",
                       "facing": "right",
+                      "route_facing": "right",
                       "then": [
                         {
                           "type": "sequence",
@@ -38485,6 +38521,7 @@
                       "seconds": 2.3,
                       "sprite_set": "walk",
                       "facing": "right",
+                      "route_facing": "right",
                       "then": [
                         {
                           "type": "sequence",
@@ -38695,6 +38732,7 @@
                       "seconds": 2.4,
                       "sprite_set": "walk",
                       "facing": "right",
+                      "route_facing": "right",
                       "then": [
                         {
                           "type": "sequence",
@@ -38935,6 +38973,7 @@
                       "seconds": 2.3,
                       "sprite_set": "walk",
                       "facing": "right",
+                      "route_facing": "right",
                       "then": [
                         {
                           "type": "sequence",
@@ -40467,6 +40506,7 @@
                       "seconds": 0.45,
                       "sprite_set": "walk",
                       "facing": "right",
+                      "route_facing": "right",
                       "then": [
                         {
                           "type": "sequence",
@@ -41006,7 +41046,7 @@
       "fallbacks": {
         "use_item": [
           "He pushes it back at me with one finger. I've paid.",
-          "He holds it up to the gap in his teeth to see if it fits.",
+          "He gives it a long look, one finger up, and forgets what the finger was for.",
           "He looks pleased to be asked, and shakes his head till the moss comes off."
         ]
       },
@@ -41667,6 +41707,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "left",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -41691,9 +41732,11 @@
                   ],
                   "seconds": 3.5,
                   "sprite_set": "walk",
-                  "facing": "left"
+                  "facing": "left",
+                  "route_facing": "left"
                 }
-              ]
+              ],
+              "route_facing": "left"
             }
           ]
         },
@@ -41710,6 +41753,7 @@
               ],
               "seconds": 0.7,
               "sprite_set": "walk",
+              "facing": "left",
               "fade_out": 0.35,
               "hide_at_end": true,
               "then": [
@@ -41734,9 +41778,11 @@
                   ],
                   "seconds": 3.5,
                   "sprite_set": "walk",
-                  "facing": "left"
+                  "facing": "left",
+                  "route_facing": "left"
                 }
-              ]
+              ],
+              "route_facing": "left"
             }
           ]
         },
@@ -42206,14 +42252,15 @@
                                 }
                               ]
                             }
-                          ]
+                          ],
+                          "route_facing": "up"
                         }
                       ]
                     }
                   ]
                 },
                 {
-                  "wait": 3.0,
+                  "wait": 2.6,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -42230,7 +42277,12 @@
                     {
                       "type": "play_sound",
                       "sound": "audio/sfx/door.mp3"
-                    },
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
                     {
                       "type": "move_object",
                       "object": "witch_walk",
@@ -42417,7 +42469,8 @@
                               "lock_input": true,
                               "in_view": false
                             }
-                          ]
+                          ],
+                          "route_facing": "down"
                         }
                       ]
                     }
@@ -42512,14 +42565,15 @@
                                 }
                               ]
                             }
-                          ]
+                          ],
+                          "route_facing": "up"
                         }
                       ]
                     }
                   ]
                 },
                 {
-                  "wait": 3.0,
+                  "wait": 2.6,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -42536,7 +42590,12 @@
                     {
                       "type": "play_sound",
                       "sound": "audio/sfx/door.mp3"
-                    },
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
                     {
                       "type": "move_object",
                       "object": "witch_walk",
@@ -42820,14 +42879,15 @@
                                 }
                               ]
                             }
-                          ]
+                          ],
+                          "route_facing": "up"
                         }
                       ]
                     }
                   ]
                 },
                 {
-                  "wait": 3.0,
+                  "wait": 2.6,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -42844,7 +42904,12 @@
                     {
                       "type": "play_sound",
                       "sound": "audio/sfx/door.mp3"
-                    },
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.45,
+                  "effects": [
                     {
                       "type": "move_object",
                       "object": "witch_walk",
@@ -43014,7 +43079,8 @@
                               "lock_input": true,
                               "in_view": false
                             }
-                          ]
+                          ],
+                          "route_facing": "down"
                         }
                       ]
                     }
@@ -44828,7 +44894,8 @@
                     "y": 581
                   }
                 }
-              ]
+              ],
+              "route_facing": "up"
             }
           ]
         },
@@ -44861,7 +44928,8 @@
                     "y": 581
                   }
                 }
-              ]
+              ],
+              "route_facing": "up"
             }
           ]
         },
@@ -45610,6 +45678,7 @@
         "rows": 1,
         "frame_rate": 5,
         "scale": 2.0,
+        "fade_in": 0.2,
         "speaker": [
           "Mother Nettlebone",
           "The witch",
@@ -53419,7 +53488,8 @@
                                   ],
                                   "seconds": 0.9,
                                   "sprite_set": "walk",
-                                  "facing": "left"
+                                  "facing": "left",
+                                  "route_facing": "left"
                                 }
                               ]
                             },
@@ -53487,7 +53557,8 @@
                           "lock_input": true,
                           "in_view": false
                         }
-                      ]
+                      ],
+                      "route_facing": "up"
                     }
                   ]
                 }
@@ -53582,7 +53653,8 @@
                                   ],
                                   "seconds": 0.9,
                                   "sprite_set": "walk",
-                                  "facing": "left"
+                                  "facing": "left",
+                                  "route_facing": "left"
                                 }
                               ]
                             },
@@ -53650,7 +53722,8 @@
                           "lock_input": true,
                           "in_view": false
                         }
-                      ]
+                      ],
+                      "route_facing": "up"
                     }
                   ]
                 }
@@ -53726,7 +53799,8 @@
                           ],
                           "seconds": 0.9,
                           "sprite_set": "walk",
-                          "facing": "left"
+                          "facing": "left",
+                          "route_facing": "left"
                         }
                       ]
                     },
@@ -53864,7 +53938,8 @@
                   "lock_input": true,
                   "in_view": false
                 }
-              ]
+              ],
+              "route_facing": "up"
             }
           ]
         },
@@ -53934,7 +54009,8 @@
                           ],
                           "seconds": 0.9,
                           "sprite_set": "walk",
-                          "facing": "left"
+                          "facing": "left",
+                          "route_facing": "left"
                         }
                       ]
                     },
@@ -54072,7 +54148,8 @@
                   "lock_input": true,
                   "in_view": false
                 }
-              ]
+              ],
+              "route_facing": "up"
             }
           ]
         },
@@ -54296,7 +54373,8 @@
                     "y": 571
                   }
                 }
-              ]
+              ],
+              "route_facing": "up"
             }
           ]
         },
@@ -54324,7 +54402,8 @@
                     "y": 571
                   }
                 }
-              ]
+              ],
+              "route_facing": "up"
             }
           ]
         },
@@ -55132,6 +55211,7 @@
                           "seconds": 0.12,
                           "sprite_set": "climb_up",
                           "facing": "left",
+                          "route_facing": "left",
                           "from_here": true,
                           "then": [
                             {
@@ -55249,7 +55329,8 @@
                                                         }
                                                       ]
                                                     }
-                                                  ]
+                                                  ],
+                                                  "route_facing": "right"
                                                 }
                                               ]
                                             }
@@ -55684,12 +55765,14 @@
                                 {
                                   "type": "traverse",
                                   "path": [
+                                    [482, 544],
                                     [430, 536]
                                   ],
                                   "seconds": 0.12,
                                   "sprite_set": "climb_up",
                                   "facing": "left",
-                                  "from_here": true,
+                                  "route_facing": "left",
+                                  "from_here": false,
                                   "then": [
                                     {
                                       "type": "hide_object",
@@ -55783,7 +55866,8 @@
                                                         }
                                                       ]
                                                     }
-                                                  ]
+                                                  ],
+                                                  "route_facing": "right"
                                                 }
                                               ]
                                             }
@@ -55877,12 +55961,14 @@
                                 {
                                   "type": "traverse",
                                   "path": [
+                                    [482, 544],
                                     [430, 536]
                                   ],
                                   "seconds": 0.12,
                                   "sprite_set": "climb_up",
                                   "facing": "left",
-                                  "from_here": true,
+                                  "route_facing": "left",
+                                  "from_here": false,
                                   "then": [
                                     {
                                       "type": "hide_object",
@@ -56248,12 +56334,14 @@
                                 {
                                   "type": "traverse",
                                   "path": [
+                                    [482, 544],
                                     [430, 536]
                                   ],
                                   "seconds": 0.12,
                                   "sprite_set": "climb_up",
                                   "facing": "left",
-                                  "from_here": true,
+                                  "route_facing": "left",
+                                  "from_here": false,
                                   "then": [
                                     {
                                       "type": "hide_object",
@@ -56467,7 +56555,8 @@
                                                               "text": "I take the wax out. Tick, tick, tick, tick. Is that all you are?",
                                                               "voice": "audio/voice/jory_026_b.mp3"
                                                             }
-                                                          ]
+                                                          ],
+                                                          "route_facing": "down"
                                                         }
                                                       ]
                                                     }
@@ -57109,6 +57198,7 @@
                               "seconds": 0.12,
                               "sprite_set": "climb_up",
                               "facing": "left",
+                              "route_facing": "left",
                               "from_here": true,
                               "then": [
                                 {
@@ -61280,12 +61370,14 @@
                                 {
                                   "type": "traverse",
                                   "path": [
+                                    [482, 544],
                                     [430, 536]
                                   ],
                                   "seconds": 0.12,
                                   "sprite_set": "climb_up",
                                   "facing": "left",
-                                  "from_here": true,
+                                  "route_facing": "left",
+                                  "from_here": false,
                                   "then": [
                                     {
                                       "type": "hide_object",
@@ -61499,7 +61591,8 @@
                                                               "text": "I take the wax out. Tick, tick, tick, tick. Is that all you are?",
                                                               "voice": "audio/voice/jory_026_b.mp3"
                                                             }
-                                                          ]
+                                                          ],
+                                                          "route_facing": "down"
                                                         }
                                                       ]
                                                     }
@@ -63091,7 +63184,7 @@
         "rows": 1,
         "frame_rate": 0,
         "frame_width": 144,
-        "frame_height": 32,
+        "frame_height": 114,
         "directions": [
           "right"
         ],

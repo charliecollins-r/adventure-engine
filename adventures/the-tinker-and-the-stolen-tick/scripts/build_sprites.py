@@ -2045,9 +2045,9 @@ def gripped(f, body, x, y, box):
 
 
 def flat_out(cap):
-    x = 22 if cap else 0
-    parts = [(pack2, x + 14, 14), (tip2, x, 0), (root2, x + 50, 17)] + ([(cap_down, 0, 15)] if cap else [])
-    return gripped(canvas(x + 97, 31, *parts), tip2, x, 0, (46, 20, 58, 28))
+    x, y = (22, 82) if cap else (0, 0)  # with his cap: still up in the air, where the card has it
+    parts = [(pack2, x + 14, y + 14), (tip2, x, y), (root2, x + 50, y + 17)] + ([(cap_down, 23, 0)] if cap else [])
+    return gripped(canvas(x + 97, y + 31, *parts), tip2, x, y, (46, 20, 58, 28))
 
 
 go0 = gripped(canvas(82, 78, (tip0, 0, 4), (root0, 32, 2)), tip0, 0, 4, (34, 0, 44, 10))
@@ -3427,11 +3427,16 @@ def _troll(c, get):
 def _wolf(c, get):
     if c == 2:
         return [get(2, r) for r in range(3)]
-    f = get(c, 1)
-    g, head = f.copy(), get(c, 0)[:24]
-    g[:24] = 0
-    g[:24, 4:] = head[:, :-4]  # the shut muzzle on the shoulders he talks with
-    return [g, f, f]
+    f, was = get(c, 1), get(c, 0)
+    head = np.zeros_like(was)
+    head[:, 4:] = was[:, :-4]  # the shut muzzle, where the talking head's is
+    g = f.copy()  # his head as he talks, whole, and only the jaw brought up to it
+    g[18:23, 19:28] = head[18:23, 20:29]
+    h = g.copy()
+    h[18, 19:22] = 0
+    h[18, 22:27] = f[18, 22:27]
+    h[19:21, 19:25] = f[21:23, 19:25]
+    return [g, h, f]
 
 
 def _magpie(c, get):
