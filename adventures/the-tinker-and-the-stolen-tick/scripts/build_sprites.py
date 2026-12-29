@@ -1848,10 +1848,20 @@ def blanketed(name, x0, y0):
     S.save(f, JORY[name]['file'])
 
 
-for y, x0, x1 in ((49, 20, 36), (50, 21, 36), (51, 22, 36), (52, 24, 35), (53, 26, 33)):  # the seat of his trousers, on the ground
+# the seat of his breeches, on the ground: nothing left of the pan's rim, its bowl or the blanket's edge
+for y, x0, x1 in ((45, 18, 24), (46, 18, 37), (47, 18, 38), (48, 19, 38), (49, 20, 38), (50, 21, 37), (51, 23, 35)):
     for x in range(x0, x1):
-        if _b[y, x, 3] == 0 or _pan[y, x] or _b[y, x, :3].sum() < 90:
-            _b[y, x] = (*((54, 30, 32) if y == 53 or x == x0 else (92, 54, 38) if y > 50 else (122, 74, 44)), 255)
+        if y < 49 and _b[y, x, 3] and _b[y, x, :3].astype(int).sum() > 200:
+            continue  # his apron and his thigh, as drawn
+        fold = x in (25, 31) and 46 < y < 50
+        rim = y == 51 or x == x0 or (y == 50 and x in (x0 + 1, x1 - 1))
+        _b[y, x] = (*((62, 36, 46) if rim else (92, 56, 48) if fold or y > 48 else (122, 74, 44)), 255)
+_b[48:56, 13:16] = 0  # behind his wrist
+_b[51:54, 11:13] = 0
+_b[53, 10] = 0
+_b[49:56, 34:40][_b[49:56, 34:40, :3].sum(axis=2) < 150] = 0
+for x in range(35, 38):
+    _b[49, x] = (62, 36, 46, 255)
 Image.fromarray(_b).save('sprites/jory_sit_down.png')
 for y in range(41, 54):  # and his seat in brown over the pan, not one black shape with it
     for x in range(17, 38):

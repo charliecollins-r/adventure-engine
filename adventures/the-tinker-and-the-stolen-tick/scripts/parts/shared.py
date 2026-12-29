@@ -68,6 +68,15 @@ def SEQ(*beats, in_view=True, locked=False):
     return _SEQ(*beats, **kw)
 
 
+def WHILE_SAID(set_, facing, *effects):
+    """The beats of him standing in one of his sets for as long as a line in `effects` is up, and not a moment after a
+    skip of it. For lines an event says: a pose's ends_with_line only hears a skip in what a click has started."""
+    return [
+        BEAT(SET_CHAR(sprite_set=set_, facing=facing), *effects),
+        BEAT(SET_CHAR(sprite_set='idle'), after_voice=True, wait=0.4),
+    ]
+
+
 def _next_leg(e):
     """The pose or walk that follows on from this one, if one does."""
     return next((t for t in e.get('then', []) if t['type'] in ('play_pose', 'traverse')), None)

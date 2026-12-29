@@ -521,21 +521,20 @@ HOME_CROSS = [
             DELAY(
                 1.4,
                 [
+                    # his ears are up before he can stop them, and down, and he looks anywhere else: timed on their own, so
+                    # a skipped line lets go of the moment at once (and he is back in his sulk by then either way)
+                    DELAY(1.8, [HIDE('grisle_tempted'), SHOW('grisle_sulk')]),
+                    DELAY(5.7, [PLAY_ANIM('grisle_sulk', [1, 0, 1, 0, 1], 3)]),
                     SEQ(
-                        BEAT(  # his ears are up before he can stop them...
-                            POSE(STEP('jar_on', clip_seconds(IT_IS_ROUND, 0.5)), facing='right', holds=True),
+                        BEAT(
+                            SET_CHAR(sprite_set='jar_on', facing='right'),
                             HIDE('grisle_sulk'),
                             SHOW('grisle_tempted'),
-                            BY(
-                                WOLF,
-                                IT_IS_ROUND,
-                                position='top',
-                            ),
+                            BY(WOLF, IT_IS_ROUND, position='top'),
                         ),
-                        BEAT(HIDE('grisle_tempted'), SHOW('grisle_sulk'), at_voice=1.8),  # ...and down, and he looks anywhere else
-                        BEAT(PLAY_ANIM('grisle_sulk', [1, 0, 1, 0, 1], 3), at_voice=5.7),
+                        BEAT(HIDE('grisle_tempted'), SHOW('grisle_sulk'), SET_CHAR(sprite_set='idle'), after_voice=True, wait=0.4),
                         locked=True,
-                    )
+                    ),
                 ],
             ),
         ],

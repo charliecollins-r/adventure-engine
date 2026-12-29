@@ -59,6 +59,8 @@ CUTS = {
     "The clock's stopped, too. Now that I could take a look at.": ('jory_002', None, 5.4, 'jory_002_b'),
     "Whatever I pick up goes in my pack. Choose a thing, then choose what to try it on.": ('jory_751', 5.35),
     "Or try two things on each other: that's how you get soup.": ('jory_751', None, 5.45, 'jory_751_b'),
+    "Got you! In you go, and on with the lid.": ('jory_027', 3.85),
+    "He looks at me through the glass, and he's grinning. I think that's his only face.": ('jory_027', None, 3.95, 'jory_027_b'),
     "Out it all goes, up the chimney.": ('jory_026', 2.35),
     "I take the wax out. Tick, tick, tick, tick. Is that all you are?": ('jory_026', None, 2.45, 'jory_026_b'),
     "SEEDS. Oh, no. Oh, you horrible little... no, no, no.": ('witch_002', None, 3.3, 'witch_002_b'),  # her portrait turns between them

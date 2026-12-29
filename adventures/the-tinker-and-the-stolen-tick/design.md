@@ -194,6 +194,7 @@ The direct route finds none of them.
 - `hideVerbLabel` hides the verb and the hover names for as long as a `camera_zoom` is held, not only while it moves. The standoff eases back to 1x because of it.
 - A `shake` can open a dark strip at the picture's edge, and a phone's scroll arrow can cover a dialogue choice.
 - `check-package-in-browser.cjs` listens for the room sound before a 30 s opening is over.
+- `playPose` runs a pose's `then` with no talk chain (`later`), so an `ends_with_line` pose inside it stays up for its whole clip after a skip (the scoured pan, the cloves, Glint's key). The chain could be carried into `then`; an event's poses have none at all (worked round with `WHILE_SAID`).
 
 ## Rounds
 
@@ -244,6 +245,9 @@ The direct route finds none of them.
 - Round 15 (commit c481f003, the Polish Lead, whole game): 9.45, not ready, down to six: a mouth painted open that could not shut (the bright pan), wheels that still changed, his last line said by his chin, fists beside the loft ladder's rails, two deeds told and not done.
 - Round 15's fixes: the room's dimming of its figures (`sprite_filter`) had been turning the gold wheels brown: they are drawn unfiltered, and the same drawing stands there before they turn, so there is nothing to swap; the pan's face and his grin redrawn; he leans as the loft's ladder leans (`climb_lean`); the two lines say only what is seen. `mouths.py` names any mouth that is the same open and shut.
 - Rule from round 15: a sprite that stands in for a piece of the painting has the room's filter off, and is there from the start.
+- Round 16 (commit b1d668ed, the Polish Lead, whole game): 9.45, not ready, down to four: a garden that answered nothing for six seconds after the climax (a 26-second pose, long replaced on the screen, still holding the lock), a slab of the old skillet's drawing under him where the troll sets him down, catch-alls that told deeds his empty hands didn't do, a hand on the hour hand as he says "minute hand". Proved: 15,006,861 states, 0 soft-locked.
+- Round 16's fixes: the pan stays up as his standing set, and the garden answers as he lowers it; the seat of his breeches drawn; the catch-alls say only what he thinks; his fist is round the end of the minute hand's tail. "Got you!" is two lines from the one take, and the walk home's held jar comes down with a skipped line (`WHILE_SAID`).
+- Rule from round 16: play every action once more skipping every line, and time what is left: nothing locked, nothing held, once nobody is talking. A long pose is never a way to keep something up; a standing set is. (Still open, the engine's: a pose inside another pose's `then` doesn't hear a skip.)
 - The owner, Dec 28: "make sure that any of their transition/animation/etc sprites have a PROPERLY located mouth when speaking". Every head checked at seven times its size (`scripts/mouths.py`): half of Jory's poses had the mouth on an ear, a cheek or his collar, and Grisle, Mossback, Glint and Tock changed their whole body between a shut mouth and an open one. All are measured by hand now (`MOUTH_AT` in `build_sprites.py`), and only a mouth moves.
 - Rule: a mouth is placed by eye on each drawing, never guessed from its colours, and looked at on every pose; a talking sheet is one body with its mouth redrawn.
 - The owner, Dec 28: the fair green's background was "static". It was a bed made in code from filtered noise, and so were six others. All seven are gone; the stopped kingdom has its music and nothing under it.

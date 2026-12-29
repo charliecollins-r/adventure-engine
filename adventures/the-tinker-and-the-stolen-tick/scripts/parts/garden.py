@@ -325,7 +325,11 @@ GOES_HOME = [
         POSE(
             STEP(UP, 0.45),
             facing='left',
-            then=[FACE_US, SAY("Gran always said that pan would save my life. She meant the breakfasts."), SCORE('curse', 2)],
+            then=[
+                SET_CHAR(sprite_set='idle', facing='down'),
+                SAY("Gran always said that pan would save my life. She meant the breakfasts."),
+                SCORE('curse', 2),
+            ],
         ),
         wait=1.4,
     ),
@@ -346,7 +350,9 @@ CLIMAX = SEQ(
         BURST_OUT,
         *SFX('ricochet'),
         CUE('flash', color=[190, 255, 160]),
-        POSE(STEP(RECOIL, 0.45), STEP('raise', 26.0), facing='left'),
+        # and the pan stays up on him as his standing set, not as a long pose: a pose's clock would run on after she has
+        # gone, and the garden would answer nothing until it stopped
+        POSE(STEP(RECOIL, 0.45), facing='left', then=[SET_CHAR(sprite_set='raise', facing='left')]),
         wait=0.4,
     ),
     # ...and what it found there: her own face, and the picture is all of it

@@ -232,7 +232,7 @@ loft = [
             I('use_item', SAY("The hands are up here. The winding's done downstairs."), item='winding_key'),
             I('talk', SAY("They say a stopped clock's right twice a day. They never tried to catch a coach by one.")),
         ],
-        walk_to=SPOT('pluck', 239, 0, 'right', floor_y=192),  # his hand on its tail
+        walk_to=SPOT('pluck', 239, 0, 'right', floor_y=198),  # his fist round the end of the minute hand's tail, the rest of it showing above
         look_range=False
     ),
     obj(
