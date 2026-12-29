@@ -59,6 +59,7 @@ CUTS = {
     "The clock's stopped, too. Now that I could take a look at.": ('jory_002', None, 5.4, 'jory_002_b'),
     "Whatever I pick up goes in my pack. Choose a thing, then choose what to try it on.": ('jory_751', 5.35),
     "Or try two things on each other: that's how you get soup.": ('jory_751', None, 5.45, 'jory_751_b'),
+    "It isn't stuck. It just hasn't been told.": ('jory_914', None, 4.5, 'jory_914_b'),
     "Got you! In you go, and on with the lid.": ('jory_027', 3.85),
     "He looks at me through the glass, and he's grinning. I think that's his only face.": ('jory_027', None, 3.95, 'jory_027_b'),
     "Out it all goes, up the chimney.": ('jory_026', 2.35),

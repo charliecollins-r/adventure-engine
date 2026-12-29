@@ -319,7 +319,7 @@ GOES_HOME = [
         wait=0.9,
     ),
     # up on the bell post to shout at him, under no face but her own new one, and away over the thatch when she has done
-    BEAT(HIDE('cuckoo'), SHOW('cuckoo_post'), BY(CUCKOO, "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!"), wait=1.72),
+    BEAT(HIDE('cuckoo'), SHOW('cuckoo_post'), BY(CUCKOO, "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!", position='bottom'), wait=1.72),
     BEAT(
         HIDE('cuckoo_post'),
         *RUN('cuckoo', POST, [(190, 30), (300, 16), (400, -40)], 1.7, facing='right', hide_at_end=True),

@@ -512,10 +512,11 @@
         ]
       },
       "The cuckoo": {
-        "name": "Mother Nettlebone",
+        "name": "The cuckoo",
         "portrait": {
           "image": "portraits/cuckoo.png",
-          "name": "Mother Nettlebone"
+          "name": "Mother Nettlebone",
+          "side": "left"
         }
       },
       "Dame Honoria, waiting": {
@@ -25690,8 +25691,8 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "offer",
-                  "seconds": 2.22
+                  "sprite_set": "pluck",
+                  "seconds": 5.21
                 }
               ],
               "facing": "right",
@@ -25706,9 +25707,16 @@
               "type": "play_animation",
               "object": "tock_new",
               "frames": [
-                0,
                 1,
-                0
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
               ],
               "fps": 2
             }
@@ -26848,8 +26856,8 @@
         }
       ],
       "walk_to": {
-        "x": 432,
-        "y": 571,
+        "x": 402,
+        "y": 555,
         "facing": "right"
       },
       "sprite": {
@@ -27008,8 +27016,8 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "offer",
-                  "seconds": 2.22
+                  "sprite_set": "pluck",
+                  "seconds": 5.21
                 }
               ],
               "facing": "right",
@@ -27024,9 +27032,16 @@
               "type": "play_animation",
               "object": "tock",
               "frames": [
-                0,
                 1,
-                0
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
               ],
               "fps": 2
             }
@@ -28166,8 +28181,8 @@
         }
       ],
       "walk_to": {
-        "x": 432,
-        "y": 571,
+        "x": 402,
+        "y": 555,
         "facing": "right"
       },
       "sprite": {
@@ -29552,7 +29567,7 @@
               "steps": [
                 {
                   "sprite_set": "pluck",
-                  "seconds": 2.1
+                  "seconds": 3.3
                 }
               ],
               "facing": "right",
@@ -29560,8 +29575,8 @@
             },
             {
               "type": "message",
-              "text": "I lean on the minute hand. It'd be cheating, and it doesn't budge. It isn't stuck. It just hasn't been told.",
-              "voice": "audio/voice/jory_914.mp3"
+              "text": "It isn't stuck. It just hasn't been told.",
+              "voice": "audio/voice/jory_914_b.mp3"
             }
           ]
         },
@@ -47316,6 +47331,7 @@
                                   "type": "message",
                                   "text": "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!",
                                   "speaker": "The cuckoo",
+                                  "position": "bottom",
                                   "voice": "audio/voice/witch_006.mp3"
                                 }
                               ]
@@ -50495,6 +50511,7 @@
                                   "type": "message",
                                   "text": "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!",
                                   "speaker": "The cuckoo",
+                                  "position": "bottom",
                                   "voice": "audio/voice/witch_006.mp3"
                                 }
                               ]
@@ -59294,6 +59311,7 @@
                                   "type": "message",
                                   "text": "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!",
                                   "speaker": "The cuckoo",
+                                  "position": "bottom",
                                   "voice": "audio/voice/witch_006.mp3"
                                 }
                               ]

@@ -663,8 +663,8 @@ SPEAKERS[WOLF]['variants'].insert(
     0, {'when': [F('wolf_fetched')], 'portrait': {'image': face('grisle_shamed', 'grisle'), 'name': 'Gentleman Grisle'}}
 )
 SPEAKERS['The cuckoo'] = {
-    'name': WITCH,
-    **({'portrait': {'image': 'portraits/cuckoo.png', 'name': WITCH}} if have('portraits/cuckoo.png') else {}),
+    'name': 'The cuckoo',  # a name of her own: the player keeps a speaker's side, and Mother Nettlebone's is over him
+    **({'portrait': {'image': 'portraits/cuckoo.png', 'name': WITCH, 'side': 'left'}} if have('portraits/cuckoo.png') else {}),
 }
 SPEAKERS['Dame Honoria, waiting'] = {'name': 'Dame Honoria'}  # flapping in plain sight: no portrait, and nothing over the clock
 SPEAKERS['Tock, winding'] = {'name': TOCK}  # she is in the picture and has a face: no portrait over the works

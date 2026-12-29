@@ -243,7 +243,10 @@ tower = [
             I('look', SAY("Tick and Tock, side by side. It's like looking at a full set of spoons.")),
             I(
                 'hand',
-                [REACH('right', SAY("I offer her a finger. She shakes it. Once. Precisely.")), PLAY_ANIM('tock', [0, 1, 0], 2)],
+                [
+                    REACH('right', SAY("I offer her a finger. She shakes it. Once. Precisely."), set_='pluck', whole=True),
+                    PLAY_ANIM('tock', [1] * 10, 2),
+                ],
                 [F('met_tock')],
             ),
             I('hand', REACH('right', SAY("I wouldn't. She looks as though she'd wind up."), set_='startle', seconds=0.6)),
@@ -281,7 +284,7 @@ tower = [
             'frame_rate': 2.4,
             'hit_min': 60,
         },
-        walk_to=G(216, 214, 'right'),
+        walk_to=SPOT('pluck', 230, 119, 'right', floor_y=208),  # his finger where her hand comes up to it
         talk_range=170,
         fallbacks={
             'use_item': [

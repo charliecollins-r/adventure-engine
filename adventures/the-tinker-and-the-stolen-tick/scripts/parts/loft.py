@@ -243,7 +243,8 @@ loft = [
                 'hand',
                 REACH(
                     'right',
-                    SAY("I lean on the minute hand. It'd be cheating, and it doesn't budge. It isn't stuck. It just hasn't been told."),
+                    SAY("It isn't stuck. It just hasn't been told."),
+                    whole=True,
                     set_='pluck',
                 ),
             ),

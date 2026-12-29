@@ -3979,6 +3979,13 @@
    "start": 3.95
   },
   {
+   "take": "audio/voice/source/jory/jory_914.mp3",
+   "clip": "jory_914_b",
+   "text": "It isn't stuck. It just hasn't been told.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "start": 4.5
+  },
+  {
    "take": "audio/voice/source/wolf/wolf_030.mp3",
    "clip": "wolf_030",
    "text": "Forgotten something? One does, when one's mind is on supper.",
@@ -4964,3577 +4971,3570 @@
   {
    "take": "audio/voice/source/jory/jory_1282.mp3",
    "clip": "jory_1282",
-   "text": "I lean on the minute hand. It'd be cheating, and it doesn't budge. It isn't stuck. It just hasn't been told.",
+   "text": "The hands are up here. The winding's done downstairs.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1283.mp3",
    "clip": "jory_1283",
-   "text": "The hands are up here. The winding's done downstairs.",
+   "text": "They say a stopped clock's right twice a day. They never tried to catch a coach by one.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1284.mp3",
    "clip": "jory_1284",
-   "text": "They say a stopped clock's right twice a day. They never tried to catch a coach by one.",
+   "text": "I've got something gold.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1285.mp3",
    "clip": "jory_1285",
-   "text": "I've got something gold.",
+   "text": "Saint Somebody, holding a clock. It's the donkey in the corner that's had all the care taken over it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1286.mp3",
    "clip": "jory_1286",
-   "text": "Saint Somebody, holding a clock. It's the donkey in the corner that's had all the care taken over it.",
+   "text": "I'd leave a thumbprint on a saint.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1287.mp3",
    "clip": "jory_1287",
-   "text": "I'd leave a thumbprint on a saint.",
+   "text": "Put in a word for us.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1288.mp3",
    "clip": "jory_1288",
-   "text": "Put in a word for us.",
+   "text": "Not a word. It's outlasted eleven vicars that way.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1289.mp3",
    "clip": "jory_1289",
-   "text": "Not a word. It's outlasted eleven vicars that way.",
+   "text": "Evening, Mister Quill. You've scrubbed up well.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1290.mp3",
    "clip": "jory_1290",
-   "text": "Evening, Mister Quill. You've scrubbed up well.",
+   "text": "It worked, Mister Quill.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1291.mp3",
    "clip": "jory_1291",
-   "text": "It worked, Mister Quill.",
+   "text": "The witch has gone, Mister Quill.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1292.mp3",
    "clip": "jory_1292",
-   "text": "The witch has gone, Mister Quill.",
+   "text": "I've a witch counting dandelion seed.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1293.mp3",
    "clip": "jory_1293",
-   "text": "I've a witch counting dandelion seed.",
+   "text": "What's the time? Caw, it says. It's as good an answer as any I've had.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1294.mp3",
    "clip": "jory_1294",
-   "text": "What's the time? Caw, it says. It's as good an answer as any I've had.",
+   "text": "Not mine. I've been chased out of riper.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1295.mp3",
    "clip": "jory_1295",
-   "text": "Not mine. I've been chased out of riper.",
+   "text": "A nice dark hole in a lot of thorns, with a little trodden path going in, and somebody's left his boots.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1296.mp3",
    "clip": "jory_1296",
-   "text": "A nice dark hole in a lot of thorns, with a little trodden path going in, and somebody's left his boots.",
+   "text": "I'd have to wade past the landlord.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1297.mp3",
    "clip": "jory_1297",
-   "text": "I'd have to wade past the landlord.",
+   "text": "The river's stopped with all its waves up. Every drop's hanging where it was thrown.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1298.mp3",
    "clip": "jory_1298",
-   "text": "The river's stopped with all its waves up. Every drop's hanging where it was thrown.",
+   "text": "It bounces. Three times. I fetch it back before anyone in a waistcoat hears.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1299.mp3",
    "clip": "jory_1299",
-   "text": "It bounces. Three times. I fetch it back before anyone in a waistcoat hears.",
+   "text": "Ferns, and behind them everything he's ever been paid instead of toll. It's mostly shins.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1300.mp3",
    "clip": "jory_1300",
-   "text": "Ferns, and behind them everything he's ever been paid instead of toll. It's mostly shins.",
+   "text": "I'd only disturb the accounts.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1301.mp3",
    "clip": "jory_1301",
-   "text": "I'd only disturb the accounts.",
+   "text": "I daren't look round.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1302.mp3",
    "clip": "jory_1302",
-   "text": "I daren't look round.",
+   "text": "It can wait. She won't.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1303.mp3",
    "clip": "jory_1303",
-   "text": "It can wait. She won't.",
+   "text": "Later. If there's a later.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1304.mp3",
    "clip": "jory_1304",
-   "text": "Later. If there's a later.",
+   "text": "Ding, I say. Nobody comes. That's the nicest thing about it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1305.mp3",
    "clip": "jory_1305",
-   "text": "Ding, I say. Nobody comes. That's the nicest thing about it.",
+   "text": "Been there. I've a splinter to remember it by.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1306.mp3",
    "clip": "jory_1306",
-   "text": "Been there. I've a splinter to remember it by.",
+   "text": "All three of them looking up at the bell post. I'd not say they're smiling. I'd not say they aren't.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1307.mp3",
    "clip": "jory_1307",
-   "text": "All three of them looking up at the bell post. I'd not say they're smiling. I'd not say they aren't.",
+   "text": "Her chair's empty, the fire's in, and that shelf's gone very quiet.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1308.mp3",
    "clip": "jory_1308",
-   "text": "Her chair's empty, the fire's in, and that shelf's gone very quiet.",
+   "text": "Her chair's empty, her cat's upside down, and that jar's rattling the shelf.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1309.mp3",
    "clip": "jory_1309",
-   "text": "Her chair's empty, her cat's upside down, and that jar's rattling the shelf.",
+   "text": "There she is by the fire, knitting something with too many sleeves.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1310.mp3",
    "clip": "jory_1310",
-   "text": "There she is by the fire, knitting something with too many sleeves.",
+   "text": "And there's something in a jar on the mantel, going like a wasp in a bottle. It's the only thing I've heard tick all evening.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1311.mp3",
    "clip": "jory_1311",
-   "text": "And there's something in a jar on the mantel, going like a wasp in a bottle. It's the only thing I've heard tick all evening.",
+   "text": "And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have to come out. And stay out.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1312.mp3",
    "clip": "jory_1312",
-   "text": "And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have to come out. And stay out.",
+   "text": "She's got her back to the glass. I'd wager she always has.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1313.mp3",
    "clip": "jory_1313",
-   "text": "She's got her back to the glass. I'd wager she always has.",
+   "text": "Back in, before she's picked her needle! ...She's sat down again. She's lost her place.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1314.mp3",
    "clip": "jory_1314",
-   "text": "Back in, before she's picked her needle! ...She's sat down again. She's lost her place.",
+   "text": "Tinker! Pots mended! I say it as loud as I like.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1315.mp3",
    "clip": "jory_1315",
-   "text": "Tinker! Pots mended! I say it as loud as I like.",
+   "text": "Not through a shut door. She has to be looking, and she has to be cross.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1316.mp3",
    "clip": "jory_1316",
-   "text": "Not through a shut door. She has to be looking, and she has to be cross.",
+   "text": "Four green feathers, and a lot of seed nobody's counting.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1317.mp3",
    "clip": "jory_1317",
-   "text": "Four green feathers, and a lot of seed nobody's counting.",
+   "text": "I leave her feathers. She may want them back, once she's got the hang of the rest.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1318.mp3",
    "clip": "jory_1318",
-   "text": "I leave her feathers. She may want them back, once she's got the hang of the rest.",
+   "text": "No hard feelings, I tell the feathers. They don't say.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1319.mp3",
    "clip": "jory_1319",
-   "text": "No hard feelings, I tell the feathers. They don't say.",
+   "text": "You've seen better days. Then she broke you.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1320.mp3",
    "clip": "jory_1320",
-   "text": "You've seen better days. Then she broke you.",
+   "text": "I could pull the nails and have two halves of no use.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1321.mp3",
    "clip": "jory_1321",
-   "text": "I could pull the nails and have two halves of no use.",
+   "text": "Three hundred years of wickedness, sat in the path with her skirts round her, going under her breath. She daren't stop.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1322.mp3",
    "clip": "jory_1322",
-   "text": "Three hundred years of wickedness, sat in the path with her skirts round her, going under her breath. She daren't stop.",
+   "text": "She'd have to look up. And there's no curse in it to send home yet.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1323.mp3",
    "clip": "jory_1323",
-   "text": "She'd have to look up. And there's no curse in it to send home yet.",
+   "text": "She'd have to look up for that, and she's lost in it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1324.mp3",
    "clip": "jory_1324",
-   "text": "She'd have to look up for that, and she's lost in it.",
+   "text": "He's saving his voice. And she'd only tell him to hush, and he would.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1325.mp3",
    "clip": "jory_1325",
-   "text": "He's saving his voice. And she'd only tell him to hush, and he would.",
+   "text": "I'm near enough, thank you.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1326.mp3",
    "clip": "jory_1326",
-   "text": "I'm near enough, thank you.",
+   "text": "Steel needle, steady hand, and she's taking her time about it. She hasn't once looked at what's on my back.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1327.mp3",
    "clip": "jory_1327",
-   "text": "Steel needle, steady hand, and she's taking her time about it. She hasn't once looked at what's on my back.",
+   "text": "One step nearer, and the needle comes round to my nose. That's not going to stop a curse.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1328.mp3",
    "clip": "jory_1328",
-   "text": "One step nearer, and the needle comes round to my nose. That's not going to stop a curse.",
+   "text": "That's not going to stop a curse.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1329.mp3",
    "clip": "jory_1329",
-   "text": "That's not going to stop a curse.",
+   "text": "Croak once if you were ever a bailiff. ...Oh, dear.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1330.mp3",
    "clip": "jory_1330",
-   "text": "Croak once if you were ever a bailiff. ...Oh, dear.",
+   "text": "A moth at her window. It's the only one of us who's keen to get in.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1331.mp3",
    "clip": "jory_1331",
-   "text": "A moth at her window. It's the only one of us who's keen to get in.",
+   "text": "It goes round to the chimney side, to think.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1332.mp3",
    "clip": "jory_1332",
-   "text": "It goes round to the chimney side, to think.",
+   "text": "She's out there with her back to the house, counting. She hasn't looked round once.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1333.mp3",
    "clip": "jory_1333",
-   "text": "She's out there with her back to the house, counting. She hasn't looked round once.",
+   "text": "There's nobody in the path now but the evening.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1334.mp3",
    "clip": "jory_1334",
-   "text": "There's nobody in the path now but the evening.",
+   "text": "Iron only makes a curse slide off. I'd want it to go home, and there's no face in all this soot.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1335.mp3",
    "clip": "jory_1335",
-   "text": "Iron only makes a curse slide off. I'd want it to go home, and there's no face in all this soot.",
+   "text": "That's a witch with a grudge out there, and all I've got is a dirty pan. I'd not go out like this.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1336.mp3",
    "clip": "jory_1336",
-   "text": "That's a witch with a grudge out there, and all I've got is a dirty pan. I'd not go out like this.",
+   "text": "Nobody out there now but a lot of seeds.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1337.mp3",
    "clip": "jory_1337",
-   "text": "Nobody out there now but a lot of seeds.",
+   "text": "You'd not nail a painting in with its face to the wall, however bad it was. That's a mirror.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1338.mp3",
    "clip": "jory_1338",
-   "text": "You'd not nail a painting in with its face to the wall, however bad it was. That's a mirror.",
+   "text": "Too high, and nailed every inch.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1339.mp3",
    "clip": "jory_1339",
-   "text": "Too high, and nailed every inch.",
+   "text": "I'd want a ladder and an hour, and she'd hear every nail.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1340.mp3",
    "clip": "jory_1340",
-   "text": "I'd want a ladder and an hour, and she'd hear every nail.",
+   "text": "One mirror to another's back. They'll not have much to say.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1341.mp3",
    "clip": "jory_1341",
-   "text": "One mirror to another's back. They'll not have much to say.",
+   "text": "I know what you are, and I shan't tell her I know.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1342.mp3",
    "clip": "jory_1342",
-   "text": "I know what you are, and I shan't tell her I know.",
+   "text": "That's twelve nails to a mirror, from somebody who'd tell you she isn't bothered.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1343.mp3",
    "clip": "jory_1343",
-   "text": "That's twelve nails to a mirror, from somebody who'd tell you she isn't bothered.",
+   "text": "What did you say to her, the last time she asked?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1344.mp3",
    "clip": "jory_1344",
-   "text": "What did you say to her, the last time she asked?",
+   "text": "I'd forgotten how much a fire moves about.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1345.mp3",
    "clip": "jory_1345",
-   "text": "I'd forgotten how much a fire moves about.",
+   "text": "Oh, that's nice. I'd stop here all night if I thought there was going to be one.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1346.mp3",
    "clip": "jory_1346",
-   "text": "Oh, that's nice. I'd stop here all night if I thought there was going to be one.",
+   "text": "Crackle, it says.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1347.mp3",
    "clip": "jory_1347",
-   "text": "Crackle, it says.",
+   "text": "Up the chimney they go, all in gold, and I've my jar back.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1348.mp3",
    "clip": "jory_1348",
-   "text": "Up the chimney they go, all in gold, and I've my jar back.",
+   "text": "A fire's how it got like this.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1349.mp3",
    "clip": "jory_1349",
-   "text": "A fire's how it got like this.",
+   "text": "A pail of ash, good and gritty. You could scour a pan with that.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1350.mp3",
    "clip": "jory_1350",
-   "text": "A pail of ash, good and gritty. You could scour a pan with that.",
+   "text": "A pail of ash and a scrubbing brush. Gran had the same. I was what it was for.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1351.mp3",
    "clip": "jory_1351",
-   "text": "A pail of ash and a scrubbing brush. Gran had the same. I was what it was for.",
+   "text": "A handful of that, on the pan.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1352.mp3",
    "clip": "jory_1352",
-   "text": "A handful of that, on the pan.",
+   "text": "I've cleaned enough hearths to leave this one alone.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1353.mp3",
    "clip": "jory_1353",
-   "text": "I've cleaned enough hearths to leave this one alone.",
+   "text": "Not yet, thank you, I tell it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1354.mp3",
    "clip": "jory_1354",
-   "text": "Not yet, thank you, I tell it.",
+   "text": "It's going! Every clock in the kingdom's stopped but hers, so she's kept a bit of time back for herself.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1355.mp3",
    "clip": "jory_1355",
-   "text": "It's going! Every clock in the kingdom's stopped but hers, so she's kept a bit of time back for herself.",
+   "text": "It keeps good time, and I'll leave it to.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1356.mp3",
    "clip": "jory_1356",
-   "text": "It keeps good time, and I'll leave it to.",
+   "text": "It says something, but the big jar talks right over it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1357.mp3",
    "clip": "jory_1357",
-   "text": "It says something, but the big jar talks right over it.",
+   "text": "Wrong clock. This key'd go in at the front of it and out at the back.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1358.mp3",
    "clip": "jory_1358",
-   "text": "Wrong clock. This key'd go in at the front of it and out at the back.",
+   "text": "A cat as black as a boot, lying along the mantel right by that jar. He hasn't blinked since I came in, and it's not because he's stopped.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1359.mp3",
    "clip": "jory_1359",
-   "text": "A cat as black as a boot, lying along the mantel right by that jar. He hasn't blinked since I came in, and it's not because he's stopped.",
+   "text": "I stand very still and try to look like a hat stand till she's settled. I'll have to do something about that cat.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1360.mp3",
    "clip": "jory_1360",
-   "text": "I stand very still and try to look like a hat stand till she's settled. I'll have to do something about that cat.",
+   "text": "She's stopped counting. ...No. She's off again. I'll not try that a third time.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1361.mp3",
    "clip": "jory_1361",
-   "text": "She's stopped counting. ...No. She's off again. I'll not try that a third time.",
+   "text": "Not with him watching.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1362.mp3",
    "clip": "jory_1362",
-   "text": "Not with him watching.",
+   "text": "I say puss, puss, as nicely as I know how, and he looks at me as if I'd come about the drains.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1363.mp3",
    "clip": "jory_1363",
-   "text": "I say puss, puss, as nicely as I know how, and he looks at me as if I'd come about the drains.",
+   "text": "Wax a cat? I've got ears to keep.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1364.mp3",
    "clip": "jory_1364",
-   "text": "Wax a cat? I've got ears to keep.",
+   "text": "He watches it go by. He knows somebody who'd run after that, and he thinks less of him.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1365.mp3",
    "clip": "jory_1365",
-   "text": "He watches it go by. He knows somebody who'd run after that, and he thinks less of him.",
+   "text": "They look at each other for a while, and I think the mandrake lost.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1366.mp3",
    "clip": "jory_1366",
-   "text": "They look at each other for a while, and I think the mandrake lost.",
+   "text": "Upside down, eyes shut, with a sprig of catmint on his nose. If she asks, he saw nothing.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1367.mp3",
    "clip": "jory_1367",
-   "text": "Upside down, eyes shut, with a sprig of catmint on his nose. If she asks, he saw nothing.",
+   "text": "That stomach's asking to be tickled. I expect it's how he gets the rats.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1368.mp3",
    "clip": "jory_1368",
-   "text": "That stomach's asking to be tickled. I expect it's how he gets the rats.",
+   "text": "I never saw you, and you never saw me.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1369.mp3",
    "clip": "jory_1369",
-   "text": "I never saw you, and you never saw me.",
-   "voice_id": "TWc7ep5mednt9BzWOs2Q",
-   "p": 2
-  },
-  {
-   "take": "audio/voice/source/jory/jory_1370.mp3",
-   "clip": "jory_1370",
    "text": "I only touched it, and the noise went through me like a cold spoon. Not with my ears open. Never with my ears open.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2,
    "tag": "[shaken]"
   },
   {
+   "take": "audio/voice/source/jory/jory_1370.mp3",
+   "clip": "jory_1370",
+   "text": "Hold on, small friend. Your sister sent me. He goes faster.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 2
+  },
+  {
    "take": "audio/voice/source/jory/jory_1371.mp3",
    "clip": "jory_1371",
-   "text": "Hold on, small friend. Your sister sent me. He goes faster.",
+   "text": "Hold on, small friend. I don't know what you are, but I'd say you were wanted somewhere. He goes faster.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1372.mp3",
    "clip": "jory_1372",
-   "text": "Hold on, small friend. I don't know what you are, but I'd say you were wanted somewhere. He goes faster.",
+   "text": "I've to get him out of her jar before he can go in mine.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1373.mp3",
    "clip": "jory_1373",
-   "text": "I've to get him out of her jar before he can go in mine.",
+   "text": "If I cracked the glass it'd all come out at once, and I'd be standing next to it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1374.mp3",
    "clip": "jory_1374",
-   "text": "If I cracked the glass it'd all come out at once, and I'd be standing next to it.",
+   "text": "It's still ringing a bit, if you put your ear to it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1375.mp3",
    "clip": "jory_1375",
-   "text": "It's still ringing a bit, if you put your ear to it.",
+   "text": "Nothing in it now but fingermarks, and they're mine.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1376.mp3",
    "clip": "jory_1376",
-   "text": "Nothing in it now but fingermarks, and they're mine.",
+   "text": "Nobody in.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1377.mp3",
    "clip": "jory_1377",
-   "text": "Nobody in.",
+   "text": "A stool by the fire, with boot marks on the seat. She's shorter than her shelves.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1378.mp3",
    "clip": "jory_1378",
-   "text": "A stool by the fire, with boot marks on the seat. She's shorter than her shelves.",
+   "text": "I'd want it if I'd something to reach up there for.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1379.mp3",
    "clip": "jory_1379",
-   "text": "I'd want it if I'd something to reach up there for.",
+   "text": "Evening. No, don't get up.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1380.mp3",
    "clip": "jory_1380",
-   "text": "Evening. No, don't get up.",
+   "text": "He's no bigger than an apple, all brass and legs, and he's dancing on that clock because it's the only thing in the room that can keep up.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1381.mp3",
    "clip": "jory_1381",
-   "text": "He's no bigger than an apple, all brass and legs, and he's dancing on that clock because it's the only thing in the room that can keep up.",
+   "text": "He's through my fingers and back again before I've shut them. I need something with a lid.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1382.mp3",
    "clip": "jory_1382",
-   "text": "He's through my fingers and back again before I've shut them. I need something with a lid.",
+   "text": "Your sister wants you. He stops. For one tick. Then he's off again, twice as fast.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1383.mp3",
    "clip": "jory_1383",
-   "text": "Your sister wants you. He stops. For one tick. Then he's off again, twice as fast.",
+   "text": "Come on, you. There's a clock somewhere with nothing in it. He stops. For one tick. Then he's off again.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1384.mp3",
    "clip": "jory_1384",
-   "text": "Come on, you. There's a clock somewhere with nothing in it. He stops. For one tick. Then he's off again.",
+   "text": "He can't go in on top of all that dandelion. I'll tip it out first. There's a good fire.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1385.mp3",
    "clip": "jory_1385",
-   "text": "He can't go in on top of all that dandelion. I'll tip it out first. There's a good fire.",
+   "text": "He'd be round the ball and off it before it landed.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1386.mp3",
    "clip": "jory_1386",
-   "text": "He'd be round the ball and off it before it landed.",
+   "text": "I'm not pliering a person.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1387.mp3",
    "clip": "jory_1387",
-   "text": "I'm not pliering a person.",
+   "text": "\"Stillwater. One sip stops a body.\" I'll say this for her, she labels things.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1388.mp3",
    "clip": "jory_1388",
-   "text": "\"Stillwater. One sip stops a body.\" I'll say this for her, she labels things.",
+   "text": "Well. Just a drop.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1389.mp3",
    "clip": "jory_1389",
-   "text": "Well. Just a drop.",
+   "text": "One sniff, and my eyelids start coming down like shutters. That's near enough.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1390.mp3",
    "clip": "jory_1390",
-   "text": "One sniff, and my eyelids start coming down like shutters. That's near enough.",
+   "text": "Hubble, I tell it, and it does the other half.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1391.mp3",
    "clip": "jory_1391",
-   "text": "Hubble, I tell it, and it does the other half.",
+   "text": "I'd never get the smell of stopped out of it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1392.mp3",
    "clip": "jory_1392",
-   "text": "I'd never get the smell of stopped out of it.",
+   "text": "That pan's for my face, not my supper.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1393.mp3",
    "clip": "jory_1393",
-   "text": "That pan's for my face, not my supper.",
+   "text": "I'd have a pan that never burns, and never does anything else.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1394.mp3",
    "clip": "jory_1394",
-   "text": "I'd have a pan that never burns, and never does anything else.",
+   "text": "The cushion's still warm, and there's a dent in it three hundred years deep.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1395.mp3",
    "clip": "jory_1395",
-   "text": "The cushion's still warm, and there's a dent in it three hundred years deep.",
+   "text": "I'll stand. I've read stories.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1396.mp3",
    "clip": "jory_1396",
-   "text": "I'll stand. I've read stories.",
+   "text": "Is this one taken?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1397.mp3",
    "clip": "jory_1397",
-   "text": "Is this one taken?",
+   "text": "Four sleeves, and she's casting on a fifth. I don't want to meet whoever that's for.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1398.mp3",
    "clip": "jory_1398",
-   "text": "Four sleeves, and she's casting on a fifth. I don't want to meet whoever that's for.",
+   "text": "I'd only drop a stitch, and somewhere she'd feel it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1399.mp3",
    "clip": "jory_1399",
-   "text": "I'd only drop a stitch, and somewhere she'd feel it.",
+   "text": "Knit one, hex one.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1400.mp3",
    "clip": "jory_1400",
-   "text": "Knit one, hex one.",
+   "text": "One snip and she'd be all winter finding where it went wrong.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1401.mp3",
    "clip": "jory_1401",
-   "text": "One snip and she'd be all winter finding where it went wrong.",
+   "text": "Green wool, a great deal of it, and one ball of grey. The grey's for the serious jumpers, I expect.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1402.mp3",
    "clip": "jory_1402",
-   "text": "Green wool, a great deal of it, and one ball of grey. The grey's for the serious jumpers, I expect.",
+   "text": "Soft as anything. I put it back how it was. I hope that's how it was.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1403.mp3",
    "clip": "jory_1403",
-   "text": "Soft as anything. I put it back how it was. I hope that's how it was.",
+   "text": "I tell the wool I'm sorry for its trouble.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1404.mp3",
    "clip": "jory_1404",
-   "text": "I tell the wool I'm sorry for its trouble.",
+   "text": "\"Eyes, newt.\" \"Eyes, other.\" \"Marmalade.\" I'd not trust the marmalade.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1405.mp3",
    "clip": "jory_1405",
-   "text": "\"Eyes, newt.\" \"Eyes, other.\" \"Marmalade.\" I'd not trust the marmalade.",
+   "text": "My rule about bottles in witches' houses is no.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1406.mp3",
    "clip": "jory_1406",
-   "text": "My rule about bottles in witches' houses is no.",
+   "text": "Evening, marmalade.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1407.mp3",
    "clip": "jory_1407",
-   "text": "Evening, marmalade.",
+   "text": "Somebody's braided that out of eleven old coats, and I don't think she asked for them.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1408.mp3",
    "clip": "jory_1408",
-   "text": "Somebody's braided that out of eleven old coats, and I don't think she asked for them.",
+   "text": "Nothing under it but floor.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1409.mp3",
    "clip": "jory_1409",
-   "text": "Nothing under it but floor.",
+   "text": "You must be tired.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1410.mp3",
    "clip": "jory_1410",
-   "text": "You must be tired.",
+   "text": "A bit crumpled down one side. That'll be the skillet.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1411.mp3",
    "clip": "jory_1411",
-   "text": "A bit crumpled down one side. That'll be the skillet.",
+   "text": "Not yet. I'd miss things.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1412.mp3",
    "clip": "jory_1412",
-   "text": "Not yet. I'd miss things.",
+   "text": "It's done me one good turn this evening. I'll not ask for two.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1413.mp3",
    "clip": "jory_1413",
-   "text": "It's done me one good turn this evening. I'll not ask for two.",
+   "text": "Jory Kettle, tinker. Hat, apron, all my own teeth.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1414.mp3",
    "clip": "jory_1414",
-   "text": "Jory Kettle, tinker. Hat, apron, all my own teeth.",
+   "text": "That's me. I'm the one that's moving.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1415.mp3",
    "clip": "jory_1415",
-   "text": "That's me. I'm the one that's moving.",
+   "text": "Not for the walk. For the pulling, perhaps.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1416.mp3",
    "clip": "jory_1416",
-   "text": "Not for the walk. For the pulling, perhaps.",
+   "text": "Not with him watching. He'd wonder what I didn't want to hear.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1417.mp3",
    "clip": "jory_1417",
-   "text": "Not with him watching. He'd wonder what I didn't want to hear.",
+   "text": "They're clean enough now.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1418.mp3",
    "clip": "jory_1418",
-   "text": "They're clean enough now.",
+   "text": "Seed and sand. She'd sweep half and count half, and I'd have spoiled both.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1419.mp3",
    "clip": "jory_1419",
-   "text": "Seed and sand. She'd sweep half and count half, and I'd have spoiled both.",
+   "text": "Wax keeps him out of my ears. Nothing keeps him out of hers.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1420.mp3",
    "clip": "jory_1420",
-   "text": "Wax keeps him out of my ears. Nothing keeps him out of hers.",
+   "text": "A jar of sand's no better than a bag of sand, and then I've no jar.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1421.mp3",
    "clip": "jory_1421",
-   "text": "A jar of sand's no better than a bag of sand, and then I've no jar.",
+   "text": "They only click at each other.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1422.mp3",
    "clip": "jory_1422",
-   "text": "They only click at each other.",
+   "text": "That's half a kitchen, and nothing to cook in it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1423.mp3",
    "clip": "jory_1423",
-   "text": "That's half a kitchen, and nothing to cook in it.",
+   "text": "The cork fits already.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1424.mp3",
    "clip": "jory_1424",
-   "text": "The cork fits already.",
+   "text": "He sniffs it, and sulks at it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1425.mp3",
    "clip": "jory_1425",
-   "text": "He sniffs it, and sulks at it.",
+   "text": "Wax on soot is just shiny soot. It wants something gritty, to take it off.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1426.mp3",
    "clip": "jory_1426",
-   "text": "Wax on soot is just shiny soot. It wants something gritty, to take it off.",
+   "text": "Any more, and I'd be through to the other side.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1427.mp3",
    "clip": "jory_1427",
-   "text": "Any more, and I'd be through to the other side.",
+   "text": "It's out already.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 2
   },
   {
    "take": "audio/voice/source/jory/jory_1428.mp3",
    "clip": "jory_1428",
-   "text": "It's out already.",
+   "text": "My pliers. Forty years of my gran's grip worn into the handles. They'll pull a nail, a cork or a tooth, and they've done all three.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
-   "p": 2
+   "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1429.mp3",
    "clip": "jory_1429",
-   "text": "My pliers. Forty years of my gran's grip worn into the handles. They'll pull a nail, a cork or a tooth, and they've done all three.",
+   "text": "My snips. Tin, wire, ribbon, stalks: if it's thin and it's in the way, it isn't for long.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1430.mp3",
    "clip": "jory_1430",
-   "text": "My snips. Tin, wire, ribbon, stalks: if it's thin and it's in the way, it isn't for long.",
+   "text": "My skillet. It's a pillow by night and supper by day. Gran could see her face in this once. Mostly soot, now. It wants a good scouring with something gritty.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1431.mp3",
    "clip": "jory_1431",
-   "text": "My skillet. It's a pillow by night and supper by day. Gran could see her face in this once. Mostly soot, now. It wants a good scouring with something gritty.",
+   "text": "My skillet, scoured till it shines. There's a face in it. It needs a wash, but it's a good clear likeness.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1432.mp3",
    "clip": "jory_1432",
-   "text": "My skillet, scoured till it shines. There's a face in it. It needs a wash, but it's a good clear likeness.",
+   "text": "One juggler's ball, red leather, nicely round. Things like this want to be thrown. You can feel it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1433.mp3",
    "clip": "jory_1433",
-   "text": "One juggler's ball, red leather, nicely round. Things like this want to be thrown. You can feel it.",
+   "text": "An empty jam jar, clean as a whistle, with a cork that fits. You could keep anything in here, if it was small and you were quick.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1434.mp3",
    "clip": "jory_1434",
-   "text": "An empty jam jar, clean as a whistle, with a cork that fits. You could keep anything in here, if it was small and you were quick.",
+   "text": "A jar packed with dandelion seed, all gold and fluff. A dandelion clock, children say, tells the time. This one could tell it for a week.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1435.mp3",
    "clip": "jory_1435",
-   "text": "A jar packed with dandelion seed, all gold and fluff. A dandelion clock, children say, tells the time. This one could tell it for a week.",
+   "text": "The Tick. He's going round and round the glass, bright as a new pin, and he hasn't stopped grinning since the lid went on. Hold tight, small friend.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1436.mp3",
    "clip": "jory_1436",
-   "text": "The Tick. He's going round and round the glass, bright as a new pin, and he hasn't stopped grinning since the lid went on. Hold tight, small friend.",
+   "text": "Beeswax, with my own thumbprint in it. It'd stop up anything about the size of a thumb: a keyhole, a kettle, an ear.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1437.mp3",
    "clip": "jory_1437",
-   "text": "Beeswax, with my own thumbprint in it. It'd stop up anything about the size of a thumb: a keyhole, a kettle, an ear.",
+   "text": "A twist of cloves. One of these on a bad tooth, and you can't feel your face, let alone the tooth.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1438.mp3",
    "clip": "jory_1438",
-   "text": "A twist of cloves. One of these on a bad tooth, and you can't feel your face, let alone the tooth.",
+   "text": "River sand, sharp and sparkling. Good for scouring. It'd have the moss off a church or the soot off a chimney.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1439.mp3",
    "clip": "jory_1439",
-   "text": "River sand, sharp and sparkling. Good for scouring. It'd have the moss off a church or the soot off a chimney.",
+   "text": "One gold tooth, as long as my thumb, and still a bit warm. That's a week's mending. Or a very good bribe.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1440.mp3",
    "clip": "jory_1440",
-   "text": "One gold tooth, as long as my thumb, and still a bit warm. That's a week's mending. Or a very good bribe.",
+   "text": "The winding key of the Great Clock: solid brass, with a clover on the end, and a lot of little beak marks.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1441.mp3",
    "clip": "jory_1441",
-   "text": "The winding key of the Great Clock: solid brass, with a clover on the end, and a lot of little beak marks.",
+   "text": "Grey-green, little mauve flowers, and it smells like a hot shed. He'll love it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1442.mp3",
    "clip": "jory_1442",
-   "text": "Grey-green, little mauve flowers, and it smells like a hot shed. He'll love it.",
+   "text": "One mandrake, arms folded. I've said I'm sorry. He's turned round in my pocket so he doesn't have to look at me.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 3
   },
   {
    "take": "audio/voice/source/jory/jory_1443.mp3",
    "clip": "jory_1443",
-   "text": "One mandrake, arms folded. I've said I'm sorry. He's turned round in my pocket so he doesn't have to look at me.",
+   "text": "She'd have it in a mug and mulled before I'd finished asking.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
-   "p": 3
+   "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1444.mp3",
    "clip": "jory_1444",
-   "text": "She'd have it in a mug and mulled before I'd finished asking.",
+   "text": "A jug up here and a mug down there. That's all the hands she's got.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1445.mp3",
    "clip": "jory_1445",
-   "text": "A jug up here and a mug down there. That's all the hands she's got.",
+   "text": "I'd not risk it. One nudge, and that cider remembers what it was doing.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1446.mp3",
    "clip": "jory_1446",
-   "text": "I'd not risk it. One nudge, and that cider remembers what it was doing.",
+   "text": "It says cider and cloves. It doesn't say anything about that.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1447.mp3",
    "clip": "jory_1447",
-   "text": "It says cider and cloves. It doesn't say anything about that.",
+   "text": "Not without asking, and there's nobody to ask.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1448.mp3",
    "clip": "jory_1448",
-   "text": "Not without asking, and there's nobody to ask.",
+   "text": "She'd have to weigh it first. She weighs everything.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1449.mp3",
    "clip": "jory_1449",
-   "text": "She'd have to weigh it first. She weighs everything.",
+   "text": "She's a candle in one hand and her opinion in the other.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1450.mp3",
    "clip": "jory_1450",
-   "text": "She's a candle in one hand and her opinion in the other.",
+   "text": "She doesn't look up. She didn't when she could.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1451.mp3",
    "clip": "jory_1451",
-   "text": "She doesn't look up. She didn't when she could.",
+   "text": "He'd boil it with sugar and see if it set. He's that sort of man.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1452.mp3",
    "clip": "jory_1452",
-   "text": "He'd boil it with sugar and see if it set. He's that sort of man.",
+   "text": "It's not what he's reaching for. You can tell by the fingers.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1453.mp3",
    "clip": "jory_1453",
-   "text": "It's not what he's reaching for. You can tell by the fingers.",
+   "text": "I could put it an inch from his hand, for company. No. That's just cruel.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1454.mp3",
    "clip": "jory_1454",
-   "text": "I could put it an inch from his hand, for company. No. That's just cruel.",
+   "text": "I'd be interrupting. He's been building up to that word all day.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1455.mp3",
    "clip": "jory_1455",
-   "text": "I'd be interrupting. He's been building up to that word all day.",
+   "text": "He'd have to thank the committee for it, and then there'd be another speech.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1456.mp3",
    "clip": "jory_1456",
-   "text": "He'd have to thank the committee for it, and then there'd be another speech.",
+   "text": "He's one hand up and one on his hip. There's nowhere to put it but his mouth, and that's in use.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1457.mp3",
    "clip": "jory_1457",
-   "text": "He's one hand up and one on his hip. There's nowhere to put it but his mouth, and that's in use.",
+   "text": "He'd want to know what I'd want for it, and we'd be here till eight.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1458.mp3",
    "clip": "jory_1458",
-   "text": "He'd want to know what I'd want for it, and we'd be here till eight.",
+   "text": "He'd say his father had a better one.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1459.mp3",
    "clip": "jory_1459",
-   "text": "He'd say his father had a better one.",
+   "text": "If I put it between those hands, seven o'clock's going to flatten it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1460.mp3",
    "clip": "jory_1460",
-   "text": "If I put it between those hands, seven o'clock's going to flatten it.",
+   "text": "She'd only fold it and put it in her basket.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1461.mp3",
    "clip": "jory_1461",
-   "text": "She'd only fold it and put it in her basket.",
+   "text": "She'd want to know if it's clean, and who I've been sitting next to.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1462.mp3",
    "clip": "jory_1462",
-   "text": "She'd want to know if it's clean, and who I've been sitting next to.",
+   "text": "Both hands busy, and neither of them for me.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1463.mp3",
    "clip": "jory_1463",
-   "text": "Both hands busy, and neither of them for me.",
+   "text": "One more thing for him to keep in the air? I haven't the heart.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1464.mp3",
    "clip": "jory_1464",
-   "text": "One more thing for him to keep in the air? I haven't the heart.",
+   "text": "He'd throw it up with the rest, and then where would I be?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1465.mp3",
    "clip": "jory_1465",
-   "text": "He'd throw it up with the rest, and then where would I be?",
+   "text": "Not till he's looking. He's got enough coming down on him.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1466.mp3",
    "clip": "jory_1466",
-   "text": "Not till he's looking. He's got enough coming down on him.",
+   "text": "She'd blow on it. She's blowing on everything today.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1467.mp3",
    "clip": "jory_1467",
-   "text": "She'd blow on it. She's blowing on everything today.",
+   "text": "She's only the one thing on her mind, and it's mostly in the air.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1468.mp3",
    "clip": "jory_1468",
-   "text": "She's only the one thing on her mind, and it's mostly in the air.",
+   "text": "My mother said never hand a child anything you want back.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1469.mp3",
    "clip": "jory_1469",
-   "text": "My mother said never hand a child anything you want back.",
+   "text": "One look, down the whole length of her beak. No.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1470.mp3",
    "clip": "jory_1470",
-   "text": "One look, down the whole length of her beak. No.",
+   "text": "If it isn't the end of this ribbon, she doesn't want to know.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1471.mp3",
    "clip": "jory_1471",
-   "text": "If it isn't the end of this ribbon, she doesn't want to know.",
+   "text": "She turns her beak up. There's a lot of it to turn.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1472.mp3",
    "clip": "jory_1472",
-   "text": "She turns her beak up. There's a lot of it to turn.",
+   "text": "\"No,\" says her whole neck.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1473.mp3",
    "clip": "jory_1473",
-   "text": "\"No,\" says her whole neck.",
+   "text": "She's a goose of independent means now. She wants for nothing.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1474.mp3",
    "clip": "jory_1474",
-   "text": "She's a goose of independent means now. She wants for nothing.",
+   "text": "She looks at it, and then at me, and then at it. I put it away.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1475.mp3",
    "clip": "jory_1475",
-   "text": "She looks at it, and then at me, and then at it. I put it away.",
+   "text": "She can smell it from there, and it isn't hay.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1476.mp3",
    "clip": "jory_1476",
-   "text": "She can smell it from there, and it isn't hay.",
+   "text": "She'd eat it, and then we'd both be sorry.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1477.mp3",
    "clip": "jory_1477",
-   "text": "She'd eat it, and then we'd both be sorry.",
+   "text": "Parsnip has never borrowed a thing in her life and doesn't mean to start now.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1478.mp3",
    "clip": "jory_1478",
-   "text": "Parsnip has never borrowed a thing in her life and doesn't mean to start now.",
+   "text": "She looks at it, and at me, and keeps the expression.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1479.mp3",
    "clip": "jory_1479",
-   "text": "She looks at it, and at me, and keeps the expression.",
+   "text": "Not for donkeys. She's not convinced.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1480.mp3",
    "clip": "jory_1480",
-   "text": "Not for donkeys. She's not convinced.",
+   "text": "There's one in there already, somewhere under the kettles.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1481.mp3",
    "clip": "jory_1481",
-   "text": "There's one in there already, somewhere under the kettles.",
+   "text": "She carries enough. Ask Parsnip.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1482.mp3",
    "clip": "jory_1482",
-   "text": "She carries enough. Ask Parsnip.",
+   "text": "It has a look with one eye, and then with the other. It isn't bread.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1483.mp3",
    "clip": "jory_1483",
-   "text": "It has a look with one eye, and then with the other. It isn't bread.",
+   "text": "It wants crumbs, and I've brought it a tool. We're both let down.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1484.mp3",
    "clip": "jory_1484",
-   "text": "It wants crumbs, and I've brought it a tool. We're both let down.",
+   "text": "She looks at it for exactly one second. Then she looks at me.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1485.mp3",
    "clip": "jory_1485",
-   "text": "She looks at it for exactly one second. Then she looks at me.",
+   "text": "She says it's very nice, and is it her brother? It isn't.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1486.mp3",
    "clip": "jory_1486",
-   "text": "She says it's very nice, and is it her brother? It isn't.",
+   "text": "She's looked away before I've got it all the way out of my pocket.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1487.mp3",
    "clip": "jory_1487",
-   "text": "She's looked away before I've got it all the way out of my pocket.",
+   "text": "She looks at it with one eye, then the other, to be fair. No.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1488.mp3",
    "clip": "jory_1488",
-   "text": "She looks at it with one eye, then the other, to be fair. No.",
+   "text": "Her beak goes up. It isn't gold.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1489.mp3",
    "clip": "jory_1489",
-   "text": "Her beak goes up. It isn't gold.",
+   "text": "I might as well offer it to the bell. She's only eyes for that tooth.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1490.mp3",
    "clip": "jory_1490",
-   "text": "I might as well offer it to the bell. She's only eyes for that tooth.",
+   "text": "One very bright eye, and then the back of her head.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1491.mp3",
    "clip": "jory_1491",
-   "text": "One very bright eye, and then the back of her head.",
+   "text": "She doesn't look up.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1492.mp3",
    "clip": "jory_1492",
-   "text": "She doesn't look up.",
+   "text": "I'd only be handing it to the wall behind him. He'd be too polite to say so.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1493.mp3",
    "clip": "jory_1493",
-   "text": "I'd only be handing it to the wall behind him. He'd be too polite to say so.",
+   "text": "He says that's very kind, but where would he put it?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1494.mp3",
    "clip": "jory_1494",
-   "text": "He says that's very kind, but where would he put it?",
+   "text": "He'd love to, he says, but he hasn't been able to hold a thing since the funeral.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1495.mp3",
    "clip": "jory_1495",
-   "text": "He'd love to, he says, but he hasn't been able to hold a thing since the funeral.",
+   "text": "He admires it, thoroughly, from both sides at once.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1496.mp3",
    "clip": "jory_1496",
-   "text": "He admires it, thoroughly, from both sides at once.",
+   "text": "He admires it from every side, and a little from the inside.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1497.mp3",
    "clip": "jory_1497",
-   "text": "He admires it from every side, and a little from the inside.",
+   "text": "He'd love to take it. His hand has other ideas.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1498.mp3",
    "clip": "jory_1498",
-   "text": "He'd love to take it. His hand has other ideas.",
+   "text": "He considers it, politely, as a side dish.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1499.mp3",
    "clip": "jory_1499",
-   "text": "He considers it, politely, as a side dish.",
+   "text": "He thanks me for it very nicely, and never takes his eyes off my wrist.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1500.mp3",
    "clip": "jory_1500",
-   "text": "He thanks me for it very nicely, and never takes his eyes off my wrist.",
+   "text": "He gives it one sniff to see if it rolls, and is very brave about it when it doesn't.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1501.mp3",
    "clip": "jory_1501",
-   "text": "He gives it one sniff to see if it rolls, and is very brave about it when it doesn't.",
+   "text": "He keeps his eyes on the verge in case it's round.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1502.mp3",
    "clip": "jory_1502",
-   "text": "He keeps his eyes on the verge in case it's round.",
+   "text": "He flinches, in case I throw it, and looks sorry when I don't.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1503.mp3",
    "clip": "jory_1503",
-   "text": "He flinches, in case I throw it, and looks sorry when I don't.",
+   "text": "He's not in the mood for presents.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1504.mp3",
    "clip": "jory_1504",
-   "text": "He's not in the mood for presents.",
+   "text": "He looks it over from both sides, and shakes his head. It isn't toll.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1505.mp3",
    "clip": "jory_1505",
-   "text": "He looks it over from both sides, and shakes his head. It isn't toll.",
+   "text": "He'd only have to chew it, and he can't chew.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1506.mp3",
    "clip": "jory_1506",
-   "text": "He'd only have to chew it, and he can't chew.",
+   "text": "He feels round his bad tooth with his tongue, and thinks about it. No.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1507.mp3",
    "clip": "jory_1507",
-   "text": "He feels round his bad tooth with his tongue, and thinks about it. No.",
+   "text": "He beams at it. No, it's the pliers I want.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1508.mp3",
    "clip": "jory_1508",
-   "text": "He beams at it. No, it's the pliers I want.",
+   "text": "He admires the thing next to it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1509.mp3",
    "clip": "jory_1509",
-   "text": "He admires the thing next to it.",
+   "text": "One job at a time. That tooth won't be numb for ever. Well, it might.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1510.mp3",
    "clip": "jory_1510",
-   "text": "One job at a time. That tooth won't be numb for ever. Well, it might.",
+   "text": "Up goes one large finger. I've paid.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1511.mp3",
    "clip": "jory_1511",
-   "text": "Up goes one large finger. I've paid.",
+   "text": "He gives it a long look, one finger up, and forgets what the finger was for.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1512.mp3",
    "clip": "jory_1512",
-   "text": "He gives it a long look, one finger up, and forgets what the finger was for.",
+   "text": "He's pleased to be asked. It's still no.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1513.mp3",
    "clip": "jory_1513",
-   "text": "He's pleased to be asked. It's still no.",
+   "text": "She shoos it off with her elbow, and nudges a seed into line.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1514.mp3",
    "clip": "jory_1514",
-   "text": "She shoos it off with her elbow, and nudges a seed into line.",
+   "text": "She doesn't look up. She'll look up for one thing, and it isn't this.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1515.mp3",
    "clip": "jory_1515",
-   "text": "She doesn't look up. She'll look up for one thing, and it isn't this.",
+   "text": "She flaps a hand at me and never loses her place.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1516.mp3",
    "clip": "jory_1516",
-   "text": "She flaps a hand at me and never loses her place.",
+   "text": "He looks at it until I put it away.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1517.mp3",
    "clip": "jory_1517",
-   "text": "He looks at it until I put it away.",
+   "text": "He's been told not to take things from strangers, and he's had that one off by heart.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1518.mp3",
    "clip": "jory_1518",
-   "text": "He's been told not to take things from strangers, and he's had that one off by heart.",
+   "text": "His tail says no.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1519.mp3",
    "clip": "jory_1519",
-   "text": "His tail says no.",
+   "text": "He couldn't hold it. All four feet are busy being in the air.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1520.mp3",
    "clip": "jory_1520",
-   "text": "He couldn't hold it. All four feet are busy being in the air.",
+   "text": "He purrs at it. He'd purr at a brick.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1521.mp3",
    "clip": "jory_1521",
-   "text": "He purrs at it. He'd purr at a brick.",
+   "text": "I think he's asleep. I think he's asleep and enjoying it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1522.mp3",
    "clip": "jory_1522",
-   "text": "I think he's asleep. I think he's asleep and enjoying it.",
+   "text": "I'm in good repair, thank you.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1523.mp3",
    "clip": "jory_1523",
-   "text": "I'm in good repair, thank you.",
+   "text": "I've seen what that's been used on.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1524.mp3",
    "clip": "jory_1524",
-   "text": "I've seen what that's been used on.",
+   "text": "I'm not the thing that needs mending. Not today.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1525.mp3",
    "clip": "jory_1525",
-   "text": "I'm not the thing that needs mending. Not today.",
+   "text": "Nothing I'd want to mend.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1526.mp3",
    "clip": "jory_1526",
-   "text": "Nothing I'd want to mend.",
+   "text": "I can't see that it wants anything from me.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1527.mp3",
    "clip": "jory_1527",
-   "text": "I can't see that it wants anything from me.",
+   "text": "Seen one, mended one.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1528.mp3",
    "clip": "jory_1528",
-   "text": "Seen one, mended one.",
+   "text": "I give it a pat, and that's as far as we get.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1529.mp3",
    "clip": "jory_1529",
-   "text": "I give it a pat, and that's as far as we get.",
+   "text": "I've enough to carry.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1530.mp3",
    "clip": "jory_1530",
-   "text": "I've enough to carry.",
+   "text": "Nothing comes of it but clean fingers. Well, cleaner.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1531.mp3",
    "clip": "jory_1531",
-   "text": "Nothing comes of it but clean fingers. Well, cleaner.",
+   "text": "No answer. There's a lot of that about.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1532.mp3",
    "clip": "jory_1532",
-   "text": "No answer. There's a lot of that about.",
+   "text": "I leave it to think that over.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1533.mp3",
    "clip": "jory_1533",
-   "text": "I leave it to think that over.",
+   "text": "It lets me finish, anyway.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1534.mp3",
    "clip": "jory_1534",
-   "text": "It lets me finish, anyway.",
+   "text": "I'm near enough.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1535.mp3",
    "clip": "jory_1535",
-   "text": "I'm near enough.",
+   "text": "No way through there.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1536.mp3",
    "clip": "jory_1536",
-   "text": "No way through there.",
+   "text": "There's nowhere to go, that way.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1537.mp3",
    "clip": "jory_1537",
-   "text": "There's nowhere to go, that way.",
+   "text": "That'd only be fiddling.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1538.mp3",
    "clip": "jory_1538",
-   "text": "That'd only be fiddling.",
+   "text": "Those two have nothing to say to each other.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1539.mp3",
    "clip": "jory_1539",
-   "text": "Those two have nothing to say to each other.",
+   "text": "Gran used to say: if it doesn't fit, it isn't yours.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1540.mp3",
    "clip": "jory_1540",
-   "text": "Gran used to say: if it doesn't fit, it isn't yours.",
+   "text": "I'm a tinker, not a wizard.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1541.mp3",
    "clip": "jory_1541",
-   "text": "I'm a tinker, not a wizard.",
+   "text": "I can't see those two getting on, either way up.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1542.mp3",
    "clip": "jory_1542",
-   "text": "I can't see those two getting on, either way up.",
+   "text": "I can't see those ever being one thing.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1543.mp3",
    "clip": "jory_1543",
-   "text": "I can't see those ever being one thing.",
+   "text": "There's only the evening over there.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1544.mp3",
    "clip": "jory_1544",
-   "text": "There's only the evening over there.",
+   "text": "Nothing there but sunset.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1545.mp3",
    "clip": "jory_1545",
-   "text": "Nothing there but sunset.",
+   "text": "I thought I saw something move, but it was me.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1546.mp3",
    "clip": "jory_1546",
-   "text": "I thought I saw something move, but it was me.",
+   "text": "I get a handful of evening and put it back.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1547.mp3",
    "clip": "jory_1547",
-   "text": "I get a handful of evening and put it back.",
+   "text": "Nothing to take hold of.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1548.mp3",
    "clip": "jory_1548",
-   "text": "Nothing to take hold of.",
+   "text": "That's sky, or near enough. It keeps itself to itself.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1549.mp3",
    "clip": "jory_1549",
-   "text": "That's sky, or near enough. It keeps itself to itself.",
+   "text": "Hello? I'll ask again when it's seven.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1550.mp3",
    "clip": "jory_1550",
-   "text": "Hello? I'll ask again when it's seven.",
+   "text": "You'd think there'd be an echo.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1551.mp3",
    "clip": "jory_1551",
-   "text": "You'd think there'd be an echo.",
+   "text": "Pots mended! ...It was worth a try.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1552.mp3",
    "clip": "jory_1552",
-   "text": "Pots mended! ...It was worth a try.",
+   "text": "I'd need something to use it on.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1553.mp3",
    "clip": "jory_1553",
-   "text": "I'd need something to use it on.",
+   "text": "I look at the one, and I look at the other. No.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1554.mp3",
    "clip": "jory_1554",
-   "text": "I look at the one, and I look at the other. No.",
+   "text": "There's only air there.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1555.mp3",
    "clip": "jory_1555",
-   "text": "There's only air there.",
+   "text": "All my own pockets, and one biscuit. I'm saving it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1556.mp3",
    "clip": "jory_1556",
-   "text": "All my own pockets, and one biscuit. I'm saving it.",
+   "text": "I'm ticklish, so I'll thank me not to.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1557.mp3",
    "clip": "jory_1557",
-   "text": "I'm ticklish, so I'll thank me not to.",
+   "text": "My hat's crooked. It was made that way, and so was I.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1558.mp3",
    "clip": "jory_1558",
-   "text": "My hat's crooked. It was made that way, and so was I.",
+   "text": "Don't mind me, I'm only talking to you.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1559.mp3",
    "clip": "jory_1559",
-   "text": "Don't mind me, I'm only talking to you.",
+   "text": "I talk to myself. I'm the only one who'll wait for the end.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1560.mp3",
    "clip": "jory_1560",
-   "text": "I talk to myself. I'm the only one who'll wait for the end.",
+   "text": "Are you all right? I'm all right.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1561.mp3",
    "clip": "jory_1561",
-   "text": "Are you all right? I'm all right.",
+   "text": "There isn't a nail in it anywhere.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1562.mp3",
    "clip": "jory_1562",
-   "text": "There isn't a nail in it anywhere.",
+   "text": "Nothing on that is loose enough to pull, or bad enough.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1563.mp3",
    "clip": "jory_1563",
-   "text": "Nothing on that is loose enough to pull, or bad enough.",
+   "text": "I'd only pinch it, and it's done nothing to me.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1564.mp3",
    "clip": "jory_1564",
-   "text": "I'd only pinch it, and it's done nothing to me.",
+   "text": "Not everything's the better for being in two pieces.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1565.mp3",
    "clip": "jory_1565",
-   "text": "Not everything's the better for being in two pieces.",
+   "text": "Not that. I'd never hear the end of it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1566.mp3",
    "clip": "jory_1566",
-   "text": "Not that. I'd never hear the end of it.",
+   "text": "The snips would love to. That's not a reason.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1567.mp3",
    "clip": "jory_1567",
-   "text": "The snips would love to. That's not a reason.",
+   "text": "All that does is spoil the view.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1568.mp3",
    "clip": "jory_1568",
-   "text": "All that does is spoil the view.",
+   "text": "All it'd get from that is sooty.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1569.mp3",
    "clip": "jory_1569",
-   "text": "All it'd get from that is sooty.",
+   "text": "It's a fine pan, but it's mostly an answer to eggs.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1570.mp3",
    "clip": "jory_1570",
-   "text": "It's a fine pan, but it's mostly an answer to eggs.",
+   "text": "I get a very good picture of it, upside down.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1571.mp3",
    "clip": "jory_1571",
-   "text": "I get a very good picture of it, upside down.",
+   "text": "Very handsome, the pair of us. It doesn't change anything.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1572.mp3",
    "clip": "jory_1572",
-   "text": "Very handsome, the pair of us. It doesn't change anything.",
+   "text": "I'll save the shine for somebody who hasn't seen herself lately.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1573.mp3",
    "clip": "jory_1573",
-   "text": "I'll save the shine for somebody who hasn't seen herself lately.",
+   "text": "Not that. It'd only want fetching back.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1574.mp3",
    "clip": "jory_1574",
-   "text": "Not that. It'd only want fetching back.",
+   "text": "It'd roll away, and I promised I'd give it back.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1575.mp3",
    "clip": "jory_1575",
-   "text": "It'd roll away, and I promised I'd give it back.",
+   "text": "A ball's no help with that.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1576.mp3",
    "clip": "jory_1576",
-   "text": "A ball's no help with that.",
+   "text": "That's never going in a jar.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1577.mp3",
    "clip": "jory_1577",
-   "text": "That's never going in a jar.",
+   "text": "It'd look bigger through the jar, and be no more use.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1578.mp3",
    "clip": "jory_1578",
-   "text": "It'd look bigger through the jar, and be no more use.",
+   "text": "I'd rather keep the jar empty for something that needs it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1579.mp3",
    "clip": "jory_1579",
-   "text": "I'd rather keep the jar empty for something that needs it.",
+   "text": "I'm not wasting my o'clock on that.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1580.mp3",
    "clip": "jory_1580",
-   "text": "I'm not wasting my o'clock on that.",
+   "text": "If I pull the cork here, I'll be picking fluff out of my ears till Christmas.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1581.mp3",
    "clip": "jory_1581",
-   "text": "If I pull the cork here, I'll be picking fluff out of my ears till Christmas.",
+   "text": "I'll keep the lid on. It took me long enough to get them in.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1582.mp3",
    "clip": "jory_1582",
-   "text": "I'll keep the lid on. It took me long enough to get them in.",
+   "text": "That's not his sister, and he knows it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1583.mp3",
    "clip": "jory_1583",
-   "text": "That's not his sister, and he knows it.",
+   "text": "I'm not letting go of him for that.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1584.mp3",
    "clip": "jory_1584",
-   "text": "I'm not letting go of him for that.",
+   "text": "He wants to go home, and I don't blame him.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1585.mp3",
    "clip": "jory_1585",
-   "text": "He wants to go home, and I don't blame him.",
+   "text": "That doesn't leak, so it doesn't want wax.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1586.mp3",
    "clip": "jory_1586",
-   "text": "That doesn't leak, so it doesn't want wax.",
+   "text": "That's good wax. I'd sooner not waste it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1587.mp3",
    "clip": "jory_1587",
-   "text": "That's good wax. I'd sooner not waste it.",
+   "text": "There's nothing there that needs to be any quieter.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1588.mp3",
    "clip": "jory_1588",
-   "text": "There's nothing there that needs to be any quieter.",
+   "text": "There's no tooth on that to ache.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1589.mp3",
    "clip": "jory_1589",
-   "text": "There's no tooth on that to ache.",
+   "text": "It'd smell of Christmas, and that's all it'd do.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1590.mp3",
    "clip": "jory_1590",
-   "text": "It'd smell of Christmas, and that's all it'd do.",
+   "text": "These are for somebody with a jaw.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1591.mp3",
    "clip": "jory_1591",
-   "text": "These are for somebody with a jaw.",
+   "text": "I'd only make it sandy.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1592.mp3",
    "clip": "jory_1592",
-   "text": "I'd only make it sandy.",
+   "text": "I'll save the sand for something that wants scouring.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1593.mp3",
    "clip": "jory_1593",
-   "text": "I'll save the sand for something that wants scouring.",
+   "text": "I'd be picking sand out of that till I'm forty.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1594.mp3",
    "clip": "jory_1594",
-   "text": "I'd be picking sand out of that till I'm forty.",
+   "text": "Nobody here to be bribed with it. Not with any taste.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1595.mp3",
    "clip": "jory_1595",
-   "text": "Nobody here to be bribed with it. Not with any taste.",
+   "text": "It's not everybody who can turn down gold. That just did.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1596.mp3",
    "clip": "jory_1596",
-   "text": "It's not everybody who can turn down gold. That just did.",
+   "text": "I'll not go flashing that about. I know someone who'd be very cross to have missed it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1597.mp3",
    "clip": "jory_1597",
-   "text": "I'll not go flashing that about. I know someone who'd be very cross to have missed it.",
+   "text": "That doesn't wind.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1598.mp3",
    "clip": "jory_1598",
-   "text": "That doesn't wind.",
+   "text": "There's only the one keyhole for this, and it's as big as my thumb.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1599.mp3",
    "clip": "jory_1599",
-   "text": "There's only the one keyhole for this, and it's as big as my thumb.",
+   "text": "It wants a keyhole, this. I'd know one if I saw one.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1600.mp3",
    "clip": "jory_1600",
-   "text": "It wants a keyhole, this. I'd know one if I saw one.",
+   "text": "It's wasted on anything without whiskers.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1601.mp3",
    "clip": "jory_1601",
-   "text": "It's wasted on anything without whiskers.",
+   "text": "If that rolled over and purred, I'd want to sit down.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1602.mp3",
    "clip": "jory_1602",
-   "text": "If that rolled over and purred, I'd want to sit down.",
+   "text": "I'll keep it for the cat.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1603.mp3",
    "clip": "jory_1603",
-   "text": "I'll keep it for the cat.",
+   "text": "He shuts his eyes and refuses to be used on anything.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1604.mp3",
    "clip": "jory_1604",
-   "text": "He shuts his eyes and refuses to be used on anything.",
+   "text": "He'd scream, if he thought I'd hear it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1605.mp3",
    "clip": "jory_1605",
-   "text": "He'd scream, if he thought I'd hear it.",
+   "text": "\"Hmph,\" says the mandrake. I felt that, more than heard it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 4
   },
   {
    "take": "audio/voice/source/jory/jory_1606.mp3",
    "clip": "jory_1606",
-   "text": "\"Hmph,\" says the mandrake. I felt that, more than heard it.",
+   "text": "The clock's stopped, and everyone with it. I'd best go in at the tower door and look at the works.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
-   "p": 4
+   "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1607.mp3",
    "clip": "jory_1607",
-   "text": "The clock's stopped, and everyone with it. I'd best go in at the tower door and look at the works.",
+   "text": "It all went wrong at one minute to seven. Where would a minute go missing from?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1608.mp3",
    "clip": "jory_1608",
-   "text": "It all went wrong at one minute to seven. Where would a minute go missing from?",
+   "text": "East, for her brother. The bridge road starts by my cart.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1609.mp3",
    "clip": "jory_1609",
-   "text": "East, for her brother. The bridge road starts by my cart.",
+   "text": "A tick, out on the fen. There's one road that way.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1610.mp3",
    "clip": "jory_1610",
-   "text": "A tick, out on the fen. There's one road that way.",
+   "text": "That goose wants her ribbon cut, and I've snips. A grateful goose is a goose that gossips.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1611.mp3",
    "clip": "jory_1611",
-   "text": "That goose wants her ribbon cut, and I've snips. A grateful goose is a goose that gossips.",
+   "text": "Somebody asked me for a hand just now. A wing, anyway.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1612.mp3",
    "clip": "jory_1612",
-   "text": "Somebody asked me for a hand just now. A wing, anyway.",
+   "text": "There's one person on this green who's still talking.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1613.mp3",
    "clip": "jory_1613",
-   "text": "There's one person on this green who's still talking.",
+   "text": "Dame Honoria's met that wolf. I should ask her what he's like.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1614.mp3",
    "clip": "jory_1614",
-   "text": "Dame Honoria's met that wolf. I should ask her what he's like.",
+   "text": "Somebody here talks about everybody.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1615.mp3",
    "clip": "jory_1615",
-   "text": "Somebody here talks about everybody.",
+   "text": "The juggler's low ball. If that wolf chases round things, I want a round thing.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1616.mp3",
    "clip": "jory_1616",
-   "text": "The juggler's low ball. If that wolf chases round things, I want a round thing.",
+   "text": "A wolf who can't help himself. What have I seen that rolls?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1617.mp3",
    "clip": "jory_1617",
-   "text": "A wolf who can't help himself. What have I seen that rolls?",
+   "text": "Out by the east road, with the ball. If that wolf chases round things, I've a round thing.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1618.mp3",
    "clip": "jory_1618",
-   "text": "Out by the east road, with the ball. If that wolf chases round things, I've a round thing.",
+   "text": "A wolf who can't help himself. What have I got that rolls?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1619.mp3",
    "clip": "jory_1619",
-   "text": "A wolf who can't help himself. What have I got that rolls?",
+   "text": "The churchyard, through the lych-gate. If anyone knows about witches, it's somebody who's had the time.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1620.mp3",
    "clip": "jory_1620",
-   "text": "The churchyard, through the lych-gate. If anyone knows about witches, it's somebody who's had the time.",
+   "text": "I've a witch to rob and I don't know the first thing about them. Who'd know the last thing?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1621.mp3",
    "clip": "jory_1621",
-   "text": "I've a witch to rob and I don't know the first thing about them. Who'd know the last thing?",
+   "text": "I only asked Absalom the one thing. He'd a good deal more to say, and I've not finished with this witch.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1622.mp3",
    "clip": "jory_1622",
-   "text": "I only asked Absalom the one thing. He'd a good deal more to say, and I've not finished with this witch.",
+   "text": "He's waited a hundred years for a chat. I went off after a minute of it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1623.mp3",
    "clip": "jory_1623",
-   "text": "He's waited a hundred years for a chat. I went off after a minute of it.",
+   "text": "A gold tooth. Somebody will want that, and I've still not been up that tower.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1624.mp3",
    "clip": "jory_1624",
-   "text": "A gold tooth. Somebody will want that, and I've still not been up that tower.",
+   "text": "Gold in my pocket, and nobody to show it to.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1625.mp3",
    "clip": "jory_1625",
-   "text": "Gold in my pocket, and nobody to show it to.",
+   "text": "The gold tooth's for the magpie. In at the tower, and up the ladder.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1626.mp3",
    "clip": "jory_1626",
-   "text": "The gold tooth's for the magpie. In at the tower, and up the ladder.",
+   "text": "Gold in my pocket, and a key in a beak.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1627.mp3",
    "clip": "jory_1627",
-   "text": "Gold in my pocket, and a key in a beak.",
+   "text": "A pan you could see your face in, Absalom would say. Mine wants scouring, and I've sand.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1628.mp3",
    "clip": "jory_1628",
-   "text": "A pan you could see your face in, Absalom would say. Mine wants scouring, and I've sand.",
+   "text": "She's afraid of her own face. What have I got that's flat and could be made to shine?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1629.mp3",
    "clip": "jory_1629",
-   "text": "She's afraid of her own face. What have I got that's flat and could be made to shine?",
+   "text": "Seeds, says Absalom, and the more the better. There's a cloud of them by the dandelion girl, and I want a jar to scoop them with. The jam stall has an empty one.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1630.mp3",
    "clip": "jory_1630",
-   "text": "Seeds, says Absalom, and the more the better. There's a cloud of them by the dandelion girl, and I want a jar to scoop them with. The jam stall has an empty one.",
+   "text": "What's small, and comes by the thousand, and is hanging in the air by a little girl?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1631.mp3",
    "clip": "jory_1631",
-   "text": "What's small, and comes by the thousand, and is hanging in the air by a little girl?",
+   "text": "The jam jar, through that cloud of seeds.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1632.mp3",
    "clip": "jory_1632",
-   "text": "The jam jar, through that cloud of seeds.",
+   "text": "I've seeds to keep her busy and a pan to show her. East, to the fen.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1633.mp3",
    "clip": "jory_1633",
-   "text": "I've seeds to keep her busy and a pan to show her. East, to the fen.",
+   "text": "I'm as ready as I'll get on this side of the bridge.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1634.mp3",
    "clip": "jory_1634",
-   "text": "I'm as ready as I'll get on this side of the bridge.",
+   "text": "There's a troll with a bad tooth, and a bowl of cloves on the cider stall with a sign that says what they're for.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1635.mp3",
    "clip": "jory_1635",
-   "text": "There's a troll with a bad tooth, and a bowl of cloves on the cider stall with a sign that says what they're for.",
+   "text": "Somebody here sells a cure for toothache. It says so on the front.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1636.mp3",
    "clip": "jory_1636",
-   "text": "Somebody here sells a cure for toothache. It says so on the front.",
+   "text": "Back to the bridge, with the cloves.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1637.mp3",
    "clip": "jory_1637",
-   "text": "Back to the bridge, with the cloves.",
+   "text": "I've a cure in my pocket, and it's two roads from the tooth.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1638.mp3",
    "clip": "jory_1638",
-   "text": "I've a cure in my pocket, and it's two roads from the tooth.",
+   "text": "Wax. The chandler's slab, a thumb's worth for each ear, and then back to that jar.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1639.mp3",
    "clip": "jory_1639",
-   "text": "Wax. The chandler's slab, a thumb's worth for each ear, and then back to that jar.",
+   "text": "Not with my ears open, Tock said. What stops an ear?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1640.mp3",
    "clip": "jory_1640",
-   "text": "Not with my ears open, Tock said. What stops an ear?",
+   "text": "Into the tower with him, and wind the clock.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1641.mp3",
    "clip": "jory_1641",
-   "text": "Into the tower with him, and wind the clock.",
+   "text": "He's ticking fit to burst. Somebody's waiting for him.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1642.mp3",
    "clip": "jory_1642",
-   "text": "He's ticking fit to burst. Somebody's waiting for him.",
+   "text": "Into the tower, and the key in the clock.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1643.mp3",
    "clip": "jory_1643",
-   "text": "Into the tower, and the key in the clock.",
+   "text": "They're side by side in there. All it wants is winding.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1644.mp3",
    "clip": "jory_1644",
-   "text": "They're side by side in there. All it wants is winding.",
+   "text": "Into the tower, and up the ladder. Glint has the key.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1645.mp3",
    "clip": "jory_1645",
-   "text": "Into the tower, and up the ladder. Glint has the key.",
+   "text": "Tick, tock, and no key. Up. In a beak.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1646.mp3",
    "clip": "jory_1646",
-   "text": "Tick, tock, and no key. Up. In a beak.",
+   "text": "There's somebody small sat in the works. I should have a word with her.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1647.mp3",
    "clip": "jory_1647",
-   "text": "There's somebody small sat in the works. I should have a word with her.",
+   "text": "It's a clock with a face in it. Two, if you count the big one.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1648.mp3",
    "clip": "jory_1648",
-   "text": "It's a clock with a face in it. Two, if you count the big one.",
+   "text": "Up the ladder for the key, or out along the east road for the Tick. The goose might know what's out there.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1649.mp3",
    "clip": "jory_1649",
-   "text": "Up the ladder for the key, or out along the east road for the Tick. The goose might know what's out there.",
+   "text": "A key up a ladder, and a brother out on the fen.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1650.mp3",
    "clip": "jory_1650",
-   "text": "A key up a ladder, and a brother out on the fen.",
+   "text": "That's the key. Now her brother: east, past the wolf and over the bridge.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1651.mp3",
    "clip": "jory_1651",
-   "text": "That's the key. Now her brother: east, past the wolf and over the bridge.",
+   "text": "One of two. The other one ticks.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1652.mp3",
    "clip": "jory_1652",
-   "text": "One of two. The other one ticks.",
+   "text": "There's a magpie up there with the key. She'll only take gold for it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1653.mp3",
    "clip": "jory_1653",
-   "text": "There's a magpie up there with the key. She'll only take gold for it.",
+   "text": "Gold. I don't know anybody with gold. Yet.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1654.mp3",
    "clip": "jory_1654",
-   "text": "Gold. I don't know anybody with gold. Yet.",
+   "text": "Gold. Who do I know with gold in their mouth?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1655.mp3",
    "clip": "jory_1655",
-   "text": "Gold. Who do I know with gold in their mouth?",
+   "text": "Up the ladder with the tooth. Whoever took that key likes things that shine.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1656.mp3",
    "clip": "jory_1656",
-   "text": "Up the ladder with the tooth. Whoever took that key likes things that shine.",
+   "text": "I've something shiny in my pocket, and it isn't mine to keep.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1657.mp3",
    "clip": "jory_1657",
-   "text": "I've something shiny in my pocket, and it isn't mine to keep.",
+   "text": "Set the jar down beside Tock. They've waited long enough.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1658.mp3",
    "clip": "jory_1658",
-   "text": "Set the jar down beside Tock. They've waited long enough.",
+   "text": "There's a space beside her just his size.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1659.mp3",
    "clip": "jory_1659",
-   "text": "There's a space beside her just his size.",
+   "text": "The winding key, in the brass plate. To the right, until it argues.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1660.mp3",
    "clip": "jory_1660",
-   "text": "The winding key, in the brass plate. To the right, until it argues.",
+   "text": "Two of them, side by side. All it wants now is winding.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1661.mp3",
    "clip": "jory_1661",
-   "text": "Two of them, side by side. All it wants now is winding.",
+   "text": "He's home, but there's no winding him without the key. Glint has it, up in the loft.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1662.mp3",
    "clip": "jory_1662",
-   "text": "He's home, but there's no winding him without the key. Glint has it, up in the loft.",
+   "text": "There's a magpie on that nest. A word with her would be safer than a walk out to her.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1663.mp3",
    "clip": "jory_1663",
-   "text": "There's a magpie on that nest. A word with her would be safer than a walk out to her.",
+   "text": "Something up here has been collecting.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1664.mp3",
    "clip": "jory_1664",
-   "text": "Something up here has been collecting.",
+   "text": "Gold. There's none at this fair. It'll have to be up the road.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1665.mp3",
    "clip": "jory_1665",
-   "text": "Gold. There's none at this fair. It'll have to be up the road.",
+   "text": "Gold. She was very clear about gold.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1666.mp3",
    "clip": "jory_1666",
-   "text": "Gold. She was very clear about gold.",
+   "text": "Only gold will do for Glint. There's a troll under the bridge with one gold tooth, and it hurts him.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1667.mp3",
    "clip": "jory_1667",
-   "text": "Only gold will do for Glint. There's a troll under the bridge with one gold tooth, and it hurts him.",
+   "text": "The tooth, to Glint. I'll stay on my side of the hole.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1668.mp3",
    "clip": "jory_1668",
-   "text": "The tooth, to Glint. I'll stay on my side of the hole.",
+   "text": "I've got gold. She's got standards.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1669.mp3",
    "clip": "jory_1669",
-   "text": "I've got gold. She's got standards.",
+   "text": "I've got the key. Down the ladder.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1670.mp3",
    "clip": "jory_1670",
-   "text": "I've got the key. Down the ladder.",
+   "text": "Nothing more to be had up here but the view.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1671.mp3",
    "clip": "jory_1671",
-   "text": "Nothing more to be had up here but the view.",
+   "text": "There's somebody over by that mossy stone, and he looks as if he'd like to be asked.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1672.mp3",
    "clip": "jory_1672",
-   "text": "There's somebody over by that mossy stone, and he looks as if he'd like to be asked.",
+   "text": "I'm not as alone in here as I'd like.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1673.mp3",
    "clip": "jory_1673",
-   "text": "I'm not as alone in here as I'd like.",
+   "text": "He wants his name read. It's under the moss, and I'll need something gritty to scrub it with.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1674.mp3",
    "clip": "jory_1674",
-   "text": "He wants his name read. It's under the moss, and I'll need something gritty to scrub it with.",
+   "text": "It's written down quite clearly. It's just been upholstered.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1675.mp3",
    "clip": "jory_1675",
-   "text": "It's written down quite clearly. It's just been upholstered.",
+   "text": "Something gritty. A riverbank would have it, and there's a river out east.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1676.mp3",
    "clip": "jory_1676",
-   "text": "Something gritty. A riverbank would have it, and there's a river out east.",
+   "text": "Gritty. Where would there be grit?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1677.mp3",
    "clip": "jory_1677",
-   "text": "Gritty. Where would there be grit?",
+   "text": "Sand would shift that moss. There's a beach of it by the troll's bridge.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1678.mp3",
    "clip": "jory_1678",
-   "text": "Sand would shift that moss. There's a beach of it by the troll's bridge.",
+   "text": "Gritty. Where have I seen grit?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1679.mp3",
    "clip": "jory_1679",
-   "text": "Gritty. Where have I seen grit?",
+   "text": "The sand, on the stone, and plenty of elbow.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1680.mp3",
    "clip": "jory_1680",
-   "text": "The sand, on the stone, and plenty of elbow.",
+   "text": "I've a bag of the grittiest stuff in Brindlemarch.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1681.mp3",
    "clip": "jory_1681",
-   "text": "I've a bag of the grittiest stuff in Brindlemarch.",
+   "text": "Absalom knows about witches. I should ask him everything on his list.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1682.mp3",
    "clip": "jory_1682",
-   "text": "Absalom knows about witches. I should ask him everything on his list.",
+   "text": "He's waited a hundred years for a chat. I could give him five minutes.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1683.mp3",
    "clip": "jory_1683",
-   "text": "He's waited a hundred years for a chat. I could give him five minutes.",
+   "text": "Seeds to keep her busy, a mirror to turn her curse, catmint for the cat. I've my shopping list.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1684.mp3",
    "clip": "jory_1684",
-   "text": "Seeds to keep her busy, a mirror to turn her curse, catmint for the cat. I've my shopping list.",
+   "text": "Seeds, mirrors, cats. In that order.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1685.mp3",
    "clip": "jory_1685",
-   "text": "Seeds, mirrors, cats. In that order.",
+   "text": "He'll keep till tomorrow. The tower, and the clock.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1686.mp3",
    "clip": "jory_1686",
-   "text": "He'll keep till tomorrow. The tower, and the clock.",
+   "text": "I've somebody in a jar who's late.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1687.mp3",
    "clip": "jory_1687",
-   "text": "I've somebody in a jar who's late.",
+   "text": "Home, and the key in the clock.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1688.mp3",
    "clip": "jory_1688",
-   "text": "Home, and the key in the clock.",
+   "text": "Home, and up the ladder. Glint has the key.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1689.mp3",
    "clip": "jory_1689",
-   "text": "Home, and up the ladder. Glint has the key.",
+   "text": "That wolf's watching the only road I want. I'd better find out what moves him.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1690.mp3",
    "clip": "jory_1690",
-   "text": "That wolf's watching the only road I want. I'd better find out what moves him.",
+   "text": "He'd like me to take the shortcut. That's the best reason I've heard not to.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1691.mp3",
    "clip": "jory_1691",
-   "text": "He'd like me to take the shortcut. That's the best reason I've heard not to.",
+   "text": "That goose on the green has an opinion about everybody. She might have one about this wolf.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1692.mp3",
    "clip": "jory_1692",
-   "text": "That goose on the green has an opinion about everybody. She might have one about this wolf.",
+   "text": "Somebody back on the green talks about everybody.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1693.mp3",
    "clip": "jory_1693",
-   "text": "Somebody back on the green talks about everybody.",
+   "text": "He chases anything round. I should throw the juggler's ball, and stand well back.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1694.mp3",
    "clip": "jory_1694",
-   "text": "He chases anything round. I should throw the juggler's ball, and stand well back.",
+   "text": "Round. Rolls. Can't help himself.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1695.mp3",
    "clip": "jory_1695",
-   "text": "Round. Rolls. Can't help himself.",
+   "text": "He chases round things, and I left the juggler's ball hanging on the green.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1696.mp3",
    "clip": "jory_1696",
-   "text": "He chases round things, and I left the juggler's ball hanging on the green.",
+   "text": "Something round. I saw something round, at about the height of my hat.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1697.mp3",
    "clip": "jory_1697",
-   "text": "Something round. I saw something round, at about the height of my hat.",
+   "text": "The bridge road's clear. East, and don't look back at him. He's shy.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1698.mp3",
    "clip": "jory_1698",
-   "text": "The bridge road's clear. East, and don't look back at him. He's shy.",
+   "text": "He's moved. I'd go before he remembers himself.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1699.mp3",
    "clip": "jory_1699",
-   "text": "He's moved. I'd go before he remembers himself.",
+   "text": "West, to the churchyard. I'd like to know about witches before I meet one.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1700.mp3",
    "clip": "jory_1700",
-   "text": "West, to the churchyard. I'd like to know about witches before I meet one.",
+   "text": "Somebody ought to know what a witch can't abide.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1701.mp3",
    "clip": "jory_1701",
-   "text": "Somebody ought to know what a witch can't abide.",
+   "text": "West, to the green. That tower's the one place there I've not been up.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1702.mp3",
    "clip": "jory_1702",
-   "text": "West, to the green. That tower's the one place there I've not been up.",
+   "text": "Gold in my pocket. Back at the fair, somebody will want it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1703.mp3",
    "clip": "jory_1703",
-   "text": "Gold in my pocket. Back at the fair, somebody will want it.",
+   "text": "West, to the green. There's a magpie in the tower who'd like that tooth.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1704.mp3",
    "clip": "jory_1704",
-   "text": "West, to the green. There's a magpie in the tower who'd like that tooth.",
+   "text": "Gold goes one way from here, and it isn't east.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1705.mp3",
    "clip": "jory_1705",
-   "text": "Gold goes one way from here, and it isn't east.",
+   "text": "West, to the green, for a jar of those seeds.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1706.mp3",
    "clip": "jory_1706",
-   "text": "West, to the green, for a jar of those seeds.",
+   "text": "Absalom said seeds, and I've come out without any.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1707.mp3",
    "clip": "jory_1707",
-   "text": "Absalom said seeds, and I've come out without any.",
+   "text": "East, over the bridge, with my jar of seeds.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1708.mp3",
    "clip": "jory_1708",
-   "text": "East, over the bridge, with my jar of seeds.",
+   "text": "I've something in a jar that she'll want to count.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1709.mp3",
    "clip": "jory_1709",
-   "text": "I've something in a jar that she'll want to count.",
+   "text": "East again. She's still counting.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1710.mp3",
    "clip": "jory_1710",
-   "text": "East again. She's still counting.",
+   "text": "She'll be a while yet. I needn't be.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1711.mp3",
    "clip": "jory_1711",
-   "text": "She'll be a while yet. I needn't be.",
+   "text": "West, to the fair, for the cloves on the cider stall.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1712.mp3",
    "clip": "jory_1712",
-   "text": "West, to the fair, for the cloves on the cider stall.",
+   "text": "A sore tooth that way, and the cure for it this way.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1713.mp3",
    "clip": "jory_1713",
-   "text": "A sore tooth that way, and the cure for it this way.",
+   "text": "West, to the chandler, for wax.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1714.mp3",
    "clip": "jory_1714",
-   "text": "West, to the chandler, for wax.",
+   "text": "Not with my ears open. What was there at the fair to stop an ear with?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1715.mp3",
    "clip": "jory_1715",
-   "text": "Not with my ears open. What was there at the fair to stop an ear with?",
+   "text": "West, and home. He's going round that jar like a boy with a secret.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1716.mp3",
    "clip": "jory_1716",
-   "text": "West, and home. He's going round that jar like a boy with a secret.",
+   "text": "His sister's waiting, one road over.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1717.mp3",
    "clip": "jory_1717",
-   "text": "His sister's waiting, one road over.",
+   "text": "Somebody large lives under that bridge. I should pass the time of day before I walk on his roof.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1718.mp3",
    "clip": "jory_1718",
-   "text": "Somebody large lives under that bridge. I should pass the time of day before I walk on his roof.",
+   "text": "There's a bridge, and there's always somebody under a bridge.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1719.mp3",
    "clip": "jory_1719",
-   "text": "There's a bridge, and there's always somebody under a bridge.",
+   "text": "The way's open. Over the bridge, and mind the step.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1720.mp3",
    "clip": "jory_1720",
-   "text": "The way's open. Over the bridge, and mind the step.",
+   "text": "He's done with me, and I've no more teeth to pull.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1721.mp3",
    "clip": "jory_1721",
-   "text": "He's done with me, and I've no more teeth to pull.",
+   "text": "I'd sooner ask in the churchyard about witches before I call on one. West.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1722.mp3",
    "clip": "jory_1722",
-   "text": "I'd sooner ask in the churchyard about witches before I call on one. West.",
+   "text": "The way's open, and I don't know the first thing about who's at the end of it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1723.mp3",
    "clip": "jory_1723",
-   "text": "The way's open, and I don't know the first thing about who's at the end of it.",
+   "text": "A gold tooth. That'll be worth something to somebody, and I've still not been up the clock tower.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1724.mp3",
    "clip": "jory_1724",
-   "text": "A gold tooth. That'll be worth something to somebody, and I've still not been up the clock tower.",
+   "text": "One gold tooth, and nobody to swap it with. Yet.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1725.mp3",
    "clip": "jory_1725",
-   "text": "One gold tooth, and nobody to swap it with. Yet.",
+   "text": "A gold tooth. There's a thief up in the bell loft who likes things that shine.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1726.mp3",
    "clip": "jory_1726",
-   "text": "A gold tooth. There's a thief up in the bell loft who likes things that shine.",
+   "text": "One gold tooth. Who do I know with standards?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1727.mp3",
    "clip": "jory_1727",
-   "text": "One gold tooth. Who do I know with standards?",
+   "text": "That's good gritty sand. You could bring anything up bright with that, even my pan.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1728.mp3",
    "clip": "jory_1728",
-   "text": "That's good gritty sand. You could bring anything up bright with that, even my pan.",
+   "text": "There's something on that beach I'd be glad of later.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1729.mp3",
    "clip": "jory_1729",
-   "text": "There's something on that beach I'd be glad of later.",
+   "text": "Seeds, Absalom said, and I've none. There's a cloud of them back at the fair.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1730.mp3",
    "clip": "jory_1730",
-   "text": "Seeds, Absalom said, and I've none. There's a cloud of them back at the fair.",
+   "text": "She has to come out, and she has to stay out. What have I brought to keep her?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1731.mp3",
    "clip": "jory_1731",
-   "text": "She has to come out, and she has to stay out. What have I brought to keep her?",
+   "text": "It's his tooth that's the trouble. Somebody at a fair will sell something for a tooth.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1732.mp3",
    "clip": "jory_1732",
-   "text": "It's his tooth that's the trouble. Somebody at a fair will sell something for a tooth.",
+   "text": "I wonder what folk take for a toothache round here.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1733.mp3",
    "clip": "jory_1733",
-   "text": "I wonder what folk take for a toothache round here.",
+   "text": "It's his tooth that's the trouble. The cider-wife's sign says cloves are for the toothache.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1734.mp3",
    "clip": "jory_1734",
-   "text": "It's his tooth that's the trouble. The cider-wife's sign says cloves are for the toothache.",
+   "text": "I read something about toothache, not an hour ago. Or no time at all ago.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1735.mp3",
    "clip": "jory_1735",
-   "text": "I read something about toothache, not an hour ago. Or no time at all ago.",
+   "text": "The cloves, for his tooth.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1736.mp3",
    "clip": "jory_1736",
-   "text": "The cloves, for his tooth.",
+   "text": "I've a twist of something in my pocket that stops a tooth from minding.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1737.mp3",
    "clip": "jory_1737",
-   "text": "I've a twist of something in my pocket that stops a tooth from minding.",
+   "text": "He's numb. The pliers, now, before he can feel it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1738.mp3",
    "clip": "jory_1738",
-   "text": "He's numb. The pliers, now, before he can feel it.",
+   "text": "He said not while he could feel it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1739.mp3",
    "clip": "jory_1739",
-   "text": "He said not while he could feel it.",
+   "text": "Over the bridge to the fen. I've seeds to keep her busy.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1740.mp3",
    "clip": "jory_1740",
-   "text": "Over the bridge to the fen. I've seeds to keep her busy.",
+   "text": "The way's open. Have I got everything Absalom said?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1741.mp3",
    "clip": "jory_1741",
-   "text": "The way's open. Have I got everything Absalom said?",
+   "text": "Over the bridge. The seeds are down, and she only wants calling.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1742.mp3",
    "clip": "jory_1742",
-   "text": "Over the bridge. The seeds are down, and she only wants calling.",
+   "text": "It's all laid out for her over there.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1743.mp3",
    "clip": "jory_1743",
-   "text": "It's all laid out for her over there.",
+   "text": "Over the bridge. She's still counting.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1744.mp3",
    "clip": "jory_1744",
-   "text": "Over the bridge. She's still counting.",
+   "text": "There's nobody in, over there, but a cat.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1745.mp3",
    "clip": "jory_1745",
-   "text": "There's nobody in, over there, but a cat.",
+   "text": "West, to the fair, for a lump of beeswax.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1746.mp3",
    "clip": "jory_1746",
-   "text": "West, to the fair, for a lump of beeswax.",
+   "text": "I want something the size of an ear. Two of them.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1747.mp3",
    "clip": "jory_1747",
-   "text": "I want something the size of an ear. Two of them.",
+   "text": "West, and home, before he frets himself out of the jar.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1748.mp3",
    "clip": "jory_1748",
-   "text": "West, and home, before he frets himself out of the jar.",
+   "text": "He wants his sister.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1749.mp3",
    "clip": "jory_1749",
-   "text": "He wants his sister.",
+   "text": "I ought to see what I'm dealing with. There's a lit window round to the right of that door.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1750.mp3",
    "clip": "jory_1750",
-   "text": "I ought to see what I'm dealing with. There's a lit window round to the right of that door.",
+   "text": "Look before you knock. Look before you do anything, here.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1751.mp3",
    "clip": "jory_1751",
-   "text": "Look before you knock. Look before you do anything, here.",
+   "text": "She'd have to come out, and stay out. There's an old fellow in the churchyard who might know what keeps a witch busy.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1752.mp3",
    "clip": "jory_1752",
-   "text": "She'd have to come out, and stay out. There's an old fellow in the churchyard who might know what keeps a witch busy.",
+   "text": "I need to know more about witches than \"don't\".",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1753.mp3",
    "clip": "jory_1753",
-   "text": "I need to know more about witches than \"don't\".",
+   "text": "Seeds, spilled on the path, where she'll walk into them. And there's a cloud of them at the fair that'd go in a jar.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1754.mp3",
    "clip": "jory_1754",
-   "text": "Seeds, spilled on the path, where she'll walk into them. And there's a cloud of them at the fair that'd go in a jar.",
+   "text": "Every grain, before she can take another step. So: a great many grains.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1755.mp3",
    "clip": "jory_1755",
-   "text": "Every grain, before she can take another step. So: a great many grains.",
+   "text": "Tip the jar of seeds out on the garden path.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1756.mp3",
    "clip": "jory_1756",
-   "text": "Tip the jar of seeds out on the garden path.",
+   "text": "She'll come from the door to the bell. What's in between?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1757.mp3",
    "clip": "jory_1757",
-   "text": "She'll come from the door to the bell. What's in between?",
+   "text": "The seeds are down. Now I'll ring the bell, and get behind that woodpile.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1758.mp3",
    "clip": "jory_1758",
-   "text": "The seeds are down. Now I'll ring the bell, and get behind that woodpile.",
+   "text": "It's all laid out for her. She only needs calling.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1759.mp3",
    "clip": "jory_1759",
-   "text": "It's all laid out for her. She only needs calling.",
+   "text": "In at the door, quick and quiet.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1760.mp3",
    "clip": "jory_1760",
-   "text": "In at the door, quick and quiet.",
+   "text": "She's busy. I should be, too.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1761.mp3",
    "clip": "jory_1761",
-   "text": "She's busy. I should be, too.",
+   "text": "The door's open. A cat's in there, though, and he'll want catmint. It wants cutting: I've snips.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1762.mp3",
    "clip": "jory_1762",
-   "text": "The door's open. A cat's in there, though, and he'll want catmint. It wants cutting: I've snips.",
+   "text": "Before I go in: who else lives here?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1763.mp3",
    "clip": "jory_1763",
-   "text": "Before I go in: who else lives here?",
+   "text": "The bright pan. Hold it up to her, and let her see herself.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1764.mp3",
    "clip": "jory_1764",
-   "text": "The bright pan. Hold it up to her, and let her see herself.",
+   "text": "A curse that meets a witch's own face goes home to her.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1765.mp3",
    "clip": "jory_1765",
-   "text": "A curse that meets a witch's own face goes home to her.",
+   "text": "Home. Over the bridge, through the wood, and up to the clock.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1766.mp3",
    "clip": "jory_1766",
-   "text": "Home. Over the bridge, through the wood, and up to the clock.",
+   "text": "It's gone very quiet, bar the ticking.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1767.mp3",
    "clip": "jory_1767",
-   "text": "It's gone very quiet, bar the ticking.",
+   "text": "Wax, for my ears, before I touch that jar. The chandler has a slab of it, back at the fair.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1768.mp3",
    "clip": "jory_1768",
-   "text": "Wax, for my ears, before I touch that jar. The chandler has a slab of it, back at the fair.",
+   "text": "She's still counting. I've time to go back for something.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1769.mp3",
    "clip": "jory_1769",
-   "text": "She's still counting. I've time to go back for something.",
+   "text": "In at the door, and wax in my ears before I touch that jar.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1770.mp3",
    "clip": "jory_1770",
-   "text": "In at the door, and wax in my ears before I touch that jar.",
+   "text": "Nobody's guarding it now, and I've something for my ears.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1771.mp3",
    "clip": "jory_1771",
-   "text": "Nobody's guarding it now, and I've something for my ears.",
+   "text": "In again, and that jam jar over him before he finds the chimney.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1772.mp3",
    "clip": "jory_1772",
-   "text": "In again, and that jam jar over him before he finds the chimney.",
+   "text": "I've left him loose in there.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1773.mp3",
    "clip": "jory_1773",
-   "text": "I've left him loose in there.",
+   "text": "The glass jar on the mantel. That's him. There's a cat on guard, though.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1774.mp3",
    "clip": "jory_1774",
-   "text": "The glass jar on the mantel. That's him. There's a cat on guard, though.",
+   "text": "I can hear him from here. So could anybody.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1775.mp3",
    "clip": "jory_1775",
-   "text": "I can hear him from here. So could anybody.",
+   "text": "That cat wants catmint. There's a bed of it outside, and it'll need snipping.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1776.mp3",
    "clip": "jory_1776",
-   "text": "That cat wants catmint. There's a bed of it outside, and it'll need snipping.",
+   "text": "There was a label outside with his name on it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1777.mp3",
    "clip": "jory_1777",
-   "text": "There was a label outside with his name on it.",
+   "text": "He'd sell his soul, Absalom said. Did.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1778.mp3",
    "clip": "jory_1778",
-   "text": "He'd sell his soul, Absalom said. Did.",
+   "text": "The catmint, for Sootkin.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1779.mp3",
    "clip": "jory_1779",
-   "text": "The catmint, for Sootkin.",
+   "text": "I've something in my pocket he isn't allowed.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1780.mp3",
    "clip": "jory_1780",
-   "text": "I've something in my pocket he isn't allowed.",
+   "text": "Not with my ears open. There's a slab of beeswax on the chandler's stall, back at the fair.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1781.mp3",
    "clip": "jory_1781",
-   "text": "Not with my ears open. There's a slab of beeswax on the chandler's stall, back at the fair.",
+   "text": "Tock warned me about that jar. What stops an ear?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1782.mp3",
    "clip": "jory_1782",
-   "text": "Tock warned me about that jar. What stops an ear?",
+   "text": "Wax in my ears, and then the jar.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1783.mp3",
    "clip": "jory_1783",
-   "text": "Wax in my ears, and then the jar.",
+   "text": "Don't open her jar with your ears open.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1784.mp3",
    "clip": "jory_1784",
-   "text": "Don't open her jar with your ears open.",
+   "text": "The jam jar, over the Tick, and on with the lid.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1785.mp3",
    "clip": "jory_1785",
-   "text": "The jam jar, over the Tick, and on with the lid.",
+   "text": "Something with a lid. He's quick.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1786.mp3",
    "clip": "jory_1786",
-   "text": "Something with a lid. He's quick.",
+   "text": "I want that pan bright before I go out there. Sand would do it, or anything gritty.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1787.mp3",
    "clip": "jory_1787",
-   "text": "I want that pan bright before I go out there. Sand would do it, or anything gritty.",
+   "text": "She'll look up for the ticking. What'll she see?",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1788.mp3",
    "clip": "jory_1788",
-   "text": "She'll look up for the ticking. What'll she see?",
+   "text": "Out of the door, with the pan where I can reach it.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1789.mp3",
    "clip": "jory_1789",
-   "text": "Out of the door, with the pan where I can reach it.",
+   "text": "I'm as ready as I'm going to be.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1790.mp3",
    "clip": "jory_1790",
-   "text": "I'm as ready as I'm going to be.",
+   "text": "Nothing else in here is mine. Out, over the bridge, and home.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
   },
   {
    "take": "audio/voice/source/jory/jory_1791.mp3",
    "clip": "jory_1791",
-   "text": "Nothing else in here is mine. Out, over the bridge, and home.",
-   "voice_id": "TWc7ep5mednt9BzWOs2Q",
-   "p": 5
-  },
-  {
-   "take": "audio/voice/source/jory/jory_1792.mp3",
-   "clip": "jory_1792",
    "text": "I've what I came for, and a door that's open.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
