@@ -274,7 +274,7 @@ WAKES = {'mayor': 1, 'ciderwife': 2, 'stalls': 3, 'girl': 4, 'juggler': 5, 'crow
 CUT = {'transition': 'dissolve', 'transition_seconds': 0.08}
 
 
-def SEVEN(all_six, loose=True):
+def SEVEN(all_six):
     """The green starting again: a wide of the clock, a close shot for each joke, then everyone."""
 
     from .green import LIFE
@@ -325,13 +325,10 @@ def SEVEN(all_six, loose=True):
             L.append(fig('clusion', (112, 128), delay=0.45, fade=0.05))
         L += two('girl', 'dandelion_girl', (316, 236), 0.5)
         dim = dict(filter='brightness(0.5) saturate(0.7)')  # and once the lanterns are up, as dark as the grass
-        for prop_ in (('ribbon_cut',), ('rosette', (206, 220))) if loose else ():
+        for prop_ in (('ribbon_cut',), ('rosette', (206, 220))):
             put_ = (lambda **kw: fig('rosette', prop_[1], 0, **kw)) if len(prop_) > 1 else (lambda **kw: placed('ribbon_cut', 0, **kw))
             L += [put_(until=2.6), put_(delay=2.4, **dim)] if shot == 6 and DUSK else [put_()]
-        if loose:
-            L.append(fig('goose_proud', (152, 239), None, frames=[0, 0, 1, 0, 0, 1, 1], frame_rate=2.4, filter='brightness(0.9) sepia(0.06)'))
-        else:  # nobody cut her loose: she has her prize where she stands
-            L += [fig('goose', (164, 210), None, frames=[0, 0, 1, 0, 1, 1], frame_rate=2.4, filter='brightness(0.9)'), placed('ribbon_lead')]
+        L.append(fig('goose_proud', (152, 239), None, frames=[0, 0, 1, 0, 0, 1, 1], frame_rate=2.4, filter='brightness(0.9) sepia(0.06)'))
         ring = shot < 5
         L += [placed('balls_ring')] if ring else []
         L += [placed('ball')] if ring and all_six else []
@@ -499,11 +496,17 @@ def SEVEN(all_six, loose=True):
 
 
 DUSK = 'backgrounds/green_dusk.webp' if have('backgrounds/green_dusk.webp') else None
-CUTSCENES = {f"seven{'_six' if six else ''}{'' if loose else '_tied'}": SEVEN(six, loose) for six in (False, True) for loose in (True, False)}
+CUTSCENES = {'seven': SEVEN(False), 'seven_six': SEVEN(True)}
 
 # back on the green, everybody going: the last words are his, at the tower door, and the card comes up over the fair
 BEHIND = [
     SF('seven'),
+    # nobody goes on being tied up at seven o'clock: set, never asked, since asking would hold her knot open through the whole proof
+    SF('goose_free'),
+    SF('goose_roams'),
+    HIDE('goose'),
+    HIDE('ribbon'),
+    SHOW('rosette'),
     VIEW('green', at=G(142, 206)[:2], walk_in=False, sound=None),
     SET_CHAR(sprite_set='cheer', facing='down'),
 ]  # the room is up behind the film: it ends on it
@@ -517,5 +520,4 @@ AFTER = [
 
 
 def FINALE():
-    film = lambda n: IF([F('goose_free')], [CUTSCENE(n, then=AFTER)], [CUTSCENE(f'{n}_tied', then=AFTER)])
-    return [*BEHIND, IF([F('ball_returned')], [film('seven_six')], [film('seven')])]
+    return [*BEHIND, IF([F('ball_returned')], [CUTSCENE('seven_six', then=AFTER)], [CUTSCENE('seven', then=AFTER)])]
