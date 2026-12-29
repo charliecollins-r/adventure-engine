@@ -121,6 +121,10 @@
         "garden|green": "only the sky: one sunset, stopped, over both (the top 90 rows); the ground shares under 2%"
       },
       "accept": {
+        "showcase": {
+          "count": 7,
+          "why": "no bed under seven rooms: the owner's ruling, Dec 28 2026 (the ones made in code were heard as static); the stopped kingdom has its music and nothing under it"
+        },
         "invisible-swap": {
           "count": 3,
           "why": "frames of one sheet, his arm up, his arm down and the flick, or leaning and amazed; the check reads only the first"
@@ -7880,7 +7884,6 @@
       "death": "audio/death.mp3",
       "secret": "audio/secret.mp3"
     },
-    "ambient_audio": "audio/beds/village.mp3",
     "music": "audio/music/village_stopped.mp3",
     "music_volume": 0.26,
     "music_variants": [
@@ -10069,7 +10072,6 @@
           }
         ]
       },
-      "ambient_audio": "audio/beds/tower.mp3",
       "subtitle_position": "top"
     },
     {
@@ -10302,7 +10304,6 @@
           "opacity": 0.5
         }
       ],
-      "ambient_audio": "audio/beds/loft.mp3",
       "items_tray": "folded",
       "subtitle_position": "top"
     },
@@ -10537,7 +10538,6 @@
           "opacity": 0.6
         }
       ],
-      "ambient_audio": "audio/beds/church.mp3",
       "subtitle_position": "top"
     },
     {
@@ -10958,7 +10958,6 @@
           "opacity": 0.6
         }
       ],
-      "ambient_audio": "audio/beds/wood.mp3",
       "items_tray": "folded"
     },
     {
@@ -11453,8 +11452,7 @@
           "opacity": 0.95,
           "period": [3, 5]
         }
-      ],
-      "ambient_audio": "audio/beds/bridge.mp3"
+      ]
     },
     {
       "id": "garden",
@@ -12044,7 +12042,6 @@
           "opacity": 0.12
         }
       ],
-      "ambient_audio": "audio/beds/fen.mp3",
       "items_tray": "folded"
     },
     {

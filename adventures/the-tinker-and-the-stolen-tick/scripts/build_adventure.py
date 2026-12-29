@@ -703,20 +703,11 @@ setting = {
     'secrets': SECRETS,
     **({'sounds': SND} if SND else {}),
 }
-if have('audio/beds/village.mp3'):
-    setting['ambient_audio'] = 'audio/beds/village.mp3'
-    BEDS = {
-        'tower': 'tower',
-        'loft': 'loft',
-        'church': 'church',
-        'cross': 'wood',
-        'bridge': 'bridge',
-        'garden': 'fen',
-        'parlour': 'parlour',
-    }
-    for v in views:
-        if v['id'] in BEDS and have(f"audio/beds/{BEDS[v['id']]}.mp3"):
-            v['ambient_audio'] = f"audio/beds/{BEDS[v['id']]}.mp3"
+# a room's bed is a recorded take or nothing: hiss made in code reads as static under the music (the owner, Dec 28 2026), and a
+# kingdom with its clock stopped is quiet
+for v in views:
+    if v['id'] == 'parlour' and have('audio/beds/parlour.mp3'):
+        v['ambient_audio'] = 'audio/beds/parlour.mp3'
 if have(mus('village_stopped')):
     setting.update(
         music=mus('village_stopped'),
@@ -928,7 +919,21 @@ adventure = {
                     (('look:grisle_dim', 'look:grisle_dark'), 'there for under half a second, on his way into the tunnel'),
                     (('arrive:green:284,549',), 'out of the tower door: the rosette lies a pace to his right on the grass, filmed'),
                     (('look:sign_wag', 'look:cuckoo_post'), 'drawn things with no clicks of their own'),
-                    (('talk:goose_proud', 'goose_free', 'talk:goose_free', 'goose', 'ribbon', 'goose_nibble', 'goose_proud', 'talk:goose', 'talk:ribbon', 'talk:goose_nibble'), 'the goose he would stop on is that goose: she is only ever in one of the two places'),
+                    (
+                        (
+                            'talk:goose_proud',
+                            'goose_free',
+                            'talk:goose_free',
+                            'goose',
+                            'ribbon',
+                            'goose_nibble',
+                            'goose_proud',
+                            'talk:goose',
+                            'talk:ribbon',
+                            'talk:goose_nibble',
+                        ),
+                        'the goose he would stop on is that goose: she is only ever in one of the two places',
+                    ),
                     (('mayor', 'mayor_robe', 'talk:mayor'), 'he keeps back from the crate while Honoria has it (walk_to_variants)'),
                     (('farmer',), 'only on the last crossing, with Honoria come to take his applause'),
                     (('foxgloves',), 'the bed is behind the grass verge; he does not touch them'),
@@ -957,6 +962,10 @@ adventure = {
             'item_promise': {'allow': ['parlour_out']},
             'edge_copies': {'garden|green': 'only the sky: one sunset, stopped, over both (the top 90 rows); the ground shares under 2%'},
             'accept': {
+                'showcase': {
+                    'count': 7,
+                    'why': "no bed under seven rooms: the owner's ruling, Dec 28 2026 (the ones made in code were heard as static); the stopped kingdom has its music and nothing under it",
+                },
                 'invisible-swap': {
                     'count': 3,
                     'why': 'frames of one sheet, his arm up, his arm down and the flick, or leaning and amazed; the check reads only the first',

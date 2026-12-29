@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Every sound but the voices: the recorded effects trimmed and mastered, the small ones and the hushed room beds made in
+"""Every sound but the voices: the recorded effects trimmed and mastered, the small ones made in
 code, footsteps by floor, and the recorded score cut into loops. Spends nothing: the takes are in audio/source/ (fetched
 once with tools/advkit/soundgen.py and musicgen.py from recorded_sfx.json and music.json).
 
     python3 scripts/make_audio.py [sfx] [steps] [beds] [music]      (none named: all)
 
-Loudness follows tools/advkit/audio.py TARGETS. The world has stopped, so outdoors has no birds, wind or water: a bed is
-only the air of the place. The parlour, where time never stopped, has the one living bed, its fire.
+Loudness follows tools/advkit/audio.py TARGETS. The world has stopped, so outdoors has no birds, wind or water
+and no bed at all, only the music: one made of filtered noise was heard as static. The parlour, where time never stopped, has its fire.
 """
 
 import json, os, subprocess, sys, tempfile, threading, zlib
@@ -240,35 +240,8 @@ def code(n):
     return n
 
 
-def air(secs, lo, hi, hum_f, hum_amt, seed):
-    """The held breath of a place: soft air that swells by itself and never comes round the same, and a barely there tone."""
-    r = np.random.default_rng(seed)
-    n = int(secs * SR)
-    f = np.fft.rfftfreq(n, 1 / SR)
-    sp = np.fft.rfft(r.standard_normal(n))
-    sp[(f < lo) | (f > hi)] = 0
-    sp /= np.maximum(1, f / lo) ** 0.8
-    x = np.fft.irfft(sp, n)
-    x /= np.abs(x).max()
-    t = np.arange(n) / SR
-    x *= 0.75 + 0.25 * np.sin(2 * np.pi * t * 3 / secs + r.uniform(0, 6)) * np.sin(2 * np.pi * t * 7 / secs)
-    k = round(hum_f * secs) / secs
-    return x + hum_amt * np.sin(2 * np.pi * k * t) * (0.6 + 0.4 * np.sin(2 * np.pi * t * 5 / secs))
-
-
-BEDS = {
-    'village': (150, 2600, 196, 0.035),
-    'tower': (70, 700, 98, 0.07),
-    'loft': (110, 1500, 147, 0.05),
-    'church': (130, 2100, 165, 0.03),
-    'wood': (120, 1700, 123.5, 0.05),
-    'bridge': (180, 3200, 220, 0.06),
-    'fen': (80, 1100, 82.4, 0.10),
-}
-
-
 def hearth(secs=46):
-    """The one living bed: a burn made of noise in the recorded take's own colour (its average spectrum, so it never comes
+    """The one bed, by the one fire: a burn made of noise in the recorded take's own colour (its average spectrum, so it never comes
     round), fluttering as a fire does, and crackles laid over it one by one, no two alike."""
     x, sr = audio._load_stereo('audio/source/sfx/hearth.mp3')
     w = 4096
@@ -458,8 +431,6 @@ if __name__ == '__main__':
         if on('steps'):
             list(ex.map(step, [(k, i) for k in ('grass', 'leaf', 'earth', 'gravel', 'boards') for i in range(1, 7)]))
         if on('beds'):
-            for i, (k, a) in enumerate(BEDS.items()):
-                sfx.save(air(44, *a, i), f'audio/beds/{k}.mp3', lufs=-28.5, loop=True)
             print(hearth())
         if on('music'):
             print('\n'.join(ex.map(piece, MUSIC)))
