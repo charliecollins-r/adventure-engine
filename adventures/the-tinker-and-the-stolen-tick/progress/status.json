@@ -1,6 +1,6 @@
 {
- "phase": "Round 13 fixes and the mouth audit building; round 14 next",
- "updated": "2026-12-29T03:12:07Z",
+ "phase": "Round 14 fixes building, with a scan of every staged action; round 15 next",
+ "updated": "2026-12-29T05:12:21Z",
  "spend": {
   "gemini_usd": 5.092,
   "elevenlabs_credits": 21059
@@ -272,6 +272,15 @@
    "kind": "polish",
    "round": 13,
    "commit": "e0ff6cba",
+   "average": 9.45,
+   "scores": {
+    "polish": 9.45
+   }
+  },
+  {
+   "kind": "polish",
+   "round": 14,
+   "commit": "74eda41a",
    "average": 9.45,
    "scores": {
     "polish": 9.45
