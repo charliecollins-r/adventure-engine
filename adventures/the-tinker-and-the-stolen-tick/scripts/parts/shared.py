@@ -88,6 +88,32 @@ def I(verb, then, when=None, item=None, **kw):
     return _I(verb, then, when, item=item, **kw)
 
 
+_TRAVERSE = TRAVERSE
+
+
+def heading(path):
+    """The way a route runs, if it is one way all along: left, right, up or down."""
+    ways = set()
+    for (x0, y0), (x1, y1) in zip(path, path[1:]):
+        dx, dy = x1 - x0, y1 - y0
+        if dx or dy:
+            ways.add(('right' if dx > 0 else 'left') if abs(dx) > abs(dy) * 0.75 else ('down' if dy > 0 else 'up'))
+    return ways.pop() if len(ways) == 1 else None
+
+
+def TRAVERSE(path, seconds=None, sprite_set=None, **kw):
+    """advkit's, told which way he is going: with nothing said, the player draws a route's first frame facing the way he will
+    face at its end, and he flicks round for a frame at every way out."""
+    way = heading([tuple(p[:2]) for p in path])
+    if (
+        way in (('left', 'right') if sprite_set not in (None, 'walk') else ('left', 'right', 'up', 'down'))
+        and 'route_facing' not in kw
+        and not kw.get('from_here')
+    ):
+        kw['route_facing'] = way
+    return _TRAVERSE(path, seconds, sprite_set, **kw)
+
+
 _DIE = DIE
 
 
@@ -327,6 +353,7 @@ def way_out(id_, name, look, box, stand, steps, to, at, seconds=0.7, before=(), 
             [G(*p) for p in steps],
             seconds,
             'walk',
+            facing=heading([G(*p)[:2] for p in steps[:2]]) or heading([G(*p)[:2] for p in steps[1:3]]) or stand[2],
             fade_out=0.35,
             hide_at_end=True,
             then=[*before, VIEW(to, at=G(*at)[:2], **(view_kw or {})), *extra],

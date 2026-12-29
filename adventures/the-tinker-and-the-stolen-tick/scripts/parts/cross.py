@@ -460,7 +460,7 @@ cross = [
         fallbacks={
             'use_item': [
                 RE("He keeps his eyes on the verge in case it's round.", (1, 0, 1), 3),
-                "He flinches, in case I throw it, and looks sorry when I don't.",
+                RE("He flinches, in case I throw it, and looks sorry when I don't.", (1, 0, 1), 3),
                 "He's not in the mood for presents.",
             ]
         },

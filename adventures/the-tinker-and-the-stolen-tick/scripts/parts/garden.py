@@ -45,10 +45,13 @@ def OUT_SHE_COMES(lines_first, at=(148, 207)):
             SHOW('bell_still'),
             SHOW('door_open'),
             *SFX('door'),
+            wait=2.6,
+        ),
+        BEAT(  # the door first, and then her in it
             *RUN(
                 'witch_walk', DOOR, [(330, 222), (246, 232)], 3.2, facing='right', then=[SHOW('witch_peer'), HIDE('witch_walk')]
             ),  # and stops, looking
-            wait=3.0,
+            wait=0.45,
         ),
         BEAT(lines_first, {**START_HIDING, 'object': 'hide_low'}, wait=2.4),
     ]  # down to his hat as she comes past the beds
@@ -809,7 +812,7 @@ garden = [
         look_range=260,
     ),
     # ── her ──
-    still('witch_walk', 'Mother Nettlebone', 'witch_walk_l', at=DOOR, visible=False, **SHE),
+    still('witch_walk', 'Mother Nettlebone', 'witch_walk_l', at=DOOR, visible=False, fade_in=0.2, **SHE),
     still('witch_peer', 'Mother Nettlebone', 'witch_peer_l', at=(246, 232), visible=False, **SHE),
     who(
         'witch_count',

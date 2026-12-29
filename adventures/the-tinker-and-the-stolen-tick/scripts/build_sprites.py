@@ -489,6 +489,19 @@ ears = pb((70, 690, 266, 1022))
 snip = pb((440, 690, 606, 1022))
 scour = [grab('jory_poses_g', b, 495 / HERO_H) for b in ((15, 55, 325, 446), (360, 55, 657, 446), (680, 55, 1022, 446))]
 hero('climb', [c1, c2], fps=3, directions=('up',), at=[c1.shape[1] / 2, c2.shape[1] / 2])
+
+
+def leaning(c, lean):
+    """The same climb on a ladder that leans: every row over by as much as the rails are at its height."""
+    h, w = c.shape[:2]
+    f = np.zeros((h, w + 20, 4), np.uint8)
+    for y in range(h):
+        dx = round((h - 1 - y) * lean)
+        f[y, dx : dx + w] = c[y]
+    return f
+
+
+hero('climb_lean', [leaning(c1, 0.19), leaning(c2, 0.19)], fps=3, directions=('up',), at=[c1.shape[1] / 2, c2.shape[1] / 2])
 hero('turn_key', [pe(717, 45, 1000, 503)])
 hero('lift', [lift_])
 hero('sit_up', [sat], at=[sat.shape[1] / 2])
@@ -2045,9 +2058,9 @@ def gripped(f, body, x, y, box):
 
 
 def flat_out(cap):
-    x = 22 if cap else 0
-    parts = [(pack2, x + 14, 14), (tip2, x, 0), (root2, x + 50, 17)] + ([(cap_down, 0, 15)] if cap else [])
-    return gripped(canvas(x + 97, 31, *parts), tip2, x, 0, (46, 20, 58, 28))
+    x, y = (22, 82) if cap else (0, 0)  # with his cap: still up in the air, where the card has it
+    parts = [(pack2, x + 14, y + 14), (tip2, x, y), (root2, x + 50, y + 17)] + ([(cap_down, 23, 0)] if cap else [])
+    return gripped(canvas(x + 97, y + 31, *parts), tip2, x, y, (46, 20, 58, 28))
 
 
 go0 = gripped(canvas(82, 78, (tip0, 0, 4), (root0, 32, 2)), tip0, 0, 4, (34, 0, 44, 10))
@@ -2323,6 +2336,23 @@ contact('rub_eyes')
 
 # ── every mouth where the face is, measured by eye on each drawing: the guess above took an ear, a cheek or his collar
 #    for lips. (left, top) of the opening in each frame, and how wide it is. Last of all, so no copy of a pose keeps an old one
+for n, eyes in (('show_pan', [(18, 0), (17, 1)]),):  # painted with his mouth open: shut, so that it can open and close
+    im = np.array(Image.open(JORY[n]['file']).convert('RGBA'))
+    for y, i in eyes:
+        x = i * JORY[n]['frame_width'] + 27
+        im[y - 1 : y + 1, x : x + 3] = im[y - 2, x : x + 1]
+        im[y - 1, x : x + 3] = (168, 84, 74, 255)
+    S.save(im, JORY[n]['file'])
+im = np.array(Image.open(JORY['cheer']['file']).convert('RGBA'))
+for i in range(2):  # his grin a row higher, and a chin under it
+    x = i * JORY['cheer']['frame_width']
+    im[22:24, x + 26 : x + 33] = im[24, x + 27 : x + 32] = im[20, x + 27]
+    im[22, x + 27 : x + 32] = (255, 238, 206, 255)
+    im[23, x + 28 : x + 31] = (112, 40, 44, 255)
+S.save(im, JORY['cheer']['file'])
+im = np.array(Image.open(JORY['idle_grin']['file']).convert('RGBA'))
+im[15:17, 16] = im[15:17, 21] = im[13, 17]  # and the grin he stands with, inside his face
+S.save(im, JORY['idle_grin']['file'])
 SHOWN = [(41, 27), (41, 26)]  # facing us with a thing held up
 MOUTH_AT = {
     'kneel': ([(59, 21)], 2),
@@ -2349,7 +2379,7 @@ MOUTH_AT = {
     **{f'lift_dome_{k}': ([p], 3) for k, p in enumerate([(31, 16), (21, 16), (31, 16)])},
     'set_jar': ([(51, 22)] * 2, 2),
     **{f'set_jar_{k}': ([(51, 22)], 2) for k in (0, 1)},
-    'show_pan': ([(28, 17), (28, 16)], 2),
+    'show_pan': ([(27, 17), (27, 16)], 3),
     'show_tick': ([(32, 17)] * 2, 2),
     'show_jar': ([(32, 17)], 2),
     **{f'show_{n}': (SHOWN, 3) for n in PROPS},
@@ -2358,8 +2388,8 @@ MOUTH_AT = {
     'offer_toll': ([(49, 26)], 2),
     'offer_open': ([(38, 15)], 2),
     'scrub_low': ([(58, 18)] * 2, 2),
-    'cheer': ([(27, 23)] * 2, 5),
-    'idle_grin': ([(17, 16)], 4),  # under his teeth
+    'cheer': ([(27, 22)] * 2, 5),
+    'idle_grin': ([(17, 15)], 4),
     'idle_side': ([(27, 15)], 2),
     'tug': ([(35, 15), (31, 15)], 3),
     'tooth_out': ([(28, 15)], 3),
@@ -3427,11 +3457,16 @@ def _troll(c, get):
 def _wolf(c, get):
     if c == 2:
         return [get(2, r) for r in range(3)]
-    f = get(c, 1)
-    g, head = f.copy(), get(c, 0)[:24]
-    g[:24] = 0
-    g[:24, 4:] = head[:, :-4]  # the shut muzzle on the shoulders he talks with
-    return [g, f, f]
+    f, was = get(c, 1), get(c, 0)
+    head = np.zeros_like(was)
+    head[:, 4:] = was[:, :-4]  # the shut muzzle, where the talking head's is
+    g = f.copy()  # his head as he talks, whole, and only the jaw brought up to it
+    g[18:23, 19:28] = head[18:23, 20:29]
+    h = g.copy()
+    h[18, 19:22] = 0
+    h[18, 22:27] = f[18, 22:27]
+    h[19:21, 19:25] = f[21:23, 19:25]
+    return [g, h, f]
 
 
 def _magpie(c, get):

@@ -291,7 +291,14 @@ tower = [
             ]
         },
     ),
-    still('works_wheels', 'Clockwork', 'works_wheels', visible_when=[F('works_going')], layer='floor'),
+    still(
+        'works_wheels',
+        'Clockwork',
+        'works_wheels',
+        layer='floor',
+        filter='none',  # they are part of the painting: the room's dimming of its figures turned them brown
+        frame_when=[{'when': [NF('works_going')], 'frame': 0}],
+    ),
     still('jar_down', 'The Tick in a Jar', 'jar_on_works', at=(218, 150), visible=False),
     who(
         'jar_on_works',

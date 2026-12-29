@@ -299,9 +299,9 @@ church = [
         look_range=False,
         fallbacks={
             'use_item': [
-                "It goes straight through him, and he looks hurt, and apologises to it.",
+                "I'd only be handing it to the wall behind him. He'd be too polite to say so.",
                 "He says that's very kind, but where would he put it?",
-                "He'd love to. He puts out a hand to show me, and it goes straight through.",
+                "He'd love to, he says, but he hasn't been able to hold a thing since the funeral.",
             ]
         },
     ),
