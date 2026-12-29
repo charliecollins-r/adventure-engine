@@ -313,6 +313,7 @@ One page for the builder; the first line is the verdict.
 4. The spend against the caps (pictures, voice credits) and what's still a stand-in.
 5. What only they can give: each ask complete and inline (CLAUDE.md: the pictures to attach embedded in order, one copy-ready prompt, what to do with the result), plus the taste questions you could not settle (a voice, a joke, the music).
 6. How to play it (the link, how long, the codes for a jump ahead) and, folded at the bottom, a spoiler walkthrough.
+7. For the project's own adventures: two or three short scenes chosen for the trailers (room, moment, seconds), so the coordinating session can cut them in once the adventure is green (owner, Dec 28 2026: "whenever we get a new adventure to green/done, please incorporate a couple scenes of it into our trailers"). Pick moments that read without words and give nothing away: a vista, a deed on screen, a creature, a warned danger, never a solution or the ending.
 
 ---
 
