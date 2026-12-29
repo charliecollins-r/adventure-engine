@@ -8,6 +8,11 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+### Dec 29 2026: the mouth audit, every talking sprite in the five games
+
+The owner: "some of them are disjointed and break the great effect." `tools/advkit/mouth_audit.py` composites every frame's mouth wide open exactly where the engine draws it (a `talk_overlay` patch at its anchor with `talkOverlay.ts`'s facing rules, a `mouth` ellipse, a `talk` set) and writes contact sheets to `playthrough-out/mouth-audit/<id>/` (every frame at 300%, the faces closed beside open at 800%), flagging a mouth off the figure, one that drifts from its head between frames, a lone far frame and a talk frame that changes more than a mouth (tests in `tools/advkit/tests/test_mouth_audit.py`). Audited and looked at: Follow the Water 75 talking sprites (148 frames), the Marguerite 34 (68), Halfmoon 48 (83), Blackmarsh 47 (549), Tilly 6 (78). Fixed at their builders: the Marguerite's turned heads mirrored only the patch's corner, so Teo's and Odile's open mouths sat two pixels out on the cheek and hair (`build_reactions.py` `turned_mouth`); Blackmarsh's Ruiz looking up had his mouth two pixels high though only his crown lifts (`build_mouths.py`); Follow the Water's half crouch had its profile mouth a pixel past the outline (`build_pose_talk.py`); Tilly's nose changed shape on every syllable in the chair and standing, her talk drawings' slimmer nose cut in with each mouth (`advkit.sprites.talk_overlay(keep_nose=)`). Halfmoon needed nothing. The Marguerite's bubbles beside the helmet are by design (a note, not a fault). No pictures or credits spent; no proof (no condition a move reads changed).
+
+
 ## Dec 29 2026: the Workshop thumbnails redrawn in the Tinker's look
 
 The owner: "the preview thumbnails on these look very AI generated for most of them. please resolve", then "i love the tinker one btw, align with that". The nine Coming soon pictures were redrawn one at a time with the Tinker's green and its cover attached as the style and framing, each checked before the next (nine calls, all first try; three earlier tries in the muted jungle style set aside; about $0.80). Each is cut around its hero so the card's crop shows the face clear of the ribbon (docs/STEAM.md → The thumbnails' pictures).
