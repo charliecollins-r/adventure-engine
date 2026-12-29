@@ -26,6 +26,20 @@
     ],
     "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the picture prompts. Pictures made in Google Gemini. Voices, music and most sound effects by ElevenLabs (elevenlabs.io): Arthur as Jory, Leanne as Tock, Harriet as Mother Nettlebone, Gravel Midnight as Mossback, Lance Blackwood as Grisle, Alistair as Absalom, Peanut as Glint, Natalie as Honoria, Lord Alistair as the mayor, and David narrates. The smaller sounds are made in code.",
     "lint": {
+      "mouth_audit": {
+        "troll": "he takes his hand from his cheek, or his finger down, when he starts to speak and keeps that pose for the whole line; only the mouth moves",
+        "troll_chew": "he takes his hand from his cheek, or his finger down, when he starts to speak and keeps that pose for the whole line; only the mouth moves",
+        "troll_numb": "he takes his hand from his cheek, or his finger down, when he starts to speak and keeps that pose for the whole line; only the mouth moves",
+        "troll_free": "he takes his hand from his cheek, or his finger down, when he starts to speak and keeps that pose for the whole line; only the mouth moves",
+        "grisle": "a paw comes up as he starts to speak and stays up for the whole line; only the muzzle moves",
+        "ghost": "his face lifts as he starts to speak and stays so for the whole line; only the mouth moves",
+        "cuckoo_post": "she draws herself up to shout and stays so for the whole line; only the bill moves",
+        "goose": "an open bill is bigger than a shut one",
+        "goose_free": "an open bill is bigger than a shut one",
+        "grisle_prick": "a muzzle opens downward, into the air under it",
+        "grisle_tempted": "a muzzle opens downward, into the air under it",
+        "grisle_sulk": "a muzzle opens downward, into the air under it"
+      },
       "design_opening": true,
       "locale": "en-GB",
       "told_deed": true,
@@ -15672,7 +15686,7 @@
             {
               "type": "traverse",
               "path": [
-                [448, 536]
+                [492, 536]
               ],
               "seconds": 0.55,
               "sprite_set": "walk",
@@ -16926,7 +16940,7 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [584, 571]
+                    [636, 571]
                   ],
                   "seconds": 0.5,
                   "sprite_set": "walk",
@@ -16937,7 +16951,7 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "show_glass",
+                          "sprite_set": "show_glass_m",
                           "seconds": 7.65
                         }
                       ],
@@ -23756,27 +23770,39 @@
                   "type": "traverse",
                   "path": [
                     [226, 880],
-                    [226, 608]
+                    [226, 640]
                   ],
-                  "seconds": 1.7,
+                  "seconds": 1.55,
                   "sprite_set": "climb",
                   "facing": "up",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "climbing",
-                      "value": "false"
-                    },
-                    {
                       "type": "traverse",
                       "path": [
-                        [226, 603],
-                        [284, 592],
-                        [344, 613]
+                        [226, 640],
+                        [232, 603]
                       ],
-                      "seconds": 0.8,
-                      "sprite_set": "walk",
-                      "facing": "right"
+                      "seconds": 0.2,
+                      "sprite_set": "climb",
+                      "facing": "up",
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "climbing",
+                          "value": "false"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [232, 603],
+                            [284, 592],
+                            [344, 613]
+                          ],
+                          "seconds": 0.8,
+                          "sprite_set": "walk",
+                          "facing": "right"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -23829,27 +23855,39 @@
                   "type": "traverse",
                   "path": [
                     [226, 880],
-                    [226, 608]
+                    [226, 640]
                   ],
-                  "seconds": 1.7,
+                  "seconds": 1.55,
                   "sprite_set": "climb",
                   "facing": "up",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "climbing",
-                      "value": "false"
-                    },
-                    {
                       "type": "traverse",
                       "path": [
-                        [226, 603],
-                        [284, 592],
-                        [344, 613]
+                        [226, 640],
+                        [232, 603]
                       ],
-                      "seconds": 0.8,
-                      "sprite_set": "walk",
-                      "facing": "right"
+                      "seconds": 0.2,
+                      "sprite_set": "climb",
+                      "facing": "up",
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "climbing",
+                          "value": "false"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [232, 603],
+                            [284, 592],
+                            [344, 613]
+                          ],
+                          "seconds": 0.8,
+                          "sprite_set": "walk",
+                          "facing": "right"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -23919,11 +23957,11 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "offer_open",
+                  "sprite_set": "pluck",
                   "seconds": 1.42
                 }
               ],
-              "facing": "left",
+              "facing": "right",
               "ends_with_line": true
             },
             {
@@ -23946,9 +23984,9 @@
         }
       ],
       "walk_to": {
-        "x": 352,
+        "x": 320,
         "y": 581,
-        "facing": "up"
+        "facing": "right"
       },
       "look_range": false
     },
@@ -29052,7 +29090,7 @@
       "name": "Ladder",
       "description": "Ladder.",
       "position": {
-        "x": 238,
+        "x": 244,
         "y": 525
       },
       "size": {
@@ -29065,8 +29103,8 @@
       },
       "sprite": {
         "file": "sprites/rail_tops.png",
-        "frame_width": 50,
-        "frame_height": 24,
+        "frame_width": 56,
+        "frame_height": 37,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -29134,7 +29172,8 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [226, 608],
+                    [226, 603],
+                    [226, 640],
                     [226, 880]
                   ],
                   "seconds": 1.7,
@@ -29206,7 +29245,8 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [226, 608],
+                    [226, 603],
+                    [226, 640],
                     [226, 880]
                   ],
                   "seconds": 1.7,
@@ -35384,7 +35424,17 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": false,
-        "speaker": "Grisle"
+        "speaker": "Grisle",
+        "talk_overlay": {
+          "file": "sprites/wolf_prick_mouth.png",
+          "frame_width": 5,
+          "frame_height": 5,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [11, 19]
+          ]
+        }
       },
       "talk_range": 170,
       "look_range": false
@@ -35722,7 +35772,17 @@
         "frame_rate": 0,
         "scale": 2.0,
         "speaker": "Grisle",
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/wolf_prick_mouth.png",
+          "frame_width": 5,
+          "frame_height": 5,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [11, 19]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -36572,13 +36632,13 @@
         "speaker": "Grisle",
         "talk_overlay": {
           "file": "sprites/wolf_sulk_mouth.png",
-          "frame_width": 3,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 7,
+          "frame_height": 5,
+          "shapes": 3,
           "columns": 2,
           "anchor": [
-            [7, 16],
-            [7, 16]
+            [3, 15],
+            [3, 15]
           ]
         }
       },
@@ -41020,7 +41080,19 @@
             "frame": 0
           }
         ],
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/troll_reach_mouth.png",
+          "frame_width": 9,
+          "frame_height": 5,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [96, 70],
+            [96, 70],
+            [96, 70]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -41057,7 +41129,19 @@
             "frame": 2
           }
         ],
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/troll_reach_mouth.png",
+          "frame_width": 9,
+          "frame_height": 5,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [96, 70],
+            [96, 70],
+            [96, 70]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -41171,7 +41255,19 @@
             "frame": 1
           }
         ],
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/troll_reach_mouth.png",
+          "frame_width": 9,
+          "frame_height": 5,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [96, 70],
+            [96, 70],
+            [96, 70]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -41271,11 +41367,13 @@
       "look_range": false,
       "leave": {
         "path": [
-          [232, 560],
-          [160, 619]
+          [332, 565],
+          [372, 592],
+          [364, 656],
+          [352, 779]
         ],
-        "seconds": 0.8,
-        "facing": "left",
+        "seconds": 1.4,
+        "facing": "right",
         "sprite": {
           "file": "sprites/frog_leap.png",
           "frame_width": 32,
@@ -42514,30 +42612,55 @@
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "witch_peer"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "witch_wind_l"
-                    },
-                    {
                       "type": "stop_hiding"
                     },
                     {
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "startle",
-                          "seconds": 1.6
+                          "sprite_set": "over_pile",
+                          "seconds": 0.4
                         }
                       ],
-                      "facing": "right"
+                      "facing": "down",
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [296, 552],
+                            [300, 571]
+                          ],
+                          "seconds": 0.25,
+                          "sprite_set": "walk",
+                          "facing": "right",
+                          "route_facing": "right",
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "witch_peer"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "witch_wind_l"
+                            },
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "startle",
+                                  "seconds": 1.6
+                                }
+                              ],
+                              "facing": "right"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "wait": 0.6,
+                  "wait": 1.25,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -45500,10 +45623,10 @@
           "shapes": 4,
           "columns": 4,
           "anchor": [
-            [21, 21],
-            [22, 18],
-            [23, 21],
-            [23, 21]
+            [21, 20],
+            [22, 17],
+            [22, 20],
+            [22, 20]
           ]
         }
       },
@@ -45554,7 +45677,7 @@
           "shapes": 4,
           "columns": 1,
           "anchor": [
-            [13, 23]
+            [15, 21]
           ]
         }
       },
@@ -45873,10 +45996,10 @@
           "shapes": 4,
           "columns": 4,
           "anchor": [
-            [18, 26],
-            [19, 26],
-            [19, 22],
-            [20, 22]
+            [21, 25],
+            [22, 25],
+            [20, 22],
+            [21, 22]
           ]
         }
       },
@@ -62300,12 +62423,12 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 4,
+          "columns": 1,
           "anchor": [
-            [23, 16],
-            [23, 16],
-            [23, 16],
-            [23, 16]
+            [21, 17],
+            [22, 16],
+            [23, 17],
+            [22, 16]
           ],
           "directions": [
             "down"
@@ -62327,11 +62450,11 @@
         "talk_overlay": {
           "file": "sprites/jory_pluck_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [37, 14]
+            [40, 18]
           ]
         },
         "scale": 2.0
@@ -62349,11 +62472,11 @@
         "talk_overlay": {
           "file": "sprites/jory_kneel_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [60, 21]
+            [59, 21]
           ]
         },
         "scale": 2.0
@@ -62372,12 +62495,12 @@
         "talk_overlay": {
           "file": "sprites/jory_throw_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 2,
           "anchor": [
-            [36, 17],
-            [39, 17]
+            [41, 19],
+            [40, 17]
           ]
         },
         "scale": 2.0
@@ -62395,11 +62518,11 @@
         "talk_overlay": {
           "file": "sprites/jory_hide_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [35, 19]
+            [36, 18]
           ]
         },
         "scale": 2.0
@@ -62429,8 +62552,8 @@
         "talk_overlay": {
           "file": "sprites/jory_raise_mid_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
             [40, 16]
@@ -62451,11 +62574,11 @@
         "talk_overlay": {
           "file": "sprites/jory_raise_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [20, 16]
+            [26, 18]
           ]
         },
         "scale": 2.0
@@ -62485,8 +62608,8 @@
         "talk_overlay": {
           "file": "sprites/jory_scrub_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 4,
           "anchor": [
             [60, 17],
@@ -62509,15 +62632,15 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_pull_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 4,
           "anchor": [
-            [40, 15],
-            [24, 16],
-            [22, 16],
-            [24, 16]
+            [38, 17],
+            [25, 17],
+            [23, 17],
+            [25, 17]
           ]
         },
         "scale": 2.0
@@ -62535,8 +62658,8 @@
         "talk_overlay": {
           "file": "sprites/jory_gather_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
             [45, 16]
@@ -62557,11 +62680,11 @@
         "talk_overlay": {
           "file": "sprites/jory_pour_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [58, 19]
+            [57, 19]
           ]
         },
         "scale": 2.0
@@ -62591,8 +62714,8 @@
         "talk_overlay": {
           "file": "sprites/jory_turn_key_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
             [36, 15],
@@ -62616,8 +62739,8 @@
         "talk_overlay": {
           "file": "sprites/jory_lift_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
             [29, 15]
@@ -62638,8 +62761,8 @@
         "talk_overlay": {
           "file": "sprites/jory_sit_up_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
             [28, 15]
@@ -62682,12 +62805,12 @@
         "talk_overlay": {
           "file": "sprites/jory_snip_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [33, 16],
-            [33, 16]
+            [38, 18],
+            [38, 18]
           ]
         },
         "scale": 2.0
@@ -62704,15 +62827,15 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_scour_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 4,
           "anchor": [
-            [29, 19],
-            [31, 19],
-            [29, 19],
-            [31, 19]
+            [30, 18],
+            [30, 19],
+            [30, 19],
+            [30, 19]
           ]
         },
         "scale": 2.0
@@ -62756,11 +62879,11 @@
         "talk_overlay": {
           "file": "sprites/jory_jar_up_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [36, 32]
+            [37, 31]
           ]
         },
         "scale": 2.0
@@ -62778,11 +62901,11 @@
         "talk_overlay": {
           "file": "sprites/jory_jar_on_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [29, 16]
+            [32, 17]
           ]
         },
         "scale": 2.0
@@ -62812,11 +62935,11 @@
         "talk_overlay": {
           "file": "sprites/jory_heave_up_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [54, 19]
+            [53, 19]
           ]
         },
         "scale": 2.0
@@ -62846,8 +62969,8 @@
         "talk_overlay": {
           "file": "sprites/jory_offer_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
             [34, 18]
@@ -62880,11 +63003,11 @@
         "talk_overlay": {
           "file": "sprites/jory_startle_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [36, 19]
+            [37, 18]
           ]
         },
         "scale": 2.0
@@ -62902,11 +63025,11 @@
         "talk_overlay": {
           "file": "sprites/jory_grey_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [25, 13]
+            [27, 17]
           ]
         },
         "scale": 2.0
@@ -63052,11 +63175,11 @@
         "talk_overlay": {
           "file": "sprites/jory_pluck_ball_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [37, 14]
+            [40, 18]
           ]
         },
         "scale": 2.0
@@ -63074,12 +63197,12 @@
         "talk_overlay": {
           "file": "sprites/jory_mantel_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 2,
           "anchor": [
-            [34, 16],
-            [28, 19]
+            [35, 19],
+            [29, 20]
           ]
         },
         "scale": 2.0,
@@ -63097,14 +63220,14 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_lift_dome_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 3,
           "anchor": [
-            [27, 13],
-            [20, 15],
-            [27, 13]
+            [31, 16],
+            [21, 16],
+            [31, 16]
           ]
         },
         "scale": 2.0
@@ -63122,12 +63245,12 @@
         "talk_overlay": {
           "file": "sprites/jory_place_stool_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [58, 18],
-            [58, 18]
+            [57, 18],
+            [57, 18]
           ]
         },
         "scale": 2.0
@@ -63145,12 +63268,12 @@
         "talk_overlay": {
           "file": "sprites/jory_place_stool_low_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [58, 18],
-            [58, 18]
+            [57, 18],
+            [57, 18]
           ]
         },
         "scale": 2.0
@@ -63180,12 +63303,12 @@
         "talk_overlay": {
           "file": "sprites/jory_set_jar_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [47, 19],
-            [47, 19]
+            [51, 22],
+            [51, 22]
           ]
         },
         "scale": 2.0
@@ -63202,13 +63325,13 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_show_pan_mouth.png",
-          "frame_width": 3,
+          "frame_width": 2,
           "frame_height": 2,
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 18],
-            [27, 17]
+            [28, 17],
+            [28, 16]
           ]
         },
         "scale": 2.0
@@ -63226,12 +63349,12 @@
         "talk_overlay": {
           "file": "sprites/jory_show_tick_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [29, 16],
-            [29, 16]
+            [32, 17],
+            [32, 17]
           ]
         },
         "scale": 2.0
@@ -63249,11 +63372,11 @@
         "talk_overlay": {
           "file": "sprites/jory_show_jar_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [29, 16]
+            [32, 17]
           ]
         },
         "scale": 2.0
@@ -63275,8 +63398,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [41, 28],
-            [41, 27]
+            [41, 27],
+            [41, 26]
           ]
         },
         "scale": 2.0
@@ -63298,8 +63421,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [41, 28],
-            [41, 27]
+            [41, 27],
+            [41, 26]
           ]
         },
         "scale": 2.0
@@ -63321,8 +63444,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [41, 28],
-            [41, 27]
+            [41, 27],
+            [41, 26]
           ]
         },
         "scale": 2.0
@@ -63344,8 +63467,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [41, 28],
-            [41, 27]
+            [41, 27],
+            [41, 26]
           ]
         },
         "scale": 2.0
@@ -63367,8 +63490,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [41, 28],
-            [41, 27]
+            [41, 27],
+            [41, 26]
           ]
         },
         "scale": 2.0
@@ -63390,8 +63513,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [41, 28],
-            [41, 27]
+            [41, 27],
+            [41, 26]
           ]
         },
         "scale": 2.0
@@ -63413,8 +63536,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [41, 28],
-            [41, 27]
+            [41, 27],
+            [41, 26]
           ]
         },
         "scale": 2.0
@@ -63436,8 +63559,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [41, 28],
-            [41, 27]
+            [41, 27],
+            [41, 26]
           ]
         },
         "scale": 2.0
@@ -63455,11 +63578,11 @@
         "talk_overlay": {
           "file": "sprites/jory_offer_cloves_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [44, 23]
+            [48, 25]
           ]
         },
         "scale": 2.0
@@ -63477,11 +63600,11 @@
         "talk_overlay": {
           "file": "sprites/jory_offer_tooth_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [44, 23]
+            [48, 25]
           ]
         },
         "scale": 2.0
@@ -63499,11 +63622,11 @@
         "talk_overlay": {
           "file": "sprites/jory_offer_key_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [44, 23]
+            [48, 25]
           ]
         },
         "scale": 2.0
@@ -63521,11 +63644,11 @@
         "talk_overlay": {
           "file": "sprites/jory_offer_open_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [34, 13]
+            [38, 15]
           ]
         },
         "scale": 2.0
@@ -63543,12 +63666,12 @@
         "talk_overlay": {
           "file": "sprites/jory_scrub_low_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [54, 15],
-            [54, 15]
+            [58, 18],
+            [58, 18]
           ]
         },
         "scale": 2.0
@@ -63565,13 +63688,13 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_cheer_mouth.png",
-          "frame_width": 3,
+          "frame_width": 5,
           "frame_height": 2,
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [28, 23],
-            [28, 23]
+            [27, 23],
+            [27, 23]
           ]
         },
         "scale": 2.0
@@ -63661,11 +63784,11 @@
         "talk_overlay": {
           "file": "sprites/jory_jar_up_stool_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 29]
+            [28, 28]
           ]
         },
         "scale": 2.0
@@ -63683,11 +63806,11 @@
         "talk_overlay": {
           "file": "sprites/jory_jar_on_stool_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 16]
+            [30, 17]
           ]
         },
         "scale": 2.0
@@ -63721,8 +63844,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [38, 28],
-            [38, 27]
+            [40, 27],
+            [40, 26]
           ]
         },
         "scale": 2.0
@@ -63744,8 +63867,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [38, 28],
-            [38, 27]
+            [40, 27],
+            [40, 26]
           ]
         },
         "scale": 2.0
@@ -63762,13 +63885,13 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_show_tick_m_mouth.png",
-          "frame_width": 3,
+          "frame_width": 2,
           "frame_height": 2,
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [31, 16],
-            [31, 16]
+            [28, 17],
+            [28, 17]
           ]
         },
         "scale": 2.0
@@ -63783,6 +63906,17 @@
         "directions": [
           "right"
         ],
+        "talk_overlay": {
+          "file": "sprites/jory_wave_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [41, 18],
+            [41, 18]
+          ]
+        },
         "scale": 2.0
       },
       "heave_catmint": {
@@ -63798,8 +63932,8 @@
         "talk_overlay": {
           "file": "sprites/jory_heave_catmint_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
             [60, 23],
@@ -63823,8 +63957,8 @@
         "talk_overlay": {
           "file": "sprites/jory_sit_up_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
             [28, 15]
@@ -63843,16 +63977,16 @@
           "right"
         ],
         "talk_overlay": {
-          "file": "sprites/jory_scour_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "file": "sprites/jory_scour_bright_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 4,
           "anchor": [
-            [29, 19],
-            [31, 19],
-            [29, 19],
-            [31, 19]
+            [30, 18],
+            [30, 19],
+            [30, 19],
+            [30, 19]
           ]
         },
         "scale": 2.0
@@ -63869,12 +64003,12 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_pull_0_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [40, 15]
+            [38, 17]
           ]
         },
         "scale": 2.0
@@ -63891,12 +64025,12 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_pull_1_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [24, 16]
+            [25, 17]
           ]
         },
         "scale": 2.0
@@ -63913,12 +64047,12 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_pull_2_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [22, 16]
+            [23, 17]
           ]
         },
         "scale": 2.0
@@ -63935,12 +64069,12 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_pull_3_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [24, 16]
+            [25, 17]
           ]
         },
         "scale": 2.0
@@ -63957,12 +64091,12 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_lift_dome_0_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 13]
+            [31, 16]
           ]
         },
         "scale": 2.0
@@ -63979,12 +64113,12 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_lift_dome_1_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [20, 15]
+            [21, 16]
           ]
         },
         "scale": 2.0
@@ -64001,12 +64135,12 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_lift_dome_2_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 13]
+            [31, 16]
           ]
         },
         "scale": 2.0
@@ -64022,13 +64156,13 @@
           "right"
         ],
         "talk_overlay": {
-          "file": "sprites/jory_set_jar_mouth.png",
+          "file": "sprites/jory_set_jar_0_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [47, 19]
+            [51, 22]
           ]
         },
         "scale": 2.0
@@ -64044,13 +64178,13 @@
           "right"
         ],
         "talk_overlay": {
-          "file": "sprites/jory_set_jar_mouth.png",
+          "file": "sprites/jory_set_jar_1_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [47, 19]
+            [51, 22]
           ]
         },
         "scale": 2.0
@@ -64066,13 +64200,13 @@
           "right"
         ],
         "talk_overlay": {
-          "file": "sprites/jory_place_stool_mouth.png",
+          "file": "sprites/jory_place_stool_0_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [58, 18]
+            [57, 18]
           ]
         },
         "scale": 2.0
@@ -64088,13 +64222,13 @@
           "right"
         ],
         "talk_overlay": {
-          "file": "sprites/jory_place_stool_mouth.png",
+          "file": "sprites/jory_place_stool_1_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [58, 18]
+            [57, 18]
           ]
         },
         "scale": 2.0
@@ -64110,13 +64244,13 @@
           "right"
         ],
         "talk_overlay": {
-          "file": "sprites/jory_place_stool_low_mouth.png",
+          "file": "sprites/jory_place_stool_low_0_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [58, 18]
+            [57, 18]
           ]
         },
         "scale": 2.0
@@ -64132,13 +64266,13 @@
           "right"
         ],
         "talk_overlay": {
-          "file": "sprites/jory_place_stool_low_mouth.png",
+          "file": "sprites/jory_place_stool_low_1_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [58, 18]
+            [57, 18]
           ]
         },
         "scale": 2.0
@@ -64155,13 +64289,13 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_tug_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [34, 15],
-            [30, 15]
+            [35, 15],
+            [31, 15]
           ]
         },
         "scale": 2.0
@@ -64178,12 +64312,12 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_tooth_out_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 15]
+            [28, 15]
           ]
         },
         "scale": 2.0
@@ -64232,8 +64366,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [41, 32],
-            [41, 31]
+            [41, 31],
+            [41, 30]
           ]
         },
         "scale": 2.0
@@ -64250,12 +64384,12 @@
         ],
         "talk_overlay": {
           "file": "sprites/jory_idle_grin_mouth.png",
-          "frame_width": 3,
+          "frame_width": 4,
           "frame_height": 2,
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [18, 15]
+            [17, 16]
           ]
         },
         "scale": 2.0
@@ -64273,11 +64407,11 @@
         "talk_overlay": {
           "file": "sprites/jory_idle_side_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [22, 13]
+            [27, 15]
           ]
         },
         "scale": 2.0
@@ -64295,11 +64429,11 @@
         "talk_overlay": {
           "file": "sprites/jory_offer_toll_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [44, 23]
+            [49, 26]
           ]
         },
         "scale": 2.0
@@ -64327,13 +64461,13 @@
           "right"
         ],
         "talk_overlay": {
-          "file": "sprites/jory_kneel_mouth.png",
+          "file": "sprites/jory_rise_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
-            [60, 21]
+            [73, 21]
           ]
         },
         "scale": 2.0
@@ -64351,8 +64485,8 @@
         "talk_overlay": {
           "file": "sprites/jory_sit_up_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
             [28, 15]
@@ -64397,8 +64531,8 @@
         "talk_overlay": {
           "file": "sprites/jory_gather_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
             [45, 16]
@@ -64419,8 +64553,8 @@
         "talk_overlay": {
           "file": "sprites/jory_gather_mouth.png",
           "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
+          "frame_height": 2,
+          "shapes": 3,
           "columns": 1,
           "anchor": [
             [45, 16]

@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 29 2026: a scripted walk faces its way from the first frame
+
+The Tinker session's staging scanner found that a `traverse` with no `route_facing` drew its first frame facing the way the hero would face at its end, so he flicked the wrong way for 30-110 ms as it began (every left-hand exit). `AdventurePlayer.tsx` now faces him along the walk's first leg on that frame, the rule every later frame already follows. Shared by every game.
+
+---
+
 ## Dec 29 2026: no beds made of noise
 
 The owner, on the Tinker's fair green: "what is the like static background sound … sounds like shit". The Tinker's seven room beds were band-passed noise with a hum, made in code; its session cut them (only the parlour's recorded fire stays) and the music carries those rooms. The agent guide now says a bed is a recorded take or nothing (Ground Rule 13, the First-Try Checklist), and a room the music carries accepts `--showcase`'s room-sound warning with that reason.

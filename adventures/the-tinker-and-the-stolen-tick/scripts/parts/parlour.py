@@ -62,7 +62,11 @@ CLIMB = [
 ]
 CLIMB_SECS = 1.9
 DOWN_THEN = lambda *then: STOOL_AWAY(
-    'stool', G(*UP_HERE), G(241, 204), 'place_stool_0', TRAVERSE([G(241, 204), G(243, 221)], 0.35, 'walk', facing='left', route_facing='left', then=list(then))
+    'stool',
+    G(*UP_HERE),
+    G(241, 204),
+    'place_stool_0',
+    TRAVERSE([G(241, 204), G(243, 221)], 0.35, 'walk', facing='left', route_facing='left', then=list(then)),
 )
 # after the cat: he takes it round to the other side of the fire, where the jar is
 ROUND = [

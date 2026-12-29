@@ -1618,8 +1618,9 @@ ox = (JORY['idle']['frame_width'] // 2) - int(round(feet_mid(front)))
 IDLE_M = (face.at[0] + ox, JORY['idle']['frame_height'] - front.shape[0] + face.at[1])
 
 
-def mouth(name, pts, width=3, row='down'):
+def mouth(name, pts, width=3, row=None):
     j = JORY[name]
+    row = row or ('down' if 'down' in j['directions'] else j['directions'][0])
     sh = np.asarray(Image.open(j['file']).convert('RGBA'))
     r = j['directions'].index(row)
     band = sh[r * j['frame_height'] : (r + 1) * j['frame_height']]
@@ -1630,8 +1631,8 @@ def mouth(name, pts, width=3, row='down'):
         j['columns'],
         pts,
         width=width,
-        shapes=3 if width > 2 else 4,  # two rows at the most from the front: a third runs into his chin and reads as a beard
-        lip_from=3 if width > 2 else 2,
+        shapes=3,  # two rows at the most from the front: a third runs into his chin and reads as a beard
+        lip_from=3,
         colours=((70, 26, 34), (168, 84, 74)),
         out=f'sprites/jory_{name}_mouth.png',
     )
@@ -2319,6 +2320,63 @@ for x, y in ((80, 14), (78, 17), (81, 19), (76, 13), (79, 22)):
 S.save(_gi, JORY['gather_mid']['file'])
 contact('asleep')
 contact('rub_eyes')
+
+# ── every mouth where the face is, measured by eye on each drawing: the guess above took an ear, a cheek or his collar
+#    for lips. (left, top) of the opening in each frame, and how wide it is. Last of all, so no copy of a pose keeps an old one
+SHOWN = [(41, 27), (41, 26)]  # facing us with a thing held up
+MOUTH_AT = {
+    'kneel': ([(59, 21)], 2),
+    'pour': ([(57, 19)], 2),
+    'heave_up': ([(53, 19)], 2),
+    **{n: ([(57, 18)] * 2, 2) for n in ('place_stool', 'place_stool_low')},
+    **{f'{n}_{k}': ([(57, 18)], 2) for n in ('place_stool', 'place_stool_low') for k in (0, 1)},
+    **{n: ([(30, 18), (30, 19), (30, 19), (30, 19)], 3) for n in ('scour', 'scour_bright')},
+    'walk': ([(21, 17), (22, 16), (23, 17), (22, 16)], 3),
+    **{n: ([(40, 18)], 2) for n in ('pluck', 'pluck_ball')},
+    'wave': ([(40 + (JORY['wave']['frame_width'] - JORY['pluck']['frame_width']) // 2, 18)] * 2, 2),
+    'throw': ([(41, 19), (40, 17)], 2),
+    'raise': ([(26, 18)], 2),
+    'pull': ([(38, 17), (25, 17), (23, 17), (25, 17)], 3),
+    **{f'pull_{k}': ([p], 3) for k, p in enumerate([(38, 17), (25, 17), (23, 17), (25, 17)])},
+    'snip': ([(38, 18)] * 2, 2),
+    'jar_up': ([(37, 31)], 2),
+    'jar_up_stool': ([(28, 28)], 2),
+    'jar_on': ([(32, 17)], 2),
+    'jar_on_stool': ([(30, 17)], 2),
+    'grey': ([(27, 17)], 2),
+    'mantel': ([(35, 19), (29, 20)], 2),
+    'lift_dome': ([(31, 16), (21, 16), (31, 16)], 3),
+    **{f'lift_dome_{k}': ([p], 3) for k, p in enumerate([(31, 16), (21, 16), (31, 16)])},
+    'set_jar': ([(51, 22)] * 2, 2),
+    **{f'set_jar_{k}': ([(51, 22)], 2) for k in (0, 1)},
+    'show_pan': ([(28, 17), (28, 16)], 2),
+    'show_tick': ([(32, 17)] * 2, 2),
+    'show_jar': ([(32, 17)], 2),
+    **{f'show_{n}': (SHOWN, 3) for n in PROPS},
+    'show_mandrake': ([(41, 31), (41, 30)], 3),
+    **{f'offer_{n}': ([(48, 25)], 2) for n in ('cloves', 'tooth', 'key')},
+    'offer_toll': ([(49, 26)], 2),
+    'offer_open': ([(38, 15)], 2),
+    'scrub_low': ([(58, 18)] * 2, 2),
+    'cheer': ([(27, 23)] * 2, 5),
+    'idle_grin': ([(17, 16)], 4),  # under his teeth
+    'idle_side': ([(27, 15)], 2),
+    'tug': ([(35, 15), (31, 15)], 3),
+    'tooth_out': ([(28, 15)], 3),
+    'rise': ([(73, 21)], 2),
+    'hide': ([(36, 18)], 2),
+    'startle': ([(37, 18)], 2),
+}
+for n in ('show_wax', 'show_glass', 'show_tick'):  # and the same drawn the other way about
+    pts, wd_ = MOUTH_AT[n]
+    MOUTH_AT[n + '_m'] = ([(JORY[n + '_m']['frame_width'] - wd_ - x, y) for x, y in pts], wd_)
+for n, (pts, wd_) in MOUTH_AT.items():
+    if n in [f'show_{p}' for p in PROPS] + ['show_mandrake', 'show_wax_m', 'show_glass_m']:  # their faces were drawn without lips
+        im = np.array(Image.open(JORY[n]['file']).convert('RGBA'))
+        for i, (x, y) in enumerate(pts):
+            im[y, i * JORY[n]['frame_width'] + x : i * JORY[n]['frame_width'] + x + 3] = (168, 84, 74, 255)
+        S.save(im, JORY[n]['file'])
+    mouth(n, [(x + wd_ // 2, y) for x, y in pts], width=wd_)
 json.dump(JORY, open('sprites/jory.json', 'w'), indent=1)
 
 # ── the witch, the troll, the wolf ───────────────────────────────────────────────────────────────────────────────────
@@ -2725,7 +2783,7 @@ def speaks(c):
 
 
 mg = lambda c: c.shape[1] * 0.5
-talking('goose', [goose_m, shift(goose_m, (0, 14), dx=-1)], [speaks(goose_m)] * 2, at=[mg(goose_m)] * 2)
+talking('goose', [goose_m, shift(goose_m, (0, 14), dx=-1)], [speaks(goose_m), shift(speaks(goose_m), (0, 14), dx=-1)], at=[mg(goose_m)] * 2)
 free = no_rosette(goose_m)
 # her waddle: one foot up and forward, then the other, her body a cell higher over each
 _ft = np.zeros(free.shape[:2], bool)
@@ -2746,7 +2804,7 @@ for (ax, ay), (bx_, by_), up in (((0, 0), (0, 0), 0), ((-2, -2), (1, 0), 1), ((-
             f[_top, xs_ + 4] = part[_top - 1, xs_]
     _walk.append(f)
 other('goose_walk', _walk, fps=8, at=[mg(goose_m) + 4] * 4)
-talking('goose_free', [free, shift(free, (0, 14), dx=-1)], [speaks(free)] * 2, at=[mg(goose_m)] * 2)
+talking('goose_free', [free, shift(free, (0, 14), dx=-1)], [speaks(free), shift(speaks(free), (0, 14), dx=-1)], at=[mg(goose_m)] * 2)
 plain = honk.copy()
 don1, don2 = an((590, 22, 890, 378), 62, 345), an((905, 130, 1190, 378), 62, 345)
 other('donkey', [M(don1), M(don2), shift(M(don2), (0, 26), dy=1)], at=[c.shape[1] * 0.5 for c in (don1, don2, don2)])
@@ -2835,7 +2893,12 @@ def beak_open(c):
     return c
 
 
-talking('goose_proud', [proud, shift(proud, (0, 14), dx=-1)], [beak_open(proud)] * 2, at=[feet_mid(proud)] * 2)
+talking(
+    'goose_proud',
+    [proud, shift(proud, (0, 14), dx=-1)],
+    [beak_open(proud), shift(beak_open(proud), (0, 14), dx=-1)],
+    at=[feet_mid(proud)] * 2,
+)
 r_, g_, b_ = rgb_(goose_m)
 _m = (goose_m[..., 3] > 0) & (r_ > g_ + 50) & (b_ > g_ - 30)
 _m[:12] = _m[33:] = False
@@ -3271,9 +3334,9 @@ S.save_sheet([_g, _g2], 'sprites/magpie_tooth.png', frame_rate=0, scale=SCALE)
 
 # ── mouths drawn by code on the poses whose sheet had none: a frame's lips, in cells from its top left ───────────────
 MOUTHS = {
-    'witch_walk_l': [(22, 21), (23, 18), (24, 21), (24, 21)],
-    'witch_peer_l': [(14, 23)],
-    'witch_count_l': [(19, 26), (20, 26), (20, 22), (21, 22)],
+    'witch_walk_l': [(22, 20), (23, 17), (23, 20), (23, 20)],
+    'witch_peer_l': [(16, 21)],
+    'witch_count_l': [(22, 25), (23, 25), (21, 22), (22, 22)],
     'witch_glare': [(34, 23)],
     'witch_hold': [(38, 17)] * 2,
     'witch_wind': [(47, 28), (46, 28)],
@@ -3293,6 +3356,131 @@ for n_, pts in MOUTHS.items():
     SPECS[n_] = S.drawn_mouth_overlay(
         sh, m['frame_width'], m['frame_height'], m['columns'], pts, width=3, lip_from=3, colours=cols_, out=f'sprites/{n_}_mouth.png'
     )[1]
+
+
+def jaw(name, x, y, w):
+    """A muzzle opens downward: the dark between, and the lower jaw let down under it."""
+    m = json.load(open(f'sprites/{name}.json'))
+    sh, fw = np.asarray(Image.open(f'sprites/{name}.png').convert('RGBA')), m['frame_width']
+    rows = []
+    for k in range(3):
+        cols = []
+        for c in range(m['columns']):
+            p = sh[y : y + 5, c * fw + x : c * fw + x + w].copy()
+            q = p.copy()
+            for d in range(k):
+                q[d] = np.where(p[0:1, :, 3:] > 0, (58, 22, 30, 255), 0)
+            for d in range(k, 5):
+                src = p[d - k]
+                q[d] = np.where(src[:, 3:] > 0, src, q[d] if d >= 2 else 0)
+            cols.append(q)
+        rows.append(np.hstack(cols))
+    S.save(np.vstack(rows), f'sprites/{name}_mouth.png')
+    SPECS[name] = {
+        'file': f'sprites/{name}_mouth.png',
+        'frame_width': w,
+        'frame_height': 5,
+        'shapes': 3,
+        'columns': m['columns'],
+        'anchor': [[x, y]] * m['columns'],
+    }
+
+
+jaw('wolf_sulk', 3, 15, 7)
+jaw('wolf_prick', 11, 19, 5)
+jaw('troll_reach', 96, 70, 9)
+
+
+# ── one body to a line: the drawn talking sheets changed the whole figure between a shut mouth and an open one, so a paw or
+#    an arm went up and down on every syllable. The pose is the speaking one for the whole line now, and only the mouth moves
+def talk_rows(name, fix):
+    m = json.load(open(f'sprites/{name}.json'))
+    w, h, n = m['frame_width'], m['frame_height'], m['columns']
+    t = np.array(Image.open(f'sprites/{name}_talk.png').convert('RGBA'))
+    get = lambda c, r: t[r * h : (r + 1) * h, c * w : (c + 1) * w].copy()
+    cols = [fix(c, get) for c in range(n)]
+    S.save(np.vstack([np.hstack([col[r] for col in cols]) for r in range(3)]), f'sprites/{name}_talk.png')
+
+
+def shut(f, x0, x1, top, bottom, keep, chin):
+    """An open mouth (rows top..bottom) drawn nearer shut: `keep` rows of it left, the lower jaw brought up, the chin stretched."""
+    g, n = f.copy(), bottom + 1 - top - keep
+    for y in range(top + keep, chin):
+        k = y - (top + keep)
+        g[y, x0:x1] = f[min(chin, bottom + 1 + round(k * (chin - bottom - 1) / max(1, chin - top - keep))), x0:x1]
+    return g
+
+
+def _troll(c, get):
+    if c in (0, 1):  # his tongue out is for between lines
+        f = get(0, 1)
+        return [shut(f, 27, 45, 22, 27, 2, 33), shut(f, 27, 45, 22, 27, 4, 33), f]
+    if c == 4:
+        f = get(4, 0)
+        return [shut(f, 31, 49, 20, 28, 3, 34), shut(f, 31, 49, 20, 28, 6, 34), f]
+    if c in (5, 6):
+        f = get(5, 1)
+        return [shut(f, 32, 50, 21, 27, 3, 33), shut(f, 32, 50, 21, 27, 5, 33), f]
+    return [get(c, r) for r in range(3)]
+
+
+def _wolf(c, get):
+    if c == 2:
+        return [get(2, r) for r in range(3)]
+    f = get(c, 1)
+    g, head = f.copy(), get(c, 0)[:24]
+    g[:24] = 0
+    g[:24, 4:] = head[:, :-4]  # the shut muzzle on the shoulders he talks with
+    return [g, f, f]
+
+
+def _magpie(c, get):
+    f = get(c, 0)
+    if c == 2:  # the key is in it
+        return [f, f, f]
+    g, x = f.copy(), 10 - c
+    g[8, x - 3 : x - 1], g[7, :x] = (20, 20, 34, 255), 0
+    g[7, x - 1] = (20, 20, 34, 255)
+    return [f, g, g]
+
+
+def _tock(c, get):
+    f = get(c, 0)
+    x, y = (19, 16) if c == 1 else (18, 14)
+    half, wide = f.copy(), f.copy()
+    half[y, x : x + 4] = (104, 48, 70, 255)
+    wide[y - 1, x + 1 : x + 3] = wide[y, x : x + 4] = wide[y + 1, x + 1 : x + 3] = (84, 36, 54, 255)
+    return [f, half, wide]
+
+
+def _ghost(c, get):
+    f = get(c, 1)
+    y, shut_, half = 22 - c, f.copy(), f.copy()
+    skin = f[y + 2, 24:30].copy()
+    shut_[y - 1 : y + 2, 24:30] = skin
+    shut_[y, 24:30] = (132, 122, 190, 255)
+    half[y + 1, 24:30] = skin
+    return [shut_, half, f]
+
+
+def _cuckoo(c, get):
+    f = get(c, 1)
+    g, bill = f.copy(), f[19, 9].copy()
+    g[15:21, 7:10] = 0
+    g[15, 8:10] = bill
+    g[16:20, 10:12] = f[16:20, 12:14]
+    return [g, f, f]
+
+
+for n_, fix_ in (
+    ('ghost_kind', _ghost),
+    ('cuckoo_perched', _cuckoo),
+    ('troll', _troll),
+    ('wolf', _wolf),
+    ('magpie', _magpie),
+    ('tock', _tock),
+):
+    talk_rows(n_, fix_)
 json.dump(SPECS, open('sprites/mouths.json', 'w'), indent=1)
 
 for f_ in ('ghost.png', 'ghost.json', 'ghost_talk.png'):

@@ -178,10 +178,10 @@ tower = [
         *BOX(108, 4, 200, 108),
         [
             I('look', SAY("Dust in a sunbeam, and not a speck of it falling. You could comb it.")),
-            I('hand', REACH('left', SAY("I put a hand in. It leaves a hand-shaped hole."), set_='offer_open')),
+            I('hand', REACH('right', SAY("I put a hand in. It leaves a hand-shaped hole."), set_='pluck')),
             I('talk', SAY("As you were.")),
         ],
-        walk_to=G(176, 218, 'up'),
+        walk_to=G(160, 218, 'right'),
         look_range=False,
     ),
     still('dust', 'Hanging Dust', 'hanging_dust', layer='floor'),
