@@ -370,6 +370,7 @@ Every finding of every panel round on the shipped games (December 2026) falls in
 **2. Every deed is shown on the body**
 - Every deed the words tell (takes, pours, winds, strikes, drinks, climbs, hands over) is a pose on the hero, hands on the thing on the frame where it lands, the line starting with the reach and the deed on its word; the thing answers. Check: `told deed`, `deed-before-pose`, `deed-before-words`, tour `expect`.
 - A pose is the hero's size and starts on the frame he shows; props go with the hand through turns and falls, never blink out, and a taken thing leaves the painting.
+- A prop or tether the hero needs in a scene (an air hose, a rope, a lantern) is on from that scene's first frame, the opening's last shot included (an intro scene draws no tether: lay the game's own line in as a sprite read from the running game, as the Marguerite's `hose_landing.png`), never popped on mid-shot or at the cut to play; and keep it plain: a simple line reads, a "realistic" one laid along floors and up the back sticks out (the Marguerite's hose, owner, Dec 29 2026).
 - A held pose lasts its line (`play_pose.ends_with_line`); beats hang off a pose's `then`, never a `delay_then` timed to it (`delay-after-pose`).
 - Every room change and crossing is played both ways (a stair, a rope, a boat), never cut; one walk to a staged spot along the floor's own path.
 

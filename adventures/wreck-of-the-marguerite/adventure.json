@@ -2162,15 +2162,13 @@
           "from": [318, 684],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            90,
-            94,
-            97
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
           "via": [
             {
               "at": [852, 604],
@@ -2182,10 +2180,7 @@
                 }
               ]
             }
-          ],
-          "rest": true,
-          "rest_behind": 8,
-          "rest_side": 4
+          ]
         }
       },
       "walk_area": {
@@ -2489,15 +2484,13 @@
           "from": [490, 0],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
           "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05
+          "width": 3
         }
       },
       "walk_area": {
@@ -2853,21 +2846,13 @@
           "from": [0, 668],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "via": [
-            [330, 676]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120
+          "width": 3
         }
       },
       "walk_area": {
@@ -3220,31 +3205,13 @@
           "from": [0, 668],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "via": [
-            [240, 676]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 668,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          }
+          "width": 3
         }
       },
       "walk_area": {
@@ -3589,21 +3556,13 @@
           "from": [0, 668],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "via": [
-            [200, 676]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120
+          "width": 3
         }
       },
       "walk_area": {
@@ -4022,21 +3981,13 @@
           "from": [0, 668],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "via": [
-            [240, 676]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120
+          "width": 3
         }
       },
       "walk_area": {
@@ -4383,33 +4334,13 @@
           "from": [334, 436],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "via": [
-            [324, 506],
-            [306, 590],
-            [312, 654]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 664,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          }
+          "width": 3
         },
         "set_shadows": {
           "float": false,
@@ -4910,28 +4841,13 @@
           "from": [40, 690],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 650,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          }
+          "width": 3
         },
         "set_shadows": {
           "float": false,
@@ -5405,47 +5321,13 @@
           "from": [96, 446],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.14,
-          "from_dark": 40,
-          "from_dark_color": [
-            23,
-            30,
-            46
-          ],
-          "via": [
-            [165, 562],
-            {
-              "at": [185, 602],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 630,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          }
+          "width": 3
         },
         "set_shadows": {
           "float": false,
@@ -5877,41 +5759,13 @@
           "from": [55, 482],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.14,
-          "via": [
-            [150, 525],
-            {
-              "at": [330, 600],
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 612,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          }
+          "width": 3
         },
         "set_shadows": {
           "float": false,
@@ -6342,28 +6196,13 @@
           "from": [280, 500],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 650,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          }
+          "width": 3
         },
         "set_shadows": {
           "float": false,
@@ -6813,41 +6652,13 @@
           "from": [0, 470],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.14,
-          "via": [
-            [130, 540],
-            {
-              "at": [300, 662],
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 640,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          }
+          "width": 3
         },
         "set_shadows": {
           "float": false,
@@ -7292,60 +7103,13 @@
           "from": [25, 600],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "via": [
-            {
-              "at": [180, 622],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [345, 632],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 602],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 650,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          }
+          "width": 3
         },
         "set_shadows": {
           "float": false,
@@ -7784,160 +7548,13 @@
           "from": [215, 655],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "via": [
-            {
-              "at": [400, 668],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "hose_bridge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [720, 676],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "hose_bridge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [876, 630],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "hose_bridge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [884, 522],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "hose_bridge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [852, 520],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "hose_bridge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [700, 560],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "hose_bridge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [400, 562],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "hose_bridge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [212, 606],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                },
-                {
-                  "type": "flag_not",
-                  "flag": "hose_bridge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [214, 560],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                },
-                {
-                  "type": "flag_is",
-                  "flag": "hose_bridge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [200, 452],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [238, 300],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [330, 282],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 660,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          }
+          "width": 3
         },
         "set_shadows": {
           "float": false,
@@ -8381,50 +7998,13 @@
           "from": [35, 482],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "via": [
-            {
-              "at": [105, 505],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [130, 545],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 548,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          }
+          "width": 3
         },
         "set_shadows": {
           "float": false,
@@ -8902,34 +8482,13 @@
           "from": [128, 20],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "via": [
-            [150, 200],
-            [180, 400],
-            [206, 588],
-            [300, 640]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 640,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          }
+          "width": 3
         },
         "set_shadows": {
           "float": false,
@@ -9353,38 +8912,13 @@
           "from": [108, 520],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "from_dark": 30,
-          "from_dark_color": [
-            2,
-            13,
-            19
-          ],
-          "via": [
-            [150, 580],
-            [214, 664]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 668,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          }
+          "width": 3
         },
         "set_shadows": {
           "float": false,
@@ -9758,61 +9292,13 @@
           "from": [100, 512],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120
+          "width": 3
         }
       },
       "walk_area": {
@@ -10271,21 +9757,13 @@
           "from": [110, 525],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
-          "width": 3,
-          "slack": 0.05,
-          "via": [
-            [360, 600]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120
+          "width": 3
         }
       },
       "walk_area": {
@@ -25198,9 +24676,9 @@
         "sag": 34,
         "width": 3,
         "color": [
-          30,
-          32,
-          34
+          196,
+          170,
+          120
         ],
         "outline": null,
         "dip": 0
@@ -25240,9 +24718,9 @@
         "sag": 34,
         "width": 3,
         "color": [
-          30,
-          32,
-          34
+          196,
+          170,
+          120
         ],
         "outline": null,
         "dip": 0
@@ -25324,9 +24802,9 @@
         "sag": 34,
         "width": 3,
         "color": [
-          30,
-          32,
-          34
+          196,
+          170,
+          120
         ],
         "outline": null,
         "dip": 0
@@ -25467,9 +24945,9 @@
         "sag": 34,
         "width": 3,
         "color": [
-          30,
-          32,
-          34
+          196,
+          170,
+          120
         ],
         "outline": null,
         "dip": 0
@@ -52320,38 +51798,13 @@
         },
         "tether": {
           "from": [108, 520],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "from_dark": 30,
-          "from_dark_color": [
-            2,
-            13,
-            19
-          ],
-          "via": [
-            [150, 580],
-            [214, 664]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 668,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          },
           "attach": [0.4561, 0.0889]
         }
       },
@@ -52396,38 +51849,13 @@
         "side_on": true,
         "tether": {
           "from": [108, 520],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "from_dark": 30,
-          "from_dark_color": [
-            2,
-            13,
-            19
-          ],
-          "via": [
-            [150, 580],
-            [214, 664]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 668,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          },
           "attach": [0.8103, 0.1268]
         }
       },
@@ -52471,38 +51899,13 @@
         },
         "tether": {
           "from": [108, 520],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "from_dark": 30,
-          "from_dark_color": [
-            2,
-            13,
-            19
-          ],
-          "via": [
-            [150, 580],
-            [214, 664]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 668,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          },
           "attach": [0.6786, 0.3125]
         }
       },
@@ -52547,34 +51950,13 @@
         "side_on": true,
         "tether": {
           "from": [128, 20],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [150, 200],
-            [180, 400],
-            [206, 588],
-            [300, 640]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 640,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          },
           "attach": [0.8103, 0.1268]
         }
       },
@@ -52609,61 +51991,13 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.6667, 0.1163]
         }
       },
@@ -52708,28 +52042,13 @@
         "side_on": true,
         "tether": {
           "from": [40, 690],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 650,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          },
           "attach": [0.8103, 0.1268]
         }
       },
@@ -52774,21 +52093,13 @@
         "side_on": true,
         "tether": {
           "from": [110, 525],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [360, 600]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -52833,21 +52144,13 @@
         "side_on": true,
         "tether": {
           "from": [0, 668],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [200, 676]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -52893,38 +52196,13 @@
         "side_on": true,
         "tether": {
           "from": [108, 520],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "from_dark": 30,
-          "from_dark_color": [
-            2,
-            13,
-            19
-          ],
-          "via": [
-            [150, 580],
-            [214, 664]
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
-          "rest_floor": {
-            "y": 668,
-            "when": [
-              {
-                "type": "flag_is",
-                "flag": "afloat",
-                "value": "true"
-              }
-            ]
-          },
           "attach": [0.8103, 0.1268]
         }
       },
@@ -52962,61 +52240,13 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -53054,61 +52284,13 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -53146,61 +52328,13 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -53238,61 +52372,13 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -53330,61 +52416,13 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -53422,61 +52460,13 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -53514,61 +52504,13 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -53606,61 +52548,13 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -53705,61 +52599,13 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.5172, 0.1158]
         }
       },
@@ -53804,61 +52650,13 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.5172, 0.1158]
         }
       },
@@ -53905,61 +52703,13 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "front_anchor": "hose_front",
-          "sag": 6,
+          "sag": 60,
           "color": [
-            30,
-            32,
-            34
+            196,
+            170,
+            120
           ],
           "width": 3,
-          "slack": 0.05,
-          "via": [
-            [255, 668],
-            {
-              "at": [446, 604],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [446, 352],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [458, 316],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [496, 314],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            }
-          ],
-          "rest": true,
-          "rest_behind": 60,
-          "rest_side": 120,
           "attach": [0.5172, 0.1158]
         }
       },
@@ -54193,11 +52943,7 @@
             [61, 2],
             [61, 2]
           ]
-        },
-        "tether_trail": [
-          [32, 4],
-          [50, 106]
-        ]
+        }
       },
       "swim": {
         "file": "sprites/ida_swim.png",
@@ -54284,11 +53030,7 @@
             [61, 2],
             [61, 2]
           ]
-        },
-        "tether_trail": [
-          [32, 4],
-          [50, 106]
-        ]
+        }
       },
       "rope": {
         "file": "sprites/ida_rope.png",
@@ -54666,11 +53408,7 @@
               [102, 34]
             ]
           ]
-        },
-        "tether_trail": [
-          [32, 4],
-          [50, 106]
-        ]
+        }
       },
       "grab_high": {
         "file": "sprites/ida_grab_high.png",
@@ -54723,10 +53461,6 @@
             [87, 61]
           ]
         },
-        "tether_trail": [
-          [32, 4],
-          [50, 106]
-        ],
         "shadow": {
           "width": 132,
           "height": 12,
@@ -54785,11 +53519,7 @@
             [61, 2],
             [61, 2]
           ]
-        },
-        "tether_trail": [
-          [32, 4],
-          [50, 106]
-        ]
+        }
       },
       "saw_float": {
         "file": "sprites/ida_saw_float.png",
@@ -54821,10 +53551,6 @@
             [97, 61]
           ]
         },
-        "tether_trail": [
-          [32, 4],
-          [50, 106]
-        ],
         "shadow": {
           "width": 132,
           "height": 12,
