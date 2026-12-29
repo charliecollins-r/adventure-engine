@@ -298,6 +298,16 @@ NOTHING = {
 }
 
 
+# whoever stands out on the open ground: he goes round their feet, before or behind, never through them
+STANDING = {'green': [(168, 565, 26), (474, 648, 26), (632, 629, 20)]}
+
+
+def stood_on(id_):
+    a = floor(id_)
+    feet = [[[x - w, y - 12], [x + w, y - 12], [x + w, y + 12], [x - w, y + 12]] for x, y, w in STANDING.get(id_, [])]
+    return {**a, 'blocked': [*a.get('blocked', []), *feet]} if feet else a
+
+
 def view(id_, name, mod, at, **kw):
     objs = getattr(mod, id_)
     return {
@@ -307,7 +317,7 @@ def view(id_, name, mod, at, **kw):
         'background_file': f'backgrounds/{id_}.webp',
         'objects': [o['id'] for o in objs],
         'character': {'x': G(*at[:2])[0], 'y': G(*at[:2])[1], 'facing': at[2], 'sprite_set': 'idle'},
-        'walk_area': floor(id_),
+        'walk_area': stood_on(id_),
         'hints': getattr(mod, f'{id_}_hints'),
         **({'fallbacks': {'empty': NOTHING[id_]}} if id_ in NOTHING else {}),
         **kw,
@@ -321,6 +331,9 @@ WARM, SHADE, WOOD_F, INSIDE = (
     'brightness(0.86) sepia(0.12) saturate(1.08)',
 )
 from parts.garden import LOGS
+
+past_grisle = floor('cross')
+past_grisle['blocked'] = [*past_grisle.get('blocked', []), [[534, 500], [668, 500], [668, 580], [534, 580]]]
 
 garden_floor = floor('garden')
 busy = json.loads(json.dumps(garden_floor))
@@ -410,6 +423,8 @@ views = [
         (40, 192, 'right'),
         sprite_filter='brightness(0.88)',
         foreground=[{'polygon': [list(G(*p)[:2]) for p in cross.RIM], 'baseline': G(0, 186)[1]}],
+        # Grisle sulks at the verge: the way past him goes round in front, not through his waistcoat
+        walk_area_variants=[{'when': [F('wolf_fetched')], 'walk_area': past_grisle}],
         ambient_lighting=L(light(0.28, 0.24, 0.26, GOLD, 0.2, 0.16, 0.2)),
         particles=[
             {

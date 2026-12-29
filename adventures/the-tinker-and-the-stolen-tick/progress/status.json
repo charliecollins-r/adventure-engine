@@ -1,6 +1,6 @@
 {
- "phase": "Round 17 polish: 9.47; its fixes are built, being checked",
- "updated": "2026-12-29T10:29:02Z",
+ "phase": "Round 18 polish: 9.46; its fixes are built, being checked",
+ "updated": "2026-12-29T11:36:23Z",
  "spend": {
   "gemini_usd": 5.092,
   "elevenlabs_credits": 21059
@@ -311,6 +311,15 @@
    "average": 9.47,
    "scores": {
     "polish": 9.47
+   }
+  },
+  {
+   "kind": "polish",
+   "round": 18,
+   "commit": "83bda79c",
+   "average": 9.46,
+   "scores": {
+    "polish": 9.46
    }
   }
  ],

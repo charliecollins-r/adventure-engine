@@ -3,15 +3,33 @@
 from .shared import *
 
 BEAM = [(258, 214), (290, 214), (318, 211)]
+
+
+def out_of_his_way(*then):
+    """Glint, sat on the end of the boards with her tooth once they have traded, is off to her nest as he comes along them."""
+    up = MOVE_OBJ('glint_gold', [G(330, 178)[:2], G(384, 158)[:2], G(424, 166)[:2]], 0.7, facing='left', then=list(then))
+    return IF(
+        [HAS('winding_key')],
+        [HIDE('glint_near'), MOVE_OBJ('glint_gold', [G(286, 209)[:2]], 0, facing='right'), SHOW('glint_gold'), *SFX('wings'), up],
+    )
+
+
+BACK_DOWN = MOVE_OBJ(
+    'glint_gold',
+    [G(424, 158)[:2], G(424, 166)[:2], G(424, 159)[:2], G(360, 170)[:2], G(286, 209)[:2]],
+    2.4,
+    facing='right',
+    then=[HIDE('glint_gold'), SHOW('glint_near')],
+)
 WARN = SEQ(
-    BEAT(TRAVERSE([G(240, 220), G(284, 214)], 0.8, 'walk', facing='right'), *SFX('beam_creak')),
+    BEAT(TRAVERSE([G(240, 220), G(284, 214)], 0.8, 'walk', facing='right'), *SFX('beam_creak'), out_of_his_way(BACK_DOWN)),
     BEAT(POSE(STEP('startle', 0.9, CUE('shake', shake=2)), facing='right'), wait=0.85),
     BEAT(TRAVERSE([G(284, 214), G(238, 222)], 0.7, 'walk', facing='right'), wait=1.0),
     BEAT(FACE_US, SAY("No. No, it's fine where it is."), wait=0.8),
     locked=True,
 )
 FALL = SEQ(
-    BEAT(TRAVERSE([G(240, 220), G(290, 214), G(344, 210)], 1.7, 'walk', facing='right'), *SFX('beam_creak')),
+    BEAT(TRAVERSE([G(240, 220), G(290, 214), G(344, 210)], 1.7, 'walk', facing='right'), *SFX('beam_creak'), out_of_his_way()),
     BEAT(POSE(STEP('tip', 0.8), facing='right'), wait=1.5),
     BEAT(
         SHOW('beam_gone'),

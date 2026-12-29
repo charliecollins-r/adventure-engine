@@ -25,7 +25,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 from advkit import pixgrid as P, sprites as S
-from walk_legs import swap_legs, far_pass, mirror_legs, swing_hand, lift, bob
+from walk_legs import swap_arms, swap_legs, far_pass, mirror_legs, swing_hand, lift, bob
 
 os.chdir(SCN)
 HERO_H, SCALE, OUT = 88, 2.0, (24, 20, 30)
@@ -359,8 +359,31 @@ def biggest(c):
     return S.crop_to_content(c)
 
 
-C2 = biggest(torso_over(swap_legs(C, 'contact', **LEGS), B))
-D2 = far_pass(B, A, cloth)
+def far_stride(c):
+    """The other foot's stride: the drawn one with its legs' colours and its hands' colours traded, so his arms swing on
+    both steps; and the thigh now in the light rounded again, darker along its underside."""
+    hands = lambda p: (p[..., 0] > 130) & (p[..., 0] > p[..., 1] + 25) & (p[..., 2] > 80)
+    was = c[..., :3].astype(int)
+    c = swap_arms(swap_legs(c, 'contact', **{**LEGS, 'levels': 8}), hands)
+    lit = (np.abs(c[..., :3].astype(int) - was).sum(2) > 0) & (c[..., 0] > 105) & (c[..., 2] < 80)
+    lit &= np.arange(c.shape[0])[:, None] > int(c.shape[0] * 0.6)
+    lit[:, c.shape[1] // 2 + 4 :] = False
+    lit = ndimage.binary_opening(ndimage.binary_closing(lit), np.ones((2, 2)))
+    below = lit & ~np.pad(lit, ((0, 2), (0, 0)))[2:]
+    c[below, :3] = (92, 54, 44)
+    c[below & ~np.pad(lit, ((0, 1), (0, 0)))[1:], :3] = (72, 40, 42)
+    return c
+
+
+def boots_clean(c):
+    """No speck of stocking or skin left on a boot."""
+    low = np.arange(c.shape[0])[:, None] > int(c.shape[0] * 0.9)
+    c[low & (c[..., 3] > 0) & (c[..., 0] > 100), :3] = (70, 48, 52)
+    return c
+
+
+C2 = far_stride(A)
+D2 = boots_clean(far_pass(B, A, cloth))
 
 
 def legs_under(body, box, hem=455, flip=False):

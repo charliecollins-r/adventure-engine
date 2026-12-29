@@ -485,7 +485,7 @@ garden = [
         walk_to=G(160, 218, 'up'),
     ),
     still('hide_pose', 'Jory hiding', 'jory_hide', at=HIDE_AT, visible=False),
-    still('hide_low', 'Jory hiding', 'jory_hide_low', at=(HIDE_AT[0], HIDE_AT[1] + 4), visible=False),
+    still('hide_low', 'Jory hiding', 'jory_hide_low', at=(HIDE_AT[0] - 6, HIDE_AT[1] + 6), visible=False),
     obj(
         'mandrakes',
         'Mandrake Bed',
