@@ -40,8 +40,8 @@
   "talk_overlay": {
    "file": "sprites/jory_idle_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -124,8 +124,8 @@
   "talk_overlay": {
    "file": "sprites/jory_walk_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 4,
    "anchor": [
     [
@@ -695,8 +695,8 @@
   "talk_overlay": {
    "file": "sprites/jory_ears_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -1596,8 +1596,8 @@
   "talk_overlay": {
    "file": "sprites/jory_show_pan_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -1702,8 +1702,8 @@
   "talk_overlay": {
    "file": "sprites/jory_show_glass_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -1740,8 +1740,8 @@
   "talk_overlay": {
    "file": "sprites/jory_show_seeds_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -1778,8 +1778,8 @@
   "talk_overlay": {
    "file": "sprites/jory_show_cloves_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -1816,8 +1816,8 @@
   "talk_overlay": {
    "file": "sprites/jory_show_wax_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -1854,8 +1854,8 @@
   "talk_overlay": {
    "file": "sprites/jory_show_catmint_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -1892,8 +1892,8 @@
   "talk_overlay": {
    "file": "sprites/jory_show_tooth_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -1930,8 +1930,8 @@
   "talk_overlay": {
    "file": "sprites/jory_show_key_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -1968,8 +1968,8 @@
   "talk_overlay": {
    "file": "sprites/jory_show_sand_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -2164,8 +2164,8 @@
   "talk_overlay": {
    "file": "sprites/jory_cheer_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -2405,8 +2405,8 @@
   "talk_overlay": {
    "file": "sprites/jory_show_wax_m_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -2443,8 +2443,8 @@
   "talk_overlay": {
    "file": "sprites/jory_show_glass_m_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -2454,6 +2454,44 @@
     [
      38,
      27
+    ]
+   ]
+  }
+ },
+ "show_tick_m": {
+  "file": "sprites/jory_show_tick_m.png",
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 2.4,
+  "frame_width": 62,
+  "frame_height": 90,
+  "directions": [
+   "down"
+  ],
+  "hand": [
+   [
+    25,
+    59
+   ],
+   [
+    25,
+    59
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_show_tick_m_mouth.png",
+   "frame_width": 3,
+   "frame_height": 2,
+   "shapes": 3,
+   "columns": 1,
+   "anchor": [
+    [
+     31,
+     16
+    ],
+    [
+     31,
+     16
     ]
    ]
   }
@@ -3137,8 +3175,8 @@
   "talk_overlay": {
    "file": "sprites/jory_show_mandrake_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [
@@ -3171,8 +3209,8 @@
   "talk_overlay": {
    "file": "sprites/jory_idle_grin_mouth.png",
    "frame_width": 3,
-   "frame_height": 3,
-   "shapes": 4,
+   "frame_height": 2,
+   "shapes": 3,
    "columns": 1,
    "anchor": [
     [

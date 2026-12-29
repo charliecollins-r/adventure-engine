@@ -106,7 +106,9 @@ def icon(k, d):
 
 j = np.array(Image.open('sprites/source/small_jar.png').convert('RGBA'))
 for y, x in zip(*np.nonzero(j[..., 3])):  # stood in the dark of the stall: the painting's own outline, and the dark through its glass
-    edge = any(not (0 <= y + q < j.shape[0] and 0 <= x + p < j.shape[1]) or j[y + q, x + p, 3] == 0 for q, p in ((0, 1), (0, -1), (1, 0), (-1, 0)))
+    edge = any(
+        not (0 <= y + q < j.shape[0] and 0 <= x + p < j.shape[1]) or j[y + q, x + p, 3] == 0 for q, p in ((0, 1), (0, -1), (1, 0), (-1, 0))
+    )
     v = j[y, x, :3].astype(float)
     if edge:
         j[y, x, :3] = (26, 24, 36)
@@ -875,10 +877,10 @@ for k in range(4):
 put('rim_spark', _rs, 108 - 17, 203 - 17, 9)
 
 
-def thread(k):
+def thread(k, core=CORE):
     """The spell's green thread: three pixels thick, its middle lit, its hooked end at the left."""
     f = blank(60, 22)
-    for w_, c in ((2, EDGE), (1, GLOW), (0, CORE)):
+    for w_, c in ((2, EDGE), (1, GLOW), (0, core)):
         for x in range(60):
             y = 11 + math.sin(x * 0.22 + k * 1.3) * 5 * x / 60
             y2 = 11 + math.sin((x + 1) * 0.22 + k * 1.3) * 5 * (x + 1) / 60
@@ -887,11 +889,13 @@ def thread(k):
                     dot(f, x, q + d, c) if w_ < 2 or (x + k) % 5 else None
     for x, y in ((0, 12), (0, 13), (0, 14), (1, 15), (2, 16), (3, 16), (4, 15), (4, 14)):
         dot(f, x, y + 1, EDGE)
-        dot(f, x, y, CORE)
+        dot(f, x, y, core)
     return f
 
 
 put('green_thread', [thread(k) for k in range(4)], 0, 0, 9)
+MID = (84, 196, 78)  # over the cream dial a pale middle is lost
+put('theft_thread', [thread(k, MID) for k in range(4)], 0, 0, 9)
 put('thread_up', [np.transpose(thread(k), (1, 0, 2)) for k in range(4)], 0, 0, 9)
 
 
@@ -900,11 +904,11 @@ def stolen(k):
     T = np.array(Image.open('sprites/source/tick_hook.png').convert('RGBA'))[:, k * 30 : (k + 1) * 30]
     f = blank(96, 40)
     s = (0, 1, 0, -1)[k]
-    g = thread(k)[:, ::1]
+    g = thread(k, MID)
     stamp(f, g, 26, 1 + s)
     stamp(f, T, 11, 12 + s)
     for y in range(9, 15):
-        dot(f, 26, y + s, CORE)
+        dot(f, 26, y + s, MID)
         dot(f, 25, y + s, GLOW)
         dot(f, 27, y + s, GLOW)
     return f

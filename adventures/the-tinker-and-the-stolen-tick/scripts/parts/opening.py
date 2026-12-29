@@ -168,7 +168,7 @@ INTRO = [
             placed('hand_minute', 3, delay=4.6, until_cue='line:2', fade=0.5),  # under the other: the one that goes with the picture
             placed('hand_minute', 0, until=3.4),
             # in past the great bell, from the fen's side of the tower, and back the way it came
-            fig('green_thread', (530, 96), None, frame_rate=9, delay=0.6, move={'to': list(G(272, 104)[:2]), 'seconds': 1.7}, until=2.5, fade=0.1),
+            fig('theft_thread', (530, 96), None, frame_rate=9, delay=0.6, move={'to': list(G(272, 104)[:2]), 'seconds': 1.7}, until=2.5, fade=0),
             fig('tick', (240, 106), None, frame_rate=8, delay=1.9, until=2.5),
             # out he goes, legs last, at the end of her thread
             fig('tick_stolen', (268, 112), None, frame_rate=8, delay=2.5, move={'to': list(G(540, 78)[:2]), 'seconds': 1.0}, until=3.5),
@@ -230,8 +230,7 @@ WAKE = ([STEP('asleep', 0.9)] if 'asleep' in J else []) + [
     STEP('sit_up', 0.9),
     STEP('rise', 0.6, sound='rustle'),  # a knee, and the bedding in a bundle
     STEP('stoop', 0.35),  # up, with the pan
-    STEP('stow', 0.3),  # and that on its hook behind him
-    STEP('idle_side', 0.3),
+    STEP('stow', 0.6),  # and that on its hook behind him, till he turns to us
 ]
 OPENING = SEQ(
     BEAT(

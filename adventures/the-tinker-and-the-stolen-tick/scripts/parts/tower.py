@@ -277,7 +277,9 @@ tower = [
             'speaker': [TOCK, 'Tock, winding'],
             'filter': 'brightness(0.95)',
             'talk': talk_sheet('tock'),
-            'frame_when': [{'when': [F('tick_home')], 'frame': 1}, {'when': [], 'frame': 0}],
+            'frame_when': [{'when': [F('tick_home')], 'frame': 1}],
+            'sequence': [0, 0, 0, 0, 2, 0, 3, 0, 2, 0, 3, 0, 0, 0],  # her heels against the case, in time
+            'frame_rate': 2.4,
             'hit_min': 60,
         },
         walk_to=G(216, 214, 'right'),

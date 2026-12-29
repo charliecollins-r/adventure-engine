@@ -51,7 +51,7 @@ def SNATCHED(at, line, held, *then):
                     ),
                 ],
             ),
-            wait=0.6
+            wait=0.6,
         )
     ]
 
@@ -69,10 +69,10 @@ GRAB = SEQ(
             HIDE('troll_down'),
             *DOWN_AGAIN,
             *SFX('flop'),
-            POSE(STEP('sit_down', 1.2), facing='right', then=[FACE_US, SAY("He put me down like a hat. He didn't even get up.")])
+            POSE(STEP('sit_down', 1.2), facing='right', then=[FACE_US, SAY("He put me down like a hat. He didn't even get up.")]),
         )
     ],
-    locked=True
+    locked=True,
 )
 FLICK = SEQ(
     BEAT(TRAVERSE([G(*p) for p in RAMP] + [G(SNATCH_AT, TOP)], 2.4, 'walk', facing='right')),
@@ -107,10 +107,10 @@ FLICK = SEQ(
                         ],
                     ),
                 ],
-            )
+            ),
         )
     ],
-    locked=True
+    locked=True,
 )
 
 PULL_AT, GRIP_AT = G(238, 203, 'right'), (259, 205)  # a pace off with the pliers up; and at his mouth, on the last of the grass
@@ -216,7 +216,7 @@ bridge = [
             I('talk', SAY("There, there.")),
         ],
         walk_to=False,
-        look_range=False
+        look_range=False,
     ),
     way_out(
         'bridge_west',
@@ -247,7 +247,7 @@ bridge = [
         walk_to=G(60, 166, 'right'),
         look_range=False,
         exit_arrow='right',
-        exit_known=True
+        exit_known=True,
     ),
     obj(
         'far_road',
@@ -259,7 +259,7 @@ bridge = [
         walk_to=G(60, 166, 'right'),
         look_range=False,
         exit_arrow='right',
-        exit_known=True
+        exit_known=True,
     ),
     obj(
         'river',
@@ -277,7 +277,7 @@ bridge = [
             I('use_item', SAY("It bounces. Three times. I fetch it back before anyone in a waistcoat hears."), item='ball'),
         ],
         walk_to=G(276, 218, 'right'),
-        look_range=False
+        look_range=False,
     ),
     obj(
         'beach',
@@ -320,7 +320,7 @@ bridge = [
             I('use_item', SAY("In the jar, it'd be a jar of sand. I've a bag for that, and the bag's not glass."), item='jar'),
         ],
         walk_to=G(212, 238, 'right'),
-        look_range=False
+        look_range=False,
     ),
     obj(
         'ferns',
@@ -332,7 +332,7 @@ bridge = [
             I('hand', SAY("I'd only disturb the accounts.")),
             I('talk', SAY("Nobody home. Nobody left, anyway.")),
         ],
-        walk_to=G(156, 204, 'up')
+        walk_to=G(156, 204, 'up'),
     ),
     obj(
         'rushes',
@@ -344,7 +344,7 @@ bridge = [
             I('hand', SAY("They come off all over you. I've been a cushion before.")),
             I('talk', [SAY("Evening. \"Croak,\" it says. If you say so."), *SFX('frog')]),
         ],
-        walk_to=G(120, 214, 'left')
+        walk_to=G(120, 214, 'left'),
     ),
     who(
         'troll',
@@ -418,7 +418,7 @@ bridge = [
                 "He holds it up against his bad tooth, waits, and gives it back.",
             ]
         },
-        **troll_kw
+        **troll_kw,
     ),
     who(
         'troll_chew',
@@ -429,7 +429,7 @@ bridge = [
         [I('look', SAY("He's thinking about it with his whole face."))],
         visible=False,
         sprite_kw=tk(0, sequence=[2, 3], frame_rate=3),
-        **troll_kw
+        **troll_kw,
     ),
     still('troll_lean', 'Troll', 'troll_lean', at=(306, 190), frame=0, visible=False, speaker=TROLL, filter='brightness(0.92)'),
     still('troll_amazed', 'Troll', 'troll_lean', at=(306, 190), frame=1, visible=False, speaker=TROLL, filter='brightness(0.92)'),
@@ -455,7 +455,7 @@ bridge = [
                 "One job at a time. That tooth won't be numb for ever. Well, it might.",
             ]
         },
-        **troll_kw
+        **troll_kw,
     ),
     who(
         'troll_free',
@@ -512,7 +512,7 @@ bridge = [
                 "He looks pleased to be asked, and shakes his head till the moss comes off.",
             ]
         },
-        **troll_kw
+        **troll_kw,
     ),
     still('troll_up', 'Troll', 'troll_reach', at=(306, 190), visible=False, frame=0, speaker=TROLL, filter='brightness(0.92)'),
     still('troll_flick', 'Troll', 'troll_reach', at=(306, 190), visible=False, frame=2, speaker=TROLL, filter='brightness(0.92)'),
@@ -568,10 +568,21 @@ BRIDGE_HOME = {
     'effects': [
         SEQ(
             BEAT(
-                *RUN('cuckoo_over', (330, 44), [(220, 28), (110, 44), (-30, 20)], 2.6, facing='left', hide_at_end=True),
                 SF('mossback_told'),
-                *SFX('cuckoo'),
-                wait=0.6
+                # she waits beyond the frame till he is down on the bank: over the span her way lies through his hat
+                *RUN(
+                    'cuckoo_over',
+                    (500, 44),
+                    [(520, 44)],
+                    3.7,
+                    facing='left',
+                    then=[
+                        MOVE_OBJ(
+                            'cuckoo_over', [G(*p)[:2] for p in ((330, 44), (220, 28), (110, 44), (-30, 20))], 2.8, facing='left', hide_at_end=True
+                        ),
+                        *SFX('cuckoo'),
+                    ],
+                ),
             ),
             BEAT(
                 IF(
@@ -582,7 +593,7 @@ BRIDGE_HOME = {
                         BY(TROLL, OVER),
                     ],
                 ),
-                wait=4.2,  # once he is over and has stopped
+                wait=5.6,  # once he is over and has stopped
             ),
         )
     ],

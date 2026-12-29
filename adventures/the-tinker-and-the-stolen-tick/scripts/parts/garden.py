@@ -148,11 +148,19 @@ SCREAM = SEQ(
     locked=True,
 )
 WHINE = SEQ(
-    BEAT(POSE(STEP('heave', 1.0, sound='mandrake_whine'), STEP('startle', 0.6), facing='left')),
     BEAT(
-        FACE_US,
-        SAY("The leaves shiver, and there's a thin little whine starting up under the soil. I let go. It stops. I don't think it's shy."),
-        wait=1.4,
+        POSE(
+            STEP('heave', 1.0, sound='mandrake_whine'),
+            STEP('startle', 0.6),
+            facing='left',
+            then=[
+                FACE_US,
+                SAY(
+                    "The leaves shiver, and there's a thin little whine starting up under the soil. I let go. It stops. I don't think it's shy.",
+                    lock=True,
+                ),
+            ],
+        )
     ),
     locked=True,
 )
@@ -272,7 +280,14 @@ GOES_HOME = [
         HIDE('witch_puff'),
         SHOW('feathers'),
         ZOOM(BETWEEN, 1, 1.3),  # and out, as she goes up
-        *RUN('cuckoo', (206, 200), [(214, 150), (268, 112)], 0.6, facing='right', then=[MOVE_OBJ('cuckoo', [G(*p)[:2] for p in ((230, 74), (160, 60), POST)], 1.08, facing='left')]),
+        *RUN(
+            'cuckoo',
+            (206, 200),
+            [(214, 150), (268, 112)],
+            0.6,
+            facing='right',
+            then=[MOVE_OBJ('cuckoo', [G(*p)[:2] for p in ((230, 74), (160, 60), POST)], 1.08, facing='left')],
+        ),
         *SFX('cuckoo'),
         wait=0.9,
     ),
@@ -382,7 +397,9 @@ garden = [
         arrow='left',
         talk="I'd run, if it were wider.",
         view_kw={'walk_in': False},
-        extra=[TRAVERSE([G(346, 102), G(170, 102), G(146, 106), G(118, 124), G(82, 150), G(56, 162)], 3.5, 'walk', facing='left')],  # he has crossed it once already: pick him up mid-span
+        extra=[
+            TRAVERSE([G(346, 102), G(170, 102), G(146, 106), G(118, 124), G(82, 150), G(56, 162)], 3.5, 'walk', facing='left')
+        ],  # he has crossed it once already: pick him up mid-span
         shut=stand('move', 'hand'),
     ),
     obj(
