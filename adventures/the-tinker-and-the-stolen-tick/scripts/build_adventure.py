@@ -78,7 +78,7 @@ items = [
         "For pulling out whatever oughtn't to be in.",
         "My pliers. Forty years of my gran's grip worn into the handles. They'll pull a nail, a cork or a tooth, and they've done all three.",
         "There isn't a nail in it anywhere.",
-        "I give the pliers a click. Nothing here is loose enough, or bad enough.",
+        "Nothing on that is loose enough to pull, or bad enough.",
         "I'd only pinch it, and it's done nothing to me.",
     ),
     it(
@@ -88,7 +88,7 @@ items = [
         "My snips. Tin, wire, ribbon, stalks: if it's thin and it's in the way, it isn't for long.",
         "Not everything's the better for being in two pieces.",
         "Not that. I'd never hear the end of it.",
-        "Snip, snip, go the snips, at nothing. They like to keep limber.",
+        "The snips would love to. That's not a reason.",
     ),
     it(
         'skillet',
@@ -123,7 +123,7 @@ items = [
         "Glass, with a good tight cork for a lid.",
         "An empty jam jar, clean as a whistle, with a cork that fits. You could keep anything in here, if it was small and you were quick.",
         "That's never going in a jar.",
-        "I hold the jar up to it. It looks bigger from this side, and no more use.",
+        "It'd look bigger through the jar, and be no more use.",
         "I'd rather keep the jar empty for something that needs it.",
     ),
     it(
@@ -141,7 +141,7 @@ items = [
         'The Tick in a Jar',
         "He's grinning at me.",
         "The Tick. He's going round and round the glass, bright as a new pin, and he hasn't stopped grinning since the lid went on. Hold tight, small friend.",
-        "He has a good look through the glass, and it isn't his sister.",
+        "That's not his sister, and he knows it.",
         "I'm not letting go of him for that.",
         "He wants to go home, and I don't blame him.",
         line='the Tick',
@@ -152,7 +152,7 @@ items = [
         "Good for a leak, a squeak or a draught.",
         "Beeswax, with my own thumbprint in it. It'd stop up anything about the size of a thumb: a keyhole, a kettle, an ear.",
         "That doesn't leak, so it doesn't want wax.",
-        "I warm it in my hand, and think better of it.",
+        "That's good wax. I'd sooner not waste it.",
         "There's nothing there that needs to be any quieter.",
     ),
     it(
@@ -197,7 +197,7 @@ items = [
         "There is a cat who isn't allowed this.",
         "Grey-green, little mauve flowers, and it smells like a hot shed. He'll love it.",
         "It's wasted on anything without whiskers.",
-        "I waft it about. Nothing rolls over.",
+        "If that rolled over and purred, I'd want to sit down.",
         "I'll keep it for the cat.",
     ),
     it(
@@ -298,6 +298,16 @@ NOTHING = {
 }
 
 
+# whoever stands out on the open ground: he goes round their feet, before or behind, never through them
+STANDING = {'green': [(168, 565, 26), (474, 648, 26), (632, 629, 20)]}
+
+
+def stood_on(id_):
+    a = floor(id_)
+    feet = [[[x - w, y - 12], [x + w, y - 12], [x + w, y + 12], [x - w, y + 12]] for x, y, w in STANDING.get(id_, [])]
+    return {**a, 'blocked': [*a.get('blocked', []), *feet]} if feet else a
+
+
 def view(id_, name, mod, at, **kw):
     objs = getattr(mod, id_)
     return {
@@ -307,7 +317,7 @@ def view(id_, name, mod, at, **kw):
         'background_file': f'backgrounds/{id_}.webp',
         'objects': [o['id'] for o in objs],
         'character': {'x': G(*at[:2])[0], 'y': G(*at[:2])[1], 'facing': at[2], 'sprite_set': 'idle'},
-        'walk_area': floor(id_),
+        'walk_area': stood_on(id_),
         'hints': getattr(mod, f'{id_}_hints'),
         **({'fallbacks': {'empty': NOTHING[id_]}} if id_ in NOTHING else {}),
         **kw,
@@ -320,6 +330,11 @@ WARM, SHADE, WOOD_F, INSIDE = (
     'brightness(0.94)',
     'brightness(0.86) sepia(0.12) saturate(1.08)',
 )
+from parts.garden import LOGS
+
+past_grisle = floor('cross')
+past_grisle['blocked'] = [*past_grisle.get('blocked', []), [[534, 500], [668, 500], [668, 580], [534, 580]]]
+
 garden_floor = floor('garden')
 busy = json.loads(json.dumps(garden_floor))
 busy['blocked'] = busy.get('blocked', []) + [[list(G(*p)[:2]) for p in ((140, 216), (252, 216), (252, 246), (140, 246))]]
@@ -408,6 +423,8 @@ views = [
         (40, 192, 'right'),
         sprite_filter='brightness(0.88)',
         foreground=[{'polygon': [list(G(*p)[:2]) for p in cross.RIM], 'baseline': G(0, 186)[1]}],
+        # Grisle sulks at the verge: the way past him goes round in front, not through his waistcoat
+        walk_area_variants=[{'when': [F('wolf_fetched')], 'walk_area': past_grisle}],
         ambient_lighting=L(light(0.28, 0.24, 0.26, GOLD, 0.2, 0.16, 0.2)),
         particles=[
             {
@@ -468,9 +485,7 @@ views = [
         ],
         foreground=[
             {
-                'polygon': [
-                    list(G(*p)[:2]) for p in ((124, 156), (134, 150), (170, 146), (188, 150), (194, 154), (194, 190), (140, 199), (124, 196))
-                ],
+                'polygon': LOGS,
                 'baseline': G(0, 199)[1],
             }
         ],
@@ -577,14 +592,14 @@ FALL = {
     ],
     'combine': [
         "I'm a tinker, not a wizard.",
-        "I hold one against the other, and it's no better either way up.",
+        "I can't see those two getting on, either way up.",
         "I can't see those ever being one thing.",
     ],
     'empty': {
         'look': ["There's only the evening over there.", "Nothing there but sunset.", "I thought I saw something move, but it was me."],
-        'hand': ["I get a handful of evening and put it back.", "Nothing to take hold of.", "I wave a hand about. Nobody waves back."],
+        'hand': ["I get a handful of evening and put it back.", "Nothing to take hold of.", "That's sky, or near enough. It keeps itself to itself."],
         'talk': ["Hello? I'll ask again when it's seven.", "You'd think there'd be an echo.", "Pots mended! ...It was worth a try."],
-        'use_item': ["I'd need something to use it on.", "I hold it out for a while, in case.", "There's only air there."],
+        'use_item': ["I'd need something to use it on.", "I look at the one, and I look at the other. No.", "There's only air there."],
     },
     'self': {
         'look': [
@@ -648,8 +663,8 @@ SPEAKERS[WOLF]['variants'].insert(
     0, {'when': [F('wolf_fetched')], 'portrait': {'image': face('grisle_shamed', 'grisle'), 'name': 'Gentleman Grisle'}}
 )
 SPEAKERS['The cuckoo'] = {
-    'name': WITCH,
-    **({'portrait': {'image': 'portraits/cuckoo.png', 'name': WITCH}} if have('portraits/cuckoo.png') else {}),
+    'name': 'The cuckoo',  # a name of her own: the player keeps a speaker's side, and Mother Nettlebone's is over him
+    **({'portrait': {'image': 'portraits/cuckoo.png', 'name': WITCH, 'side': 'left'}} if have('portraits/cuckoo.png') else {}),
 }
 SPEAKERS['Dame Honoria, waiting'] = {'name': 'Dame Honoria'}  # flapping in plain sight: no portrait, and nothing over the clock
 SPEAKERS['Tock, winding'] = {'name': TOCK}  # she is in the picture and has a face: no portrait over the works

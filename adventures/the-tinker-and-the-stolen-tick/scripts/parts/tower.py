@@ -120,8 +120,7 @@ SET_HIM_DOWN = [
             POSE(
                 STEP('set_jar_0', 0.9),
                 STEP('set_jar_1', 0.7, REM('jar_tick'), SHOW('jar_down'), SF('tick_home'), SF('met_tock'), SCORE('met_tock', 2), sound='glass'),
-                STEP('set_jar_1', 0.35, HIDE('jar_down'), SHOW('jar_on_works'), sound='cork'),  # and out he comes
-                STEP('show_jar', 0.9),
+                STEP('show_jar', 1.2, HIDE('jar_down'), SHOW('jar_on_works'), sound='cork'),  # and out he comes, the empty jar in his hands
                 facing='right',
                 then=[
                     PLAY_ANIM('tock', [1, 1, 1, 1, 1], 2),
@@ -244,7 +243,10 @@ tower = [
             I('look', SAY("Tick and Tock, side by side. It's like looking at a full set of spoons.")),
             I(
                 'hand',
-                [REACH('right', SAY("I offer her a finger. She shakes it. Once. Precisely.")), PLAY_ANIM('tock', [0, 1, 0], 2)],
+                [
+                    REACH('right', SAY("I offer her a finger. She shakes it. Once. Precisely."), set_='pluck', whole=True),
+                    PLAY_ANIM('tock', [1] * 10, 2),
+                ],
                 [F('met_tock')],
             ),
             I('hand', REACH('right', SAY("I wouldn't. She looks as though she'd wind up."), set_='startle', seconds=0.6)),
@@ -282,7 +284,7 @@ tower = [
             'frame_rate': 2.4,
             'hit_min': 60,
         },
-        walk_to=G(216, 214, 'right'),
+        walk_to=SPOT('pluck', 230, 119, 'right', floor_y=208),  # his finger where her hand comes up to it
         talk_range=170,
         fallbacks={
             'use_item': [
@@ -354,14 +356,14 @@ tower = [
         'tower_mouse',
         'Mouse',
         "A mouse on the works.",
-        G(184, 206),
+        G(262, 206),
         "A mouse, running along the bottom beam, having the time of its life now there's nothing to dodge.",
         "Gone under the oak. There's a crumb on my side of it, and he's thinking.",
         "Enjoy it. It'll be all teeth again by seven.",
         sheet('sprites/mouse.png', root=SCN, sequence=IDLE_SEQ['mouse'], pass_through=False, hit_min=34),
         stateless=True,
-        enter=([G(330, 206)], 3.0, 'left'),
-        flee=([G(150, 204), G(96, 206)], 1.0, 'left'),
+        enter=([G(330, 206)], 1.6, 'left'),
+        flee=([G(150, 204), G(96, 206)], 1.3, 'left'),
         size=(24, 20),
     ),
 ]

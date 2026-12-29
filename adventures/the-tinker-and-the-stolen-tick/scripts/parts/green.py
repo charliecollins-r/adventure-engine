@@ -1330,13 +1330,15 @@ HOME_GREEN = {
         DELAY(
             1.4,
             [
-                POSE(STEP('jar_on', clip_seconds("Well? Wind it, boy. Some of us have a prize to collect.", 0.5)), facing='left', holds=True),
-                PLAY_ANIM('goose_proud', [1, 0, 1], 3),
-                BY(
-                    'Dame Honoria, waiting',
-                    "Well? Wind it, boy. Some of us have a prize to collect.",
-                    position='top',
-                ),  # off her: she is at the foot of the picture
+                SEQ(
+                    *WHILE_SAID(
+                        'jar_on',
+                        'left',
+                        PLAY_ANIM('goose_proud', [1, 0, 1], 3),
+                        # off her: she is at the foot of the picture
+                        BY('Dame Honoria, waiting', "Well? Wind it, boy. Some of us have a prize to collect.", position='top'),
+                    )
+                )
             ],
         )
     ],
@@ -1349,17 +1351,13 @@ HOME_GREEN_TIED = {
         DELAY(
             1.4,
             [
-                POSE(
-                    STEP(
+                SEQ(
+                    *WHILE_SAID(
                         'jar_on',
-                        clip_seconds(
-                            "You have the clock's insides in a jam jar, and I am still tied to a cider stall. Consider your priorities.", 0.5
-                        ),
-                    ),
-                    facing='left',
-                    holds=True,
-                ),
-                BY(GOOSE, "You have the clock's insides in a jam jar, and I am still tied to a cider stall. Consider your priorities."),
+                        'left',
+                        BY(GOOSE, "You have the clock's insides in a jam jar, and I am still tied to a cider stall. Consider your priorities."),
+                    )
+                )
             ],
         )
     ],

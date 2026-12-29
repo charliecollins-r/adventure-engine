@@ -585,14 +585,7 @@ BRIDGE_HOME = {
                 ),
             ),
             BEAT(
-                IF(
-                    [INV('bridge')],
-                    [
-                        POSE(STEP('jar_on', clip_seconds(OVER, 0.5)), facing='right', holds=True),
-                        PLAY_ANIM('troll_free', [6, 6, 5], 1.5),
-                        BY(TROLL, OVER),
-                    ],
-                ),
+                IF([INV('bridge')], [SEQ(*WHILE_SAID('jar_on', 'right', PLAY_ANIM('troll_free', [6, 6, 5], 1.5), BY(TROLL, OVER)))]),
                 wait=5.6,  # once he is over and has stopped
             ),
         )

@@ -25,7 +25,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 from advkit import pixgrid as P, sprites as S
-from walk_legs import swap_legs, far_pass, mirror_legs, swing_hand, lift, bob
+from walk_legs import swap_arms, swap_legs, far_pass, mirror_legs, swing_hand, lift, bob
 
 os.chdir(SCN)
 HERO_H, SCALE, OUT = 88, 2.0, (24, 20, 30)
@@ -359,8 +359,31 @@ def biggest(c):
     return S.crop_to_content(c)
 
 
-C2 = biggest(torso_over(swap_legs(C, 'contact', **LEGS), B))
-D2 = far_pass(B, A, cloth)
+def far_stride(c):
+    """The other foot's stride: the drawn one with its legs' colours and its hands' colours traded, so his arms swing on
+    both steps; and the thigh now in the light rounded again, darker along its underside."""
+    hands = lambda p: (p[..., 0] > 130) & (p[..., 0] > p[..., 1] + 25) & (p[..., 2] > 80)
+    was = c[..., :3].astype(int)
+    c = swap_arms(swap_legs(c, 'contact', **{**LEGS, 'levels': 8}), hands)
+    lit = (np.abs(c[..., :3].astype(int) - was).sum(2) > 0) & (c[..., 0] > 105) & (c[..., 2] < 80)
+    lit &= np.arange(c.shape[0])[:, None] > int(c.shape[0] * 0.6)
+    lit[:, c.shape[1] // 2 + 4 :] = False
+    lit = ndimage.binary_opening(ndimage.binary_closing(lit), np.ones((2, 2)))
+    below = lit & ~np.pad(lit, ((0, 2), (0, 0)))[2:]
+    c[below, :3] = (92, 54, 44)
+    c[below & ~np.pad(lit, ((0, 1), (0, 0)))[1:], :3] = (72, 40, 42)
+    return c
+
+
+def boots_clean(c):
+    """No speck of stocking or skin left on a boot."""
+    low = np.arange(c.shape[0])[:, None] > int(c.shape[0] * 0.9)
+    c[low & (c[..., 3] > 0) & (c[..., 0] > 100), :3] = (70, 48, 52)
+    return c
+
+
+C2 = far_stride(A)
+D2 = boots_clean(far_pass(B, A, cloth))
 
 
 def legs_under(body, box, hem=455, flip=False):
@@ -1848,10 +1871,20 @@ def blanketed(name, x0, y0):
     S.save(f, JORY[name]['file'])
 
 
-for y, x0, x1 in ((49, 20, 36), (50, 21, 36), (51, 22, 36), (52, 24, 35), (53, 26, 33)):  # the seat of his trousers, on the ground
+# the seat of his breeches, on the ground: nothing left of the pan's rim, its bowl or the blanket's edge
+for y, x0, x1 in ((45, 18, 24), (46, 18, 37), (47, 18, 38), (48, 19, 38), (49, 20, 38), (50, 21, 37), (51, 23, 35)):
     for x in range(x0, x1):
-        if _b[y, x, 3] == 0 or _pan[y, x] or _b[y, x, :3].sum() < 90:
-            _b[y, x] = (*((54, 30, 32) if y == 53 or x == x0 else (92, 54, 38) if y > 50 else (122, 74, 44)), 255)
+        if y < 49 and _b[y, x, 3] and _b[y, x, :3].astype(int).sum() > 200:
+            continue  # his apron and his thigh, as drawn
+        fold = x in (25, 31) and 46 < y < 50
+        rim = y == 51 or x == x0 or (y == 50 and x in (x0 + 1, x1 - 1))
+        _b[y, x] = (*((62, 36, 46) if rim else (92, 56, 48) if fold or y > 48 else (122, 74, 44)), 255)
+_b[48:56, 13:16] = 0  # behind his wrist
+_b[51:54, 11:13] = 0
+_b[53, 10] = 0
+_b[49:56, 34:40][_b[49:56, 34:40, :3].sum(axis=2) < 150] = 0
+for x in range(35, 38):
+    _b[49, x] = (62, 36, 46, 255)
 Image.fromarray(_b).save('sprites/jory_sit_down.png')
 for y in range(41, 54):  # and his seat in brown over the pan, not one black shape with it
     for x in range(17, 38):
@@ -2149,7 +2182,26 @@ _sit = np.array(Image.open('sprites/jory_sit_down.png').convert('RGBA'))
 _full = np.zeros_like(_sit)
 over(_full, _pack[: _sit.shape[0], :], 0, 1)
 over(_full, _sit, 0, 0)
+_on_pan = _full.copy()  # as he sat on the skillet, that much off the ground
+
+
+def sat_down(f, by=5):
+    """The same sit with nothing under him: his boots and the hand he leans on come up to where his seat is."""
+    yy, xx = np.mgrid[0 : f.shape[0], 0 : f.shape[1]]
+    shins = np.where(xx < 49, yy > 50 - (xx - 38) * 7 / 9, yy > 43.5 - (xx - 49) * 1.1) & (xx > 37)
+    hand = (yy > 50) & (xx < 14)
+    up = np.zeros_like(f)
+    up[:-by][(shins | hand)[by:]] = f[by:][(shins | hand)[by:]]
+    body = f.copy()
+    body[shins | hand] = 0
+    body[46:, :14] = 0
+    over(up, body, 0, 0)
+    return up[:-by]
+
+
+_full = sat_down(_full)
 Image.fromarray(_full).save('sprites/jory_sit_down.png')
+JORY['sit_down']['frame_height'] = _full.shape[0]
 _show = np.array(Image.open(JORY['show_tooth']['file']).convert('RGBA'))[:, : JORY['show_tooth']['frame_width']]
 _gold = _show[16:32, 61:71].copy()  # the pliers stood up, the tooth in their jaws
 r_, g_, b_ = rgb_(_gold)
@@ -2256,13 +2308,13 @@ for n in ('asleep', 'rub_eyes', 'sit_up'):
     json.dump(m, open(f'sprites/jory_{n}.json', 'w'), indent=1)
 # then his pack is on, the blanket and the pan still by him; then a knee and the bedding in a bundle; then up, with the pan
 _su = np.array(Image.open(JORY['sit_up']['file']).convert('RGBA'))
-_sd = np.array(Image.open(JORY['sit_down']['file']).convert('RGBA'))
+_sd = _on_pan
 _su = _su[-_sd.shape[0] :]
 _pan_only = _su.copy()
 _pan_only[:44] = 0
 _pan_only[:, 38:] = 0
 _sk = np.where(_sd[..., 3:] > 0, _sd, _pan_only)
-JORY['sit_packed'] = {**json.loads(json.dumps(JORY['sit_down'])), 'file': 'sprites/jory_sit_packed.png'}
+JORY['sit_packed'] = {**json.loads(json.dumps(JORY['sit_down'])), 'file': 'sprites/jory_sit_packed.png', 'frame_height': _sd.shape[0]}
 S.save(_sk, JORY['sit_packed']['file'])
 blanketed('sit_packed', 35, 31)
 _b = _hv0 = np.array(Image.open(JORY['heave']['file']).convert('RGBA'))[:, : JORY['heave']['frame_width']].copy()
