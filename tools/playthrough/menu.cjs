@@ -580,7 +580,7 @@ async function lobbyDemo(browser) {
     await page.click('[data-door="community"]');
     await page.waitForSelector('[data-menu-page="community"]');
     await page.waitForTimeout(700);
-    check(/Leave/.test(await page.$eval('[data-menu-back]', (e) => e.textContent)), `${w}: with a friend in, the way out says Leave`);
+    check(/Leave/.test(await page.$eval('[data-menu-back]', (e) => e.getAttribute('aria-label'))), `${w}: with a friend in, the way out says Leave`);
     check(await page.$$eval('[data-lobby-seats] [data-seat]', (els) => els.length) === 2 && !!(await page.$('[data-seat-invited]')) && !!(await page.$('[data-seat-empty="invite"]')),
       `${w}: the host's seats: two players, one invited, an Invite seat`);
     check(!!(await page.$('[data-adventure-card][data-selected] [data-card-player-tag]')), `${w}: the chosen card is lifted and carries Sam's suggestion`);
@@ -637,6 +637,14 @@ async function supporter(browser) {
     check(!(await page.$('[data-supporter-banner]')), `${w}: the Play page shows no Supporter Pack banner (off for early demos)`);
     const f = await fits(page);
     if (w > 760) check(f.scroll <= 0 && f.cardsBottom <= f.h, `${w}x${h}: the Play page is one screen`, JSON.stringify(f));
+    const row = await page.evaluate(() => {
+      const t = document.querySelector('[data-lobby-title]')?.getBoundingClientRect(), s = document.querySelector('[data-lobby-seats]')?.getBoundingClientRect();
+      const b = document.querySelector('[data-menu-back]');
+      return { oneRow: !!(t && s) && Math.abs((t.top + t.bottom) / 2 - (s.top + s.bottom) / 2) < t.height / 2, back: b?.getAttribute('aria-label'), inTitle: !!b?.closest('[data-lobby-title]'), apart: !!(t && s) && (s.left >= t.right || s.top >= t.bottom) };
+    });
+    check(row.back === 'Back to menu' && row.inTitle, `${w}: the heading is the way back (‹ Choose an adventure)`, JSON.stringify(row));
+    check(row.apart, `${w}: the seats never overlap the heading`, JSON.stringify(row));
+    if (w >= 1024) check(row.oneRow, `${w}: the heading and the seats share one row`, JSON.stringify(row));
     check(await overflow(page) <= 0, `${w}: no sideways scroll on the Play page`, `${await overflow(page)} px`);
     // the menu's Cursors pill opens the Cursors panel: every set, the paid one locked
     await page.click('[data-menu-back]');

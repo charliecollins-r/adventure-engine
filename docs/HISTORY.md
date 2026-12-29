@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 29 2026: the Play page's heading is the way back, the seats beside it
+
+The owner: "for Choose an adventure just put like a < in front of Choose an adventure and remove the < Menu button. then put the online multiplayer on the same row as the heading so we save all that wasted space". The Play page had a row with the ‹ Menu pill and the seats, then the heading on a row of its own. Now one row: the heading reads "‹ Choose an adventure" and is itself the back button (a `<button data-menu-back>` inside `data-lobby-title`, aria-label "Back to menu", or "Leave the lobby" with friends in; the gold chevron leans left on hover and focus, a focus ring; Escape as before), and the seats sit on the same row at its right, wrapping under the heading on a phone. The cards move up into the row that was saved. `tools/playthrough/menu.cjs` checks the heading is the way back, the seats never overlap it and share its row from 1024 px wide; the Leave check reads the aria-label (`AdventureLoader.tsx`, CLAUDE.md, TECHNICAL_DEEP_DIVE.md).
+
 ## Dec 29 2026: the Play page tidied for early demos: plain backdrops, no banner, one split tile
 
 Three of the owner's asks for first impressions:
