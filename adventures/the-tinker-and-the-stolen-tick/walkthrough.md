@@ -25,7 +25,7 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 - Look at the **Painted Sign**. *That's a woman who knows her customers.*
 - Use your hand on the **Bowl of Cloves**. *A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself.*
 - Use your hand on the **Empty Jam Jar**. *Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it.*
-- Use your hand on the **Beeswax**. *ROUTE WARNING: a real click can't reach `wax_slab` while the hero stands over it (a player has to walk aside first; acted on by id)*
+- Use your hand on the **Beeswax**. *I pinch a lump off the end. There's always something wants stopping up.*
 
 ## The crossroads: Grisle
 

@@ -39,6 +39,9 @@ def patched(name, s):
         wide = shut.copy()
         patch = lips.crop((k * fw, last * fh, (k + 1) * fw, (last + 1) * fh))
         wide.paste(patch, (ax, ay), patch)
+        moved = sum(a != b for a, b in zip(shut.convert('RGB').getdata(), wide.convert('RGB').getdata()))
+        if moved < 3:
+            print(f'{name}:{c}: open and shut are the same picture (painted with its mouth open?)')
         x, y = ax + fw // 2, ay + 1
         box = (x - R, y - R - 3, x + R, y + R - 3)
         add(f'{name}:{c}', shut.crop(box), wide.crop(box))
