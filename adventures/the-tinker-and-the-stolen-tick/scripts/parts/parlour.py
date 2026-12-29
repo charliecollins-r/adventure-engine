@@ -268,7 +268,9 @@ LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
 )
 HISS = [PLAY_ANIM('cat', [2, 2, 2], 1.6), *SFX('hiss')]
 ONE_SNIFF = "One sniff, and over he goes, all four feet in the air. There's nobody guarding anything now but me."
-GOT_YOU = "Got you! In you go, and on with the lid. He looks at me through the glass, and he's grinning. I think that's his only face."
+GOT_YOU = "Got you! In you go, and on with the lid."
+# its own line, so a skip of the first never leaves him holding the jar out in silence for the length of the second
+GRINNING = "He looks at me through the glass, and he's grinning. I think that's his only face."
 NO_CAT = [
     SF('cat_met'),
     *HISS,
@@ -657,7 +659,7 @@ parlour = [
                                 STEP('jar_in_stool', 0.4, HIDE('tick')),
                                 STEP(
                                     'jar_on_stool',
-                                    1.3,
+                                    2.2,
                                     {'type': 'transform_item', 'item': 'jar', 'into': 'jar_tick'},
                                     SF('have_tick'),
                                     SCORE('tick', 1),
@@ -676,11 +678,12 @@ parlour = [
                                         then=[
                                             ZOOM(G(ON_RUG[0] - 12, ON_RUG[1] - 58)[:2], 1.4, 1.1),
                                             POSE(
-                                                STEP('show_tick_m', max(3.0, clip_seconds(GOT_YOU) - 1.2)),
+                                                STEP('show_tick_m', clip_seconds(GRINNING, 0.9)),
                                                 facing='down',
                                                 holds=True,
                                                 then=[ZOOM(G(ON_RUG[0] - 12, ON_RUG[1] - 58)[:2], 1, 0.9)],
                                             ),
+                                            SAY(GRINNING),
                                         ],
                                     ),
                                 ],

@@ -80,8 +80,8 @@
     52
    ],
    [
-    7,
-    53
+    16,
+    43
    ],
    [
     7,
@@ -2615,7 +2615,7 @@
   "rows": 1,
   "frame_rate": 0,
   "frame_width": 70,
-  "frame_height": 61,
+  "frame_height": 56,
   "directions": [
    "right"
   ],
@@ -3324,14 +3324,14 @@
   "rows": 1,
   "frame_rate": 0,
   "frame_width": 72,
-  "frame_height": 66,
+  "frame_height": 61,
   "directions": [
    "right"
   ],
   "hand": [
    [
     21,
-    33
+    28
    ]
   ]
  },
