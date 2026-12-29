@@ -286,7 +286,7 @@ simply treat them similar to tinker."
   large and cheerful with the place drawn round them, "No text, no letters or numbers anywhere". Nine calls, each
   first try and checked before the next, plus three earlier tries in the muted jungle style that were set aside:
   twelve calls, about $0.80. Each picture is cut to 800x768 around its hero (the hero about 42% across, The Weather
-  Keeper mirrored) so a card's centre crop shows the face clear of the Coming soon ribbon. WebP, 85-150 KB each.
+  Keeper mirrored) so a card's centre crop shows the face clear of the Coming soon ribbon. WebP, 80-115 KB each.
 - **Only the Workshop's side is mock.** The item (`ws-9000000001`, a fixed, made-up published file id) plays the real
   adventure, served from its own folder (`/adventures/the-tinker-and-the-stolen-tick/`, through
   `aliasAdventureFolder` in `assetResolver.ts`). Its title, tagline and tags are read from its adventure.json; it
