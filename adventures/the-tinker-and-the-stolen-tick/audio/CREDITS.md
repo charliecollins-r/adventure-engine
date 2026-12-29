@@ -9,4 +9,4 @@
 | `sfx/` (the names in `scripts/recorded_sfx.json`), the fire under `beds/parlour.mp3` | ElevenLabs sound generation, one generation a sound; raw takes in `source/sfx/` | ElevenLabs paid-plan commercial licence |
 | `death.mp3` | The platform's death sting (`tools/sounds/death_sting.mp3`, ElevenLabs sound generation) | ElevenLabs paid-plan commercial licence |
 
-Made in code (`scripts/make_audio.py`, `tools/sfx.py`): the other effects, the chimes, every footstep, the hushed room beds, and the crackles over the parlour's fire.
+Made in code (`scripts/make_audio.py`, `tools/sfx.py`): the other effects, the chimes, every footstep, and the crackles over the parlour's fire.

@@ -131,10 +131,11 @@ def TALK(*lines, deeds=(), lock=False, gap=0.35, in_view=True):
     walked out of drops only words."""
     flat = [l for l in lines if l]
     if lock:
-        for l in flat:
+        for l in [m for l in flat for m in (l if isinstance(l, tuple) else [l])]:
             if l.get('type') == 'message':
                 l['lock_input'] = True
-    beats = [BEAT(*deeds, flat[0])] + [BEAT(l, after_voice=True, wait=gap) for l in flat[1:]]
+    each = [l if isinstance(l, tuple) else (l,) for l in flat]  # (a turn of his head, the line)
+    beats = [BEAT(*deeds, *each[0])] + [BEAT(*l, after_voice=True, wait=gap) for l in each[1:]]
     return SEQ(*beats, in_view=in_view, locked=lock)
 
 

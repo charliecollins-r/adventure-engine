@@ -61,7 +61,9 @@ CLIMB = [
     )
 ]
 CLIMB_SECS = 1.9
-DOWN_AGAIN = STOOL_AWAY('stool', G(*UP_HERE), G(241, 204), 'place_stool_0', TRAVERSE([G(241, 204), G(243, 221)], 0.35, 'walk', facing='right'))
+DOWN_THEN = lambda *then: STOOL_AWAY(
+    'stool', G(*UP_HERE), G(241, 204), 'place_stool_0', TRAVERSE([G(241, 204), G(243, 221)], 0.35, 'walk', facing='left', route_facing='left', then=list(then))
+)
 # after the cat: he takes it round to the other side of the fire, where the jar is
 ROUND = [
     SHOW('stool_cat'),
@@ -97,9 +99,7 @@ def LEAVE(*then):
 OUT = LEAVE(VIEW('garden', at=G(372, 214)[:2]))
 from .garden import STANDOFF, UNARMED
 
-_STEP = lambda why: TALK(
-    SAY("She'd not look up for me. She'll look up for that ticking."), SAY(why), deeds=[SF('door_warned'), FACE_US]
-)
+_STEP = lambda why: TALK(SAY("She'd not look up for me. She'll look up for that ticking."), SAY(why), deeds=[SF('door_warned'), FACE_US])
 DOORSTEP = IF(  # what a face would do to her is Absalom's to tell
     [F('lore_mirror')],
     [_STEP("Iron only makes a curse slide off. I'd want it to go home, and there's no face in all this soot.")],
@@ -164,13 +164,21 @@ SNATCH = SEQ(
             STEP('lift_dome_0', 1.1, sound='tick_swell'),
             STEP('lift_dome_1', 0.6, CUE('shake', shake=3)),
             facing='left',
-            then=DOWN_AGAIN,
+            then=DOWN_THEN(  # and only then the gray in his hair, once: on its own clock it caught him half way down and again at the foot
+                POSE(
+                    STEP('grey', 1.3),
+                    facing='left',
+                    then=[
+                        FACE_US,
+                        SAY(
+                            "I only touched it, and the noise went through me like a cold spoon. Not with my ears open. Never with my ears open.",
+                            lock=True,
+                        ),
+                    ],
+                )
+            ),
         ),
         wait=CLIMB_SECS,
-    ),
-    BEAT(POSE(STEP('grey', 1.3), facing='left'), wait=2.3),
-    BEAT(
-        FACE_US, SAY("I only touched it, and the noise went through me like a cold spoon. Not with my ears open. Never with my ears open."), wait=1.4
     ),
     locked=True,
 )
@@ -227,7 +235,13 @@ LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
                 G(*UP_HERE),
                 G(241, 204),
                 'place_stool_0',
-                TRAVERSE([G(241, 204), G(243, 221)], 0.35, 'walk', facing='right', then=[POSE(STEP('ears', 1.3), facing='down', then=[FACE_US, SCORE('lift', 2)]), SAY(WAX_OUT)]),
+                TRAVERSE(
+                    [G(241, 204), G(243, 221)],
+                    0.35,
+                    'walk',
+                    facing='right',
+                    then=[POSE(STEP('ears', 1.3), facing='down', then=[FACE_US, SCORE('lift', 2)]), SAY(WAX_OUT)],
+                ),
             ),
         ),
         wait=CLIMB_SECS,
@@ -505,7 +519,14 @@ parlour = [
         'sootkin',
         [
             I('look', SAY("Upside down, eyes shut, with a sprig of catmint on his nose. If she asks, he saw nothing.")),
-            I('hand', [SAY("I tickle his stomach and get all my fingers back."), *SFX('purr')]),
+            I(
+                'hand',
+                [
+                    PLAY_ANIM('cat_happy', [3, 4, 3, 4, 3, 4], 5),
+                    *SFX('purr'),
+                    SAY("That stomach's asking to be tickled. I expect it's how he gets the rats."),
+                ],
+            ),
             I('talk', SAY("I never saw you, and you never saw me.")),
         ],
         size=(80, 60),
@@ -630,26 +651,19 @@ parlour = [
                                 facing='left',
                                 then=[
                                     SHOW('stool_clock'),
-                                    TRAVERSE(
-                                        [list(CLOCK_UP), list(CLOCK_AT[:2])],
-                                        0.4,
-                                        'walk_jar',  # with him in both arms, and never out of them
+                                    TRAVERSE(  # down the near side of it and on to the rug, clear of the cauldron's light, with him in both arms
+                                        [list(CLOCK_UP), G(236, 230)[:2], G(*ON_RUG)[:2]],
+                                        1.0,
+                                        'walk_jar',
                                         facing='left',
+                                        route_facing='left',
                                         then=[
-                                            TRAVERSE(  # on to the rug, clear of the cauldron's light
-                                                [list(CLOCK_AT[:2]), G(*ON_RUG)[:2]],
-                                                0.75,
-                                                'walk_jar',
-                                                facing='left',
-                                                then=[
-                                                    ZOOM(G(ON_RUG[0] + 12, ON_RUG[1] - 58)[:2], 1.4, 1.1),
-                                                    POSE(
-                                                        STEP('show_tick', max(3.0, clip_seconds(GOT_YOU) - 1.4)),
-                                                        facing='down',
-                                                        holds=True,
-                                                        then=[ZOOM(G(ON_RUG[0] + 12, ON_RUG[1] - 58)[:2], 1, 0.9)],
-                                                    ),
-                                                ],
+                                            ZOOM(G(ON_RUG[0] - 12, ON_RUG[1] - 58)[:2], 1.4, 1.1),
+                                            POSE(
+                                                STEP('show_tick_m', max(3.0, clip_seconds(GOT_YOU) - 1.2)),
+                                                facing='down',
+                                                holds=True,
+                                                then=[ZOOM(G(ON_RUG[0] - 12, ON_RUG[1] - 58)[:2], 1, 0.9)],
                                             ),
                                         ],
                                     ),

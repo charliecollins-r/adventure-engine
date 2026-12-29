@@ -2,6 +2,7 @@
 
 from .shared import *
 
+HANGS = {'sequence': [0, 0, 1, 2, 2, 1], 'frame_rate': 2.2}  # he hangs in the air, up and down, as nobody stopped by the clock does
 STONE_AT = SPOT('scrub', 261, 160, 'right', floor_y=212)
 READ = SEQ(
     BEAT(
@@ -15,7 +16,6 @@ READ = SEQ(
     ),
     BEAT(FACE_US, SAY("\"Absalom Quill, Sexton. He Rang True.\""), wait=4.7),
     BEAT(
-        PLAY_ANIM('ghost_joy', [0, 0, 0, 0, 0, 0], 2),
         BY(GHOST, "Oh! Oh, say it again! No, don't, I'll cry, and I've nothing to do it with."),
         after_voice=True,
         wait=0.3,
@@ -293,7 +293,7 @@ church = [
             I('use_item', BY(GHOST, "Not on me, dear boy. On the stone! On the stone!"), item='sand'),
         ],
         size=(70, 200),
-        sprite_kw={'speaker': GHOST, 'filter': 'opacity(0.86)'},
+        sprite_kw={'speaker': GHOST, 'filter': 'opacity(0.86)', **HANGS},
         walk_to=G(334, 220, 'left'),  # near enough for his hand to go through
         talk_range=False,
         look_range=False,
@@ -330,7 +330,7 @@ church = [
         ],
         size=(80, 200),
         visible=False,
-        sprite_kw={'speaker': GHOST, 'talk': talk_sheet('ghost_kind'), 'filter': 'opacity(0.86)'},
+        sprite_kw={'speaker': GHOST, 'talk': talk_sheet('ghost_kind'), 'filter': 'opacity(0.86)', **HANGS},
         walk_to=G(334, 220, 'left'),  # near enough for his hand to go through
         talk_range=False,
         look_range=False,
@@ -342,7 +342,17 @@ church = [
             ]
         },
     ),
-    still('ghost_joy', 'Absalom Quill', 'ghost_joy', at=(300, 196), visible=False, speaker=GHOST, filter='opacity(0.86)'),
+    still(
+        'ghost_joy',
+        'Absalom Quill',
+        'ghost_joy',
+        at=(300, 196),
+        visible=False,
+        speaker=GHOST,
+        talk=talk_sheet('ghost_joy'),
+        filter='opacity(0.86)',
+        **HANGS,
+    ),
     *creature(
         'church_crow',
         'Crow',

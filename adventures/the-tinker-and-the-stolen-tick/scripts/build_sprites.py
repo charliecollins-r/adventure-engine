@@ -1434,7 +1434,11 @@ hero(
 def smile(f, x, y):
     """Glad, not gritted: the corners up in the cheeks, a warm sliver of teeth, and the eyes gone narrow over it."""
     skin, lip, tooth, blush = (250, 176, 130), (122, 52, 50), (252, 236, 210), (238, 140, 112)
-    px(f, [(x + q, y + r) for q in range(-5, 6) for r in (-1, 0, 1) if f[y + r, x + q, 3] and f[y + r, x + q, :3].astype(int).sum() > 300], skin)
+    px(
+        f,
+        [(x + q, y + r) for q in range(-5, 6) for r in (-1, 0, 1) if f[y + r, x + q, 3] and f[y + r, x + q, :3].astype(int).sum() > 300],
+        skin,
+    )
     px(f, ((x - 4, y - 1), (x + 4, y - 1), (x - 3, y), (x + 3, y)), lip)
     px(f, [(x + q, y) for q in range(-2, 3)], tooth)
     px(f, [(x + q, y + 1) for q in range(-2, 3)], lip)
@@ -1626,6 +1630,7 @@ def mouth(name, pts, width=3, row='down'):
         j['columns'],
         pts,
         width=width,
+        shapes=3 if width > 2 else 4,  # two rows at the most from the front: a third runs into his chin and reads as a beard
         lip_from=3 if width > 2 else 2,
         colours=((70, 26, 34), (168, 84, 74)),
         out=f'sprites/jory_{name}_mouth.png',
@@ -1735,6 +1740,14 @@ for n_ in ('wax', 'glass'):  # held up on his other side, where somebody else's 
     im, w = np.array(Image.open(JORY[f'show_{n_}']['file']).convert('RGBA')), d['frame_width']
     S.save(np.concatenate([im[:, i * w : (i + 1) * w][:, ::-1] for i in range(d['columns'])], 1), d['file'])
     front_mouth(f'show_{n_}_m', w - 1 - (w // 2 - int(round(feet_mid(sm))) + 16) - 2 - w // 2, 16, 0, sm.shape[0], (0, -1))
+_d = JORY['show_tick_m'] = {
+    **json.loads(json.dumps(JORY['show_tick'])),
+    'file': 'sprites/jory_show_tick_m.png',
+}  # the arm he carried him in
+_im, _w = np.array(Image.open(JORY['show_tick']['file']).convert('RGBA')), _d['frame_width']
+S.save(np.concatenate([_im[:, i * _w : (i + 1) * _w][:, ::-1] for i in range(_d['columns'])], 1), _d['file'])
+_mo = JORY['show_tick']['talk_overlay']
+mouth('show_tick_m', [(_w - _mo['frame_width'] - x + _mo['frame_width'] // 2, y) for x, y in _mo['anchor']])
 # a wave: his arm up as it is to pluck, and only the forearm going over and back
 _pl = np.array(Image.open(JORY['pluck']['file']).convert('RGBA'))[:, : JORY['pluck']['frame_width']]
 _wv = _pl.copy()
@@ -1766,7 +1779,12 @@ for _n, _h in MEASURED.items():
 JORY['heave_catmint'] = {**json.loads(json.dumps(JORY['heave'])), 'file': 'sprites/jory_heave_catmint.png'}
 _hc = np.array(Image.open(JORY['heave']['file']).convert('RGBA'))
 _r, _gr, _bl = rgb_(_hc)
-_leaf = (_hc[..., 3] > 0) & (_gr >= _r - 2) & (np.arange(_hc.shape[0])[:, None] >= 51) & (np.arange(_hc.shape[1])[None] % JORY['heave']['frame_width'] >= 44)
+_leaf = (
+    (_hc[..., 3] > 0)
+    & (_gr >= _r - 2)
+    & (np.arange(_hc.shape[0])[:, None] >= 51)
+    & (np.arange(_hc.shape[1])[None] % JORY['heave']['frame_width'] >= 44)
+)
 _lum = (_r + _gr + _bl) / 3
 _hc[_leaf, :3] = np.stack([_lum * 0.92, _lum * 1.18 + 8, _lum * 1.2 + 14], -1)[_leaf].clip(0, 255)
 S.save(_hc, JORY['heave_catmint']['file'])
@@ -2179,6 +2197,9 @@ for _y, _x in zip(*np.nonzero(_p[..., 3])):
     _in = ((_rx - 23.5) / 13) ** 2 + ((_y + 50 - 56.5) / 6.8) ** 2 <= 1 or (_rx < 13 and _y < 5)
     if _in and _q.max() - _q.min() < 34 and 53 + _y < _k.shape[0]:
         _k[53 + _y, 13 + _x] = _p[_y, _x]
+for _x in range(33, 49):  # the handle: from the rim to his fingers, its top edge lit, or it is lost on his knee
+    for _y, _c in ((54, OUT), (55, (112, 114, 130)), (56, (52, 54, 66)), (57, OUT)):
+        _k[_y, _x] = (*_c, 255)
 _m = (_h[..., 3] > 0) & (_h[..., 0] > 140)
 _k[48:58, 42:53][_m] = _h[_m]  # his fingers over the handle
 S.save(_k, JORY['rise']['file'])
@@ -2191,7 +2212,14 @@ for _y in range(3, 25):
     for _x in range(7, 21):
         _v = _pk[_y, _x, :3].astype(int)
         if (_x - 14.5) ** 2 + (_y - 17.5) ** 2 < 56 or (12 <= _x <= 15 and 5 < _y < 12):
-            _pk[_y, _x] = (*((58, 34, 36) if _y == 15 or _x == 8 else (188, 172, 140) if _y in (16, 17) and _x == 14 else (128, 76, 44) if _x < 15 else (98, 58, 44)), 255)
+            _pk[_y, _x] = (
+                *(
+                    (58, 34, 36)
+                    if _y == 15 or _x == 8
+                    else (188, 172, 140) if _y in (16, 17) and _x == 14 else (128, 76, 44) if _x < 15 else (98, 58, 44)
+                ),
+                255,
+            )
 _solid = np.pad(_pk[..., 3] > 0, 1)
 for _y in range(_pk.shape[0]):
     for _x in range(_pk.shape[1]):
@@ -2236,8 +2264,14 @@ _kr, _kg, _kb = rgb_(_kw)
 _kw[(np.maximum(np.maximum(_kr, _kg), _kb) - np.minimum(np.minimum(_kr, _kg), _kb)) > 30] = 0
 _b = np.pad(_b, ((0, 6), (0, 12), (0, 0)))[: _b.shape[0]]
 for y, x in zip(*np.nonzero(_kw[..., 3])):
-    if 0 <= _py + y < _b.shape[0] and 0 <= _px + x < _b.shape[1] and (_b[_py + y, _px + x, 0] < 190):
-        _b[_py + y, _px + x] = _kw[y, x]
+    y, x_ = y + 4, x + 9  # clear of his fist, on its handle
+    if 0 <= _py + y < _b.shape[0] and 0 <= _px + x_ < _b.shape[1] and (_b[_py + y, _px + x_, 0] < 190):
+        _b[_py + y, _px + x_] = _kw[y - 4, x]
+for q in range(11):  # the handle, out of his fist and down to the rim
+    for d, c_ in ((-1, OUT), (0, (112, 114, 130)), (1, (52, 54, 66)), (2, OUT)):
+        yy, xx = _py + 1 + q // 2 + d, _px + 2 + q
+        if yy < _b.shape[0] and xx < _b.shape[1] and _b[yy, xx, 0] < 190:
+            _b[yy, xx] = (*c_, 255)
 _b = np.pad(_b, ((0, 0), (12, 0), (0, 0)))
 hero('stoop', [_b], at=[_b.shape[1] / 2])
 _id = np.array(Image.open(JORY['idle_side']['file']).convert('RGBA'))[:, : JORY['idle_side']['frame_width']]
@@ -2256,7 +2290,10 @@ for _y, (_x0, _x1) in enumerate(((84, 95), (81, 98), (79, 100), (78, 101), (78, 
         _yy = _k.shape[0] - 7 + _y
         if _k[_yy, _x, 3] == 0:
             _edge = _y in (0, 6) or _x in (_x0, _x1 - 1)
-            _k[_yy, _x] = (*(OUT if _edge else (196, 148, 104) if _y == 1 else (92, 56, 56) if _y == 4 or _x % 9 == 0 else (142, 94, 60)), 255)
+            _k[_yy, _x] = (
+                *(OUT if _edge else (196, 148, 104) if _y == 1 else (92, 56, 56) if _y == 4 or _x % 9 == 0 else (142, 94, 60)),
+                255,
+            )
 S.save(_k, JORY['rise']['file'])
 JORY['rise']['frame_width'] = _k.shape[1]
 JORY['gather_in'] = {**json.loads(json.dumps(JORY['gather'])), 'file': 'sprites/jory_gather_in.png'}  # the scoop, full
@@ -2266,7 +2303,10 @@ tipped(_gi, with_seeds(small_jar()), 71, 24, 62)
 _gm = (_gh[..., 3] > 0) & (_gh[..., 0] > 150) & (_gh[..., 0] > _gh[..., 2].astype(int) + 30)
 _gi[16:34, 60:70][_gm] = _gh[_gm]
 S.save(_gi, JORY['gather_in']['file'])
-JORY['gather_mid'] = {**json.loads(json.dumps(JORY['gather'])), 'file': 'sprites/jory_gather_mid.png'}  # and on its way: a third full, more at its mouth
+JORY['gather_mid'] = {
+    **json.loads(json.dumps(JORY['gather'])),
+    'file': 'sprites/jory_gather_mid.png',
+}  # and on its way: a third full, more at its mouth
 _gi = np.array(Image.open(JORY['gather']['file']).convert('RGBA'))
 _j3, _jf = small_jar(), with_seeds(small_jar())
 _j3[14:] = _jf[14:]
@@ -2867,7 +2907,10 @@ for up in (True, False):
             f[y, x] = (*((16, 14, 26) if edge else (86, 98, 138) if (x + k) % 5 == 0 else (40, 42, 66)), 255)
     _fly.append(f[:, ::-1])
 other('crow_fly', _fly, fps=6, box=False)
-cu = [grab('cuckoo_flight', b, 9.0, loose=False) for b in ((30, 34, 376, 372), (386, 156, 730, 492), (706, 410, 992, 738), (1026, 410, 1326, 738))]
+cu = [
+    grab('cuckoo_flight', b, 9.0, loose=False)
+    for b in ((30, 34, 376, 372), (386, 156, 730, 492), (706, 410, 992, 738), (1026, 410, 1326, 738))
+]
 
 
 def needled(c, bx, by):
@@ -2878,7 +2921,13 @@ def needled(c, bx, by):
     r, g, b = rgb_(c)
     for y in range(0, by + 3):  # what was left of them
         for x in range(c.shape[1]):
-            if c[y, x, 3] and (abs(x - bx) > 3 or y < by - 3) and b[y, x] >= r[y, x] and r[y, x] + g[y, x] + b[y, x] > 330 and abs(x - bx) < 12:
+            if (
+                c[y, x, 3]
+                and (abs(x - bx) > 3 or y < by - 3)
+                and b[y, x] >= r[y, x]
+                and r[y, x] + g[y, x] + b[y, x] > 330
+                and abs(x - bx) < 12
+            ):
                 c[y, x, 3] = 0
     for s in (-1, 1):
         line = [(bx + s * q, by - q // 2) for q in range(-3, 6)]
@@ -2940,8 +2989,25 @@ tk = [bright(c) for c in tk]
 body = [87, 87, 87, 142]
 tk_at = [(b - 4) * 34 / 226 for b in (94, 93, 95, 128)]
 tfr = boxed(tk, tk_at)
-S.save_sheet([tfr[0], tfr[3]], 'sprites/tock.png', frame_rate=0, scale=SCALE)
-S.save(np.vstack([np.hstack([tfr[0], tfr[3]]), np.hstack([tfr[1], tfr[3]]), np.hstack([tfr[2], tfr[3]])]), 'sprites/tock_talk.png')
+
+
+def kick(f, leg):
+    """Her heels against the case: one leg swung out a cell and up, the other as it hangs."""
+    g = f.copy()
+    box = (slice(24, 35), slice(13, 21)) if leg == 0 else (slice(24, 35), slice(21, 30))
+    part = f[box].copy()
+    g[box] = 0
+    for y in range(part.shape[0]):
+        dx = (-1 if leg == 0 else 1) * min(2, y // 3)
+        for x in np.nonzero(part[y, :, 3])[0]:
+            yy, xx = 24 + y - (1 if y > 4 else 0), box[1].start + x + dx
+            g[yy, xx] = part[y, x]
+    return g
+
+
+legs = lambda f: [f, tfr[3], kick(f, 0), kick(f, 1)]
+S.save_sheet(legs(tfr[0]), 'sprites/tock.png', frame_rate=0, scale=SCALE)
+S.save(np.vstack([np.hstack(legs(f)) for f in (tfr[0], tfr[1], tfr[2])]), 'sprites/tock_talk.png')
 other('tick', [tick_draw('run1', 1), tick_draw('run2')], fps=8, box=False)
 other('source/tick_poses', [tick_draw('press'), tick_draw('leap', -1), tick_draw('squash'), tick_draw('leap', 0)], box=False)
 other(
@@ -3146,6 +3212,50 @@ for n_ in ('juggler', 'mayor', 'dandelion_girl', 'farmer', 'farmwife', 'ciderwif
 alone('ghost_sulk', 'ghost', 0)
 alone('ghost_kind', 'ghost', 1, 27)
 alone('ghost_joy', 'ghost', 2)
+
+
+def hung(name, talk=False):
+    """He hangs in the air rather than stands: up a cell and up another, his rags a breath behind him."""
+
+    def three(c):
+        h, w = c.shape[:2]
+        out = []
+        for d in range(3):
+            f = np.zeros((h + 2, w, 4), np.uint8)
+            f[2 - d : 2 - d + h] = c
+            if d:  # from the belt down the rags swing, the ends most
+                g = f.copy()
+                for y in range(2 - d + 58, h + 2):
+                    dx = (1 if d == 1 else -1) * (1 if y < h - 10 else 2 if d == 2 else 1)
+                    g[y] = np.roll(f[y], dx, 0)
+                    g[y, :2] = g[y, -2:] = 0
+                f = g
+            out.append(f)
+        return out
+
+    c = np.array(Image.open(f'sprites/{name}.png').convert('RGBA'))
+    S.save_sheet(three(c), f'sprites/{name}.png', frame_rate=0, scale=SCALE)
+    if talk:
+        t = np.array(Image.open(f'sprites/{name}_talk.png').convert('RGBA'))
+        h = c.shape[0]
+        S.save(np.vstack([np.hstack(three(t[r * h : (r + 1) * h])) for r in range(t.shape[0] // h)]), f'sprites/{name}_talk.png')
+
+
+_jy = np.array(Image.open('sprites/ghost_joy.png').convert('RGBA'))
+_jw, _jh = _jy.shape[1], _jy.shape[0]
+_jy[70:, :38] = 0  # a scrap of nothing by his rags
+_jy[19, 53:60] = (246, 244, 255, 255)  # his teeth: the key had taken them for background
+_gap = _jy[18:23, 50:63]
+_gap[_gap[..., 3] == 0] = (142, 132, 200, 255)  # and the dark under them
+_jo = [_jy.copy(), _jy.copy()]
+for k, f in enumerate(_jo):
+    for y in range(19, 21 + k):
+        f[y, 53 + (y > 19) : 60 - (y > 19)] = (246, 244, 255, 255) if y == 19 and k else (74, 66, 128, 255)
+S.save(_jy, 'sprites/ghost_joy.png')
+S.save(np.vstack([_jy, *_jo]), 'sprites/ghost_joy_talk.png')
+hung('ghost_sulk')
+hung('ghost_kind', True)
+hung('ghost_joy', True)
 alone('wolf_prick', 'wolf', 2)
 alone('magpie_tooth', 'magpie', 0)
 _m = json.load(open('sprites/magpie_tooth.json'))
@@ -3171,7 +3281,7 @@ MOUTHS = {
     'witch_cast_l': [(34, 17)] * 2,
     'witch_wind_l': [(30, 28), (31, 28)],
     'witch_horror': [(25, 21)] * 2,
-    'ghost_sulk': [(26, 20)],
+    'ghost_sulk': [(26, 22), (26, 21), (26, 20)],
     'wolf_sulk': [(8, 16)] * 2,
     'wolf_napkin': [(25, 18)],
 }
