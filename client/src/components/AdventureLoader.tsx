@@ -420,12 +420,20 @@ const MENU_SHELL_CSS = `
 .ae-lobby { font-size: clamp(13px, 0.72vw + 0.42vh, 24px); }
 .ae-lobby-frame { position: relative; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(12px, 2.3vh, 30px);
   padding: clamp(14px, 3vh, 40px) clamp(16px, 3.4vw, 64px) clamp(16px, 3.4vh, 44px); overflow-y: auto; overflow-x: hidden; }
-.ae-lobby-top { display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; }
+.ae-lobby-top { display: flex; align-items: center; column-gap: 1.2em; row-gap: 0.6em; flex-wrap: wrap; }
+.ae-lobby-top > [data-lobby-seats] { margin-left: auto; }
 .ae-lobby-top-mid { flex: 1 1 18em; min-width: 0; display: flex; justify-content: center; }
-.ae-lobby-top-mid:empty { flex: 1 1 0; }
-@media (max-width: 600px) { .ae-lobby-top-mid { order: 3; flex-basis: 100%; } .ae-lobby-top-mid:empty { display: none; } }
-.ae-lobby-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.9em; row-gap: 0.1em; }
-.ae-lobby-title { margin: 0; font-size: 2.5em; line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
+@media (max-width: 600px) { .ae-lobby-top-mid { order: 3; flex-basis: 100%; } .ae-lobby-top > [data-lobby-seats] { margin-left: 0; } }
+.ae-lobby-title { margin: 0; font-size: 2.5em; line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); min-width: 0; }
+/* the heading is the way back: the chevron leans left on hover and focus, the words warm to gold */
+.ae-lobby-back { all: unset; box-sizing: border-box; display: inline-flex; align-items: baseline; gap: 0.28em; cursor: pointer; border-radius: 0.22em;
+  padding: 0.02em 0.18em 0.06em 0.06em; margin-left: -0.06em; color: inherit; transition: color 0.2s ease; }
+.ae-lobby-chev { display: inline-block; color: #f2c86b; font-weight: 600; transform: translateY(-0.04em); transition: transform 0.2s ease, color 0.2s ease; }
+.ae-lobby-back:hover .ae-lobby-chev, .ae-lobby-back:focus-visible .ae-lobby-chev { transform: translate(-0.14em, -0.04em); color: #ffe3a0; }
+.ae-lobby-back:hover .ae-lobby-name, .ae-lobby-back:focus-visible .ae-lobby-name { color: #fff1c8; }
+.ae-lobby-name { transition: color 0.2s ease; overflow-wrap: anywhere; }
+.ae-lobby-back:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255,241,200,0.9); }
+@media (prefers-reduced-motion: reduce) { .ae-lobby-back, .ae-lobby-chev, .ae-lobby-name { transition: none; } }
 .ae-lobby-cards { position: relative; flex: 1 1 auto; min-height: 24em; max-height: 46em; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
 /* the lit shelf the cards stand on: a warm pool of light along their feet and a thin gold edge */
 .ae-lobby-cards::after { content: ""; position: absolute; z-index: 0; left: -1em; right: -1em; bottom: -1.6em; height: 2.4em; pointer-events: none;
@@ -1082,7 +1090,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   const noticeMeta = notice ? metas.find((m) => m.id === notice) : undefined;
   // Continue (the card, when there is a save: saves.ts): the newest save, no under-construction notice (played before)
   const continueGame = (id: string) => { if (loadingId) return; setNotice(null); enterFullscreen(); void handleCardClick(id, { continue: true }); };
-  // ‹ Menu, or Leave a lobby with friends in it: a Steam lobby (host or guest) is left, then back to the doors
+  // the heading's ‹ (back to the menu), or leaving a lobby with friends in it: a Steam lobby (host or guest) is left, then back to the doors
   const goBack = () => { if (lobby.role !== 'solo') lobby.onLeave(); setSection(null); };
   // a card in a lobby with friends: the host chooses (a guest's suggestion shows as their avatar), a guest suggests and
   // sees the host's pick; alone, a card is played as ever
@@ -1325,16 +1333,21 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
         <div data-menu-page="community" data-palette-in className="ae-ui ae-lobby" data-lobby-role={lobby.role} data-together={together ? '' : undefined} style={styles.page} {...dropHandlers}>
           <div className="ae-menu-bg" aria-hidden="true" style={{ backgroundImage: bg(ART.communityBlur) }} /><div className="ae-menu-shade" aria-hidden="true" />
           <div data-community className="ae-lobby-frame">
+            {/* one row (owner, Dec 29 2026: "put like a < in front of Choose an adventure and remove the < Menu button. then
+                put the online multiplayer on the same row as the heading"): the heading is the way back, the seats beside it */}
             <div className="ae-lobby-top">
-              <button data-menu-back className="ae-ghost" onClick={goBack}>{together ? 'Leave' : '‹ Menu'}</button>
-              {/* the Supporter Pack sits in this row, between Menu and the seats, to keep height for the cards (owner, Dec 18 2026);
-                  hidden for early demos (SUPPORTER_BANNER_ON, owner, Dec 29 2026): the Cursors pill still shows its set */}
-              <div className="ae-lobby-top-mid">{SUPPORTER_BANNER_ON && <SupporterBanner onCursors={() => setCursorsOpen(true)} />}</div>
-              <LobbySeats lobby={lobby} />
-            </div>
-            <div className="ae-lobby-head">
-              <h1 data-lobby-title className="ae-display ae-lobby-title">{lobby.role === 'guest' ? `${hostName}'s lobby` : 'Choose an adventure'}</h1>
+              <h1 data-lobby-title className="ae-display ae-lobby-title">
+                <button type="button" data-menu-back className="ae-lobby-back" onClick={goBack}
+                  aria-label={together ? 'Leave the lobby' : 'Back to menu'} title={together ? 'Leave the lobby' : 'Back to the menu'}>
+                  <span className="ae-lobby-chev" aria-hidden="true">‹</span>
+                  <span className="ae-lobby-name">{lobby.role === 'guest' ? `${hostName}'s lobby` : 'Choose an adventure'}</span>
+                </button>
+              </h1>
               {/* no maker line here: how the shipped adventures were made is told on the Build page (owner, Dec 20 2026) */}
+              {/* the Supporter Pack sits in this row, between the heading and the seats (owner, Dec 18 2026); hidden for early
+                  demos (SUPPORTER_BANNER_ON, owner, Dec 29 2026): the Cursors pill still shows its set */}
+              {SUPPORTER_BANNER_ON && <div className="ae-lobby-top-mid"><SupporterBanner onCursors={() => setCursorsOpen(true)} /></div>}
+              <LobbySeats lobby={lobby} />
             </div>
             <div data-adventure-grid className="ae-lobby-cards" data-carousel-on={ordered.length > 3 ? '' : undefined}
               style={{ ['--cols' as string]: Math.min(4, ordered.length + 1) } as CSSProperties}>
