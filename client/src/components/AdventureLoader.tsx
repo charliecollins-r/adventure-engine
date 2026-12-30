@@ -376,9 +376,11 @@ const MENU_SHELL_CSS = `
 .ae-menu-bg { position: absolute; inset: -5%; background-size: cover; background-position: center; filter: saturate(1.15) brightness(0.5); transform: scale(1.08); pointer-events: none; animation: kq-bg-drift 48s ease-in-out infinite; }
 [data-lowfx] .ae-menu-bg { animation: none; }
 .ae-menu-shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 20%, rgba(8,6,4,0.15), rgba(8,6,4,0.86)); }
-.ae-menu-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: clamp(14px, 3vh, 36px) clamp(16px, 3.4vw, 64px) 0; }
-.ae-brand { flex: 1; display: flex; align-items: center; gap: 0.5em; font-size: clamp(20px, min(2vw, 3.6vh), 40px); line-height: 1.25; padding-bottom: 0.08em; text-shadow: 0 2px 16px rgba(0,0,0,0.5); }
-.ae-brand::after { content: ""; width: 2.6em; height: 1px; background: linear-gradient(90deg, rgba(242,200,107,0.6), transparent); }
+.ae-menu-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: clamp(14px, 3vh, 40px) clamp(16px, 3.4vw, 64px) 0; }
+/* the doors' heading reads as the Play page's "‹ Choose an adventure" (owner, Dec 30 2026: one family): the same face,
+   size (2.5em of the lobby's type scale), line height and shadow, with no chevron at the top level */
+.ae-brand { flex: 1 0 auto; margin: 0; font-size: calc(2.5 * clamp(13px, 0.72vw + 0.42vh, 24px)); line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
+@media (max-width: 760px), (max-height: 520px) { .ae-brand { font-size: calc(2 * clamp(13px, 0.72vw + 0.42vh, 24px)); } }
 .ae-menu-pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .ae-menu-pills .ae-pill { font-size: clamp(13px, min(0.95vw, 1.7vh), 17px); }
 [data-doors] { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2.6vw, 56px); perspective: 1600px;
@@ -419,7 +421,7 @@ const MENU_SHELL_CSS = `
 /* the lobby */
 .ae-lobby { font-size: clamp(13px, 0.72vw + 0.42vh, 24px); }
 .ae-lobby-frame { position: relative; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(12px, 2.3vh, 30px);
-  padding: clamp(14px, 3vh, 40px) clamp(16px, 3.4vw, 64px) clamp(16px, 3.4vh, 44px); overflow-y: auto; overflow-x: hidden; }
+  padding: clamp(14px, 3vh, 40px) clamp(16px, 3.4vw, 64px) clamp(16px, 3.4vh, 44px); overflow-y: auto; overflow-x: hidden; container-type: inline-size; }
 .ae-lobby-top { display: flex; align-items: center; column-gap: 1.2em; row-gap: 0.6em; flex-wrap: wrap; }
 .ae-lobby-top > [data-lobby-seats] { margin-left: auto; }
 .ae-lobby-top-mid { flex: 1 1 18em; min-width: 0; display: flex; justify-content: center; }
@@ -434,7 +436,10 @@ const MENU_SHELL_CSS = `
 .ae-lobby-name { transition: color 0.2s ease; overflow-wrap: anywhere; }
 .ae-lobby-back:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255,241,200,0.9); }
 @media (prefers-reduced-motion: reduce) { .ae-lobby-back, .ae-lobby-chev, .ae-lobby-name { transition: none; } }
-.ae-lobby-cards { position: relative; flex: 1 1 auto; min-height: 24em; max-height: 46em; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
+/* the row fills the page down to its foot (owner, Dec 30 2026: "the tiles need to expand to the bottom of the screen");
+   capped by the row's width (the frame is a size container) so a card never grows past about 2.8 times its width on a
+   squarish window, the row then centred in the height left */
+.ae-lobby-cards { position: relative; flex: 1 1 auto; min-height: 24em; max-height: max(46em, 60cqw); margin-block: auto; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
 /* the lit shelf the cards stand on: a warm pool of light along their feet and a thin gold edge */
 .ae-lobby-cards::after { content: ""; position: absolute; z-index: 0; left: -1em; right: -1em; bottom: -1.6em; height: 2.4em; pointer-events: none;
   background: radial-gradient(50% 100% at 50% 0, rgba(242,190,110,0.2), rgba(242,190,110,0) 70%), linear-gradient(90deg, transparent, rgba(242,200,107,0.28) 25%, rgba(242,200,107,0.28) 75%, transparent) top / 100% 1px no-repeat; }
@@ -467,8 +472,8 @@ const MENU_SHELL_CSS = `
 .ae-lobby-bottom { flex: none; }
 .ae-lobby-bottom:empty { display: none; }
 /* with nothing under the row (playing alone: Load an adventure file is the Workshop tile's lower third), room for the
-   shelf's glow and a lifted card's shadow so the page stays one screen */
-.ae-lobby-cards:has(+ .ae-lobby-bottom:empty) { margin-bottom: 1.2em; }
+   shelf's glow, the carousel's dots and a lifted card's shadow so the page stays one screen */
+.ae-lobby-frame:has(> .ae-lobby-bottom:empty) { padding-bottom: calc(clamp(16px, 3.4vh, 44px) + 1.2em); }
 @media (max-width: 760px), (max-height: 520px) {
   .ae-lobby-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(62%, 19em); grid-auto-rows: auto; min-height: min(30em, 64vh); max-height: none;
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: clamp(16px, 3.4vw, 64px);
@@ -1294,7 +1299,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       {/* The menu: the gallery painting, blurred, behind the name, the small glass pills and the two painted doors */}
       <div className="ae-menu-bg" aria-hidden="true" style={{ backgroundImage: bg(ART.splashBlur) }} /><div className="ae-menu-shade" aria-hidden="true" />
       <div className="ae-ui ae-menu-head" data-palette-in={doorsIn ? 'late' : undefined} inert={menuCovered} aria-hidden={menuCovered || undefined}>
-        <div className="ae-display ae-brand">Adventure Engine</div>
+        <h1 data-menu-title className="ae-display ae-brand">Adventure Engine</h1>
         <div data-menu-foot className="ae-menu-pills">
           <button data-menu-sound className="ae-pill" aria-pressed={!soundOff} onClick={() => setSoundOff((v) => !v)} title="The title music and the menu's sounds">{soundOff ? '♪ Sound off' : '♪ Sound on'}</button>
           <button data-menu-cursors className="ae-pill" aria-haspopup="dialog" onClick={() => setCursorsOpen(true)} title="Your pointer's look">Cursors</button>
