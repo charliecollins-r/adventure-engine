@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 30 2026: the Play page's row reaches the foot of the screen
+
+The owner: "the tiles need to expand to the bottom of the screen on the choose an adventure menu right? its just an empty space lol". Once the heading and the seats shared one row, the cards stopped at a 46em cap and left about 140 px of dark space under them at 1440x900 (and 1920x1080). The cap is gone: `.ae-lobby-cards` grows to the frame's foot, with the frame's padding plus 1.2em left under it for the carousel's dots and the shelf's glow when nothing is under the row, and the lobby's dock and chat still beneath it with friends in. The covers are 686x1384, so the taller cards show more of each painting's top and foot with a little more cropped at the sides; nothing is stretched. On a squarish window the row is capped at 60cqw of its own width (the frame is a size container), so a card stays under about 2.8 times its width, and is centred in the height left. At 1440x900 the cards now run to y=852 (they ended at 748), the dots at 864; 1280x720 and 1024x600 already filled and are unchanged; phones scroll as before. `AdventureLoader.tsx`; `tools/playthrough/menu.cjs` passes (one screen, no scroll).
+
 ## Dec 30 2026: the doors' heading styled like the Play page's
 
 The owner: "Adventure Engine on the menu that has two options (play an adventure and build your own) needs to have the same styling as 'Choose an adventure' on the submenu under play an adventure. otherwise its a little like inconsistent styling looking." The "Adventure Engine" heading above the two doors is now an `h1` with the Play page heading's look (`.ae-brand` in `AdventureLoader.tsx`): the same display face and weight, 2.5em of the lobby's type scale (2em on a phone or a short window), the same line height and shadow, at the same top padding, with the thin gold rule after it gone and no chevron (it is the top level). On a phone it keeps its own line and the pills wrap under it. The splash's title is unchanged.

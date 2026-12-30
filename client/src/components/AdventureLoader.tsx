@@ -421,7 +421,7 @@ const MENU_SHELL_CSS = `
 /* the lobby */
 .ae-lobby { font-size: clamp(13px, 0.72vw + 0.42vh, 24px); }
 .ae-lobby-frame { position: relative; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(12px, 2.3vh, 30px);
-  padding: clamp(14px, 3vh, 40px) clamp(16px, 3.4vw, 64px) clamp(16px, 3.4vh, 44px); overflow-y: auto; overflow-x: hidden; }
+  padding: clamp(14px, 3vh, 40px) clamp(16px, 3.4vw, 64px) clamp(16px, 3.4vh, 44px); overflow-y: auto; overflow-x: hidden; container-type: inline-size; }
 .ae-lobby-top { display: flex; align-items: center; column-gap: 1.2em; row-gap: 0.6em; flex-wrap: wrap; }
 .ae-lobby-top > [data-lobby-seats] { margin-left: auto; }
 .ae-lobby-top-mid { flex: 1 1 18em; min-width: 0; display: flex; justify-content: center; }
@@ -436,7 +436,10 @@ const MENU_SHELL_CSS = `
 .ae-lobby-name { transition: color 0.2s ease; overflow-wrap: anywhere; }
 .ae-lobby-back:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255,241,200,0.9); }
 @media (prefers-reduced-motion: reduce) { .ae-lobby-back, .ae-lobby-chev, .ae-lobby-name { transition: none; } }
-.ae-lobby-cards { position: relative; flex: 1 1 auto; min-height: 24em; max-height: 46em; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
+/* the row fills the page down to its foot (owner, Dec 30 2026: "the tiles need to expand to the bottom of the screen");
+   capped by the row's width (the frame is a size container) so a card never grows past about 2.8 times its width on a
+   squarish window, the row then centred in the height left */
+.ae-lobby-cards { position: relative; flex: 1 1 auto; min-height: 24em; max-height: max(46em, 60cqw); margin-block: auto; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
 /* the lit shelf the cards stand on: a warm pool of light along their feet and a thin gold edge */
 .ae-lobby-cards::after { content: ""; position: absolute; z-index: 0; left: -1em; right: -1em; bottom: -1.6em; height: 2.4em; pointer-events: none;
   background: radial-gradient(50% 100% at 50% 0, rgba(242,190,110,0.2), rgba(242,190,110,0) 70%), linear-gradient(90deg, transparent, rgba(242,200,107,0.28) 25%, rgba(242,200,107,0.28) 75%, transparent) top / 100% 1px no-repeat; }
@@ -469,8 +472,8 @@ const MENU_SHELL_CSS = `
 .ae-lobby-bottom { flex: none; }
 .ae-lobby-bottom:empty { display: none; }
 /* with nothing under the row (playing alone: Load an adventure file is the Workshop tile's lower third), room for the
-   shelf's glow and a lifted card's shadow so the page stays one screen */
-.ae-lobby-cards:has(+ .ae-lobby-bottom:empty) { margin-bottom: 1.2em; }
+   shelf's glow, the carousel's dots and a lifted card's shadow so the page stays one screen */
+.ae-lobby-frame:has(> .ae-lobby-bottom:empty) { padding-bottom: calc(clamp(16px, 3.4vh, 44px) + 1.2em); }
 @media (max-width: 760px), (max-height: 520px) {
   .ae-lobby-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(62%, 19em); grid-auto-rows: auto; min-height: min(30em, 64vh); max-height: none;
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: clamp(16px, 3.4vw, 64px);
