@@ -550,6 +550,12 @@ it at: voices 0.9, effects 0.5, beds 0.35, music `music_volume`, footsteps their
 `python3 tools/advkit/audio.py --check adventure.json` in the adventure's `make.py check`: it measures every sound the
 game plays and exits 1 when one is off the table (Tilly's does).
 
+`advkit.footsteps` is the shared footstep library: recorded steps on fifteen surfaces in `tools/sounds/footsteps/`
+(`footsteps.surfaces()`). `footsteps.use_surface(SCN, "wood_boards")` copies a surface's steps into the adventure's
+`audio/steps/` as `wood_boards_step_N.mp3` and returns `{"sounds": [...], "volume": 0.4}` for `character.footsteps` or a
+view's `walk_area.footsteps` (`dest`, `volume`, `count`, `prefix` to change it). For a floor the library lacks, record
+a 5 s take of someone walking (`advkit/soundgen.py`) and cut it with `footsteps.cut_steps(path)`.
+
 `advkit.sprites.merge_edit(original, edit, box, align=True, feather=6)` takes only the edited box from a Gemini edit,
 lined up first on the unchanged parts (`align_edit`: ORB + RANSAC, for edits that come back shifted, rescaled or as
 screenshots); `state_sprite(src, base, box)` cuts what the edit changed as a trimmed sprite with its box (Tilly's
