@@ -18,9 +18,9 @@ def MV(o): return {'do': 'interact', 'obj': o, 'verb': 'move'}
 def U(o, item): return {'do': 'interact', 'obj': o, 'verb': 'use_item', 'item': item}
 def C(label): return {'do': 'choose', 'label': label}
 BACK = {'do': 'back'}
-OFF = ON = H('ida')     # a Hand on herself: the boots come off (she floats) or go back on
-# (round 7: the portholes take her through in either mode, the boots played as part of the way: unclipped on the way
-# in, clipped back on as she lands on the promenade, so a basket run is one click each way)
+OFF = ON = H('ida')     # a Hand on herself: air into her dress (she floats) or out of it (she stands)
+# (round 7: the portholes take her through in either mode, the air played as part of the way: let in on the way in,
+# let out as she lands on the promenade, so a basket run is one click each way)
 
 ROUTE = [
     N("The launch: tools from Teo, a word with Odile"),
@@ -33,7 +33,7 @@ ROUTE = [
     H('basket_line'), U('ida', 'clamp'),
     L('bow_plate'),
     MV('bow_to_promenade'),
-    N("The promenade: boots off where she stands (off to the left, not the middle), the ghost net, the porthole"),
+    N("The promenade: air in where she stands (off to the left, not the middle), the ghost net, the porthole"),
     {'do': 'walk', 'to': [300, 650]}, OFF, U('ghost_net', 'knife'), H('porthole'),
     N("The ballroom: Bartholomew in the doorway; back out to ring the funnel"),
     MV('to_ballroom'), L('grouper'), MV('ballroom_to_staircase'),

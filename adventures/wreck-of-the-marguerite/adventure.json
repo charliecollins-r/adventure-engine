@@ -3,7 +3,7 @@
   "metadata": {
     "id": "wreck-of-the-marguerite",
     "title": "The Wreck of the Marguerite",
-    "description": "1922. Ida Varga, a salvage diver's apprentice, goes down in a brass helmet to the liner Marguerite, sunk on the Lantern Reef in 1901, for the daughter of the man the inquiry blamed. A rival crew will blast the hull at dusk. Walk the bottom in weighted boots, take them off to float, and find what the chief engineer left where the fire lived and the sea couldn't reach. Mind the edges: the wreck, the deep and the people in it can all kill a careless diver.",
+    "description": "1922. Ida Varga, a salvage diver's apprentice, goes down in a brass helmet to the liner Marguerite, sunk on the Lantern Reef in 1901, for the daughter of the man the inquiry blamed. A rival crew will blast the hull at dusk. Walk the bottom, let air into your dress to float, and find what the chief engineer left where the fire lived and the sea couldn't reach. Mind the edges: the wreck, the deep and the people in it can all kill a careless diver.",
     "tagline": "Fifteen fathoms down, a drowned liner holds the truth about the night she sank.",
     "difficulty": "medium",
     "estimated_minutes": 50,
@@ -26,6 +26,11 @@
       "hud_words": true,
       "locale": "en-GB",
       "secrets_off_route": true,
+      "repetition": {
+        "allow": [
+          "I'd have to float up to it"
+        ]
+      },
       "pose_mouth": {
         "allow": [
           "grab_high",
@@ -749,11 +754,11 @@
     "item_tip": false,
     "actions": [
       {
-        "id": "boots_off",
-        "label": "Boots off",
+        "id": "air_in",
+        "label": "Air in",
         "prominent": true,
-        "key": "B",
-        "title": "Unclip the weighted boots and float",
+        "key": "A",
+        "title": "Let air into the suit and float up",
         "when": [
           {
             "type": "flag_not",
@@ -831,307 +836,7 @@
           },
           {
             "type": "play_sound",
-            "sound": "audio/boots_off.mp3"
-          },
-          {
-            "type": "move_object",
-            "object": "boots_staircase",
-            "path": [
-              [-200, 900]
-            ],
-            "seconds": 0
-          },
-          {
-            "type": "move_object",
-            "object": "boots_ballroom",
-            "path": [
-              [-200, 900]
-            ],
-            "seconds": 0
-          },
-          {
-            "type": "move_object",
-            "object": "boots_cabin14",
-            "path": [
-              [-200, 900]
-            ],
-            "seconds": 0
-          },
-          {
-            "type": "move_object",
-            "object": "boots_dining",
-            "path": [
-              [-200, 900]
-            ],
-            "seconds": 0
-          },
-          {
-            "type": "move_object",
-            "object": "boots_galley",
-            "path": [
-              [-200, 900]
-            ],
-            "seconds": 0
-          },
-          {
-            "type": "move_object",
-            "object": "boots_music",
-            "path": [
-              [-200, 900]
-            ],
-            "seconds": 0
-          },
-          {
-            "type": "move_object",
-            "object": "boots_purser",
-            "path": [
-              [-200, 900]
-            ],
-            "seconds": 0
-          },
-          {
-            "type": "move_object",
-            "object": "boots_wireless",
-            "path": [
-              [-200, 900]
-            ],
-            "seconds": 0
-          },
-          {
-            "type": "move_object",
-            "object": "boots_bridge",
-            "path": [
-              [-200, 900]
-            ],
-            "seconds": 0
-          },
-          {
-            "type": "move_object",
-            "object": "boots_hold",
-            "path": [
-              [-200, 900]
-            ],
-            "seconds": 0
-          },
-          {
-            "type": "move_object",
-            "object": "boots_engine",
-            "path": [
-              [-200, 900]
-            ],
-            "seconds": 0
-          },
-          {
-            "type": "move_object",
-            "object": "boots_promenade",
-            "path": [
-              [-200, 900]
-            ],
-            "seconds": 0
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "staircase"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "boots_staircase",
-                "at_hero": true,
-                "hero_offset": [-4, -2]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "ballroom"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "boots_ballroom",
-                "at_hero": true,
-                "hero_offset": [-4, -2]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "cabin14"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "boots_cabin14",
-                "at_hero": true,
-                "hero_offset": [-4, -2]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "dining"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "boots_dining",
-                "at_hero": true,
-                "hero_offset": [-4, -2]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "galley"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "boots_galley",
-                "at_hero": true,
-                "hero_offset": [-4, -2]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "music"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "boots_music",
-                "at_hero": true,
-                "hero_offset": [-4, -2]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "purser"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "boots_purser",
-                "at_hero": true,
-                "hero_offset": [-4, -2]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "wireless"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "boots_wireless",
-                "at_hero": true,
-                "hero_offset": [-4, -2]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "bridge"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "boots_bridge",
-                "at_hero": true,
-                "hero_offset": [-4, -2]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "hold"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "boots_hold",
-                "at_hero": true,
-                "hero_offset": [-4, -2]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "engine"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "boots_engine",
-                "at_hero": true,
-                "hero_offset": [-4, -2]
-              }
-            ]
-          },
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "view_is",
-                "view": "promenade"
-              }
-            ],
-            "then": [
-              {
-                "type": "show_object",
-                "object": "boots_promenade",
-                "at_hero": true,
-                "hero_offset": [-4, -2]
-              }
-            ]
+            "sound": "audio/air_in.mp3"
           },
           {
             "type": "play_pose",
@@ -1178,19 +883,19 @@
               },
               {
                 "type": "message",
-                "text": "I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. Floating, I can reach anything. I just can't push anything.",
-                "voice": "audio/voice/ida_8aa7c1c9.mp3"
+                "text": "I shut the exhaust valve and let Teo's air fill my dress. It swells round me and I lift, slow as a soap bubble. Floating, I can reach anything. I just can't push anything.",
+                "voice": "audio/voice/ida_fca24ae5.mp3"
               }
             ]
           }
         ]
       },
       {
-        "id": "boots_on",
-        "label": "Boots on",
+        "id": "air_out",
+        "label": "Air out",
         "prominent": true,
-        "key": "B",
-        "title": "Clip the weighted boots back on and stand",
+        "key": "A",
+        "title": "Let the air out of the suit and sink to stand",
         "when": [
           {
             "type": "flag_is",
@@ -1224,7 +929,7 @@
                   },
                   {
                     "type": "play_sound",
-                    "sound": "audio/boots_on.mp3"
+                    "sound": "audio/air_out.mp3"
                   }
                 ]
               }
@@ -1879,10 +1584,6 @@
             "object": "basket"
           },
           {
-            "type": "show_object",
-            "object": "boots_promenade"
-          },
-          {
             "type": "hide_object",
             "object": "grouper"
           },
@@ -2413,8 +2114,8 @@
         ],
         "move": [
           {
-            "text": "That's staying put, and in lead boots so am I.",
-            "voice": "audio/voice/ida_d75d807e.mp3"
+            "text": "That's staying put, and in a hundred and sixty pounds of dress, so am I.",
+            "voice": "audio/voice/ida_bb71f7e1.mp3"
           }
         ],
         "use_item": [
@@ -3183,7 +2884,6 @@
         "promenade_jelly_2",
         "promenade_angelfish_1",
         "promenade_fish_0",
-        "boots_promenade",
         "porthole",
         "ghost_net",
         "net_cleared",
@@ -3332,9 +3032,9 @@
       ],
       "hints": [
         {
-          "text": "The open porthole is my way in. Boots off (the Boots button, or B) to float up to it, then cut the net with my knife.",
+          "text": "The open porthole is my way in. Air in (the Air in button, or A) to float up to it, then cut the net with my knife.",
           "nudge": "Up there: a way in.",
-          "voice": "audio/voice/ida_1c74dc50.mp3",
+          "voice": "audio/voice/ida_ded0dd89.mp3",
           "nudge_voice": "audio/voice/ida_714306de.mp3"
         },
         {
@@ -4311,7 +4011,6 @@
       "objects": [
         "staircase_fish_1",
         "staircase_angelfish_port_0",
-        "boots_staircase",
         "deck_plan",
         "shaft",
         "hall_porthole",
@@ -4600,7 +4299,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -4614,7 +4313,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -4816,7 +4515,6 @@
       "objects": [
         "ballroom_fish_1",
         "ballroom_jacks_0",
-        "boots_ballroom",
         "grouper",
         "grouper_roost",
         "grouper_lunge",
@@ -5087,7 +4785,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -5101,7 +4799,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -5302,7 +5000,6 @@
       "background_file": "backgrounds/cabin14.webp",
       "objects": [
         "cabin14_fish_0",
-        "boots_cabin14",
         "bunk",
         "pomme_doll",
         "anton_photo",
@@ -5525,7 +5222,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -5539,7 +5236,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -5740,7 +5437,6 @@
       "background_file": "backgrounds/dining.webp",
       "objects": [
         "dining_angelfish_0",
-        "boots_dining",
         "cutlery",
         "tables",
         "dining_portholes",
@@ -5961,7 +5657,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -5975,7 +5671,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -6176,7 +5872,6 @@
       "background_file": "backgrounds/galley.webp",
       "objects": [
         "galley_fish_0",
-        "boots_galley",
         "crock",
         "biscuit_tins",
         "pans",
@@ -6418,7 +6113,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -6432,7 +6127,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -6633,7 +6328,6 @@
       "background_file": "backgrounds/music.webp",
       "objects": [
         "music_fish_0",
-        "boots_music",
         "dictating",
         "cylinder_rack",
         "piano",
@@ -6866,7 +6560,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -6880,7 +6574,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -7081,7 +6775,6 @@
       "background_file": "backgrounds/purser.webp",
       "objects": [
         "purser_fish_0",
-        "boots_purser",
         "ledger",
         "ledger_torn",
         "pigeonholes",
@@ -7313,7 +7006,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -7327,7 +7020,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -7528,7 +7221,6 @@
       "objects": [
         "wireless_fish_1",
         "wireless_parrotfish_0",
-        "boots_wireless",
         "morse_chart",
         "morse_pin",
         "card_gone",
@@ -7761,7 +7453,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -7775,7 +7467,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -7976,7 +7668,6 @@
       "background_file": "backgrounds/bridge.webp",
       "objects": [
         "bridge_jacks_0",
-        "boots_bridge",
         "log_page_held_float",
         "log_page_held_boot",
         "telegraph",
@@ -8222,7 +7913,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -8236,7 +7927,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -8463,7 +8154,6 @@
         "hold_lobster_2",
         "hold_fish_1",
         "hold_fish_0",
-        "boots_hold",
         "motor_car",
         "hold_crates",
         "scorpionfish",
@@ -8681,7 +8371,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -8695,7 +8385,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -8887,7 +8577,6 @@
       "background_file": "backgrounds/engine.webp",
       "objects": [
         "engine_fish_0",
-        "boots_engine",
         "store",
         "store_open",
         "spanner_hung",
@@ -9097,7 +8786,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -9111,7 +8800,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -9520,7 +9209,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -9534,7 +9223,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -9908,7 +9597,7 @@
           "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
         },
         {
-          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
           "when": [
             {
               "type": "object_state",
@@ -9922,7 +9611,7 @@
             }
           ],
           "nudge": "Rusted bolts want grease and a lever.",
-          "voice": "audio/voice/ida_13ea541a.mp3",
+          "voice": "audio/voice/ida_6b02ce85.mp3",
           "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
         },
         {
@@ -11437,8 +11126,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The ladder's the way up in here. Boots stay on.",
-              "voice": "audio/voice/ida_54c47546.mp3"
+              "text": "The ladder's the way up in here. I keep my air out.",
+              "voice": "audio/voice/ida_465610ae.mp3"
             }
           ],
           "in_place": true
@@ -11459,8 +11148,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not down here among the boilers. Boots stay on.",
-              "voice": "audio/voice/ida_f7551ad3.mp3"
+              "text": "Not down here among the boilers. My feet stay on the iron.",
+              "voice": "audio/voice/ida_818d6a9e.mp3"
             }
           ],
           "in_place": true
@@ -11544,307 +11233,7 @@
             },
             {
               "type": "play_sound",
-              "sound": "audio/boots_off.mp3"
-            },
-            {
-              "type": "move_object",
-              "object": "boots_staircase",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_ballroom",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_cabin14",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_dining",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_galley",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_music",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_purser",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_wireless",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_bridge",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_hold",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_engine",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_promenade",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "staircase"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_staircase",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "ballroom"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_ballroom",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "cabin14"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_cabin14",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "dining"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_dining",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "galley"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_galley",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "music"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_music",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "purser"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_purser",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "wireless"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_wireless",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "bridge"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_bridge",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "hold"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_hold",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "engine"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_engine",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "promenade"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_promenade",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
+              "sound": "audio/air_in.mp3"
             },
             {
               "type": "play_pose",
@@ -11891,8 +11280,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. Floating, I can reach anything. I just can't push anything.",
-                  "voice": "audio/voice/ida_8aa7c1c9.mp3"
+                  "text": "I shut the exhaust valve and let Teo's air fill my dress. It swells round me and I lift, slow as a soap bubble. Floating, I can reach anything. I just can't push anything.",
+                  "voice": "audio/voice/ida_fca24ae5.mp3"
                 }
               ]
             }
@@ -11957,12 +11346,12 @@
                         },
                         {
                           "type": "play_sound",
-                          "sound": "audio/boots_off.mp3"
+                          "sound": "audio/air_in.mp3"
                         },
                         {
                           "type": "message",
-                          "text": "I unclip one boot, and both feet float up past my knees. The whole sea wants me on the surface, and fast.",
-                          "voice": "audio/voice/ida_aaa679a6.mp3"
+                          "text": "I shut the exhaust out here, and the dress balloons. My feet lift off the sand. The whole sea wants me on the surface, and fast.",
+                          "voice": "audio/voice/ida_43ee7496.mp3"
                         }
                       ]
                     },
@@ -11972,10 +11361,10 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "Ida, BOOTS! Out in the open a diver without her weights goes up like a cork, and a diver who comes up that fast comes up dead.",
+                          "text": "Ida, VENT IT! Out in the open a diver who fills her dress goes up like a cork, and a diver who comes up that fast comes up dead.",
                           "speaker": "teo",
                           "style": "radio",
-                          "voice": "audio/voice/teo_2c7e002c.mp3"
+                          "voice": "audio/voice/teo_8a795d6e.mp3"
                         }
                       ]
                     },
@@ -11985,8 +11374,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "I clip it back with my heart banging. Under the ship's iron, floating is safe. Not out here.",
-                          "voice": "audio/voice/ida_6bcccc0a.mp3"
+                          "text": "I open the valve and let it all out, heart banging. Under the ship's iron, floating is safe. Not out here.",
+                          "voice": "audio/voice/ida_1ee8fc6b.mp3"
                         }
                       ]
                     }
@@ -11997,7 +11386,7 @@
               "else": [
                 {
                   "type": "play_sound",
-                  "sound": "audio/boots_off.mp3"
+                  "sound": "audio/air_in.mp3"
                 },
                 {
                   "type": "play_sound",
@@ -12016,9 +11405,9 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Up Like a Cork",
-                      "reason": "Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, and the air in your own blood comes up with you. Teo did warn you. In open water the boots stay on: float only under the ship's iron.",
+                      "reason": "Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, and the air in your own blood comes up with you. Teo did warn you. In open water, keep the air out of your dress: float only under the ship's iron.",
                       "sound": "audio/death.mp3",
-                      "voice": "audio/voice/narrator_7187c8fb.mp3"
+                      "voice": "audio/voice/narrator_4a96f2fe.mp3"
                     }
                   ]
                 }
@@ -12062,7 +11451,7 @@
                     },
                     {
                       "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
+                      "sound": "audio/air_out.mp3"
                     }
                   ]
                 }
@@ -12129,498 +11518,6 @@
       ],
       "walk_to": false,
       "look_range": false
-    },
-    {
-      "id": "boots_promenade",
-      "name": "Her boots",
-      "description": "Her boots.",
-      "position": {
-        "x": 300,
-        "y": 640
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_boots.png",
-        "frame_width": 25,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor",
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "afloat",
-          "value": "true"
-        }
-      ],
-      "walk_to": {
-        "x": 308,
-        "y": 640
-      }
-    },
-    {
-      "id": "boots_staircase",
-      "name": "Her boots",
-      "description": "Her boots.",
-      "position": {
-        "x": 480,
-        "y": 650
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_boots.png",
-        "frame_width": 25,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor",
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "afloat",
-          "value": "true"
-        }
-      ],
-      "walk_to": {
-        "x": 480,
-        "y": 650
-      }
-    },
-    {
-      "id": "boots_ballroom",
-      "name": "Her boots",
-      "description": "Her boots.",
-      "position": {
-        "x": 300,
-        "y": 640
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_boots.png",
-        "frame_width": 25,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor",
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "afloat",
-          "value": "true"
-        }
-      ],
-      "walk_to": {
-        "x": 300,
-        "y": 640
-      }
-    },
-    {
-      "id": "boots_cabin14",
-      "name": "Her boots",
-      "description": "Her boots.",
-      "position": {
-        "x": 240,
-        "y": 620
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_boots.png",
-        "frame_width": 25,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor",
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "afloat",
-          "value": "true"
-        }
-      ],
-      "walk_to": {
-        "x": 272,
-        "y": 620
-      }
-    },
-    {
-      "id": "boots_dining",
-      "name": "Her boots",
-      "description": "Her boots.",
-      "position": {
-        "x": 300,
-        "y": 620
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_boots.png",
-        "frame_width": 25,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor",
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "afloat",
-          "value": "true"
-        }
-      ],
-      "walk_to": {
-        "x": 300,
-        "y": 644
-      }
-    },
-    {
-      "id": "boots_galley",
-      "name": "Her boots",
-      "description": "Her boots.",
-      "position": {
-        "x": 400,
-        "y": 660
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_boots.png",
-        "frame_width": 25,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor",
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "afloat",
-          "value": "true"
-        }
-      ],
-      "walk_to": {
-        "x": 400,
-        "y": 660
-      }
-    },
-    {
-      "id": "boots_music",
-      "name": "Her boots",
-      "description": "Her boots.",
-      "position": {
-        "x": 520,
-        "y": 620
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_boots.png",
-        "frame_width": 25,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor",
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "afloat",
-          "value": "true"
-        }
-      ],
-      "walk_to": {
-        "x": 520,
-        "y": 620
-      }
-    },
-    {
-      "id": "boots_purser",
-      "name": "Her boots",
-      "description": "Her boots.",
-      "position": {
-        "x": 240,
-        "y": 620
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_boots.png",
-        "frame_width": 25,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor",
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "afloat",
-          "value": "true"
-        }
-      ],
-      "walk_to": {
-        "x": 476,
-        "y": 620
-      }
-    },
-    {
-      "id": "boots_wireless",
-      "name": "Her boots",
-      "description": "Her boots.",
-      "position": {
-        "x": 380,
-        "y": 640
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_boots.png",
-        "frame_width": 25,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor",
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "afloat",
-          "value": "true"
-        }
-      ],
-      "walk_to": {
-        "x": 408,
-        "y": 640
-      }
-    },
-    {
-      "id": "boots_bridge",
-      "name": "Her boots",
-      "description": "Her boots.",
-      "position": {
-        "x": 300,
-        "y": 620
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_boots.png",
-        "frame_width": 25,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor",
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "afloat",
-          "value": "true"
-        }
-      ],
-      "walk_to": {
-        "x": 300,
-        "y": 620
-      }
-    },
-    {
-      "id": "boots_hold",
-      "name": "Her boots",
-      "description": "Her boots.",
-      "position": {
-        "x": 500,
-        "y": 650
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_boots.png",
-        "frame_width": 25,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor",
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "afloat",
-          "value": "true"
-        }
-      ],
-      "walk_to": {
-        "x": 500,
-        "y": 650
-      }
-    },
-    {
-      "id": "boots_engine",
-      "name": "Her boots",
-      "description": "Her boots.",
-      "position": {
-        "x": 220,
-        "y": 600
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_boots.png",
-        "frame_width": 25,
-        "frame_height": 12,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor",
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "afloat",
-          "value": "true"
-        }
-      ],
-      "walk_to": {
-        "x": 264,
-        "y": 652
-      }
     },
     {
       "id": "teo",
@@ -12739,9 +11636,9 @@
                                   "effects": [
                                     {
                                       "type": "message",
-                                      "text": "And your boots. Under her iron, inside her, unclip them and you'll float up to anything high. Out in the open, never: a diver without her weights goes up like a cork.",
+                                      "text": "And your air. Under her iron, inside her, shut your exhaust and let the dress fill, and you'll float up to anything high. Out in the open, never: a dress full of air goes up like a cork.",
                                       "speaker": "teo",
-                                      "voice": "audio/voice/teo_2ee83624.mp3"
+                                      "voice": "audio/voice/teo_4ec1accd.mp3"
                                     }
                                   ]
                                 }
@@ -15443,8 +14340,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Move an island? I can barely move in these boots.",
-              "voice": "audio/voice/ida_883fff3a.mp3"
+              "text": "Move an island? I can barely move in this dress.",
+              "voice": "audio/voice/ida_4fa95c36.mp3"
             }
           ]
         }
@@ -18607,8 +17504,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not out there floating. In open water I'd go up like a cork. Boots on.",
-              "voice": "audio/voice/ida_81065bd6.mp3"
+              "text": "Not out there floating. In open water I'd go up like a cork. Air out first.",
+              "voice": "audio/voice/ida_036da6ee.mp3"
             }
           ]
         },
@@ -18624,8 +17521,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not out there floating. In open water I'd go up like a cork. Boots on.",
-              "voice": "audio/voice/ida_81065bd6.mp3"
+              "text": "Not out there floating. In open water I'd go up like a cork. Air out first.",
+              "voice": "audio/voice/ida_036da6ee.mp3"
             }
           ]
         },
@@ -18829,8 +17726,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd have to float up to it. Boots off.",
-              "voice": "audio/voice/ida_d545ef17.mp3"
+              "text": "I'd have to float up to it. Air in first.",
+              "voice": "audio/voice/ida_5b3660c0.mp3"
             }
           ]
         },
@@ -18851,8 +17748,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd have to float up to it. Boots off.",
-              "voice": "audio/voice/ida_d545ef17.mp3"
+              "text": "I'd have to float up to it. Air in first.",
+              "voice": "audio/voice/ida_5b3660c0.mp3"
             }
           ]
         },
@@ -18897,307 +17794,7 @@
                 },
                 {
                   "type": "play_sound",
-                  "sound": "audio/boots_off.mp3"
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_staircase",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_ballroom",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_cabin14",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_dining",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_galley",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_music",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_purser",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_wireless",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_bridge",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_hold",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_engine",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_promenade",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "staircase"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_staircase",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "ballroom"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_ballroom",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "cabin14"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_cabin14",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "dining"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_dining",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "galley"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_galley",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "music"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_music",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "purser"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_purser",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "wireless"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_wireless",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "bridge"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_bridge",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "hold"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_hold",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "engine"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_engine",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "promenade"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_promenade",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
+                  "sound": "audio/air_in.mp3"
                 }
               ]
             },
@@ -19270,307 +17867,7 @@
                 },
                 {
                   "type": "play_sound",
-                  "sound": "audio/boots_off.mp3"
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_staircase",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_ballroom",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_cabin14",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_dining",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_galley",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_music",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_purser",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_wireless",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_bridge",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_hold",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_engine",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "move_object",
-                  "object": "boots_promenade",
-                  "path": [
-                    [-200, 900]
-                  ],
-                  "seconds": 0
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "staircase"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_staircase",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "ballroom"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_ballroom",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "cabin14"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_cabin14",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "dining"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_dining",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "galley"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_galley",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "music"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_music",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "purser"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_purser",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "wireless"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_wireless",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "bridge"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_bridge",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "hold"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_hold",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "engine"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_engine",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "promenade"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "boots_promenade",
-                      "at_hero": true,
-                      "hero_offset": [-4, -2]
-                    }
-                  ]
+                  "sound": "audio/air_in.mp3"
                 }
               ]
             },
@@ -19623,312 +17920,12 @@
             },
             {
               "type": "play_sound",
-              "sound": "audio/boots_off.mp3"
+              "sound": "audio/air_in.mp3"
             },
             {
               "type": "set_flag",
               "flag": "floated_once",
               "value": "true"
-            },
-            {
-              "type": "move_object",
-              "object": "boots_staircase",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_ballroom",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_cabin14",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_dining",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_galley",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_music",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_purser",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_wireless",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_bridge",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_hold",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_engine",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_promenade",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "staircase"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_staircase",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "ballroom"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_ballroom",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "cabin14"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_cabin14",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "dining"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_dining",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "galley"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_galley",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "music"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_music",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "purser"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_purser",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "wireless"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_wireless",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "bridge"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_bridge",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "hold"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_hold",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "engine"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_engine",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "promenade"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_promenade",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
             },
             {
               "type": "play_pose",
@@ -19992,312 +17989,12 @@
             },
             {
               "type": "play_sound",
-              "sound": "audio/boots_off.mp3"
+              "sound": "audio/air_in.mp3"
             },
             {
               "type": "set_flag",
               "flag": "floated_once",
               "value": "true"
-            },
-            {
-              "type": "move_object",
-              "object": "boots_staircase",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_ballroom",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_cabin14",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_dining",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_galley",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_music",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_purser",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_wireless",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_bridge",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_hold",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_engine",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_promenade",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "staircase"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_staircase",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "ballroom"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_ballroom",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "cabin14"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_cabin14",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "dining"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_dining",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "galley"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_galley",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "music"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_music",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "purser"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_purser",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "wireless"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_wireless",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "bridge"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_bridge",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "hold"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_hold",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "engine"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_engine",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "promenade"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_promenade",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
             },
             {
               "type": "play_pose",
@@ -20662,8 +18359,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd have to float up to it. Boots off.",
-              "voice": "audio/voice/ida_d545ef17.mp3"
+              "text": "I'd have to float up to it. Air in first.",
+              "voice": "audio/voice/ida_5b3660c0.mp3"
             }
           ]
         },
@@ -20691,8 +18388,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd have to float up to it. Boots off.",
-              "voice": "audio/voice/ida_d545ef17.mp3"
+              "text": "I'd have to float up to it. Air in first.",
+              "voice": "audio/voice/ida_5b3660c0.mp3"
             }
           ]
         },
@@ -21095,8 +18792,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not out there floating. In open water I'd go up like a cork. Boots on.",
-              "voice": "audio/voice/ida_81065bd6.mp3"
+              "text": "Not out there floating. In open water I'd go up like a cork. Air out first.",
+              "voice": "audio/voice/ida_036da6ee.mp3"
             }
           ]
         },
@@ -21112,8 +18809,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not out there floating. In open water I'd go up like a cork. Boots on.",
-              "voice": "audio/voice/ida_81065bd6.mp3"
+              "text": "Not out there floating. In open water I'd go up like a cork. Air out first.",
+              "voice": "audio/voice/ida_036da6ee.mp3"
             }
           ]
         },
@@ -21195,8 +18892,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not out there floating. In open water I'd go up like a cork. Boots on.",
-              "voice": "audio/voice/ida_81065bd6.mp3"
+              "text": "Not out there floating. In open water I'd go up like a cork. Air out first.",
+              "voice": "audio/voice/ida_036da6ee.mp3"
             }
           ]
         },
@@ -21212,8 +18909,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not out there floating. In open water I'd go up like a cork. Boots on.",
-              "voice": "audio/voice/ida_81065bd6.mp3"
+              "text": "Not out there floating. In open water I'd go up like a cork. Air out first.",
+              "voice": "audio/voice/ida_036da6ee.mp3"
             }
           ]
         },
@@ -21311,8 +19008,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Floating, every push just pushes me away. Boots on first.",
-              "voice": "audio/voice/ida_cc427cfb.mp3"
+              "text": "Floating, every push just pushes me away. Air out first.",
+              "voice": "audio/voice/ida_a232fc9f.mp3"
             }
           ]
         },
@@ -21980,8 +19677,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Floating, every push just pushes me away. Boots on first.",
-              "voice": "audio/voice/ida_cc427cfb.mp3"
+              "text": "Floating, every push just pushes me away. Air out first.",
+              "voice": "audio/voice/ida_a232fc9f.mp3"
             }
           ]
         },
@@ -25472,8 +23169,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's straight up. I'd have to float. Boots off.",
-              "voice": "audio/voice/ida_b600ef67.mp3"
+              "text": "It's straight up. I'd have to float. Air in.",
+              "voice": "audio/voice/ida_667bdb5f.mp3"
             }
           ]
         },
@@ -25489,8 +23186,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's straight up. I'd have to float. Boots off.",
-              "voice": "audio/voice/ida_b600ef67.mp3"
+              "text": "It's straight up. I'd have to float. Air in.",
+              "voice": "audio/voice/ida_667bdb5f.mp3"
             }
           ]
         },
@@ -25800,7 +23497,7 @@
                 },
                 {
                   "type": "play_sound",
-                  "sound": "audio/boots_on.mp3"
+                  "sound": "audio/air_out.mp3"
                 }
               ]
             }
@@ -25848,7 +23545,7 @@
                 },
                 {
                   "type": "play_sound",
-                  "sound": "audio/boots_on.mp3"
+                  "sound": "audio/air_out.mp3"
                 }
               ]
             }
@@ -25881,8 +23578,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "The porthole's my way out, but it's up the wall. I'd have to float up to it. Boots off.",
-                  "voice": "audio/voice/ida_97b7b58e.mp3"
+                  "text": "The porthole's my way out, but it's up the wall. I'd have to float up to it. Air in.",
+                  "voice": "audio/voice/ida_e4a71177.mp3"
                 }
               ]
             },
@@ -25897,312 +23594,12 @@
             },
             {
               "type": "play_sound",
-              "sound": "audio/boots_off.mp3"
+              "sound": "audio/air_in.mp3"
             },
             {
               "type": "set_flag",
               "flag": "floated_once",
               "value": "true"
-            },
-            {
-              "type": "move_object",
-              "object": "boots_staircase",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_ballroom",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_cabin14",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_dining",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_galley",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_music",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_purser",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_wireless",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_bridge",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_hold",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_engine",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_promenade",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "staircase"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_staircase",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "ballroom"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_ballroom",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "cabin14"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_cabin14",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "dining"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_dining",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "galley"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_galley",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "music"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_music",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "purser"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_purser",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "wireless"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_wireless",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "bridge"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_bridge",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "hold"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_hold",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "engine"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_engine",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "promenade"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_promenade",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
             },
             {
               "type": "play_pose",
@@ -26269,7 +23666,7 @@
                                 },
                                 {
                                   "type": "play_sound",
-                                  "sound": "audio/boots_on.mp3"
+                                  "sound": "audio/air_out.mp3"
                                 }
                               ]
                             }
@@ -26310,8 +23707,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "The porthole's my way out, but it's up the wall. I'd have to float up to it. Boots off.",
-                  "voice": "audio/voice/ida_97b7b58e.mp3"
+                  "text": "The porthole's my way out, but it's up the wall. I'd have to float up to it. Air in.",
+                  "voice": "audio/voice/ida_e4a71177.mp3"
                 }
               ]
             },
@@ -26326,312 +23723,12 @@
             },
             {
               "type": "play_sound",
-              "sound": "audio/boots_off.mp3"
+              "sound": "audio/air_in.mp3"
             },
             {
               "type": "set_flag",
               "flag": "floated_once",
               "value": "true"
-            },
-            {
-              "type": "move_object",
-              "object": "boots_staircase",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_ballroom",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_cabin14",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_dining",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_galley",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_music",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_purser",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_wireless",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_bridge",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_hold",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_engine",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "move_object",
-              "object": "boots_promenade",
-              "path": [
-                [-200, 900]
-              ],
-              "seconds": 0
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "staircase"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_staircase",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "ballroom"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_ballroom",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "cabin14"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_cabin14",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "dining"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_dining",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "galley"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_galley",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "music"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_music",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "purser"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_purser",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "wireless"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_wireless",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "bridge"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_bridge",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "hold"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_hold",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "engine"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_engine",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "view_is",
-                  "view": "promenade"
-                }
-              ],
-              "then": [
-                {
-                  "type": "show_object",
-                  "object": "boots_promenade",
-                  "at_hero": true,
-                  "hero_offset": [-4, -2]
-                }
-              ]
             },
             {
               "type": "play_pose",
@@ -26698,7 +23795,7 @@
                                 },
                                 {
                                   "type": "play_sound",
-                                  "sound": "audio/boots_on.mp3"
+                                  "sound": "audio/air_out.mp3"
                                 }
                               ]
                             }
@@ -26772,7 +23869,7 @@
                             },
                             {
                               "type": "play_sound",
-                              "sound": "audio/boots_on.mp3"
+                              "sound": "audio/air_out.mp3"
                             }
                           ]
                         }
@@ -26844,7 +23941,7 @@
                             },
                             {
                               "type": "play_sound",
-                              "sound": "audio/boots_on.mp3"
+                              "sound": "audio/air_out.mp3"
                             }
                           ]
                         }
@@ -28123,8 +25220,8 @@
             },
             {
               "type": "message",
-              "text": "I'd have to float up to it. Boots off.",
-              "voice": "audio/voice/ida_d545ef17.mp3"
+              "text": "I'd have to float up to it. Air in first.",
+              "voice": "audio/voice/ida_5b3660c0.mp3"
             }
           ]
         },
@@ -29855,8 +26952,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd have to float up to it. Boots off.",
-              "voice": "audio/voice/ida_d545ef17.mp3"
+              "text": "I'd have to float up to it. Air in first.",
+              "voice": "audio/voice/ida_5b3660c0.mp3"
             }
           ]
         },
@@ -30783,8 +27880,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Floating, I'd bob back up the ladder. Boots on first.",
-              "voice": "audio/voice/ida_41c1a12b.mp3"
+              "text": "Floating, I'd bob back up the ladder. Air out first.",
+              "voice": "audio/voice/ida_2d6bfb64.mp3"
             }
           ]
         },
@@ -30800,8 +27897,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Floating, I'd bob back up the ladder. Boots on first.",
-              "voice": "audio/voice/ida_41c1a12b.mp3"
+              "text": "Floating, I'd bob back up the ladder. Air out first.",
+              "voice": "audio/voice/ida_2d6bfb64.mp3"
             }
           ]
         },
@@ -34249,8 +31346,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd have to float up to it. Boots off.",
-              "voice": "audio/voice/ida_d545ef17.mp3"
+              "text": "I'd have to float up to it. Air in first.",
+              "voice": "audio/voice/ida_5b3660c0.mp3"
             }
           ]
         },
@@ -38637,8 +35734,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Floating, every push just pushes me away. Boots on first.",
-              "voice": "audio/voice/ida_cc427cfb.mp3"
+              "text": "Floating, every push just pushes me away. Air out first.",
+              "voice": "audio/voice/ida_a232fc9f.mp3"
             }
           ]
         },
@@ -39640,10 +36737,6 @@
                       "facing": "right"
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
-                    },
-                    {
                       "type": "conditional_effect",
                       "when": [
                         {
@@ -39704,10 +36797,6 @@
                       "type": "set_character",
                       "sprite_set": "idle",
                       "facing": "right"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/boots_on.mp3"
                     },
                     {
                       "type": "conditional_effect",
@@ -55443,7 +52532,7 @@
         },
         {
           "type": "play_sound",
-          "sound": "audio/boots_on.mp3"
+          "sound": "audio/air_out.mp3"
         }
       ]
     },
@@ -55791,10 +52880,10 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "Right up against her side there, you can unclip your boots and float up to that porthole, a hand on her iron. Boots off, and only there.",
+                  "text": "Right up against her side there, you can let air into your dress and float up to that porthole, a hand on her iron. Air in, and only there.",
                   "speaker": "teo",
                   "style": "radio",
-                  "voice": "audio/voice/teo_5d40efee.mp3"
+                  "voice": "audio/voice/teo_e0f762c7.mp3"
                 }
               ]
             },
@@ -55804,8 +52893,8 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, inside her, do I float.",
-                  "voice": "audio/voice/ida_cb736b7f.mp3"
+                  "text": "The Air in button, bottom left, or A, fills my dress with air. Out here I keep it out: only under her iron, inside her, do I float.",
+                  "voice": "audio/voice/ida_5671ec32.mp3"
                 }
               ]
             }

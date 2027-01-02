@@ -4,11 +4,11 @@ never the JSON; `make.py check --strict` fails on drift).
 
     python3 adventures/wreck-of-the-marguerite/scripts/build_adventure.py [out.json]
 
-1922, off the island of Saint Ilse. Ida Varga, a salvage diver's apprentice in a brass helmet and weighted boots,
+1922, off the island of Saint Ilse. Ida Varga, a salvage diver's apprentice in a brass helmet and standard dress,
 dives the liner Marguerite, sunk on the Lantern Reef in 1901, for the woman whose father was blamed for it. Nineteen
-screens: the launch, the reef, the outside decks and the ship within. She walks the bottom in her boots and floats
-with them off ("floating reaches, standing pushes"); finds what the chief engineer recorded the night she sank; and
-stops a rival crew blasting the hull at dusk by tapping S-T-O-P in Morse. design.md has the plan.
+screens: the launch, the reef, the outside decks and the ship within. She walks the bottom with her suit's air let
+out and floats with it let in ("floating reaches, standing pushes"; her weighted boots stay on, as a hard-hat diver's
+did); finds what the chief engineer recorded the night she sank; and stops a rival crew blasting the hull at dusk by tapping S-T-O-P in Morse. design.md has the plan.
 
 Reads: sprites/*.json (build_sprites.py, build_overlays.py), backgrounds/floor_masks/*.png (build_floors.py),
 audio/ (make_audio.py), audio/voice/voices.json (recorded takes, by exact text, once there are any).
@@ -225,7 +225,7 @@ def GO_DOWN(card, seconds=1.4):
     stays down under the card."""
     def pose(sset):
         return {'type': 'play_pose', 'steps': [{'sprite_set': sset, 'seconds': seconds}], 'then': [card]}
-    return IF([BOOTED], [pose('collapse')], [pose('sink')])
+    return IF([STANDING], [pose('collapse')], [pose('sink')])
 
 
 DIE_SETS = ('cut', 'net', 'blast', 'recoil', 'shield', 'yank', 'sting', 'gasp')
@@ -247,8 +247,8 @@ def DIE_POSE(name, card, booted_only=True, lead=()):
         fmeta = json.load(open(os.path.join(SCN, fl)))
         fpose = {**pose, 'steps': [{'sprite_set': f'die_{name}_float',
                                     'seconds': round(fmeta['columns'] / fmeta['frame_rate'] + 0.6, 2)}]}
-        return [*lead, IF([BOOTED], [pose], [fpose])]
-    return [*lead, IF([BOOTED], [pose], [GO_DOWN(card)])]
+        return [*lead, IF([STANDING], [pose], [fpose])]
+    return [*lead, IF([STANDING], [pose], [GO_DOWN(card)])]
 
 
 def HAZARD(flag, warn, title, reason, staging=None, burst=None, image=None):
@@ -321,7 +321,7 @@ character = {
         # (a row per facing, each starting on the frame she shows there; the sidecars give the directions)
         'collapse': S('ida_collapse'),
         'sink': S('ida_sink'),
-        # boots off and on: she rises off the floor (and settles back) with the hose riding her helmet
+        # air in and out: she rises off the floor (and settles back) with the hose riding her helmet
         'lift': S('ida_lift'),
         # both hands up at the back of the helmet: the clamp on the hose coupling, played on her where she stands
         'reach': {**S('ida_reach', directions=['down']), **POSE_TALK('ida_reach')},   # one row: every facing draws it (left mirrored)
@@ -373,11 +373,13 @@ INSIDE = ['staircase', 'ballroom', 'cabin14', 'dining', 'galley', 'music', 'purs
           'engine', 'boiler', 'stokehold']
 OUTSIDE = ['descent', 'bow', 'promenade', 'funnel', 'stern']
 DEEP = ['hold', 'engine', 'boiler', 'stokehold']
-# where the boots may come off: under the ship's iron, but not the boiler room, whose one way up is its ladder
-# (Dec 19 2026: floating anywhere there made the climb into the air unreadable), nor the stokehold past it
-BOOTS_ONLY = ['boiler', 'stokehold']
-FLOAT_ROOMS = [r for r in INSIDE if r not in BOOTS_ONLY] + ['promenade']
-AFLOAT, BOOTED = F('afloat'), NF('afloat')
+# where she may let air into her dress and float (Jan 2 2027, the owner: her weighted boots stay on and air does the
+# work, as a real hard-hat diver's did: shut the exhaust and the suit fills and lifts her, open it and she sinks to
+# stand): under the ship's iron, but not the boiler room, whose one way up is its ladder (Dec 19 2026: floating
+# anywhere there made the climb into the air unreadable), nor the stokehold past it
+NO_FLOAT_ROOMS = ['boiler', 'stokehold']
+FLOAT_ROOMS = [r for r in INSIDE if r not in NO_FLOAT_ROOMS] + ['promenade']
+AFLOAT, STANDING = F('afloat'), NF('afloat')
 IN_ANY = lambda rooms: ANY(*[INV(r) for r in rooms])
 # the recorded score's three areas (Dec 20 2026, the owner's picks: the piano for the piano room and the wreck's rooms,
 # "that French one ... for the surface boat scene", and a deeper piece for the deeper rooms): the folk band topside,
@@ -400,61 +402,55 @@ def LIFT(set_name, then=None):
     return {**d, 'then': then} if then else d
 
 
-# Boots off and on happen where she stands, anywhere on the floor (owner, Dec 19 2026): she rises in place, and
+# Air in and out happen where she stands, anywhere on the floor (owner, Dec 19 2026): she rises in place, and
 # settles straight down onto the standing floor below her (traverse `to_floor`), never walked across the room. Each
 # switch first puts the new floor in force, so the drift is to that floor; already on it, there is no drift.
 TO_FLOOR = {'type': 'traverse', 'to_floor': True, 'sprite_set': 'float'}     # prone, the way she faces
 # rising: in a room with a rest height (build_floors.FLOAT_CAP) she drifts up to it, then the whole column is hers
 RISE = [SF('rising'), {**TO_FLOOR, 'then': [SF('rising', 'false')]}]
-# Polish round 2 (she floated up and her boots went nowhere; clipping on, they came from nowhere): the pair is left
-# standing on the floor where she unclips them (show_object `at_hero`, a step behind her feet), one prop per room she
-# can float in, shown while she floats; every other room's pair is first put off the picture, so swimming on into
-# another room shows none there. Positions are presentation (the proof never reads them), and the props are always
-# shown, their `visible_when` the afloat flag the game already keeps: nothing a player can do changes.
-BOOTS_AWAY = (-200, 900)
-BOOTS_DOWN = ([MOVE_OBJ(f'boots_{r}', [BOOTS_AWAY], seconds=0) for r in FLOAT_ROOMS]
-              + [IF([INV(r)], [{'type': 'show_object', 'object': f'boots_{r}', 'at_hero': True, 'hero_offset': [-4, -2]}])
-                 for r in FLOAT_ROOMS])
-BOOTS_OFF = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), *BOOTS_DOWN, LIFT('lift', then=RISE),
-             IF([NF('floated_once')], [SF('floated_once'),
-                SAY("I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. "
-                    "Floating, I can reach anything. I just can't push anything.")])]
-def UNCLIP_THEN(effects):
-    """The boots off and the lift, then `effects` (a way that wants floating, taken in one click)."""
-    return [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), SF('floated_once'), *BOOTS_DOWN,
+# Jan 2 2027 (the owner: carrying or dropping her boots made no physical sense): the boots stay on her feet the whole
+# game, so no pair is left on the floor any more (the Dec 2026 `BOOTS_DOWN` props are gone); the switch is her suit's
+# air, with a hiss of air filling the dress (air_in) and a rush of bubbles out of the exhaust (air_out)
+AIR_IN = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('air_in'), LIFT('lift', then=RISE),
+          IF([NF('floated_once')], [SF('floated_once'),
+             SAY("I shut the exhaust valve and let Teo's air fill my dress. It swells round me and I lift, slow as a "
+                 "soap bubble. Floating, I can reach anything. I just can't push anything.")])]
+def FILL_THEN(effects):
+    """The air in and the lift, then `effects` (a way that wants floating, taken in one click)."""
+    return [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('air_in'), SF('floated_once'),
             LIFT('lift', then=list(effects))]
 
 
-BOOTS_ON = [SF('afloat', 'false'),
-            {**TO_FLOOR, 'then': [LIFT('settle', [SET_CHAR(sprite_set='idle'), *SFX('boots_on')])]}]
+AIR_OUT = [SF('afloat', 'false'),
+           {**TO_FLOOR, 'then': [LIFT('settle', [SET_CHAR(sprite_set='idle'), *SFX('air_out')])]}]
 OPEN_WATER = ['descent', 'bow', 'funnel', 'stern']
-BLOW_UP = HAZARD('corked', [*SFX('boots_off'),
-                            SAY("I unclip one boot, and both feet float up past my knees. The whole sea wants me on "
-                                "the surface, and fast."),
-                            TEO("Ida, BOOTS! Out in the open a diver without her weights goes up like a cork, and a "
+BLOW_UP = HAZARD('corked', [*SFX('air_in'),
+                            SAY("I shut the exhaust out here, and the dress balloons. My feet lift off the sand. The "
+                                "whole sea wants me on the surface, and fast."),
+                            TEO("Ida, VENT IT! Out in the open a diver who fills her dress goes up like a cork, and a "
                                 "diver who comes up that fast comes up dead."),
-                            SAY("I clip it back with my heart banging. Under the ship's iron, floating is safe. Not "
-                                "out here.")],
+                            SAY("I open the valve and let it all out, heart banging. Under the ship's iron, floating "
+                                "is safe. Not out here.")],
                  'Up Like a Cork',
                  "Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, "
-                 "and the air in your own blood comes up with you. Teo did warn you. In open water "
-                 "the boots stay on: float only under the ship's iron.",
-                 # she goes: up out of the top of the frame, boots dangling, before the card
-                 staging=lambda card: [*SFX('boots_off'), *SFX('whoosh'),
+                 "and the air in your own blood comes up with you. Teo did warn you. In open water, keep "
+                 "the air out of your dress: float only under the ship's iron.",
+                 # she goes: up out of the top of the frame, the dress ballooned, before the card
+                 staging=lambda card: [*SFX('air_in'), *SFX('whoosh'),
                                        TRAVERSE([(480, -120)], 1.6, 'cork', hide_at_end=True, then=[card])])
 ACTIONS = [
-    {'id': 'boots_off', 'label': 'Boots off', 'prominent': True, 'key': 'B', 'title': 'Unclip the weighted boots and float',
-     'when': [BOOTED, IN_ANY(FLOAT_ROOMS), NF('climax')], 'effects': BOOTS_OFF},
+    {'id': 'air_in', 'label': 'Air in', 'prominent': True, 'key': 'A', 'title': 'Let air into the suit and float up',
+     'when': [STANDING, IN_ANY(FLOAT_ROOMS), NF('climax')], 'effects': AIR_IN},
     # round 12 (the player): the button used to show in open water too, where its second press was Up Like a Cork; a
     # button the game offers on every outside screen read as a trap. In open water there is no button: Teo's rule
-    # stands, and the death is only for a diver who unclips her own boots on purpose (a Hand on herself: warned first)
-    {'id': 'boots_on', 'label': 'Boots on', 'prominent': True, 'key': 'B', 'title': 'Clip the weighted boots back on and stand',
-     'when': [AFLOAT], 'effects': BOOTS_ON},
+    # stands, and the death is only for a diver who fills her own dress there on purpose (a Hand on herself: warned first)
+    {'id': 'air_out', 'label': 'Air out', 'prominent': True, 'key': 'A', 'title': 'Let the air out of the suit and sink to stand',
+     'when': [AFLOAT], 'effects': AIR_OUT},
 ]
-NEED_FLOAT = "I'd have to float up to it. Boots off."
-NEED_BOOTS = "Floating, every push just pushes me away. Boots on first."
+NEED_FLOAT = "I'd have to float up to it. Air in first."
+NEED_STAND = "Floating, every push just pushes me away. Air out first."
 NEED_LEDGE = "I can't reach it from down here. The ladder goes up out of the water."
-BOOTS_STAY = "The ladder's the way up in here. Boots stay on."
+STAY_DOWN = "The ladder's the way up in here. I keep my air out."
 
 # the leak's fix: both hands up behind the helmet to the coupling (her reach sheet, played on her where she stands);
 # the Leaking hose item (its bubbles drawn on her hose point) goes with the whistle
@@ -558,7 +554,7 @@ _FLARE = [*REACTS('scorpionfish', 'scorpionfish_react', 'flare')]
 # round 14 (the panel): the glove stays out over the flared spines until her line says "I snatch my glove back" (a
 # mark in the recorded line, audio/voice/marks.json), then comes back; it used to drop after 1.4 s of a 13.7 s line
 SNATCH = voicekit.marks(os.path.join(SCN, 'audio', 'voice'))('ida_d38466a3', 'I snatch') + 0.3
-SCORP_REACH = IF([BOOTED],
+SCORP_REACH = IF([STANDING],
                  [{'type': 'play_pose', 'facing': 'left',
                    'steps': [{'sprite_set': 'grab_high', 'seconds': 0.5},
                              {'sprite_set': 'grab_high', 'seconds': round(SNATCH - 0.5, 2), 'effects': _FLARE},
@@ -575,7 +571,7 @@ IDA_SELF_HAMMER = "Not on my own helmet. It rings like a bell in here."
 IDA_DECK_MOVE = "I'm going down the ladder, not round the deck."
 
 # afloat she reaches back lying prone (reach_float), never standing up in the water
-LEAK_FIX = [IF([BOOTED], [_reach('reach')], [_reach('reach_float')]),
+LEAK_FIX = [IF([STANDING], [_reach('reach')], [_reach('reach_float')]),
             SAY("I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. "
                 "Air comes clean and cool again.")]
 ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
@@ -624,11 +620,11 @@ ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
     # first-room panel round 4 (a Move on her own helmet walked her to the floor point nearest it, wedged behind Teo):
     # answered where she stands (batch v18)
     I('move', SAY(IDA_DECK_MOVE), [INV('launch')], in_place=True),
-    I('hand', SAY(BOOTS_STAY), [BOOTED, INV('boiler')], in_place=True),
-    I('hand', SAY("Not down here among the boilers. Boots stay on."), [BOOTED, INV('stokehold')], in_place=True),
-    I('hand', BOOTS_OFF, [BOOTED, IN_ANY(FLOAT_ROOMS), NF('climax')], in_place=True),
-    I('hand', BLOW_UP, [BOOTED, IN_ANY(OPEN_WATER), NF('climax')], in_place=True),
-    I('hand', BOOTS_ON, [AFLOAT], in_place=True),
+    I('hand', SAY(STAY_DOWN), [STANDING, INV('boiler')], in_place=True),
+    I('hand', SAY("Not down here among the boilers. My feet stay on the iron."), [STANDING, INV('stokehold')], in_place=True),
+    I('hand', AIR_IN, [STANDING, IN_ANY(FLOAT_ROOMS), NF('climax')], in_place=True),
+    I('hand', BLOW_UP, [STANDING, IN_ANY(OPEN_WATER), NF('climax')], in_place=True),
+    I('hand', AIR_OUT, [AFLOAT], in_place=True),
     U('photograph', SAY("Odile at seven, in the doorway of cabin 14. I've looked at it so often I could draw it.")),
     # first-room panel round 2 (the hammer's catch-all, "Hitting that won't say anything useful.", said of herself)
     U('hammer', SAY(IDA_SELF_HAMMER), in_place=True),
@@ -659,7 +655,7 @@ def CLOSE(view_id):
     return {'type': 'show_closeup', 'image': f'closeups/{view_id}.webp'}
 
 
-OUT_BOOTS = [([AFLOAT], "Not out there floating. In open water I'd go up like a cork. Boots on.")]
+OUT_FLOAT = [([AFLOAT], "Not out there floating. In open water I'd go up like a cork. Air out first.")]
 
 # ── the launch: Teo, Odile, the pump, the phonograph, the ladder ─────────────────────────────────────────────────
 # Both talks are conversations (DLG return_=True): the question menu comes back after each answer, and the goodbye
@@ -695,8 +691,8 @@ KEEPSAKE_TEO = ("And Ida: Odile asks for anything of her papa's. Five little kee
                 "the Line's anchor, anything small. Bring them up.")
 TIP_BAG = ("Whatever I pick up goes in my bag: click an item, then the thing to use it on, or on me to use it myself. "
            "Talk to me to talk to Teo on the line.")
-TIP_BOOTS = ("The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, "
-             "inside her, do I float.")
+TIP_AIR = ("The Air in button, bottom left, or A, fills my dress with air. Out here I keep it out: only under her "
+           "iron, inside her, do I float.")
 # Her bag and her boots, in her own voice, the moment her boots are on the sand for the first time (the owner, Dec 20
 # 2026: "once you land on the ground, then she kind of introduces her inventory and her suit"). It was two beats at the
 # end of the bow's leak event, a room later and behind two other lines, so a player who looked round the reef first
@@ -704,8 +700,8 @@ TIP_BOOTS = ("The Boots button, bottom left, or B, unclips my weights. Out here 
 # other line starts over it (a click still skips a line), once a game (`tips_said`; a game started
 # past it from a code hears it on its first trip down the line, once). Nothing to do with the opening, so Skip intro
 # can't swallow it.
-# Round 13 (the player): the Boots button shows only where she can float (round 12), so the reef's landing says only
-# the bag; the boots are said on her first visit to the promenade, where the button is (promenade_first)
+# Round 13 (the player): the float button shows only where she can float (round 12), so the reef's landing says only
+# the bag; the air is said on her first visit to the promenade, where the button is (promenade_first)
 # First-room panel (Dec 27 2026: on deck the hammer, knife and photograph land in the bag with no word about it): the
 # bag's first sentence is said as her first item lands on deck (DECK_BAG_TIP: with the tools if the photograph isn't
 # in the bag yet, with the photograph if the tools aren't; no flag of its own, so nothing new for the saves or the
@@ -773,8 +769,8 @@ TEO_TALK = DLG("Teo keeps the wheel turning.", [
                  "not. Talk on the line any time: it's wired into your hose."),
         TEO_HERE("And the basket. Anything you need, I send it down the basket line at the bow. Anything you want "
                  "brought up, same way."),
-        TEO_HERE("And your boots. Under her iron, inside her, unclip them and you'll float up to anything high. Out "
-                 "in the open, never: a diver without her weights goes up like a cork.")]),
+        TEO_HERE("And your air. Under her iron, inside her, shut your exhaust and let the dress fill, and you'll "
+                 "float up to anything high. Out in the open, never: a dress full of air goes up like a cork.")]),
     ASK_LEFT("Tell me about the Corbetts.", [
         TEO_HERE("They have a permit to blast her open at slack water, this evening, to get at the purser's safe. "
                  "Sully Corbett's diving for them today. He was her cabin boy, the night she went down."),
@@ -1125,7 +1121,7 @@ bow_objs = [
     ], walk_to=(440, 640, 'left'), hiding_spot=True),
     exit_obj('bow_to_descent', 'Back along the reef', 'The reef, toward the shot line.', (0, 578, 380, 142),
              (420, 670, 'left'), [VIEW('descent', at=(800, 640))], "Back along the reef to the shot line.",
-             blocked=OUT_BOOTS),
+             blocked=OUT_FLOAT),
     exit_obj('bow_to_promenade', 'Aft along the hull', 'Along her side, toward the open porthole.',
              (806, 255, 154, 445), (690, 596, 'right'), [VIEW('promenade', at=(300, 640))],
              "Aft along her side, to the open porthole.",
@@ -1133,7 +1129,7 @@ bow_objs = [
                                     "sends a clamp.")]),
 ]
 
-# ── the promenade: the porthole and the ghost net; the first boots-off ──────────────────────────────────────────
+# ── the promenade: the porthole and the ghost net; the first air in ──────────────────────────────────────────────
 NET_SNAG = HAZARD('net_warned',
                   [SAY("I push my helmet into the net to see if I'll fit through. The cords catch the rim, "
                        "and it's a long, slow minute working free. Not through it. It needs cutting.")],
@@ -1158,25 +1154,25 @@ HALL_IN = (HALL_PORTHOLE[0], HALL_PORTHOLE[1] + 150)
 # rim, where the hose clips on: the line ran from the rim to her helmet behind her and no hose showed at all): she
 # settles out from the wall, facing the stair, so the hose shows down the wainscot and up to her back
 HALL_LAND = (510, 650)                      # where she settles, above the hall's floor right of the porthole
-# out through the hall's porthole: up to it, out onto the promenade, and down to the deck with the boots clipped on
+# out through the hall's porthole: up to it, out onto the promenade, and down to the deck with her air let out
 HALL_OUT = [TRAVERSE([(HALL_IN[0], HALL_IN[1] + 50), HALL_IN], 1.2,
                      then=[VIEW('promenade', at=(470, 440), walk_in=False),
                            TRAVERSE([PORTHOLE_IN, (470, 440)], 1.6, facing='down',
-                                    then=[SF('porthole_known'), *BOOTS_ON])])]
+                                    then=[SF('porthole_known'), *AIR_OUT])])]
 # Round 12 (the player): the route goes through the porthole six times, each a lift, a swim through and a settle.
 # Once she has been through it both ways (`porthole_known`, set as she first settles back on the deck) each crossing is
 # one quick dip to black that leaves her as the long one would: in the hall afloat at its landing, or on the deck
-# below the porthole with her boots on. The long crossing is kept for the first time each way, when it teaches.
+# below the porthole standing. The long crossing is kept for the first time each way, when it teaches.
 PROM_DECK = (470, 630)                      # the deck below the porthole, on the booted floor (y 618-674)
-QUICK_IN = [IF([BOOTED], [SF('afloat'), SF('floated_once'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), *BOOTS_DOWN]),
+QUICK_IN = [IF([STANDING], [SF('afloat'), SF('floated_once'), SET_CHAR(sprite_set='float'), *SFX('air_in')]),
             *FADE([VIEW('staircase', at=HALL_LAND, walk_in=False), SET_CHAR(facing='right')], hold=0.35)]
 QUICK_OUT = [*FADE([SF('afloat', 'false'), VIEW('promenade', at=PROM_DECK, walk_in=False),
-                    SET_CHAR(sprite_set='idle', facing='down'), *SFX('boots_on')], hold=0.35)]
-# booted at the hall porthole: she unclips and lifts to it (the first time she says why)
-HALL_UNCLIP = [{'type': 'conditional_effect', 'when': [NF('porthole_said')],
-                'then': [SF('porthole_said'), SAY("The porthole's my way out, but it's up the wall. I'd have to float up "
-                                                  "to it. Boots off.")]},
-               *UNCLIP_THEN(HALL_OUT)]
+                    SET_CHAR(sprite_set='idle', facing='down'), *SFX('air_out')], hold=0.35)]
+# standing at the hall porthole: she lets air in and lifts to it (the first time she says why)
+HALL_FILL = [{'type': 'conditional_effect', 'when': [NF('porthole_said')],
+              'then': [SF('porthole_said'), SAY("The porthole's my way out, but it's up the wall. I'd have to float up "
+                                                "to it. Air in.")]},
+             *FILL_THEN(HALL_OUT)]
 INTO_SHIP = [TRAVERSE([(482, 440), PORTHOLE_IN], 1.4,
                       then=[VIEW('staircase', at=HALL_LAND, walk_in=False),
                             TRAVERSE([HALL_IN, HALL_LAND], 1.8, facing='right')])]
@@ -1187,14 +1183,14 @@ promenade_objs = [
         I('look', SAY("An open porthole, high up, with its glass long gone. Wide enough for a diver, if the "
                       "diver came up to it. Somebody's ghost net is fouled across it."), [ST('ghost_net', 'default')]),
         I('look', SAY("The open porthole. My way inside.")),
-        # one click, Move or Hand, once the net is cut (owner, Dec 19 2026: it used to want the boots off first,
-        # then a second click): booted, she unclips them, lifts, and floats in
-        I('hand', SAY(NEED_FLOAT), [BOOTED, ST('ghost_net', 'default')]),
-        I('move', SAY(NEED_FLOAT), [BOOTED, ST('ghost_net', 'default')]),
+        # one click, Move or Hand, once the net is cut (owner, Dec 19 2026: it used to want the air in first, then a
+        # second click): standing, she lets air into her dress, lifts, and floats in
+        I('hand', SAY(NEED_FLOAT), [STANDING, ST('ghost_net', 'default')]),
+        I('move', SAY(NEED_FLOAT), [STANDING, ST('ghost_net', 'default')]),
         I('hand', QUICK_IN, [F('porthole_known'), ST('ghost_net', 'cut')]),
         I('move', QUICK_IN, [F('porthole_known'), ST('ghost_net', 'cut')]),
-        I('hand', UNCLIP_THEN(INTO_SHIP), [BOOTED]),
-        I('move', UNCLIP_THEN(INTO_SHIP), [BOOTED]),
+        I('hand', FILL_THEN(INTO_SHIP), [STANDING]),
+        I('move', FILL_THEN(INTO_SHIP), [STANDING]),
         I('hand', NET_SNAG, [ST('ghost_net', 'default')]),
         I('move', NET_SNAG, [ST('ghost_net', 'default')]),
         I('hand', INTO_SHIP), I('move', INTO_SHIP),
@@ -1203,9 +1199,9 @@ promenade_objs = [
     obj('ghost_net', 'Ghost net', 'An old fishing net, fouled across the porthole.', 424, 93, 164, 152, [
         I('look', SAY("A drift net somebody lost years ago, still fishing on its own. It's caught on the porthole "
                       "rim and on the davit.")),
-        I('hand', SAY(NEED_FLOAT), [BOOTED]),
+        I('hand', SAY(NEED_FLOAT), [STANDING]),
         I('hand', SAY("Tarred cord, tough as wire. Not by hand.")),
-        U('knife', SAY(NEED_FLOAT), [BOOTED]),
+        U('knife', SAY(NEED_FLOAT), [STANDING]),
         # polish round 1 (only the net drifting off showed "I saw through the cords", and it drifted behind her):
         # afloat beside it she saws, her glove going out to the cords three times with a cut on each stroke (her
         # grab_float set, from where its hand lands on the net, NET_SPOT), and the net lets go on the last, drifting
@@ -1243,10 +1239,10 @@ promenade_objs = [
         I('hand', SAY("Too narrow to get through. Deep enough to hide in.")),
     ], walk_to=(740, 520, 'up'), hiding_spot=True, look_range=False),
     exit_obj('promenade_to_bow', 'Toward the bow', 'Back along the hull to the bow.', (0, 300, 150, 400),
-             (290, 640, 'left'), [VIEW('bow', at=(690, 596))], "Forward, to the bow.", blocked=OUT_BOOTS),
+             (290, 640, 'left'), [VIEW('bow', at=(690, 596))], "Forward, to the bow.", blocked=OUT_FLOAT),
     exit_obj('promenade_to_funnel', 'Aft, to the funnel', 'Along the hull to the fallen funnel.',
              (810, 300, 150, 400), (760, 630, 'right'), [VIEW('funnel', at=(260, 625))],
-             "Aft, where the funnel lies on the sand.", blocked=OUT_BOOTS),
+             "Aft, where the funnel lies on the sand.", blocked=OUT_FLOAT),
 ]
 
 # ── the funnel: the bell that calls Bartholomew out ─────────────────────────────────────────────────────────────
@@ -1312,7 +1308,7 @@ funnel_objs = [
         I('look', SAY("Her forward funnel, broken off at the deck and lying on the sand. "
                       "The reef has moved into it.")),
         I('hand', [*SFX('funnel_touch'), SAY("It rings faintly when I touch it. Thin steel, and fifty feet of echo.")]),
-        U('hammer', SAY(NEED_BOOTS), [AFLOAT]),
+        U('hammer', SAY(NEED_STAND), [AFLOAT]),
         U('hammer', FUNNEL_STRIKE([], [SAY("BONNNG. Again it hums through the sand into my boots. Small fish scatter. "
                                            "Something big inside the ship must have heard that.")]), [F('funnel_rung')]),
         U('hammer', RING, [F('met_grouper')]),
@@ -1476,7 +1472,7 @@ WIRE_SPOT = grab_at(WIRE_REACH, 'grab_high')
 def sully_shove(reaction, after, then=None):
     """Her glove reaching for him or the wire while he comes up off the charge with his `reaction` frames."""
     return [IF([SHOWN('sully_charge')],
-                  [IF([BOOTED],
+                  [IF([STANDING],
                       [{'type': 'play_pose', 'facing': 'right',
                         'steps': [{'sprite_set': 'grab_high', 'seconds': 0.5},
                                   {'sprite_set': 'grab_high', 'seconds': 0.7,
@@ -1545,7 +1541,7 @@ stern_objs = [
         # something to say" went stale after the climax. Captions until the owner's next batch (STERN_AFTER below).
         I('look', SAY(STERN_AFTER['hull_look']), [F('charge_lifted')]),
         I('look', SAY("Her counter, iron under the weed, ringing faintly when the swell knocks the rudder. You could play it, if you had something to say.")),
-        U('hammer', SAY(NEED_BOOTS), [AFLOAT]),
+        U('hammer', SAY(NEED_STAND), [AFLOAT]),
         U('hammer', SAY("Morse. I know S-O-S and not much else. There must be a Morse card in the wireless "
                         "room."), [PHASE('dusk'), NF('charge_lifted'), NHAS('morse_card')]),
         U('hammer', [SF('morse_tried'), WIDGET('morse')], [PHASE('dusk'), NF('charge_lifted')]),
@@ -1644,7 +1640,7 @@ HATCH_AT = voicekit.marks(os.path.join(SCN, 'audio', 'voice'))('ida_627b8ef7', '
 # round 14 (the panel: "I lift a glove toward it" while she stood still): her glove goes out toward the hole, the eel
 # snaps at it as the line says "snaps" (about 2 s in, ida_60d20293), and the glove comes back
 _SNAP = [*REACTS('moray', 'moray_react', 'snap', fps=6), *SFX('whoosh')]
-MORAY_REACH = IF([BOOTED],
+MORAY_REACH = IF([STANDING],
                  [{'type': 'play_pose', 'facing': 'right',
                    'steps': [{'sprite_set': 'grab_high', 'seconds': 1.3},
                              {'sprite_set': 'grab_high', 'seconds': 0.5, 'effects': _SNAP},
@@ -1684,13 +1680,13 @@ WIRELESS_RISE = (140, 700)    # out of the hole's left half: her body (160 behin
 # Polish round 5 (afloat she came up out of the hole to float under the wireless desk, and down the shaft to lie on
 # the stair hall's bottom steps): afloat each rises (or sinks) on to its room's mid-water spot (build_floors.FLOAT_AT)
 UP_SHAFT = [TRAVERSE([(485, 300), SHAFT_TOP], 2.0, then=[
-    IF([BOOTED], [VIEW('wireless', at=(380, 640), walk_in=False), TRAVERSE([WIRELESS_HOLE, (380, 640)], 1.4)],
+    IF([STANDING], [VIEW('wireless', at=(380, 640), walk_in=False), TRAVERSE([WIRELESS_HOLE, (380, 640)], 1.4)],
        [VIEW('wireless', at=FLOAT_AT['wireless'][:2], walk_in=False),
         # polish round 6: up the left wall clear of the desk's face, then over to her spot above the sets
         TRAVERSE([WIRELESS_HOLE, WIRELESS_RISE, (WIRELESS_RISE[0], FLOAT_AT['wireless'][1]), FLOAT_AT['wireless'][:2]],
                  3.0, facing='right')])])]
 DOWN_SHAFT = [SF('hose_bridge', 'false'), TRAVERSE([(408, 640), WIRELESS_HOLE], 1.2,
-                       then=[IF([BOOTED], [VIEW('staircase', at=(485, 650), walk_in=False),
+                       then=[IF([STANDING], [VIEW('staircase', at=(485, 650), walk_in=False),
                                            TRAVERSE([SHAFT_TOP, (485, 650)], 1.4, 'idle')],
                                 [VIEW('staircase', at=FLOAT_AT['staircase'][:2], walk_in=False),
                                  TRAVERSE([SHAFT_TOP, FLOAT_AT['staircase'][:2]], 2.0, 'float', facing='right')])])]
@@ -1719,15 +1715,15 @@ staircase_objs = [
     ], walk_to=(600, 640, 'up')),
     exit_obj('shaft', 'Shaft', 'A ventilation shaft in the ceiling.', (390, 0, 190, 130), (485, 300, 'up'),
              UP_SHAFT, "A square shaft in the ceiling, a ventilator going up toward the boat deck.",
-             blocked=[([BOOTED], "It's straight up. I'd have to float. Boots off.")]),
-    # (the first time, she says why as she unclips: the line the old porthole said to send her to the boots)
-    # one click either way (round 7: four basket runs with two boots toggles each flattened the middle hour): booted,
-    # she unclips and lifts to it; out on the promenade she clips them back on as she settles to the deck
+             blocked=[([STANDING], "It's straight up. I'd have to float. Air in.")]),
+    # (the first time, she says why as she lets air in: the line the old porthole said to send her to the button)
+    # one click either way (round 7: four basket runs with two air toggles each flattened the middle hour): standing,
+    # she lets air in and lifts to it; out on the promenade she lets it out as she settles to the deck
     obj('hall_porthole', 'Open porthole', 'The open porthole I came in by.', 262, 244, 145, 216, [
         I('look', SAY("The porthole I came in by, its glass long gone, and the lit sea right outside it. That's the sea along "
                       "her side out there, and my hose going back through to Teo.")),
         I('move', QUICK_OUT, [F('porthole_known')]), I('hand', QUICK_OUT, [F('porthole_known')]),
-        I('move', HALL_UNCLIP, [BOOTED]), I('hand', HALL_UNCLIP, [BOOTED]),
+        I('move', HALL_FILL, [STANDING]), I('hand', HALL_FILL, [STANDING]),
         I('move', HALL_OUT), I('hand', HALL_OUT),
     ], walk_to=(HALL_IN[0], HALL_IN[1] + 50, 'up'), color=NAV_COLOR, look_range=False),
     # the grand stair (the owner, Dec 21 2026: a gallery up by the ceiling with no stairs to it): the lower flight
@@ -1773,7 +1769,7 @@ SPOON_TOSS = [REM('spoon'), SF('spoon_tossed'), HIDE('grouper_roost'), SHOW('gro
 def REACH_TO(effects, facing='right'):
     """Her glove goes out (grab_high booted, grab_float afloat) and `effects` land as it arrives (polish round 1: "I
     push his flank" played with her glove a body length short and her arm at her side)."""
-    return IF([BOOTED],
+    return IF([STANDING],
               [{'type': 'play_pose', 'facing': facing,
                 'steps': [{'sprite_set': 'grab_high', 'seconds': 0.5},
                           {'sprite_set': 'grab_high', 'seconds': 0.8, 'effects': effects},
@@ -1822,7 +1818,7 @@ ballroom_objs = [
         I('talk', [*SFX('grouper'), *REACTS('grouper_roost', 'grouper_react', 'turn', fps=2),
                    SAY("He gulps at me, a sound like a boot pulled out of mud, and turns his "
                                          "back.")]),
-        I('hand', [*SFX('grouper'), SAY(NEED_FLOAT)], [BOOTED]),
+        I('hand', [*SFX('grouper'), SAY(NEED_FLOAT)], [STANDING]),
         I('hand', [*SFX('grouper'), *GROUPER_BITE("He snaps at my glove and misses by a finger. Not when he's "
                                                   "guarding his treasure.", who='grouper_roost')]),
         U('spoon', SPOON_TOSS),
@@ -1866,7 +1862,7 @@ cabin14_objs = [
         I('look', SAY("The top bunk. Its blanket has rotted to lace, and in the fold of it sits a rag doll with "
                       "a red bow. Pomme. Twenty-one years she's waited."), [SHOWN('pomme_doll')]),
         I('look', SAY("The top bunk, empty now except for the lace of the blanket.")),
-        I('hand', SAY(NEED_FLOAT), [BOOTED, SHOWN('pomme_doll')]),
+        I('hand', SAY(NEED_FLOAT), [STANDING, SHOWN('pomme_doll')]),
         I('hand', [GRAB('grab_float', [ADD('pomme'), HIDE('pomme_doll'), SCORE('pomme_found', 3),
                                        *SFX('item_pickup')]),
                    SAY("I take her up as gently as I can. She's light as a sponge, and her button eyes are both "
@@ -1956,9 +1952,9 @@ galley_objs = [
         I('look', [SF('need_lamp'), SAY("The provisions hatch, open, a ladder going down into the hold. Black as "
                                          "a coal hole. I'll want the lamp.")], [NHAS('lamp')]),
         I('look', SAY("The provisions hatch. My lamp shows the ladder going down into the hold.")),
-        I('move', SAY(NEED_BOOTS.replace("every push just pushes me away", "I'd bob back up the ladder")),
+        I('move', SAY(NEED_STAND.replace("every push just pushes me away", "I'd bob back up the ladder")),
           [AFLOAT]),
-        I('hand', SAY(NEED_BOOTS.replace("every push just pushes me away", "I'd bob back up the ladder")),
+        I('hand', SAY(NEED_STAND.replace("every push just pushes me away", "I'd bob back up the ladder")),
           [AFLOAT]),
         I('move', [SF('need_lamp'), SAY("I can't go down there blind. Teo has the electric lamp: he'll send it "
                                         "down the basket at the bow.")], [NHAS('lamp')]),
@@ -1976,7 +1972,7 @@ galley_objs = [
 # the room and then starts swimming": the played walk named the `walk` set, so a floating Ida was drawn on foot until
 # it ended). A scripted way in names no set unless only one mode can use it: she comes in as she is.
 PURSER_IN = [VIEW('purser', at=(476, 620), walk_in=False),
-             IF([BOOTED], [TRAVERSE([(70, 700), (330, 700), (476, 640)], 2.4, 'walk', facing='right')],
+             IF([STANDING], [TRAVERSE([(70, 700), (330, 700), (476, 640)], 2.4, 'walk', facing='right')],
                 # round 13 (the builder): afloat she came along the desk's front, but prone she hangs about 80 units
                 # over her feet's point, so she swam through the wastebasket and the desk's drawers (polish round 3).
                 # Now she swims in high through the arch, clear over the desk and its ledger (her whole figure above
@@ -2009,7 +2005,7 @@ music_objs = [
 # she takes from it from its left side, her glove in at the pouch's shelf (SAFE_REACH), standing or afloat
 SAFE_REACH = (636, 392)
 def SAFE_GRAB(deeds):
-    return IF([BOOTED], [GRAB('grab_high', deeds)], [GRAB('grab_float', deeds)])
+    return IF([STANDING], [GRAB('grab_high', deeds)], [GRAB('grab_float', deeds)])
 
 
 SAFE_OPEN = [SS('safe', 'open'), SHOW('safe_open'), SCORE('safe', 3), *SFX('safe_open')]
@@ -2034,7 +2030,7 @@ purser_objs = [
         # Polish round 1 (afloat her glove closed on the water a desk's width right of the book): the water she can
         # float in stops at the desk's right end, so afloat she glides in over its corner until the reach lands on
         # the right-hand page (LEDGER_REACH), takes it, and glides back to her spot
-        I('hand', [IF([BOOTED], [GRAB('grab_high', PAGE_TAKEN, 'left')],
+        I('hand', [IF([STANDING], [GRAB('grab_high', PAGE_TAKEN, 'left')],
                       [{'type': 'traverse', 'path': [list(LEDGER_REACH)], 'seconds': 0.6, 'sprite_set': 'swim',
                         'facing': 'left',
                         'then': [{'type': 'play_pose', 'facing': 'left', 'replay_speed': 1,
@@ -2099,7 +2095,7 @@ purser_objs = [
 wireless_objs = [
     obj('morse_chart', 'Morse card', 'A card pinned to the wall.', 92, 250, 64, 106, [
         I('look', CLOSE('closeup_morse')),
-        I('hand', SAY(NEED_FLOAT), [BOOTED, NF('card_taken')]),
+        I('hand', SAY(NEED_FLOAT), [STANDING, NF('card_taken')]),
         I('hand', [ADD('morse_card'), SHOW('card_gone'), SF('card_taken'), *SFX('paper'),
                    SAY("The operator's Morse card, in a celluloid sleeve. It comes off its pin in one piece.")],
           [NF('card_taken')]),
@@ -2164,7 +2160,7 @@ bridge_objs = [
         # polish round 6 (afloat she seemed to lie on the telegraph: its column crossed her waist): afloat the
         # telegraph's dial and column stand in front of her (TELEGRAPH_SHAPE, view.foreground), so she reaches from
         # behind it across to the table, and floats behind it as she says her line
-        I('hand', [IF([BOOTED], [GRAB('grab_high', LOG_TAKEN + [LOG_LINE], held='log_page_held_boot')],
+        I('hand', [IF([STANDING], [GRAB('grab_high', LOG_TAKEN + [LOG_LINE], held='log_page_held_boot')],
                       [GRAB('grab_float', LOG_TAKEN + [LOG_LINE], facing=LOG_SPOTS[0][2],
                             held='log_page_held_float')])], [NF('log_taken')]),
         I('hand', SAY("The rest of the log says what the inquiry said.")),
@@ -2186,7 +2182,7 @@ bridge_objs = [
              (150, 620, 'left'),
              # polish round 8: afloat she swims in from the door to the room's mid-water spot and turns to the sets,
              # as she comes up the shaft, so the hose runs one way on both arrivals (up the wall left of the receiver)
-             [IF([BOOTED], [VIEW('wireless', at=(878, 690))],
+             [IF([STANDING], [VIEW('wireless', at=(878, 690))],
                  [VIEW('wireless', at=(866, 400), walk_in=False),
                   # from where the door's arrival puts her (the arrival spots move it), so never a jump
                   TRAVERSE([FLOAT_AT['wireless'][:2]], 2.0, facing='left', from_here=True,
@@ -2261,7 +2257,7 @@ engine_objs = [
         # the spanner hangs on the open door's mesh: she goes to it, booted or afloat, and takes it in her hand.
         # Polish round 1 (she walked to the cage's middle, then 200 units back left to the spanner): once the store
         # is open its stand spot IS the reach spot (`walk_to_variants` below), so the click walks her there once
-        I('hand', [IF([BOOTED],
+        I('hand', [IF([STANDING],
                       [GRAB('grab_high', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'),
                                           *SFX('item_pickup')])],
                       [GRAB('grab_float', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'),
@@ -2270,7 +2266,7 @@ engine_objs = [
           [ST('store', 'open'), NF('spanner_taken')]),
         I('hand', SAY("Spare gauge glasses and a tin of tobacco. Nothing more I need.")),
     ], walk_to=(620, 560, 'up'),
-        walk_to_variants=[{'when': [ST('store', 'open'), BOOTED],
+        walk_to_variants=[{'when': [ST('store', 'open'), STANDING],
                            'walk_to': {'x': SPANNER_SPOT[0], 'y': SPANNER_SPOT[1], 'facing': 'right'}},
                           {'when': [ST('store', 'open')],
                            'walk_to': {'x': SPANNER_FLOAT[0], 'y': SPANNER_FLOAT[1], 'facing': 'right'}}]),
@@ -2292,7 +2288,7 @@ engine_objs = [
         U('lard', [REM('lard'), SS(HATCH, 'greased'), SF('hatch_greased'),
                    SAY("I work the lard into every thread, packing it round the bolt heads with my thumbs.")],
           [ST(HATCH, 'default')]),
-        U('spanner', SAY(NEED_BOOTS), [AFLOAT, ST(HATCH, 'greased')]),
+        U('spanner', SAY(NEED_STAND), [AFLOAT, ST(HATCH, 'greased')]),
         U('spanner', SAY("The spanner slips on rust and my arms nearly come off. They want grease first."),
           [ST(HATCH, 'default')]),
         U('spanner', [SS(HATCH, 'open'), SHOW('hatch_open'), SCORE('hatch', 3), *SFX('hatch_open'),
@@ -2309,13 +2305,13 @@ engine_objs = [
 TIN = 'tin_obj'
 # The one way up into the trapped air (Dec 19 2026): an iron ladder between the boilers, up through the silver to the
 # catwalk ledge, played on screen both ways (her climbing frame, hand over hand), and a small dry floor up there
-# (walk_area_variants on `on_ledge`). The boots stay on in here: floating anywhere made the climb unreadable.
+# (walk_area_variants on `on_ledge`). No floating in here: floating anywhere made the climb unreadable.
 LADDER_FOOT, LADDER_HEAD, LEDGE_STEP = (490, 604), (490, 330), (530, 326)
 ON_LEDGE, OFF_LEDGE = F('on_ledge'), NF('on_ledge')
 # (the floor switches first, as the route starts: a route's end is kept to the floor in force)
 CLIMB_UP = [SF('on_ledge'), TRAVERSE([LADDER_FOOT, LADDER_HEAD], 2.8, 'rope', facing='right',
                      then=[TRAVERSE([LADDER_HEAD, LEDGE_STEP], 0.5, 'rope', facing='right',
-                                    then=[SET_CHAR(sprite_set='idle', facing='right'), *SFX('boots_on'),
+                                    then=[SET_CHAR(sprite_set='idle', facing='right'),
                                           IF([NF('climbed_once')], [SF('climbed_once'),
                                              SAY("Up the ladder, out through the silver, and onto the ledge. My boots "
                                                  "ring on dry iron.")])])])]
@@ -2779,8 +2775,8 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
             bad = [p for p in ground['floor'] if not _inside(fa['floor'], *p) and _edge_dist(fa['floor'], *p) > 12]
             assert not bad, f'{id}: the floor leaves the water column at {bad[:3]}'
             v['walk_area'] = fa
-            v['walk_area_variants'] = [{'when': [BOOTED], 'walk_area': ground}]
-            if id in FLOAT_CAP:     # rising as the boots come off: only the water above the room's rest height
+            v['walk_area_variants'] = [{'when': [STANDING], 'walk_area': ground}]
+            if id in FLOAT_CAP:     # rising as the air goes in: only the water above the room's rest height
                 v['walk_area_variants'].insert(0, {'when': [F('rising')], 'walk_area': area(f'{id}_float_rest')})
             if id not in OUTSIDE:
                 v['character']['set_shadows'] = dict.fromkeys(FLOAT_SETS, False)
@@ -2831,7 +2827,7 @@ H_INSIDE_GENERAL = [
       [HAS('store_key')], nudge="An engine store, below."),
     H("The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.", [F('need_lamp'), NHAS('lamp')],
       nudge="I need light."),
-    H("The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+    H("The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, standing, not floating.",
       [ST(HATCH, 'default'), F('saw_hatch')], nudge="Rusted bolts want grease and a lever."),
     H("I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
       [F('tin_open'), NHAS('oilskin'), NHAS('sealed_cylinder')], nudge="Wax cracks in seawater."),
@@ -2871,7 +2867,7 @@ HINTS = {
         H_AIR, H_DUSK, H_DUSK_SLOW, H_HOME, H_PATROL,
     ],
     'promenade': [
-        H("The open porthole is my way in. Boots off (the Boots button, or B) to float up to it, then cut the "
+        H("The open porthole is my way in. Air in (the Air in button, or A) to float up to it, then cut the "
           "net with my knife.", nudge="Up there: a way in."),
         H("I should cut the ghost net with my knife, floating.", [AFLOAT, ST('ghost_net', 'default')],
           nudge="Tarred cord. A blade."),
@@ -3091,7 +3087,7 @@ LAUNCH_FALLBACKS = {
     # launch): name-free (batch v16); the people, Ida and the far scenery have their own Hand lines
     'hand': ["Not mine to fiddle with. Hands to myself up here."],
     'talk': ["Nobody out there can hear me over the pump."],
-    'move': ["That's staying put, and in lead boots so am I."],
+    'move': ["That's staying put, and in a hundred and sixty pounds of dress, so am I."],
     'use_item': ["That stays in my bag till I'm down below."],
     # first-room panel round 7 (the checklist: a Talk on nothing got the player's stock line): her own recorded take
     'empty': {'look': ["Sun on the planks, and the swell under them."], 'hand': ["Warm planks, wet with spray."],
@@ -3188,16 +3184,6 @@ REEF_LIFE = {
               "\"After you.\" It has no ears and no hurry.",
               ([(625, 130), (660, -50)], 6.0, 'right')),       # Dec 21 2026: it pulses up past her and away
 }
-# her boots left where she unclipped them (BOOTS_DOWN): one pair a room she can float in, drawn on the floor layer
-# (she floats in front), hidden until put down and gone again once she clips on (`visible_when`); in the file at the
-# room's own spot, never seen there (every way afloat into a room puts them down or away first)
-BOOTS_PROPS = []
-for v in views:
-    if v['id'] in FLOAT_ROOMS and have('sprites/prop_boots.png'):
-        BOOTS_PROPS.append(prop(f"boots_{v['id']}", 'Her boots', v['character']['x'], v['character']['y'],
-                                S('prop_boots', pass_through=True), visible=False, layer='floor',
-                                visible_when=[AFLOAT], walk_to={'x': v['character']['x'], 'y': v['character']['y']}))
-        v['objects'].insert(0, f"boots_{v['id']}")
 LIFE_OBJS = []
 for v in views:
     for n, (spr, x, y, flip) in enumerate(LIFE.get(v['id'], [])):
@@ -3245,7 +3231,7 @@ LAUNCH_FAR_MOVE = {
     'gull': "A gull goes where the wind and the fish say. Not where I say.",
     'corbett_launch': "If I could shove the Corbetts' launch out to sea from here, I would.",
     # round 8 (the critic: the island and the wheelhouse still said the stock "That's staying put"): batch v22, Emese
-    'island': "Move an island? I can barely move in these boots.",
+    'island': "Move an island? I can barely move in this dress.",
     'wheelhouse': "Teo built that wheelhouse round his kettle. It isn't going anywhere.",
 }
 # First-room panel round 9 (the critic: "Nobody out there can hear me over the pump." answered Talk on the phonograph,
@@ -3938,9 +3924,9 @@ EVENTS = [
                  CHECKPOINT('inside', text='the stair hall')]},
     {'id': 'key_story', 'trigger': HAS('store_key'), 'one_shot': True,
      'effects': [DELAY(0.5, [SF('key_said')])]},
-    # the boiler room is boots-on only (its one way up is the ladder): come in afloat, she clips them on at the hatch
+    # the boiler room is standing only (its one way up is the ladder): come in afloat, she lets her air out at the hatch
     {'id': 'boiler_boots', 'trigger': ALL(INV('boiler'), AFLOAT), 'one_shot': False,
-     'effects': [SF('afloat', 'false'), SET_CHAR(sprite_set='idle'), *SFX('boots_on')]},
+     'effects': [SF('afloat', 'false'), SET_CHAR(sprite_set='idle'), *SFX('air_out')]},
     {'id': 'saw_hatch', 'trigger': INV('engine'), 'one_shot': True,
      'effects': [SF('saw_hatch')]},
     {'id': 'deep_first', 'trigger': INV('hold'), 'one_shot': True,
@@ -3963,12 +3949,12 @@ EVENTS = [
      'effects': [SF('moray_door', 'false'), SF('moray_warned', 'false')]},
     {'id': 'moray_forgets', 'trigger': {'type': 'all_of', 'conditions': [NOT_IN('stern'), F('moray_warned')]},
      'effects': [SF('moray_warned', 'false')]},
-    # the first time on the promenade, under the overhang: Teo makes the boots the obvious next thing
+    # the first time on the promenade, under the overhang: Teo makes the air the obvious next thing
     {'id': 'promenade_first', 'trigger': INV('promenade'), 'one_shot': True,
      'effects': [SEQ(BEAT(SAY("Her side, high as a church, and one porthole open in it. My way in.")),
-                     BEAT(TEO("Right up against her side there, you can unclip your boots and float up to that "
-                              "porthole, a hand on her iron. Boots off, and only there."), after_voice=True, wait=0.4),
-                     BEAT(SAY(TIP_BOOTS), after_voice=True, wait=0.3))]},
+                     BEAT(TEO("Right up against her side there, you can let air into your dress and float up to "
+                              "that porthole, a hand on her iron. Air in, and only there."), after_voice=True, wait=0.4),
+                     BEAT(SAY(TIP_AIR), after_voice=True, wait=0.3))]},
     {'id': 'grouper_quiet', 'trigger': {'type': 'all_of',
                                         'conditions': [INV('ballroom'),
                                                        F('funnel_rung'), SHOWN('grouper_roost')]},
@@ -3984,8 +3970,8 @@ adventure = {
         'title': 'The Wreck of the Marguerite',
         'description': ("1922. Ida Varga, a salvage diver's apprentice, goes down in a brass helmet to the "
                         "liner Marguerite, sunk on the Lantern Reef in 1901, for the daughter of the man the "
-                        "inquiry blamed. A rival crew will blast the hull at dusk. Walk the bottom in weighted "
-                        "boots, take them off to float, and find what the chief engineer left where the fire "
+                        "inquiry blamed. A rival crew will blast the hull at dusk. Walk the bottom, let air "
+                        "into your dress to float, and find what the chief engineer left where the fire "
                         "lived and the sea couldn't reach. Mind the edges: the wreck, the deep and the people "
                         "in it can all kill a careless diver."),
         'tagline': "Fifteen fathoms down, a drowned liner holds the truth about the night she sank.",
@@ -3998,6 +3984,9 @@ adventure = {
                  'feature: patrol', 'mystery', 'danger'],
         'version': '1.0',
         'lint': {'hud_words': True, 'locale': 'en-GB', 'secrets_off_route': True,
+                 # Jan 2 2027: the one rule said where floating is wanted (NEED_FLOAT and the hall porthole), as
+                 # the old 'Boots off.' lines said it; kept the same on purpose so the player learns it
+                 'repetition': {'allow': ["I'd have to float up to it"]},
                  # polish round 1: every pose she speaks from moves her mouth (or her bubbles), but these: the
                  # reach standing (on the launch's deck in the open air, and side-on, the face behind the side
                  # port), the pry and the tin kneels in the boiler room's dry air pocket (side-on: no face, no water)
@@ -4172,7 +4161,7 @@ adventure = {
     'views': views,
     'items': items,
     'combinations': COMBOS,
-    'objects': [ida, *BOOTS_PROPS, *launch_objs, *descent_objs, *sunset_objs, *bow_objs, *promenade_objs, *funnel_objs, *stern_objs,
+    'objects': [ida, *launch_objs, *descent_objs, *sunset_objs, *bow_objs, *promenade_objs, *funnel_objs, *stern_objs,
                 *staircase_objs, *ballroom_objs, *cabin14_objs, *dining_objs, *galley_objs, *music_objs,
                 *purser_objs, *wireless_objs, *bridge_objs, *hold_objs, *engine_objs, *boiler_objs, *stokehold_objs, *LIFE_OBJS,
                 *TENANT_OBJS],
@@ -4308,7 +4297,7 @@ def two_spots(adventure):
         if o['id'] in TWO_SPOTS:
             (ax, ay, af), (bx, by, bf) = TWO_SPOTS[o['id']]
             o['walk_to'] = {'x': ax, 'y': ay, 'facing': af}
-            o['walk_to_variants'] = [{'when': [BOOTED], 'walk_to': {'x': bx, 'y': by, 'facing': bf}}]
+            o['walk_to_variants'] = [{'when': [STANDING], 'walk_to': {'x': bx, 'y': by, 'facing': bf}}]
             if o['id'] in TALK_AT_SPOT:
                 o['talk_range'] = TALK_AT_SPOT[o['id']]
                 # the walk ends facing up at him (he is above her), a row the prone float has no art for, so she
@@ -4354,7 +4343,7 @@ def snap_to_floors(adventure):
             fix(where[o['id']], o['walk_to'], o['id'], use_float=o['id'] in FLOAT_SPOTS,
                 use_ledge=o['id'] in LEDGE_SPOTS)
         for wv in o.get('walk_to_variants', []):    # the booted spot: on the boots' floor
-            if o['id'] in where and wv['when'] == [BOOTED]:
+            if o['id'] in where and wv['when'] == [STANDING]:
                 fix(where[o['id']], wv['walk_to'], o['id'] + ' (booted)')
 
     def walk_(n, label):
