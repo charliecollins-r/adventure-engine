@@ -8,6 +8,13 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Jan 2 2027: the Tinker's lessons folded into the dark factory guide
+
+- **Why:** before the owner funds the next dark-factory adventure, the owner asked for an audit across all of the Tinker's rounds so the next factory game avoids every find first try ("We must improve the process every time so the dark factory improves to my taste"). The Tinker took two design reviews, a script pass, nine whole-game rounds, twelve first-room passes and nineteen Polish Lead passes, and few of their lessons had reached the agent guide.
+- **The ledger:** `adventures/the-tinker-and-the-stolen-tick/LESSONS.md` lists 74 distinct lessons from `design.md` → Rounds, the commit bodies on `claude/tinker-factory`, `progress/status.json`, the hand-off notes, the `metadata.lint` accepts and the session's last transcript page. It groups them as hands, mouths, walks and joins, saves, audio, words, first room, opening and ending, layout, fairness, proof size and process, and marks each as already in the guide (24), sharpened (20) or added (30). It ends with twelve proposed checks, not built.
+- **The guide** (`.claude/skills/adventure-builder/SKILL.md`): the First-Try Checklist's At a glance gains the uncovered rules, each cited "(the Tinker, round N)". Among them: the join drawn for whatever is tied; finds held up on the empty side; one prop one size; knowledge gated like names; `walk_area_variants` first-match; `move_object` facing; stand-in sprites unfiltered; films that land in a room dressed as it; staging that never reads a puzzle flag; death cards from the live state. A Tinker block heads its finds. The Dark Factory section gets the rest: a line-count estimate from the answer matrix, with quota and double-billing checks, in the budget guidance; voicing once the whole-game panel holds (phase 4); the class sweeps in the self-audit (phase 6); whole-game and first-room panels on one commit every full round (phase 10); the stall rule counting a single persona's passes, and "a reviewer's list is a sample".
+- **The review panel** (`.claude/skills/review-dashboard/SKILL.md`): the stall rule counts the Polish Lead's own passes, and the Polish Lead reports classes with counts, films one big moment from the route and plays one stretch skipping every line.
+
 ## Jan 2 2027: the Tinker voiced in full, footsteps from the library
 
 - **Why:** the owner's go in the coordinating session: voice The Tinker and the Stolen Tick in full (about 17,500 credits, a hard cap of 20,000) and move its footsteps to the shared library.

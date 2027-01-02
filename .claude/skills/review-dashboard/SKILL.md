@@ -38,7 +38,10 @@ new menu adventure, near 9 before anyone outside their circle plays it.
 - **Scope discipline.** A first-room reviewer judges only the card, the opening and the first room: later rooms are out
   of scope even when broken (the whole-game panel's job). A whole-game reviewer may note the first room but scores the game.
 - **The stall rule.** Two rounds that move the average by less than 0.1, or an item back "partly" twice: change approach
-  (re-prompt instead of patching, restage or cut the beat, build the missing check) rather than grind.
+  (re-prompt instead of patching, restage or cut the beat, build the missing check) rather than grind. It counts a
+  single persona's passes too: the Tinker's Polish Lead sat at 9.45-9.47 for seven passes (rounds 13-19), each fresh
+  reviewer sampling four to nine new small things. At a plateau, run the agent guide's phase 6 sweeps and ask for
+  every finding by class, not another sample.
 - **A busy machine.** One browser suite at a time per dev server; parallel games each on their own port
   (`--base http://localhost:<port>`). A single timing miss under load is load: re-run that stop alone before reporting it.
 
@@ -164,6 +167,13 @@ the screenshot (`role: "now"`), the exact object or frame, and the fix:
 
 `score` answers: "would a picky player find nothing to screenshot and mock?" A 9 means a full pass at 200% found
 nothing a player would notice.
+
+**Report classes, not a sample (the Tinker, Dec 2026).** When a find is one instance of a kind (a hand short of its
+thing, a facing flick, a mouth off its face, a prop missing for a frame), say so in the item: name the class, how many
+instances you saw and where you looked, and say what sweep would find the rest. Before scoring, film at least one big
+moment the way a player comes to it (from the route, not a code), and play one stretch skipping every line: anything
+still locked, held or posed once nobody talks is a find. The Tinker's last three polish rounds each ended on a class
+the first build already had.
 
 ### The World Builder persona
 
