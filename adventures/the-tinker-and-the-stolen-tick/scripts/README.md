@@ -4,7 +4,7 @@
 
 | Script | Reads | Writes |
 | --- | --- | --- |
-| `build_adventure.py` | `parts/`, `sprites/*.json`, `backgrounds/floor_masks/`, `audio/`, `audio/voice/voices.json`, `playthrough/route.json` | `adventure.json`: views, items, hints, passwords (states replayed from the route), secrets. `--no-passwords` builds without the route, `--help` says the rest |
+| `build_adventure.py` | `parts/`, `sprites/*.json`, `backgrounds/floor_masks/`, `audio/`, `tools/sounds/footsteps/`, `audio/voice/voices.json`, `playthrough/route.json` | `adventure.json`: views, items, hints, passwords (states replayed from the route), secrets. `--no-passwords` builds without the route, `--help` says the rest |
 | `parts/shared.py` | `sprites/jory.json` | what every room uses: the game grid (`G`, `BOX`), Jory's sets and poses, staged moments, sounds |
 | `parts/green.py`, `parts/tower.py`, `parts/loft.py`, `parts/church.py`, `parts/cross.py`, `parts/bridge.py`, `parts/garden.py`, `parts/parlour.py` | | one room each: its things, people, dangers and hints |
 | `parts/opening.py` | the sheets' sidecars | the narrated opening, the wake, seven o'clock, the win card |
@@ -14,7 +14,7 @@
 | `build_sprites.py` (with `walk_legs.py`) | `sprites/raw/`, `items/raw/` | every sprite with its sidecar, `sprites/jory.json`, `portraits/`, `items/` |
 | `build_props.py` | the rooms and raw sheets | the props, the sign and label close-ups, `backgrounds/loft_theft.webp` |
 | `build_floors.py` | | `backgrounds/floor_masks/<view>.png`, each proved against its traced floor |
-| `make_audio.py` | `recorded_sfx.json`, `music.json`, `audio/source/` | every effect, bed, footstep, chime and music loop, mastered |
+| `make_audio.py` | `recorded_sfx.json`, `music.json`, `audio/source/` | every effect, bed, chime and music loop, mastered (the footsteps come from the shared library, copied by `build_adventure.py`) |
 | `voice_batch.py` | `adventure.json`, `voice_tags.json` | `voice_takes.json`: each line's take, voice and tag, in the order to record |
 | `hear.py` | clips | what a listener model hears in each (words, age, faults): the check for takes nobody has heard. `casting.json` holds the auditions |
 | `mouths.py` | Jory's and the cast's sheets, `adventure.json` | every head shut and wide open at seven times its size, its mouth where the player draws it: look at it after any new pose |

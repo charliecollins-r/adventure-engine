@@ -8,6 +8,16 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Jan 2 2027: the Tinker voiced in full, footsteps from the library
+
+- **Why:** the owner's go in the coordinating session: voice The Tinker and the Stolen Tick in full (about 17,500 credits, a hard cap of 20,000) and move its footsteps to the shared library.
+- **Voices:** the 647 takes waiting in `scripts/voice_takes.json` (620 of Jory's, 27 of the cast's) recorded through the ElevenLabs HTTP API with `tools/advkit/voicegen.py`, each in the voice and tag the file gives, one generation each, never retried: 39,144 characters, 17,211 credits by the responses' Character-Cost headers (0.44 a character). `voice_batch.py` missed the rooms' own catch-alls (`view.fallbacks`: the wall, the fog, the nettles); it reads them now, and their 33 lines were recorded too (1,502 characters, 649 credits). 17,860 credits in all. The generator now attaches a take to a catch-all as `{text, voice}` and to a combination's line (`voice_catch_alls`). `voice.py --report`: 2,049 of 2,049 lines voiced. Two clips no line uses any more were deleted (`jory_815`, a line since cut, and `jory_1035`, a line re-recorded as `jory_1298` after its take had dropped out of the takes file); their raw takes stay. The package grew to 45.5 MB, so `pack.json`'s budget is 46.5.
+- **Footsteps:** `STEPSETS` in `build_adventure.py` names a library surface per room and `advkit.footsteps.use_surface` copies it into `audio/steps/`: grass on the green (and Jory's own default), wooden boards in the tower and the parlour, creaky boards in the bell loft, gravel in the churchyard and on the bridge's bank, dirt at the crossroads and on the witch's path. The code-made steps (`make_audio.py` `step()`) and their 30 files are gone.
+- **Checks:** `make.py check --strict` and `showcase --strict` pass; `route-check.mjs` wins with 40 of 40; `restores.mjs` passes. It has no `test-starts.json` (a Workshop item never had one), so `test-starts.mjs --check` calls it stale as before. No soft-lock proof was run (no puzzle logic changed).
+- **Files:** `adventures/the-tinker-and-the-stolen-tick/` (`scripts/build_adventure.py`, `make_audio.py`, `voice_batch.py`, `voice_takes.json`, `audio/voice/`, `audio/steps/`, `adventure.json`, `pack.json`, `design.md`, `scripts/README.md`, `audio/CREDITS.md`), CLAUDE.md.
+
+---
+
 ## Jan 2 2027: the Marguerite floats on air, her boots stay on
 
 - **Why:** the owner: "maybe keep the boots on and use the air methodology to sink or swim. remove references to weighted boots in all dialogue and make sure everything impacted is rewritten and voiced to make it make sense". Ida took her weighted boots off to float and carried or dropped them, which made no physical sense. A real hard-hat diver kept the boots on and rose or sank with the suit's air: shut the exhaust valve and the dress fills and lifts, open it and the air rushes out. Too much air in open water and the suit balloons ("blowing up"), which is what Teo's warning and Up Like a Cork already said.
