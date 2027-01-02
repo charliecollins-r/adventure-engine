@@ -52,20 +52,21 @@
    "prompt": "One heavy lead-soled diving boot setting down on silt and iron: a soft dull thump, heard underwater through a diver's brass helmet, muffled and close, no music"
   },
   {
-   "name": "boots_off",
-   "out": "audio/boots_off.mp3",
+   "name": "air_in",
+   "out": "audio/air_in.mp3",
    "seconds": 2.0,
    "lufs": -19,
-   "prompt": "Brass buckles unclipping from heavy lead diving boots, then a rush of bubbles as the diver floats up, heard underwater through a diver's brass helmet, muffled and close, no music",
-   "af": ",lowpass=f=3500"
+   "prompt": "Compressed air hissing into an old canvas diving suit as the diver's brass helmet exhaust valve is screwed shut, the suit swelling with a soft creak of rubber and a few slow bubbles, heard underwater from inside a brass diving helmet, muffled and close, no music",
+   "af": ",lowpass=f=3500",
+   "note": "Jan 2 2027: the boots stay on and air floats her (was boots_off, buckles unclipping)"
   },
   {
-   "name": "boots_on",
-   "out": "audio/boots_on.mp3",
+   "name": "air_out",
+   "out": "audio/air_out.mp3",
    "seconds": 2.0,
    "lufs": -19,
-   "prompt": "A diver buckling heavy lead diving boots back on: two brass buckles fastened one after the other with metal clicks, a strap pulled tight, then the boots set down with a heavy thud on the deck, heard underwater through a diver's brass helmet, muffled and close, no music",
-   "note": "the first take (Dec 22 2026) was a single 0.2 s click against boots_off's 1.4 s: fetched once more"
+   "prompt": "A diver's brass helmet exhaust valve opened: a strong rush of air bubbles venting out and rising, then the heavy diving dress settling with a soft dull thump of lead boots on the deck, heard underwater from inside a brass diving helmet, muffled and close, no music",
+   "note": "Jan 2 2027: the boots stay on and air floats her (was boots_on, buckles fastened)"
   },
   {
    "name": "whoosh",

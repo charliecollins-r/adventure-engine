@@ -185,14 +185,14 @@ def paper(secs=0.8):
     return wet(sfx.noise(secs, 600, 4000) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 5 * tt))) * np.sin(np.pi * tt / secs), 2500)
 
 
-def boots(off=True):
-    """Unlacing the lead boots: two heavy clunks on the deck, and her rising with a rush of bubbles (or settling)."""
+def air(fill=True):
+    """Her suit's air (the stand-in until the recorded take): a hiss of air filling the dress as she rises, or a rush
+    of bubbles out of the helmet's exhaust as she sinks to stand."""
     secs = 2.0
-    c1, c2 = wet(sfx.clunk(0.7), 1200), wet(sfx.clunk(0.7), 1100)
-    rise = sfx.noise(secs, 200, 1500) * np.sin(np.pi * sfx.t(secs) / secs) ** 2 * 0.5 + bubbles(secs, 18, 3) * 0.6
-    if off:
-        return sfx.norm(mix(secs, (c1, 0.0, 1.0), (c2, 0.35, 0.9), (rise, 0.5, 0.8)))
-    return sfx.norm(mix(secs, (rise[::-1], 0.0, 0.6), (c1, 1.2, 1.0), (c2, 1.5, 0.9)))
+    hiss = sfx.noise(secs, 1500, 5000) * np.sin(np.pi * sfx.t(secs) / secs) ** 2 * 0.5
+    if fill:
+        return sfx.norm(mix(secs, (wet(hiss, 3000), 0.0, 0.8), (bubbles(secs, 6, 6), 0.6, 0.4)))
+    return sfx.norm(mix(secs, (bubbles(secs, 22, 3), 0.0, 0.9), (wet(hiss[::-1], 2500), 0.0, 0.4)))
 
 
 def basket(secs=2.4):
@@ -220,7 +220,7 @@ FX = [
     ('cut', rasp_cut(), -20), ('hiss', hiss(), -21), ('helmet_hiss', wet(hiss(1.8), 4000), -21),
     ('breath', breath(), -19), ('gasp', gasp(), -19), ('whoosh', wet(whoosh(), 1400), -20),
     ('grouper', wet(gulp(), 1200), -19), ('crackle', crackle(), -22), ('piano', piano(), -20),
-    ('paper', paper(), -21), ('boots_off', boots(True), -19), ('boots_on', boots(False), -19),
+    ('paper', paper(), -21), ('air_in', air(True), -19), ('air_out', air(False), -19),
     ('basket', basket(), -20), ('unlock', wet(sfx.twist(), 2200), -19),
     ('dial', wet(sfx.snap(0.25), 3000), -22), ('hatch_open', wet(mix(2.6, (creak(2.0, 90, 4), 0, 1.0),
                                                                    (sfx.clunk(0.8), 1.8, 0.8)), 1600), -18),

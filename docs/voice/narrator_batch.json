@@ -261,17 +261,17 @@
           "kind": "death",
           "title": "Up Like a Cork",
           "where": [
-            "boots_off_open",
+            "air_in_open",
             "ida"
           ],
-          "text": "Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, and the air in your own blood comes up with you. Teo did warn you. In open water the boots stay on: float only under the ship's iron.",
-          "prompt": "[dry, wry, measured, a little grave] Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, and the air in your own blood comes up with you. Teo did warn you. In open water the boots stay on: float only under the ship's iron.",
+          "text": "Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, and the air in your own blood comes up with you. Teo did warn you. In open water, keep the air out of your dress: float only under the ship's iron.",
+          "prompt": "[dry, wry, measured, a little grave] Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, and the air in your own blood comes up with you. Teo did warn you. In open water, keep the air out of your dress: float only under the ship's iron.",
           "status": "recorded",
           "clip": "death_up_like_a_cork",
           "install_as": "audio/voice/death_up_like_a_cork.mp3",
-          "chars": 220,
-          "installed_as": "audio/voice/narrator_7187c8fb.mp3",
-          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
+          "chars": 234,
+          "installed_as": "audio/voice/narrator_4a96f2fe.mp3",
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026; re-recorded Jan 2 2027 (batch v24: air, not boots)"
         },
         {
           "kind": "death",

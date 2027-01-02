@@ -2043,10 +2043,10 @@ A patrol stop with **`sense`** notices the player only within `radius` (960x720 
                { "type": "sense", "radius": 2, "kinds": [ { "label": "Cold air", "views": ["fold_3", "fold_8"] } ] } ] } ]
 ```
 
-A game's **main action** (a diver's weighted boots, a lantern she lights and douses) should be impossible to miss: `"prominent": true` draws it as a large button in the bottom-left corner of the picture that never fades with the HUD, instead of a small one in the top row. `"key": "B"` (one letter or digit; not J, I, F or T, which the player already uses) runs it from the keyboard and is shown on the button; the key works only while the button is on screen. Two actions whose `when`s never hold together can share a key and a spot, like "Boots off" and "Boots on":
+A game's **main action** (a diver letting air into her suit to float and out of it to stand, a lantern she lights and douses) should be impossible to miss: `"prominent": true` draws it as a large button in the bottom-left corner of the picture that never fades with the HUD, instead of a small one in the top row. `"key": "A"` (one letter or digit; not J, I, F or T, which the player already uses) runs it from the keyboard and is shown on the button; the key works only while the button is on screen. Two actions whose `when`s never hold together can share a key and a spot, like the Marguerite's "Air in" and "Air out":
 
 ```json
-{ "id": "boots_off", "label": "Boots off", "prominent": true, "key": "B", "when": [ { "type": "flag_not", "flag": "afloat" } ], "effects": [ ... ] }
+{ "id": "air_in", "label": "Air in", "prominent": true, "key": "A", "when": [ { "type": "flag_not", "flag": "afloat" } ], "effects": [ ... ] }
 ```
 
 ### Rhythm widget

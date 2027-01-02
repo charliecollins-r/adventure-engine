@@ -1383,19 +1383,7 @@ PROPS = {'basket': 14, 'pomme': 10, 'tin': 10, 'tin_open': 12, 'pocket_watch': 6
 for name, cw in PROPS.items():
     save([small(name, cw)], f'prop_{name}', frame_rate=0)
 
-# her boots standing empty where she unclipped them (polish round 2: she floated up and her boots were nowhere; read
-# small from the icon they were mush): her own front idle frame's boots, the bottom 12 rows (the leather band down),
-# each shaft's cut top closed with a dark row so it reads as an opening
-_feet = all_cells[0][-12:].copy()
-_feet = S.crop_to_content(_feet)
-_top = _feet[0, :, 3] > 0
-_feet[0, _top] = (24, 26, 34, 255)
-_cols = np.nonzero(_feet[..., 3].any(0))[0]
-_gap = [c for c in range(_cols.min(), _cols.max()) if not _feet[:, c, 3].any()]
-if _gap:                                   # set down side by side, two columns apart, not in her stance
-    _l, _r = _feet[:, :_gap[0]], _feet[:, _gap[-1] + 1:]
-    _feet = np.concatenate([_l, np.zeros((_feet.shape[0], 2, 4), _feet.dtype), _r], axis=1)
-save([_feet], 'prop_boots', frame_rate=0)
+# (her boots left standing empty, `prop_boots`, retired on Jan 2 2027: the boots stay on and air floats her)
 
 
 

@@ -3,7 +3,7 @@
 **Audience:** grown-up adventure players, King's Quest V level (the owner, Dec 17 2026: tone, difficulty and danger,
 never adult themes or gore). **Danger:** nine ways to die, each fair: the hazard is seen or said first, and the first
 careless try only warns (Teo, Sully or the thing itself); the second kills, on a dry card the narrator reads to the
-player ("you") that ends on what to do instead. The torn plates at the reef (Cut Line), boots off in open water (Up Like a Cork), swimming into the
+player ("you") that ends on what to do instead. The torn plates at the reef (Cut Line), letting air into her dress in open water (Up Like a Cork), swimming into the
 ghost net (Fouled), the gilt rail hanging by one bracket in the stair hall (Gilt Edge), poking Bartholomew (Bartholomew
 Keeps It), running out of air a second time (Out of Air: Teo pumps her back once), and the Corbetts' firing wire at dusk
 (A Second Sinking), the moray under the stern's rudder (The Landlord: walk up to its door and it lunges, short of
@@ -24,7 +24,8 @@ re-take Teo's keepsake line naming all five (batch v11, one take, 74 credits).
 A beautiful underwater adventure with a shipwreck, "really beautiful, shockingly good and cohesive", with amazing
 colours like the jungle one. Genuinely clever puzzles; every item with a real purpose and context, so the player is
 never lost. 19 screens, about 24 items. A variety of positions for the hero: she starts on the ground (the launch's
-deck), goes down; outside and inside; sometimes walking on the bottom in weighted boots, sometimes floating. Every
+deck), goes down; outside and inside; sometimes walking on the bottom with the air let out of her dress, sometimes floating on it (her weighted boots
+stay on the whole game). Every
 adventure opens with a ~10 s animated intro that shows what happened (since Dec 19 2026: 20-30 s, narrated, several
 scenes; this one is about 28 s, below).
 
@@ -54,145 +55,31 @@ says what happened and asks someone to tell his girl he stayed on purpose. Sully
 
 | Mode | Sprite sets | Floor | What it's for |
 | --- | --- | --- | --- |
-| **Boots on** (walking) | `idle`, `walk` (a heavy, deliberate diver's walk), `talk` | the room's `walk_area`: the sand, the deck, the wall that is now a floor | anything that needs purchase: prying, turning a spanner, hammering, standing in the deep |
-| **Boots off** (floating) | `float` (her `walk` is `swim`: a slow side-on breaststroke), no footsteps | `walk_area_variants` on the flag `afloat`: the same floor plus the high places (the porthole, the bunk, the roost, the shaft, the air pocket's ledge), `motion: "smooth"` | reaching high things, going up a shaft |
+| **Air out** (standing) | `idle`, `walk` (a heavy, deliberate diver's walk), `talk` | the room's `walk_area`: the sand, the deck, the wall that is now a floor | anything that needs purchase: prying, turning a spanner, hammering, standing in the deep |
+| **Air in** (floating) | `float` (her `walk` is `swim`: a slow side-on breaststroke), no footsteps | `walk_area_variants` on the flag `afloat`: the same floor plus the high places (the porthole, the bunk, the roost, the shaft, the air pocket's ledge), `motion: "smooth"` | reaching high things, going up a shaft |
 
-Boots come off and on with one big button bottom left, key **B** (`setting.actions` with `prominent: true` and
-`key: "B"`: **Boots off**, **Boots on**; Dec 19 2026, it used to hide in the top corner), which run
-`unequip_item`/`equip_item` on the `boots` item, set the `afloat` flag and swap the sprite set (`set_character`).
-Teo forbids boots off in open water (a diver who "blows up" rises like a cork): outside, the button only shows on the
-promenade (Amidships), right up against her side under the open porthole; on the open-water screens (the descent, the
-bow, the funnel, the stern) there is no button at all (round 12: a button offered there, whose second press killed,
-read as a trap). Up Like a Cork is only for a diver who unclips her own boots there on purpose (a Hand on herself),
-warned by Teo the first time. Exits that need one mode say so in the other: "I'd bob straight back up:
-boots on to go down", "Boots off to rise up the shaft". The rule the player learns: **floating reaches, standing
-pushes.** Inside the boiler room's air pocket she is out of the water and heavy again, so she can pry there afloat.
-
-Her lamp is a wearable on a `chest` anchor (`wearable.anchor`, points per frame in every set), drawn on her
-breastplate, lit (a glow light in the dark rooms' `lighting_variants`). In the hold (round 12) the lamp's light is
-real: the room is graded dark and her lamp is a tight white pool that goes where she goes (a light with
-`follow: "hero"`, `ambient_lighting.blend: "screen"`), so "My lamp makes a white room in the dark" is what the
-screen shows. The hold's hose comes down from the galley's hatch, and she steps off
-the ladder onto the plates in front of the motor car, clear of the scorpionfish's crates.
-
-Her hose is one plain tan line (owner, Dec 29 2026: back to the simple hose it was, after the later floor runs,
-slack bows and rises up her back stuck out everywhere): from where it comes into each room (`HOSE_FROM`) to the back
-of her helmet, sagging a little, standing or swimming (`hose_tether` in the generator). On the launch it runs from
-Teo's coil, and the opening's last shot draws the same line (`sprites/hose_landing.png`), so it is on her from the
-first frame she is seen.
-
-## The map (19 screens)
-
-```
- SURFACE   [launch] ── [descent]
-                           │ (down the shot line)
- OUTSIDE   [bow] ── [promenade] ── [funnel] ── [stern]
-                        │ porthole (float)
- INSIDE    [ballroom] ── [staircase] ── [dining] ── [galley]
-               │          │      │                     │ provisions hatch (boots, lamp)
-           [cabin14]   [music]  shaft up (float)     [hold] ── [engine] ── [boiler] ── [stokehold]
-                          │      │                              (hatch: spanner)   (scenic, round 7)
-                       [purser] [wireless] ── [bridge]
-```
-
-**One ship, read left to right (owner, Dec 20 2026: "what ship is being shown behind there?").** The outside is the
-liner's side seen from the sand, bow at the left and stern at the right, and every screen says so: from the reef
-under the launch she is seen whole, far off to the right with her bow toward us; walking right arrives at the left edge
-of the next screen (`bow` → `promenade` → `funnel` → `stern`) and left at the right edge; her hull is always behind the
-sand, never in front of it, in one palette (black riveted plating, rust-orange patches, a white rail, brass ports).
-The reef's wreckage is a few small scraps of her own plating on the sand left of the line (its Look and its death
-always said plates; the picture used to show a small second boat). The promenade's teak deck sits in her iron: plating
-with a brass port either side, a white frame edge where iron meets teak, the deck's white girder along the planks'
-foot (all since replaced by her hull side, below). Five masked Gemini edits in two passes (`scripts/prompts/edit_*_one_ship.txt`, then `edit_descent_debris.txt`
-and `edit_promenade_hull.txt` on the owner's second look), each with the bow attached as her look, merged by
-`build_rooms.py` `EDITS`. A third pass (three more edits, each masked on the room as merged): her iron runs out of
-the promenade's top and both sides with no water anywhere above the sand (its hull had rounded top corners, a box on
-the sand), the hull behind the funnel runs on to the left edge instead of ending in a rounded stern mid-ship, and the
-far liner from the reef is long, low and dark with a row of ports and only a stump where her funnel stood (it lies
-fallen two screens on; the second pass drew her pale and short with a funnel standing, a small steamer).
-
-**Every reef screen has its own edges (owner, Dec 22 2026: "make sure that the left and the right side are never
-copied like that ... it's going to scream AI created").** Every room drawn with the bow attached had copied its frame:
-the same orange branching coral, purple tube sponges and sea fan in the lower left, the same purple coral and kelp in
-the lower right, the same clump at the hull's foot and the same pebbles in the sand (up to 32% of an outer third
-identical between two screens). The bow, Amidships, the funnel and the stern are now whole new pictures, each drawn
-with the room as it stood attached as its layout (its copied corners and sand left grey) and its own edges, fitting
-where along her it lies: at the **bow** a shelf of reef rock with a green brain coral and yellow tube sponges, and
-low pale-blue staghorn and a half-buried cargo barrel at the right foot, the sand above them left open as the way on;
-**Amidships** a fallen plain white lifebuoy with a coil of rope and green sea grapes, and a dark-red sea fan on a
-boulder over a giant clam; at the **funnel** spilled coal and a broken funnel stay with yellow sea whips, and brown
-barrel sponges over pale green bubble coral; at the **stern** volcanic rock with sea lettuce and an orange
-elephant-ear sponge, and the moray's black hollow under a rock ledge by the rudder's foot with red sea grass and coral
-rubble. Hull, ports, porthole, davit, tear, funnel, propellers, rudder and both lines stand where they stood, so only
-the floors, a few stand spots and the funnel's two boxes were refitted. Five calls, $0.34 (the bow re-prompted: its
-first try stood a barrel across the way on). `tools/check-edge-copies.py` runs in `make.py check`; the boiler room
-and stokehold (one room seen twice) and three pairs that share only plain open water or sand are accepted in
-`metadata.lint.edge_copies`.
-
-**Every interior has its own corners (owner, Dec 22 2026, the same ask).** Ten interiors drawn with the bow attached
-had kept its orange branching coral at the lower left and its purple coral and kelp at the lower right. Each was drawn
-again whole, one Gemini call, with the room as built attached as its layout and those corners painted flat grey, so it
-fills them with what belongs in that room: the **stair hall** a gilt chair and a toppled blue-and-white jardiniere, the
-fallen chandelier and an empty frame; the **dining saloon** a plate rack spilling plates and a rolled tablecloth, a
-tipped wine cooler with bottles and a decanter; the **galley** a toppled copper stockpot and enamel mugs, tins, a
-cleaver and a rolling pin; the **music salon** a music stand with loose sheets and a violin case, a cello and a
-stool; the **purser's office** a drawer of tickets, a basket and an inkstand, a mail sack and a brass desk lamp;
-**cabin 14** a hatbox and buttoned boots, a steamer trunk; the **bridge** the ship's bell and a red and green lantern,
-rolled charts and a sextant in its box; the **hold** mail sacks spilling letters, a cargo net and crates; the
-**engine room** a toolbox, a coil of line and an oil can, fallen pipes and a valve wheel; the **boiler room** a fire
-rake and an ash bucket, a cracked gauge and a pipe. Everything the game uses stands where it stood (the porthole and
-the collapsed stair, the safe, the store and its padlock, the hatch, the ledge and its ladder), so only the floors
-(cut short of the new corner things, top to foot), the hose's floor points in the deep rooms and the purser's way
-back were refitted. The open safe and the open store and hatch are masked edits of the new rooms. Twelve calls,
-$0.81. A harsh review then found the same coral motifs recurring inside the rooms (a pink branching coral high in a ceiling corner, a coral-and-kelp rock shelf in the galley and the hold, coral mounds on three floors, a ripple band on the dining saloon's ceiling), so the same day seven of them (dining saloon, galley, hold, music salon, bridge, boiler room, stair hall) and the stokehold were drawn whole again with those motifs greyed in their layout and the prompt saying no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on a floor and no ripples indoors: the growth inside is rust, a few streaks of weed and silt. The boiler room's catwalk stands on brackets and posts, the music salon's stool is a plain wooden one (no brass disc), the stair hall's lower flight turns at a half-landing toward the landing, and the stokehold, until then the boiler room re-dressed with two edits, is its own room (a wheelbarrow and a water can, a fire rake and ash in its corners). Nine calls (one a re-prompt for the boiler room's catwalk), $0.60; $6.14 of the $6.20 cap.
-
-A second harsh review still found reef growing indoors and a few things that read wrong, so the same day the eight were drawn whole a third time, each prompt carrying its own must-fix list and every prompt now ruling out rust icicles under the cornices, sunbeams indoors (only a dim glow at the portholes), wavy or sandy floors and a soft streaky band at the foot: the boiler room's lamp dead and no green mound by the ladder, no weed on the music salon's ceiling or cornice, the stair hall's lower flight rising to the landing and turning up toward its collapsed end with clean panelling, no ripple band on the dining saloon's ceiling, no kelp on the galley's walls, crates and trunks against the hold's walls with its arch and the motor car bare, and no sand on the bridge's planks. The stokehold was drawn from text with only the bow attached for its pixel size, so it is no longer the boiler room's layout: square girders under a low ceiling, a coal bunker heaped behind its doorway, the chute above it, shovels in their rack, trimmers' barrows, the speaking tube and two furnaces in a brick wall. Every hotspot, floor, stand spot, arrival and the hold's and galley's ladders were refitted to the new paintings. Nine calls (one a re-prompt for the stair hall), $0.60; $6.81 of the $6.95 cap. A third review still failed four: the stair hall (a light beam, its centre flight running into the wall), the hold (weed on the motor car, drips under its beams), the dining saloon (rust drips, tablecloths and ceiling too white after 21 years under the sea) and the stokehold (portholes glowing in the deep, and a violet cast beside the teal boiler room). The first three were drawn a fourth time with their faults greyed (`edit_raw/refs/<room>_regen4_layout.png`): the stair is one buildable shape, a flight to a half-landing and a second flight up to the gallery, with no light cone; the car bare; the cloths and ceiling stained to the room's sea tones. The stokehold is graded in code (`build_rooms.py` `grade()`, each game pixel a smooth function of its own colour: its blues turned toward the boiler room's teal and a step darker, the portholes' bright glass graded dark and their rims dimmed). Three calls, $0.20; $7.01 of the $7.05 cap. The dining saloon's floor starts in front of the cloche and candlestick.
-
-A fourth review found rust drips and streaks running down the walls in every interior, so ten rooms (the stair hall, ballroom, cabin 14, dining saloon, galley, music salon, wireless room, bridge, hold and boiler room) were drawn whole once more, one call each, the shared prompt ruling out drips, streaks and icicles under beams, cornices and portholes, and each room's own open items in the same call (`edit_raw/refs/<room>_regen5_layout.png`, the drips and faults greyed): the stair hall has one stair, a centre flight up to a half-landing against the wainscot that turns into the collapsed upper flight; the hold's motor car has a dull silted windscreen and its hatch is a dim deep-water blue with no daylight; the dining saloon's walls are carved oak with tarnished gilt, its chairs pushed in or lying flat on the floor; the ballroom (no sunbeams, no coral or kelp on its walls and chandeliers) and the wireless room (no skylight, no coral on the set) were drawn whole for the first time, and the Morse card's removal was made again as a masked edit of the new wireless room. Two re-prompts (the dining saloon's chairs still leaned, cabin 14 still had a cone of light, `raw/tries/<room>_try5.png`). The galley's hatch, crock, range, pans and arch, the ballroom's palm stand and the wireless room's stool were refitted in the floors and hotspots; the interiors' lights and motes are cool now. Thirteen calls, $0.87; $7.88 of the $7.90 cap; the pictures before are in `raw/v5/`.
-
-A fifth review still found faint drips in every room, so on the owner's go nine were drawn whole a sixth time (the wireless room, hold, stokehold, music salon, bridge, cabin 14, boiler room, ballroom and dining saloon). Saying "no drips" had not worked, so each prompt now describes the walls positively (clean, uniformly silted metal, paint and wood, evenly coated in fine grey silt, soft even shading, no vertical marks of any kind) and attaches the galley, the cleanest room, as the example beside the room's own layout, whose walls were smoothed of streaks outside the hotspots (`edit_raw/refs/<room>_regen6_layout.png`). The ballroom has its own dark green planter and nothing growing; cabin 14's ceiling is flat stained boards and its deck light dark. The Morse card's edit was made again on the new wireless room, and the ballroom's watch moved clear of the palm stand. Three re-prompts (cabin 14's light band, the ballroom's light wedges, then a sprig of coral). Thirteen calls, $0.87; $8.75 of the $8.80 cap; the pictures before are in `raw/v6/`. That pass's layouts had been smoothed with a horizontal median, and the pictures copied its smears, so the hold, stokehold, music salon and bridge keep their fifth drawings (the sixth set aside in `raw/tries/<room>_pass6.png`).
-
-From then on one room at a time, each judged and reviewed alone before the next (the owner). The ballroom was drawn a seventh time, its own picture attached unfiltered with the back wall left of the doorway and the floor greyed: the wall in soft shadow and the marble a deep grey-green (two calls, one set aside; the picture before in `raw/v7/`).
-
-The bridge was drawn alone the same way (one call, $0.067). Its five windows are each different, its walls plain where rust ran, and its hatches closed planked covers. The telegraph's lever, which the redraw dropped, is put back from the drawing before (`raw/v7/`) in whole game pixels.
-
-The wireless room was drawn alone too (one call): no shaft of light across its left wall, no light ovals on its ceiling, and the Morse card aged paper on its pins (its taken state cut again from a masked edit of the new room).
-
-**Open: the hold.** It keeps its fifth drawing (rust runs on the back wall's bays and round the right doorway, a grey patch on the deck). Two single-room tries were set aside: with small patches greyed Gemini drew the rust and the patch back; with the whole bays, wall and deck greyed it drew the deck as one flat darker rectangle (`raw/tries/hold_try7*.png`).
-
-**Open: the music salon.** It keeps its fifth drawing, with its faults: rust runs under the cornice, rust on the piano, one palm in two pots and a sofa lounge through the stair hall's opening. Its two single-room tries are set aside. The first fixed the piano (dulled black lacquer), the palm (loose sheet music) and the opening (dark, with the stair's first steps) but drew two new rust runs. The second, with the first attached and the runs greyed, cleared them, but came back with an olive moulding on the panel behind the dictating machine and an olive tongue beside the office door. A per-pixel tone grade left visible patches. `raw/tries/music_try7b.png` (prompt `prompts/tries/music_try7b.txt`) is the best start for a later masked fix of those two spots.
-
-Every pickup is seen taken (Dec 22 2026). Four had no pose that fitted: the hammer and knife off the launch's bench and the spanner on the engine room's store were taken standing with nothing on her, and Pomme off the top bunk afloat; her old reach sheet has both arms overhead and her kneel is too low for any of them. One Gemini sheet (`sprites/raw/ida_grab.png`, $0.067, first try, laid out by `layout_guide.py grab` beside her model sheet) draws her near arm straight out: at shoulder height standing (`grab_high`) and forward and up from the glide afloat (`grab_float`, the glide, then the reach). Her hand is measured on each frame and her spot worked out from it (`advkit.anchors` `grab_offset`/`reach_spot` in the generator's `GRAB`), so the hand lands on the thing and it comes away as the hand closes: the bench from her left, the spanner (now hung on the open store door's mesh, where it reads against the dark shelves) booted or afloat, Pomme from the bunk's left end. The validator's `pickups` lint is on for the game. 96 pictures, $6.21 of a $6.30 cap.
-
-**She sank upright, and every room agrees (owner, Dec 21 2026).** She sits upright on the sand, so nothing inside lies
-on its side, and the sea fills every room to the ceiling: the only dry place is the boiler room's trapped air. The
-upright pass (ten masked Gemini edits, `scripts/prompts/edit_*_{side,dry,liner,lamp,stair}.txt` and
-`edit_promenade_upright.txt`, which the owner's next look replaced and which is kept unused as a record; masks from
-`build_outside_masks.py`'s `UPRIGHT` table, drawn on the room as it stands):
-- **Amidships** (view id `promenade`): the screen we walk along is her hull side, not a deck. Riveted black plating
-  with rust runs off the top and both sides, a white rail band along the top and a row of brass portholes at the
-  funnel screen's height; the planks and the hanging deck chairs are gone (the chairs were a Look only); the davit is a
-  lifeboat davit at her rail; the one open porthole, fouled by the ghost net, is still the way in to the stair hall.
-  `build_overlays.py` cuts the net's patches against the room before the hull edit (`NET_BASE`), so they still fit.
-- **No half-flooded rooms:** the ballroom's water-surface ceiling and the pool on its floor, the music salon's surface
-  ripples and the bridge's puddle are painted out (a coffered ceiling, a marble floor, a panelled ceiling, planks).
-- **The far liner** from the reef reads as a liner (tiered white superstructure, a long hull), not a submarine.
-- **Dead lamps** in the engine room, boiler room and stokehold: the wall lamps are unlit, and the rooms' warm lamp
-  lights are faint cold light from above.
-- **Dusk is one light:** the descent, bow and stern dusk take the funnel's warm tint with their painted rays toned
-  down (`dusk_rays`), and the rooms whose portholes show outside dim and warm at dusk (`inside_dusk`).
-- **The stair hall** is a readable grand staircase: the lower flight rises to the landing, the upper flight lies
-  collapsed with its gilt rail hanging (the `balustrade` hotspot, now "Collapsed stair"; a `grand_stair` hotspot on
-  the lower flight), so the shaft is plainly the only way up.
-- Crossings: from the reef she arrives on the bow's sand walking in from the left, and the hose runs in from the left
-  edge; the outside screens' edge exits are wide boxes at each edge, clear of the shot line and the basket.
+**Air, not boots (owner, Jan 2 2027: carrying or dropping the boots made no physical sense).** Her weighted boots stay
+on all game, as a real hard-hat diver's did; she rises and sinks with her suit's air: shut the helmet's exhaust valve
+and Teo's air fills the dress and lifts her, open it and the air rushes out and she sinks to stand. One big button
+bottom left, key **A** (`setting.actions` with `prominent: true` and `key: "A"`: **Air in**, **Air out**; ids
+`air_in`, `air_out`; it was **Boots off**/**Boots on** on B until Jan 2 2027, and before Dec 19 2026 it hid in the top
+corner), sets the `afloat` flag and swaps the sprite set (`set_character`), with a hiss of air filling the dress
+(`audio/air_in.mp3`) or a rush of bubbles out of the exhaust (`air_out.mp3`). No item: nothing is carried or left
+behind (the empty boots left on the floor, `prop_boots`, are gone). Teo forbids filling the dress in open water (a
+diver who "blows up" rises like a cork): outside, the button only shows on the promenade (Amidships), right up
+against her side under the open porthole; on the open-water screens (the descent, the bow, the funnel, the stern)
+there is no button at all (round 12: a button offered there, whose second press killed, read as a trap). Up Like a
+Cork is only for a diver who fills her own dress there on purpose (a Hand on herself), warned by Teo the first time
+("Ida, VENT IT!"). Exits and things that need one mode say so in the other: "Floating, I'd bob back up the ladder.
+Air out first.", "It's straight up. I'd have to float. Air in." The rule the player learns: **floating reaches,
+standing pushes.** Inside the boiler room's air pocket she is out of the water and heavy again, so she can pry there.
 
 **The reef's life answers (owner, Dec 20 2026).** The first water a player stands in: the sea turtle, the jacks, the
 barracuda and the jellyfish each show a name under the cursor and answer Look, Hand and Talk where she stands
 (`REEF_LIFE`, advkit `creature`, stateless); a Hand sends the turtle gliding off over the scraps, back on her next
 visit. The far liner answers too (`far_liner`). Captions until a voice batch (15 lines).
 
-**The bag and boots tip is said as she lands** (`LANDING_TIP`): the end of the walk off the shot line's foot, the
+**The bag tip is said as she lands** (the air tip on her first visit to the promenade, where the button is) (`LANDING_TIP`): the end of the walk off the shot line's foot, the
 first time down, input held; it used to trail the leak's lines at the bow, a room later.
 
 | View | What it is | Why it's there |
@@ -200,7 +87,7 @@ first time down, input held; it used to trail the leak's lines at the bow, a roo
 | `launch` | Teo's launch at anchor over the wreck: the brass air pump, Teo, Odile, Teo's Edison phonograph on a crate, the diving ladder; the Corbetts' black launch across the water | The goal, the people; the ending plays here at sunset |
 | `descent` | The reef under the launch: the shot line down to the sand, a few scraps of plating the reef tore off her hull, and the whole liner small and hazy far along the reef to the right, bow toward us; a sea turtle, jacks, a barracuda and a jellyfish that answer | The going down (and up); the first sight of her, and which way she lies |
 | `bow` | The bow, upright in white sand, coral-grown; the brass builder's plate; the anchor; the shot line's weight and Teo's basket | The leak and the basket; the year of the Line |
-| `promenade` | Amidships: her hull side, riveted black plating with rust, a white rail band, a row of brass portholes; a lifeboat davit at her rail; a tear in the plating; the one open porthole high up, fouled with a ghost net | Boots off for the first time; the way in |
+| `promenade` | Amidships: her hull side, riveted black plating with rust, a white rail band, a row of brass portholes; a lifeboat davit at her rail; a tear in the plating; the one open porthole high up, fouled with a ghost net | Air in for the first time; the way in |
 | `funnel` | The fallen funnel on the sand, a coral tunnel, in front of her hull (the bow's black riveted plating, rust streaks, a white rail band, brass ports); fish | The noise that draws the grouper out; a hiding place |
 | `stern` | The rudder and the two bronze screws; the Corbetts' line; their charge at dusk | Sully's work; the climax |
 | `staircase` | The grand stair hall, the hub: the stair up to the landing, its upper flight collapsed and its gilt rail hanging; the deck plan, the shaft up, the hatch down is in the galley | Where everything inside starts |
@@ -230,9 +117,10 @@ builder's plate, the bridge door's plate, the message spike, the telegraph (`cam
 2. **Bow: the leak.** A hiss: the hose coupling weeps bubbles and Air falls each move (`meters` Air, `active_when`
    the leak). Talk to the shot line: Teo sends a clamp down in the basket; take it, use it on herself. This teaches the
    meter, the basket and the speaking line.
-3. **Promenade: the way in.** The open porthole is high up and fouled with an old net. Boots off (the new button),
-   float up, cut the net with the knife, float through. Teo has said where boots off is safe (his "What do I need to
-   know?", and on her first arrival here: "Right up against her side there, you can unclip your boots and float up"). She comes into the stair
+3. **Promenade: the way in.** The open porthole is high up and fouled with an old net. Air in (the new button),
+   float up, cut the net with the knife, float through. Teo has said where floating is safe (his "What do I need to
+   know?", and on her first arrival here: "Right up against her side there, you can let air into your dress and float
+   up to that porthole"). She comes into the stair
    hall through the one open brass porthole in its back wall (the same porthole seen from inside, open onto lit
    water, its light across the panelling), drifting down to the floor; going out, she floats up and through it. Her air hose
    runs out of that porthole, as in every room it runs from the opening she came in by. Once she has been through it
@@ -245,7 +133,7 @@ builder's plate, the bridge door's plate, the message spike, the telegraph (`cam
    hand: "Lent Mr Marchand, 11.40 p.m." So Anton recorded something.
 6. **Ballroom: Bartholomew.** A grouper the size of a piano fills the forward doorway and won't move (he snaps at the
    knife, ignores everything). Teo on the line: "Groupers come to a knock, curious. Bang on something big that rings."
-   The funnel outside rings like a bell: hammer on the funnel (boots on), a big noise (`add_noise`), and Bartholomew
+   The funnel outside rings like a bell: hammer on the funnel (standing), a big noise (`add_noise`), and Bartholomew
    swims out through the funnel mouth to see. **Noon** (`advance_phase`): the sun stands straight over the wreck; when
    she comes back in he has settled on his roost up on the great chandelier, out of the doorway.
 7. **Cabin 14.** Pomme is in the bunk, now high on the wall: float up. Anton's photograph on the wall.
@@ -258,7 +146,7 @@ builder's plate, the bridge door's plate, the message spike, the telegraph (`cam
    move (the pump can't keep up at that depth).
 10. **Hold:** the motor car's tool roll has a tyre lever, as good as a crowbar. **Engine room:** the store key opens the engineer's store: a
     spanner. The boiler-room hatch is seized; lard from the galley's crock on the threads, then the spanner turns
-    (boots on: "floating, every push pushes me").
+    (standing: "Floating, every push just pushes me away. Air out first.").
 11. **Boiler room.** The trapped air shines like a silver ceiling. Float up to the ledge in the pocket; crack the
     faceplate for two breaths of twenty-one-year-old air (Air +3). The tin is under a fallen grating: pry it off with
     the tyre lever (out of the water she is heavy again). In the dry she opens the tin: a wax cylinder in a cotton
@@ -292,7 +180,7 @@ keepsake for Odile. Four more down here.", `KEEP_LINES`, read from the keepsakes
 graph TD
   L[Launch: photo, hammer, knife] --> B[Bow: leak]
   B -->|talk to shot line| CL[clamp in basket] --> FIX[clamp on hose]
-  FIX --> P[Promenade] -->|Boots off, knife on net| S[Staircase]
+  FIX --> P[Promenade] -->|Air in, knife on net| S[Staircase]
   S --> M[Music: dictating machine clue]
   S --> BR[Ballroom: Bartholomew blocks]
   BR -->|hammer on funnel outside| NOON[Noon: doorway clear]
@@ -300,7 +188,7 @@ graph TD
   C14 -->|basket at the bow| KEY[store key] --> AFT[Afternoon: Sully patrols]
   S --> G[Galley: lard] -->|dark| LAMP[lamp from the basket]
   LAMP --> H[Hold: tyre lever] --> E[Engine: store key -> spanner]
-  E -->|lard + spanner, boots on| BO[Boiler: air pocket]
+  E -->|lard + spanner, standing| BO[Boiler: air pocket]
   BO -->|tyre lever on grating| TIN[tin: cylinder, needs a dry pouch]
   S -->|shaft, float| W[Wireless: Morse card] --> BRG[Bridge: door 7]
   B -->|plate| Y[1888]
@@ -313,7 +201,6 @@ graph TD
 
 | Item | From | For |
 | --- | --- | --- |
-| Weighted boots (worn) | on her feet | walking; off to float (HUD buttons) |
 | Signal hammer | Teo | the funnel (noise), the Morse taps |
 | Diving knife | Teo | the ghost net on the porthole; the tin's wax seal |
 | Odile's photograph | Odile | cabin 14 and Pomme (a close-up) |
@@ -339,7 +226,7 @@ Teo grumbles when her net bag gets heavy (`item_count`).
 
 ## Engine features this game shows (the first to use the ones in bold)
 
-**`equip_item`/`unequip_item`** (boots, lamp), **`add_noise`/`set_noise`**, **`noise_above`/`noise_below`** (the
+**`equip_item`** (the lamp), **`add_noise`/`set_noise`**, **`noise_above`/`noise_below`** (the
 grouper, Sully), **`meter_below`** (Air, Lamp), **`advance_phase`** (morning, noon, afternoon, dusk),
 **`checkpoint_is`** (each outside deck in the afternoon), **`widget_solved`** (the safe, the Morse), **`item_count`**
 (the net bag), **`object_hidden`**; and `walk_area_variants`, sprite sets swapped with `set_character` (a set's
@@ -440,13 +327,11 @@ stops and the points land on that step. At the basket line she stands beside the
 
 ## Engine requests
 
-- An `item_equipped` condition: the boots are equipped and unequipped with `equip_item`/`unequip_item`, but no
-  condition reads it, so the game keeps a flag (`afloat`) beside it.
 - A wearable's overlay is drawn only on sets with its anchor: the lamp has `chest` points on every set; a single
   picture can't light up, so the lit lamp is a room light in `lighting_variants`, not on her.
 - `phases[].starts_when` is in the schema but the engine never reads it: a phase only changes with `advance_phase`.
   The game advances `afternoon` after the key and `dusk` after the cylinder is sealed, explicitly.
-- `tools/playthrough/route-check.mjs` has no step for `setting.actions`, so the boots also toggle with a Hand on Ida,
+- `tools/playthrough/route-check.mjs` has no step for `setting.actions`, so the air also goes in and out with a Hand on Ida,
   and the Morse card used on the hull is a second way to open STOP.
 - The validator's "sequence beat waits for a voice, but the beat before has no voiced line" warning ignores that the
   engine waits an unvoiced line's reading time; the game accepts 40 of them (`metadata.lint.accept`) so the takes
