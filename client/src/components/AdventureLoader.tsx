@@ -21,6 +21,7 @@ import { hasSave, lastFinish } from '../saves';
 import type { Adventure } from '../engine/types';
 import { enterFullscreen } from '../fullscreen';
 import { openAdventureFile } from '../packageLoader';
+import { adventureRef, setTelemetryPref, telemetry, telemetryPref, track } from '../telemetry';
 import { resolveAsset, unloadPackage } from '../engine/assetResolver';
 import { PasswordScreen, wrongCodeLine } from './PasswordScreen';
 import { findPassword, loadReachedCodes } from '../engine/passwords';
@@ -977,6 +978,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   };
   const openItemPage = (item: string) => { if (workshop.preview) { showToast(WORKSHOP_PREVIEW_STEAM); return; } void workshop.open(item, 'overlay').then((ok) => { if (!ok) void workshop.open(item, 'steam').then((ok2) => { if (!ok2) showToast("Steam couldn't open its page. Is Steam running?"); }); }); };
   const browseWorkshop = () => {
+    track('workshop_browse');
     if (!workshop.present) { showToast(WORKSHOP_SOON); return; }
     if (!workshop.ready) { showToast(WORKSHOP_NO_STEAM); return; }
     if (browser) { setBrowseOpen(true); return; }
@@ -1007,6 +1009,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     setPkgBusy(file.name);
     try {
       const { adventure } = await openAdventureFile(file);
+      track('file_loaded', { kind: /\.json$/i.test(file.name) ? 'json' : 'zip' });   // never the file's name
       enterFullscreen();
       onLoad(adventure);
     } catch (e) {
@@ -1052,6 +1055,9 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     try { localStorage.setItem(MENU_SOUND_KEY, soundOff ? 'off' : 'on'); } catch { /* private window */ }
   }, [soundOff]);
   const [creditsOpen, setCreditsOpen] = useState(false);
+  // Privacy (MenuPrivacy): what the anonymous play telemetry counts, and its off switch (telemetry.ts)
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const closePrivacy = () => { playUiSound('back'); setPrivacyOpen(false); requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-menu-privacy]')?.focus()); };
   const closeCredits = () => { playUiSound('back'); setCreditsOpen(false); requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-menu-credits]')?.focus()); };
   // Cursors (CursorPanel.tsx): the cursor sets, from the foot's pill and the Supporter Pack banner on the Play page
   const [cursorsOpen, setCursorsOpen] = useState(false);
@@ -1140,6 +1146,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     try {
       const adventure = await fetchAdventureJson(m.id);
       const p = findPassword(adventure, code);
+      track('code_entered', { ok: !!p, adventure: adventureRef(adventure).ref });   // never the code
       if (!p) return wrongCodeLine(code, m.title);
       unloadPackage();
       enterFullscreen();
@@ -1150,7 +1157,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       return `${m.title} could not be loaded. Try again in a moment.`;
     }
   };
-  const openGuide = (id: string, anchor?: string) => window.open(`/?docs=${id}${anchor ? `#${anchor}` : ''}`, '_blank', 'noopener');
+  const openGuide = (id: string, anchor?: string) => { track('guide_open', { guide: id }); window.open(`/?docs=${id}${anchor ? `#${anchor}` : ''}`, '_blank', 'noopener'); };
   // the splash shows once per load (coming back from a game goes straight to the doors); a click or key dismisses it
   // ?menu (the guide reader's way back) skips it too: the reader is only reached from the menu
   const [splash, setSplash] = useState<'on' | 'leaving' | 'gone'>(() => (splashSeen || freshOpenPlay || new URLSearchParams(window.location.search).has('menu') ? 'gone' : 'on'));
@@ -1178,6 +1185,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     if (reveal === 'playing') { setReveal('done'); setSkipped(true); return; }
     playUiSound('begin');   // the first click or key after the reveal: the menu's first sound
     splashSeen = true;
+    track('splash_done');
     // the splash steps down to black, then the doors step up out of it (a palette fade, both ways)
     setSplash('leaving');
     setDoorsIn(true);
@@ -1196,6 +1204,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     const onKey = (e: KeyboardEvent) => {
       if (notice || codeFor || cursorsOpen || browseOpen) return;   // the under-construction notice, the password screen, Cursors and the Workshop panel have the keys
       if (creditsOpen) { if (e.key === 'Escape') { e.preventDefault(); closeCredits(); } return; }
+      if (privacyOpen) { if (e.key === 'Escape') { e.preventDefault(); closePrivacy(); } return; }
       if (promptOpen) { if (e.key === 'Escape') { e.preventDefault(); playUiSound('back'); setPromptOpen(false); } return; }   // the prompt dialog has the keys
       if (splash !== 'gone') { if (splash === 'on' && !e.repeat) { e.preventDefault(); leaveSplash(); } return; }
       // Escape goes back, but never walks out of a lobby with friends in it (Leave does that)
@@ -1215,7 +1224,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   // its first control (the first card's Play, or the open Build tab), and closing it focuses the door it came from. The
   // hover tick is held for a moment, so a focus the menu moves itself doesn't tick over the open/back sound.
   const lastDoor = useRef<'community' | 'build'>('community');
-  const openSection = (sec: 'community' | 'build') => { lastDoor.current = sec; setSection(sec); };
+  const openSection = (sec: 'community' | 'build') => { lastDoor.current = sec; setSection(sec); track('menu_door', { door: sec === 'community' ? 'play' : 'build' }); };
   const prevFocusState = useRef<{ section: typeof section; splash: typeof splash } | null>(null);
   useEffect(() => {
     const prev = prevFocusState.current;
@@ -1235,7 +1244,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       focus([`[data-door="${prev?.section ?? lastDoor.current}"]`, '[data-door="community"]']);
     }
   }, [section, splash, notice]);
-  const menuCovered = !!section || splash !== 'gone' || !!notice || creditsOpen;
+  const menuCovered = !!section || splash !== 'gone' || !!notice || creditsOpen || privacyOpen;
 
   // UI sounds (uiSound.ts): a tick on hovering or keyboard-focusing a control, a sound on choosing one. Delegated from
   // here, so every button, door, card, tab and link in the menu gets them without wiring each one.
@@ -1301,10 +1310,11 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       <div className="ae-ui ae-menu-head" data-palette-in={doorsIn ? 'late' : undefined} inert={menuCovered} aria-hidden={menuCovered || undefined}>
         <h1 data-menu-title className="ae-display ae-brand">Adventure Engine</h1>
         <div data-menu-foot className="ae-menu-pills">
-          <button data-menu-sound className="ae-pill" aria-pressed={!soundOff} onClick={() => setSoundOff((v) => !v)} title="The title music and the menu's sounds">{soundOff ? '♪ Sound off' : '♪ Sound on'}</button>
-          <button data-menu-cursors className="ae-pill" aria-haspopup="dialog" onClick={() => setCursorsOpen(true)} title="Your pointer's look">Cursors</button>
-          <button data-menu-credits className="ae-pill" aria-haspopup="dialog" onClick={() => setCreditsOpen(true)}>Credits</button>
-          <button data-menu-exit className="ae-pill" onClick={exitApp} title="Leave Adventure Engine">Exit</button>
+          <button data-menu-sound className="ae-pill" aria-pressed={!soundOff} onClick={() => { track('menu_pill', { pill: 'sound' }); setSoundOff((v) => !v); }} title="The title music and the menu's sounds">{soundOff ? '♪ Sound off' : '♪ Sound on'}</button>
+          <button data-menu-cursors className="ae-pill" aria-haspopup="dialog" onClick={() => { track('menu_pill', { pill: 'cursors' }); setCursorsOpen(true); }} title="Your pointer's look">Cursors</button>
+          <button data-menu-credits className="ae-pill" aria-haspopup="dialog" onClick={() => { track('menu_pill', { pill: 'credits' }); setCreditsOpen(true); }}>Credits</button>
+          <button data-menu-privacy className="ae-pill" aria-haspopup="dialog" onClick={() => { track('menu_pill', { pill: 'privacy' }); setPrivacyOpen(true); }} title="What the game counts, and how to turn it off">Privacy</button>
+          <button data-menu-exit className="ae-pill" onClick={() => { track('menu_pill', { pill: 'exit' }); telemetry().flush(true); exitApp(); }} title="Leave Adventure Engine">Exit</button>
         </div>
       </div>
       <div data-doors className="ae-ui" data-palette-in={doorsIn ? 'late' : undefined} inert={menuCovered} aria-hidden={menuCovered || undefined}>
@@ -1330,6 +1340,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
         </button>
       </div>
       {creditsOpen && <MenuCredits onClose={closeCredits} />}
+      {privacyOpen && <MenuPrivacy onClose={closePrivacy} />}
       {cursorsOpen && <CursorPanel onClose={closeCursors} />}
 
       {splash !== 'gone' && <Splash reveal={reveal} skipped={skipped} leaving={splash === 'leaving'} art={bg(lowFx() ? ART.splash : ART.splashPlate)} front={`url(${ART.splashFront.file})`} onClick={leaveSplash} onGoShown={onGoShown} />}
@@ -1428,7 +1439,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
             </div>
             <div data-build-tabs style={{ ...styles.tabs, zoom: headZoom }} role="tablist">
               {BUILD_TABS.map((t) => (
-                <button key={t.id} role="tab" aria-selected={buildTab === t.id} data-build-tab={t.id} onClick={() => setBuildTab(t.id)}
+                <button key={t.id} role="tab" aria-selected={buildTab === t.id} data-build-tab={t.id} onClick={() => { setBuildTab(t.id); track('build_tab', { tab: t.id }); }}
                   style={{ ...styles.tab, borderColor: 'transparent', borderTop: '2px solid transparent', background: 'transparent', textShadow: 'none', ...(buildTab === t.id ? { ...styles.tabOn, color: t.color, borderColor: `${t.color}88`, borderTop: `2px solid ${t.color}`, textShadow: `0 0 12px ${t.color}55` } : null) }}>
                   <span style={{ color: t.color, marginRight: '8px', opacity: buildTab === t.id ? 1 : 0.6 }}>{t.glyph}</span>{t.label}{'start' in t && t.start && <span data-start-here style={styles.startHere}>Start here</span>}</button>
               ))}
@@ -1593,6 +1604,48 @@ function MenuCredits({ onClose }: { onClose: () => void }) {
             <div style={creditStyles.val}>{v}</div>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+/**
+ * Privacy (the menu's foot): what the anonymous play telemetry counts (telemetry.ts), in plain words, and its off
+ * switch. The switch is a preference kept in this browser (localStorage `ae.telemetry`), never an identifier.
+ */
+function MenuPrivacy({ onClose }: { onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { closeRef.current?.focus(); }, []);
+  const [on, setOn] = useState(() => telemetryPref());
+  const t = telemetry();
+  const blocked = on && !t.enabled ? t.why : null;
+  const rows: [string, string][] = [
+    ['What we count', 'Anonymous gameplay events: which adventure you start, the rooms you reach, deaths, wins, hints asked and time played, plus a rough screen size and your language. It tells us where players get stuck so we can fix it.'],
+    ["What we don't", "No accounts, no cookies, no names, no chat or anything you type, and no IP address is stored. Each visit gets a random id that lives only in memory: reload the page and it is a new one, so visits can't be joined together."],
+    ['Feedback', 'The box on the end cards is optional and sent only when you press Send. Please leave personal details out of it.'],
+    ['Who sees it', 'The events go to PostHog (US), which stores them for us. We use them only to make the games better.'],
+    ['Turning it off', 'Use the switch below, or turn on Do Not Track or Global Privacy Control in your browser: we honour both, and nothing is sent.'],
+  ];
+  const flip = () => { const next = !on; setTelemetryPref(next); setOn(next); };
+  return (
+    <div data-menu-privacy-panel role="dialog" aria-modal="true" aria-label="Privacy" style={creditStyles.back} onClick={onClose}>
+      <div style={creditStyles.box} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={creditStyles.title}>Privacy</div>
+          <button ref={closeRef} data-menu-privacy-close aria-label="Close" style={creditStyles.close} onClick={onClose}>✕</button>
+        </div>
+        {rows.map(([k, v]) => (
+          <div key={k} style={{ display: 'grid', gap: '2px' }}>
+            <div style={creditStyles.key}>{k}</div>
+            <div style={creditStyles.val}>{v}</div>
+          </div>
+        ))}
+        <label data-privacy-toggle style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', ...creditStyles.val }}>
+          <input type="checkbox" checked={on} onChange={flip} style={{ width: 18, height: 18, accentColor: '#d9b54a' }} />
+          Share anonymous play data
+        </label>
+        <div data-privacy-note style={{ ...creditStyles.val, fontSize: '13px', color: '#c9b582' }}>
+          {!on ? 'Off: nothing is sent from this browser.' : blocked ? `Nothing is being sent right now: ${blocked}.` : 'On. Thank you: it helps us fix what trips players up.'}
+        </div>
       </div>
     </div>
   );

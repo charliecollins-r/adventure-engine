@@ -25,6 +25,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+const { harnessTag } = require('./playthrough/common.cjs');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const USAGE = 'usage: node tools/cover-video.mjs adventures/<id> [--seconds 6] [--fps 25] [--fade 0.8] [--width <px>] [--keep <dir>] [--base http://localhost:5173]';
 
@@ -136,7 +137,7 @@ async function film(browser, panel, i) {
 }
 
 const { chromium } = require('playwright');
-const browser = await chromium.launch();
+const browser = harnessTag(await chromium.launch(), 'cover-video');
 const dirs = [];
 try {
   for (const [i, p] of spec.panels.entries()) dirs.push(await film(browser, p, i));

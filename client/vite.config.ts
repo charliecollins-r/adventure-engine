@@ -89,7 +89,16 @@ function serveAdventures(): Plugin {
  * 1.5 GB adventures folder): tools/stage-pages.mjs copies the menu, the guides and each shipped adventure's packed files.
  * Every other mode (the dev server, the desktop app's build) is served at the root as before.
  */
+/** The build's commit (the first 9 characters of its hash), sent with every telemetry event (telemetry.ts `build`) so a
+ *  report can tell one build's players from another's; "unknown" outside a git checkout. */
+function buildHash(): string {
+  const env = process.env.GITHUB_SHA
+  if (env && /^[0-9a-f]{40}$/i.test(env)) return env.slice(0, 9)
+  try { return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: __dirname, encoding: 'utf8' }).trim().slice(0, 9) } catch { return 'unknown' }
+}
+
 export default defineConfig(({ mode }) => ({
+  define: { __AE_BUILD__: JSON.stringify(buildHash()) },
   base: mode === 'pages' ? (process.env.PAGES_BASE || '/adventure-engine/').replace(/\/*$/, '/') : '/',
   plugins: [react(), serveAdventures(), editorSave()],
   server: {

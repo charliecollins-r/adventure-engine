@@ -80,7 +80,7 @@
 // Writes <out-dir>/<name>.png and <out-dir>/index.md. Exits 1 on page errors or a step that failed.
 const fs = require('fs');
 const path = require('path');
-const { parseArgs, adventureInfo, defaultFile, load, idle, overlaps, itemsCover } = require('./common.cjs');
+const { parseArgs, adventureInfo, defaultFile, load, idle, overlaps, itemsCover, harnessTag } = require('./common.cjs');
 
 const USAGE = 'usage: node tools/playthrough/tour.cjs <adventure-id> <out-dir> [tour.json] [--settle ms] [--viewport WxH] [--lenient] [--hero-match regex] [--base http://localhost:5173]';
 /** The kind of moment a stop claims, from its "kind" or its name (death-…, pose-…, win-…): such a stop needs an expect. */
@@ -198,7 +198,7 @@ async function main(argv) {
   fs.mkdirSync(out, { recursive: true });
 
   const { chromium } = require('playwright');
-  const browser = await chromium.launch();
+  const browser = harnessTag(await chromium.launch(), 'tour');
   const page = await browser.newPage({ viewport });
   // The game's clock (timers, frames, Date) is Playwright's, running at real speed, so the tour can stop it for the
   // shot: a screenshot takes half a second or more on a busy machine, longer than a pose step lasts (Tilly climbs

@@ -1986,6 +1986,11 @@ ITEM_MORE = {
     'wick_scissors': "Sharp enough to part a hair, and nothing there wants parting.",
     'kipper': "That's supper. Supper goes in somebody, not on that.",
     'warm_kipper': "It's hot, and it's his, if I put it where he eats.",
+    # Jan 2 2027: the shorter pools the first-room panel's round 4 narrowed, widened again
+    'oil_can': "An empty can's no use to anything but the oil butt.",
+    'twine': "Tie it there and I've only a knot to show for it.",
+    'winding_crank': "Nothing there to wind. The lens is what's stopped.",
+    'oil_key': "No keyhole there. Haskell only ever locked the one thing.",
 }
 def said(own, reuse, more=None):
     """The lines to use: `own` and `more` once each has a take, and the recorded lines in `reuse` (each must have a

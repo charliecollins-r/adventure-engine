@@ -13,7 +13,7 @@
 // key fished out of the crack together. Needs the dev server (cd client && npm run dev). Exits 1 on the first failure.
 const { chromium } = require('playwright');
 const path = require('path');
-const { parseArgs } = require('./common.cjs');
+const { parseArgs, harnessTag } = require('./common.cjs');
 
 const { pos, base } = parseArgs(process.argv.slice(2), 'usage: node tools/playthrough/midgame-join.cjs tilly-and-the-attic-door [--base url]', {});
 const id = pos[0];
@@ -42,7 +42,7 @@ const shown = (p) => p.evaluate(() => {
 const lob = (p) => p.evaluate(() => { const l = window.__lobby; return l ? { role: l.view.role, seats: l.view.seats.length, game: l.state && l.state.game, inGame: l.inGame } : null; });
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = harnessTag(await chromium.launch(), 'midgame-join');
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const room = `m${Date.now().toString(36)}`;
   const errors = [];

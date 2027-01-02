@@ -1,0 +1,426 @@
+{
+  "about": "Shared recorded footsteps (ElevenLabs sound generation, one 5 s take per surface, Jan 2 2027). Use with tools/advkit/footsteps.py use_surface(); re-cut with --build.",
+  "target_lufs": -24,
+  "format": "mono mp3, 64 kbps, 44.1 kHz",
+  "surfaces": [
+    {
+      "name": "grass",
+      "label": "Short grass",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3",
+        "step_07.mp3"
+      ],
+      "lufs": [
+        -24.1,
+        -23.9,
+        -24.0,
+        -24.3,
+        -24.0,
+        -24.2,
+        -24.4
+      ],
+      "source": "source/grass.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps on short grass: one person walking at an even, unhurried pace in soft-soled leather boots, soft swishing thuds, close-mic, dry, each step distinct with a short gap, no music, no voices, no ambience, no room tone"
+    },
+    {
+      "name": "dirt",
+      "label": "Packed dirt path",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3",
+        "step_07.mp3",
+        "step_08.mp3"
+      ],
+      "lufs": [
+        -24.3,
+        -24.0,
+        -24.1,
+        -24.3,
+        -24.4,
+        -24.4,
+        -24.4,
+        -24.4
+      ],
+      "source": "source/dirt.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps on a packed dirt path: one person walking at an even, unhurried pace in soft-soled leather boots, dull earthy thuds, close-mic, dry, each step distinct with a short gap, no music, no voices, no ambience, no room tone"
+    },
+    {
+      "name": "gravel",
+      "label": "Loose gravel",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3",
+        "step_07.mp3",
+        "step_08.mp3"
+      ],
+      "lufs": [
+        -23.9,
+        -24.2,
+        -24.2,
+        -24.1,
+        -24.4,
+        -24.0,
+        -24.3,
+        -24.2
+      ],
+      "source": "source/gravel.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps on loose gravel: one person walking at an even, unhurried pace in soft-soled leather boots, crunching stones, close-mic, dry, each step distinct with a short gap, no music, no voices, no ambience, no room tone"
+    },
+    {
+      "name": "cobbles",
+      "label": "Old cobblestones",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3",
+        "step_07.mp3"
+      ],
+      "lufs": [
+        -24.1,
+        -24.4,
+        -24.5,
+        -24.9,
+        -24.1,
+        -24.3,
+        -24.2
+      ],
+      "source": "source/cobbles.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps on old cobblestones in a street: one person walking at an even, unhurried pace in soft-soled leather boots, firm knocking steps, close-mic, dry, each step distinct with a short gap, no music, no voices, no ambience, no room tone"
+    },
+    {
+      "name": "stone_flags",
+      "label": "Smooth stone flags, indoors",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3",
+        "step_07.mp3"
+      ],
+      "lufs": [
+        -24.3,
+        -24.7,
+        -24.5,
+        -24.1,
+        -24.6,
+        -24.7,
+        -24.3
+      ],
+      "source": "source/stone_flags.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps on smooth stone flagstones indoors: one person walking at an even, unhurried pace in soft-soled leather boots, clean hard taps, close-mic, dry, each step distinct with a short gap, no music, no voices, no ambience, no reverb"
+    },
+    {
+      "name": "wood_boards",
+      "label": "Solid wooden boards",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3",
+        "step_07.mp3",
+        "step_08.mp3"
+      ],
+      "lufs": [
+        -24.0,
+        -24.4,
+        -24.0,
+        -24.3,
+        -24.4,
+        -24.0,
+        -24.0,
+        -24.1
+      ],
+      "source": "source/wood_boards.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps on solid wooden floorboards: one person walking at an even, unhurried pace in soft-soled leather boots, warm hollow wooden knocks, close-mic, dry, each step distinct with a short gap, no music, no voices, no ambience, no room tone"
+    },
+    {
+      "name": "creaky_boards",
+      "label": "Creaky old boards",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3",
+        "step_07.mp3",
+        "step_08.mp3"
+      ],
+      "lufs": [
+        -24.4,
+        -24.1,
+        -24.0,
+        -24.1,
+        -24.4,
+        -23.9,
+        -23.9,
+        -24.0
+      ],
+      "source": "source/creaky_boards.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps on creaky old wooden floorboards: one person walking at an even, unhurried pace in soft-soled leather boots, each step a soft knock with a short wooden creak, close-mic, dry, each step distinct with a short gap, no music, no voices, no ambience"
+    },
+    {
+      "name": "carpet",
+      "label": "Carpet or rug",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3",
+        "step_07.mp3",
+        "step_08.mp3"
+      ],
+      "lufs": [
+        -24.4,
+        -23.9,
+        -24.4,
+        -24.4,
+        -23.9,
+        -24.0,
+        -24.0,
+        -24.0
+      ],
+      "source": "source/carpet.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps on a thick carpet rug: one person walking at an even, unhurried pace in soft-soled leather boots, soft muffled padded thumps, close-mic, dry, each step distinct with a short gap, no music, no voices, no ambience, no room tone"
+    },
+    {
+      "name": "tile",
+      "label": "Ceramic tile",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3",
+        "step_07.mp3"
+      ],
+      "lufs": [
+        -24.9,
+        -24.4,
+        -24.2,
+        -24.2,
+        -24.5,
+        -24.4,
+        -24.4
+      ],
+      "source": "source/tile.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps on a ceramic tile floor: one person walking at an even, unhurried pace in soft-soled leather boots, crisp clicking taps, close-mic, dry, each step distinct with a short gap, no music, no voices, no ambience, no reverb"
+    },
+    {
+      "name": "sand",
+      "label": "Dry sand",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3",
+        "step_07.mp3"
+      ],
+      "lufs": [
+        -24.0,
+        -24.4,
+        -24.4,
+        -24.3,
+        -24.3,
+        -24.4,
+        -24.0
+      ],
+      "source": "source/sand.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps on dry beach sand: one person walking at an even, unhurried pace in soft-soled leather boots, soft grainy crunching squeaks, close-mic, dry, each step distinct with a short gap, no music, no voices, no waves, no ambience"
+    },
+    {
+      "name": "snow",
+      "label": "Fresh snow",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3"
+      ],
+      "lufs": [
+        -24.3,
+        -24.6,
+        -24.3,
+        -24.3,
+        -24.3,
+        -24.4
+      ],
+      "source": "source/snow.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps in fresh snow: one person walking at an even, unhurried pace in soft-soled leather boots, squeaky compressed snow crunches, close-mic, dry, each step distinct with a short gap, no music, no voices, no wind, no ambience",
+      "cut": {
+        "period": 0.6,
+        "secs": 0.55,
+        "pre": 0.6
+      }
+    },
+    {
+      "name": "mud",
+      "label": "Thick wet mud",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3"
+      ],
+      "lufs": [
+        -24.3,
+        -24.0,
+        -24.3,
+        -24.3,
+        -24.3,
+        -24.3
+      ],
+      "source": "source/mud.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps in thick wet mud: one person walking at an even, unhurried pace in soft-soled leather boots, wet squelching sucks, close-mic, dry, each step distinct with a short gap, no music, no voices, no rain, no ambience"
+    },
+    {
+      "name": "leaves",
+      "label": "Dry leaves",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3",
+        "step_07.mp3"
+      ],
+      "lufs": [
+        -24.0,
+        -23.8,
+        -23.7,
+        -23.9,
+        -23.9,
+        -24.0,
+        -24.0
+      ],
+      "source": "source/leaves.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps through dry autumn leaves: one person walking at an even, unhurried pace in soft-soled leather boots, crisp rustling crunches, close-mic, dry, each step distinct with a short gap, no music, no voices, no wind, no birds, no ambience"
+    },
+    {
+      "name": "shallow_water",
+      "label": "Ankle-deep water",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3"
+      ],
+      "lufs": [
+        -24.3,
+        -23.8,
+        -24.2,
+        -24.1,
+        -24.4,
+        -23.9
+      ],
+      "source": "source/shallow_water.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps wading through ankle-deep shallow water: one person walking at an even, unhurried pace in leather boots, each step a splash and slosh, close-mic, dry, each step distinct with a short gap, no music, no voices, no stream, no ambience",
+      "cut": {
+        "pre": 0.8
+      }
+    },
+    {
+      "name": "metal_grating",
+      "label": "Metal grating",
+      "files": [
+        "step_01.mp3",
+        "step_02.mp3",
+        "step_03.mp3",
+        "step_04.mp3",
+        "step_05.mp3",
+        "step_06.mp3",
+        "step_07.mp3",
+        "step_08.mp3"
+      ],
+      "lufs": [
+        -24.3,
+        -24.4,
+        -24.4,
+        -24.4,
+        -24.4,
+        -23.8,
+        -24.4,
+        -24.4
+      ],
+      "source": "source/metal_grating.mp3",
+      "seconds": 5,
+      "influence": 0.6,
+      "credits": 16.665,
+      "prompt": "Footsteps on a metal grating catwalk: one person walking at an even, unhurried pace in soft-soled leather boots, clanging metallic rattling steps, close-mic, dry, each step distinct with a short gap, no music, no voices, no machinery, no ambience"
+    }
+  ]
+}

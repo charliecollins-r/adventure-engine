@@ -251,7 +251,7 @@ TREASURE = GRANDPA("Every good puzzle has a treasure chest, Tilly!")
 # round 14 (the skeptic): his clue followed the game no further than the chest; once it is open he points at the lid,
 # once the drawing is seen he says how to read it (his runbook step records all three)
 # round 8 (the independent panel's player: "Look up, Tilly, not down!" read to a child as "don't look in the chest",
-# though the clue is pinned inside its lid): a caption until his retake (scripts/pending_lines_dec29.json)
+# though the clue is pinned inside its lid): re-said in batch r29 (Jan 2 2027, grandpa_check_lid)
 LOOK_UP = GRANDPA("Did you look inside my chest? Check the lid, Tilly!")
 KETTLE_CALL = GRANDPA("Kettle's on! Take your time, puzzle-solver.")
 LIKE_A_BOOK = GRANDPA("Read my balloons like a book, Tilly. Left to right!")
@@ -437,8 +437,8 @@ floor_crack = obj(
                       # before she had eaten it): found once her line, crunch and all, is said, with the trombone
                       BEAT([SOUND("audio/wah_wah.mp3"), SF("raisin_eaten"), GIGGLE("raisin")], after_voice=True),
                       # Dec 28 2026 (the independent panel's round 7: her eyes opening and shutting again was the
-                      # CLINK's beat said once more): she sleeps right through it, as the loaf shows; the new words wait
-                      # for a take (scripts/pending_lines_dec29.json) and are a caption meanwhile
+                      # CLINK's beat said once more): she sleeps right through it, as the loaf shows (voiced in batch
+                      # r29, Jan 2 2027: floor_crack_raisin_snub)
                       BEAT([SAY(RAISIN_SNUB)], wait=1.2), in_view=False),
           [NF("raisin_eaten")]),
         # the gag plays in full once; after that a quick no-thank-you
@@ -544,8 +544,8 @@ biscuit_cat = obj(
                       BEAT(play_pose(steps=[("biscuit_yawn", YAWN_S)], hide_player=False, instead_of=["biscuit_loaf"]),
                            at_voice=MARK("biscuit_cat_3", "yawns")))),
         # Dec 28 2026 (the independent panel's round 5: she opened her eyes and shut them again for the yo-yo, the
-        # raisin and the CLINK): the yo-yo gets her yawn instead (biscuit_yawn); the new words wait for a take
-        # (scripts/pending_lines_dec29.json) and are a caption meanwhile
+        # raisin and the CLINK): the yo-yo gets her yawn instead (biscuit_yawn); voiced in batch r29 (Jan 2 2027,
+        # biscuit_cat_yoyo_yawn)
         U("yoyo", [SAY(YOYO_YAWN),
                    DELAY(0.6, [play_pose(steps=[("biscuit_yawn", YAWN_S)], hide_player=False, instead_of=["biscuit_loaf"])])]),
         U("magnet_on_string", SAY("I dangle the magnet right over Biscuit's nose. Her whiskers twitch. That's all I get. Rude!")),
@@ -868,8 +868,8 @@ for _o in objects:
 DREW = ("Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his "
         "lock!")                                                                                       # drawing_code
 # Dec 28 2026 (the independent panel's round 5: the room's Look, the pickup and the item's Look each said "like the
-# buttons on his lock"): the item's own Look says what she sees up close instead; a caption until its take is in
-# (scripts/pending_lines_dec29.json). DREW stays the room's Look and the hints' nudge
+# buttons on his lock"): the item's own Look says what she sees up close instead (voiced in batch r29, Jan 2
+# 2027: drawing_up_close). DREW stays the room's Look and the hints' nudge
 DREW_UP_CLOSE = "Grandpa's balloons, up close. Four colors in a row, floating over our little round door."
 BACK_NOTE = f"I turn the drawing over. There's writing on the back! {NOTE} ...He knew I'd do it!"
 items = [
@@ -1205,9 +1205,6 @@ metadata = {
     # the colour lock's clue: the soft-lock search's hint trail (and the validator's route voice check) enters the
     # code only once the drawing has been seen, the way a player must
     "lint": {"design_opening": True, "hud_words": True, "locale": "en-US", "pickups": True,  # one spelling: American, as the script is written ("colors")
-             # Dec 28 2026: the yo-yo's old take waits for its replacement (scripts/pending_lines_dec29.json)
-             "accept": {"unused-voice": {"count": 2, "why": "b5_biscuit_cat_yoyo.mp3 and b5_floor_crack_hand.mp3 kept until the reworded yo-yo and raisin lines are recorded (pending_lines_dec29.json)"},
-                        "reworded": {"count": 1, "why": "Grandpa's door hint reworded in round 8 (\"Check the lid, Tilly!\"): a caption until his retake (pending_lines_dec29.json), grandpa_look_up.mp3 kept until then"}},
              "clues": {"color_lock": "drawing_seen=true"},
              # what the clue pictures must show (validate --showcase crops each beside its facts for the panel to read);
              # the round door is still an arch in the drawing: RUNBOOK step 1 (the owner)

@@ -134,12 +134,10 @@
       "end": 2.86
     },
     {
-      "take": "audio/voice/source/b5/grandpa_lines.mp3",
-      "clip": "grandpa_look_up",
-      "text": "Did you look inside my chest? Look up, Tilly, not down!",
-      "fx": "highpass=f=160,lowpass=f=5200,aecho=0.8:0.35:38|71:0.22|0.12",
-      "start": 2.86,
-      "end": 7.451
+      "take": "audio/voice/source/r29/grandpa_check_lid.mp3",
+      "clip": "grandpa_check_lid",
+      "text": "Did you look inside my chest? Check the lid, Tilly!",
+      "fx": "highpass=f=160,lowpass=f=5200,aecho=0.8:0.35:38|71:0.22|0.12"
     },
     {
       "take": "audio/voice/source/b5/grandpa_lines.mp3",
@@ -383,11 +381,10 @@
       "end": 36.796
     },
     {
-      "take": "audio/voice/source/b5/tilly_take_3.mp3",
-      "clip": "b5_floor_crack_hand",
-      "text": "Biscuit opens her eyes, looks at me, and closes them again. Very slowly.",
-      "start": 36.796,
-      "end": 43.101
+      "take": "audio/voice/source/r29/floor_crack_raisin_snub.mp3",
+      "clip": "floor_crack_raisin_snub",
+      "text": "Biscuit doesn't even open her eyes. She knew that raisin was a bad idea.",
+      "start": 0.9
     },
     {
       "take": "audio/voice/source/b5/tilly_take_3.mp3",
@@ -451,11 +448,10 @@
       "end": 33.754
     },
     {
-      "take": "audio/voice/source/b5/tilly_take_4.mp3",
-      "clip": "b5_biscuit_cat_yoyo",
-      "text": "Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat.",
-      "start": 33.754,
-      "end": 41.112
+      "take": "audio/voice/source/r29/biscuit_cat_yoyo_yawn.mp3",
+      "clip": "biscuit_cat_yoyo_yawn",
+      "text": "Dangle, dangle... Biscuit yawns right at it. Too busy napping to play.",
+      "start": 1.1
     },
     {
       "take": "audio/voice/source/b5/tilly_take_4.mp3",
@@ -854,11 +850,17 @@
       "take": "audio/voice/source/r27/win_chair.mp3",
       "clip": "win_chair",
       "text": "She gets her own chair, right next to mine."
+    },
+    {
+      "take": "audio/voice/source/r29/drawing_up_close.mp3",
+      "clip": "drawing_up_close",
+      "text": "Grandpa's balloons, up close. Four colors in a row, floating over our little round door."
     }
   ],
   "_note5": "Round 18 (the builder): win_note, Grandpa's note read in her voice for the win card, is declared here like every other cut (from the b5 take that reads the back of the drawing: the silence after \"There's writing on the back!\" to the take's next cut); master_audio.py used to cut it with hand-typed seconds.",
   "_note2": "Round 11: drawing_unpin_head and drawing_thanks are cut (drawing_take_along too, retired in round 19) (start/end) from existing takes, no new recording: the short take of the drawing after a Look, and her thanks without the repeat about the lid.",
   "_note3": "Round 11 item answers (Dec 5 2026): shelf_key, light_key, light_yoyo, window_rod, armchair_rod, shelf_drawing and light_drawing, Aspyn, Eleven v4, one take each with a performance tag ([thoughtful], [matter-of-fact], [mischievous], [playful], [excited, then ...], [proud], [wondering]); ElevenLabs flow 4Kte05dtqETafiiaTNY7.",
   "_note4": "Batch b5 (Dec 10 2026): every line left silent, and the two Pepper lines re-recorded for the nose strap the yo-yo hangs on (rocking_horse_1n, rocking_horse_2n). Tilly: Aspyn (qrcHUXM58k6UZG4mHyR0); Grandpa: Frank Sullivan - Warm & Authentic (bRlp5mUWs01wX4H4oW4X), warm and a little raspy, calling up the stairs (fx: the distance). Eleven v4, one generation each, never retried: Tilly's lines in nine takes of five to ten lines (audio/voice/source/b5/tilly_take_N.mp3), each with its cue in brackets (scripts/runbook.json's cues) and a [pause] between lines, cut apart at the takes' word timings snapped to the silence between lines (start/end); Grandpa's kettle line alone, his other five in one take. About 4,040 credits.",
-  "_note6": "Dec 27 2026 (the polish review's round 2: five hints said 'click' on a touch game): reworded device-neutral ('try it on', 'look at') and re-recorded in Aspyn's voice, one take each through the HTTP API (tools/advkit/voicegen.py, raw takes in audio/voice/source/r27b/); the old clips and their own raw takes removed."
+  "_note6": "Dec 27 2026 (the polish review's round 2: five hints said 'click' on a touch game): reworded device-neutral ('try it on', 'look at') and re-recorded in Aspyn's voice, one take each through the HTTP API (tools/advkit/voicegen.py, raw takes in audio/voice/source/r27b/); the old clips and their own raw takes removed.",
+  "_note7": "Batch r29 (Jan 2 2027, the independent panel's rounds 5, 7 and 8): four lines, one generation each through the ElevenLabs connector, never retried, Eleven v4 with a short performance tag before the text: Tilly (Aspyn) biscuit_cat_yoyo_yawn [giggly], drawing_up_close [curious], floor_crack_raisin_snub [giggly]; Grandpa (Frank Sullivan) grandpa_check_lid [warm, calling up the stairs], mastered with the distance fx like his b5 lines; 339 credits by the connector's prices. The two [giggly] takes open with about a second of laugh before the words, cut by `start`. Raw takes in audio/voice/source/r29/. They replace b5_biscuit_cat_yoyo, b5_floor_crack_hand and grandpa_look_up (clips removed; their b5 takes stay, other clips are cut from them)."
 }

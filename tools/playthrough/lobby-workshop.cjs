@@ -20,7 +20,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { parseArgs } = require('./common.cjs');
+const { parseArgs, harnessTag } = require('./common.cjs');
 
 const { pos, base } = parseArgs(process.argv.slice(2).filter((a) => a !== '--no-preview'), 'usage: node tools/playthrough/lobby-workshop.cjs [adventure-id] [--base url] [--no-preview]', {});
 const source = pos[0] || 'halfmoon-ledge';
@@ -76,7 +76,7 @@ function fakeBridge({ installed, catalog }) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = harnessTag(await chromium.launch(), 'lobby-workshop');
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const room = `w${Date.now().toString(36)}`;
   // the Workshop copies, served as the app serves a checked folder: metadata.id pinned to ws-<item>

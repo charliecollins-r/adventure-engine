@@ -34,6 +34,7 @@
 - [Extending the Engine](#extending-the-engine)
 - [Events and Small Systems](#events-and-small-systems)
 - [Co-op and the Lobby](#co-op-and-the-lobby)
+- [Telemetry](#telemetry)
 - [Future Systems](#future-systems)
 
 ---
@@ -1453,6 +1454,18 @@ Up to four players share one game (plan and rules: `docs/STEAM.md` → Part 3). 
   the invites (`__lobby.inviteTo(room, name)`: alone, mid-game, hosting friends, in another lobby).
 
 ---
+
+## Telemetry
+
+Anonymous, cookie-free play telemetry (Jan 2027: the owner needs to see how real players play once the site is shared) goes to PostHog Cloud (US, project 860321) with no SDK. It is all in `client/src/telemetry.ts` (+ `telemetry.test.ts`):
+
+- **Sending.** A `Telemetry` client queues whitelisted events and POSTs them to `https://us.i.posthog.com/batch/` as `{api_key, batch: [{event, properties, timestamp}]}`: every 10 s (`FLUSH_MS`) while something is queued, at once at 50 events, and with `navigator.sendBeacon` when the tab hides or the page goes (`visibilitychange`, `pagehide`). The body is JSON sent as `text/plain`, a CORS-safelisted type, so there is no preflight and `fetch` runs `no-cors` from any origin, `app://game` included; the answer is opaque (a request that went out counts as sent). The key is the project's public ingestion token (write-only). The queue holds at most 200 events (`QUEUE_MAX`), a visit sends at most 120 a minute (`RATE_PER_MIN`), and some events have a per-visit cap; a failed send is dropped, never retried, and after three failures in a row (`FAIL_LIMIT`) the client stops for the visit. Nothing in it throws into the game.
+- **No identifier outlives the visit.** `distinct_id` and `$session_id` are one `crypto.randomUUID()` kept in a module variable: never a cookie, localStorage or sessionStorage, so a reload is a new visit. Every event carries `$process_person_profile: false` (no person profile) and `$geoip_disable: true` (no place looked up from the address); the project discards client IPs. Besides the event's own properties, each carries `source`, `build` (the commit's first 9 hex characters, `__AE_BUILD__` from `vite.config.ts`), `app` (`web` or `desktop`), `screen` (`phone`/`tablet`/`laptop`/`desktop` from the viewport) and `lang` (the primary language subtag); never a user agent string.
+- **Who sends (`decide()`).** `telemetry=off` in the address, Do Not Track or Global Privacy Control, or the Privacy toggle (localStorage `ae.telemetry` = `off`, a preference, not an identifier) send nothing. The dev server and localhost send nothing unless the address has `telemetry=dev`. `telemetry=owner` tags the owner's own play (`source: "owner"`), `?dev` on the site `dev`. `telemetry=harness&tool=<name>` is our automation: it alone overrides Do Not Track and the toggle (a test browser of ours, not a person). Everything else is `player`.
+- **Never a stranger's words.** `EVENTS` is the whitelist: each event's allowed properties and their kinds (an id matching `/^[a-z0-9_-]{1,64}$/i`, an enum, a boolean, a whole number up to 24 h in ms); anything else is dropped. An adventure is named by its id only when it is one of ours (`SHIPPED_IDS`, checked against `adventures/` by the test) and was read from where we serve it (`markServed` in `adventureJson.ts fetchAdventureJson`); a dropped package is `package` and a Workshop item `workshop`, and neither ever sends a room, death title or secret id (builders' text). Codes typed, chat, file names and titles are never sent. The one free text is the end card's optional feedback (`EndScreen.tsx FeedbackBox`): sent only on its Send click, put through `cleanPackageText` (control, bidi and zero-width characters out) and cut to 500 characters, and never shown back as HTML anywhere.
+- **Events.** The menu: `visit`, `splash_done`, `menu_door {door}`, `menu_pill {pill}`, `build_tab {tab}`, `guide_open {guide}`, `workshop_browse`, `file_loaded {kind: zip|json}`, `code_entered {ok, adventure}`. A game (`GameTracker`, one per `AdventurePlayer`, observed on every render): `adventure_start {adventure, how: fresh|code|continue, coop}`, `room {adventure, room, from, ms_since_last_room, ms_since_start}`, `hint {adventure, room}`, `death {adventure, room, title_id, ms_since_start}` (`title_id`: a slug of the card's title), `undo`, `restore`, `checkpoint_restart`, `secret {adventure, secret_id}`, `score {adventure, points_total}`, `win {adventure, ms_since_start, score, max_score, secrets_found, coop}`, `quit {adventure, room, ms_since_start, how: menu|tab_hidden|closed}` (to the menu once; the tab hidden after 30 s of play, once a game; never after a win), `skip_intro`, `feedback {adventure, where, rating?, feedback_text?}`. After Undo, a restore, a checkpoint or a co-op guest taking the host's state the tracker reseeds, so the state put back is not a move. In co-op each screen sends its own (`coop: true`), never a peer's id.
+- **Volume.** A visit that only looks at the menu sends about 5-10 events; a full play of a long adventure about 100-250 (most of them `room` and `score`). Check PostHog's pricing page for the current free allowance before a big campaign.
+- **Reading it.** `node tools/telemetry-report.mjs` (tools/README.md) queries PostHog's HogQL API and prints the funnel, room times, deaths, hints, wins and feedback, ignoring anything that isn't from our client.
 
 ## Future Systems
 

@@ -12,7 +12,7 @@
 //
 // Needs the dev server (cd client && npm run dev). Exits 1 on the first step that doesn't happen.
 const { chromium } = require('playwright');
-const { parseArgs } = require('./common.cjs');
+const { parseArgs, harnessTag } = require('./common.cjs');
 
 const { pos, base } = parseArgs(process.argv.slice(2), 'usage: node tools/playthrough/lobby.cjs <adventure-id> [--base url]', {});
 const id = pos[0];
@@ -36,7 +36,7 @@ const call = (p, fn, arg) => p.evaluate(([f, a]) => window.__lobby.view[f](a), [
 const coop = (p) => p.evaluate(() => (window.__coop ? window.__coop.state() : null));
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = harnessTag(await chromium.launch(), 'lobby');
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const room = `l${Date.now().toString(36)}`;
   // the tabs share one localStorage: both have chosen Moonsilver, but only the guest's tab owns it (?cursorDemo=owned)

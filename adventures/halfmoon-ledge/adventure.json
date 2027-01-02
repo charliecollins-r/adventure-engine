@@ -4589,6 +4589,10 @@
           "voice": "audio/voice/amos_370.mp3"
         },
         {
+          "text": "No keyhole there. Haskell only ever locked the one thing.",
+          "voice": "audio/voice/amos_407.mp3"
+        },
+        {
           "text": "The padlock's on the tap, down at the front.",
           "voice": "audio/voice/amos_166.mp3"
         },
@@ -4630,6 +4634,10 @@
         {
           "text": "An empty can won't help there. Nor anywhere, till it's full.",
           "voice": "audio/voice/amos_371.mp3"
+        },
+        {
+          "text": "An empty can's no use to anything but the oil butt.",
+          "voice": "audio/voice/amos_404.mp3"
         },
         {
           "text": "Those two have nothing to say to each other.",
@@ -4882,6 +4890,10 @@
           "voice": "audio/voice/amos_400.mp3"
         },
         {
+          "text": "Tie it there and I've only a knot to show for it.",
+          "voice": "audio/voice/amos_405.mp3"
+        },
+        {
           "text": "Ten feet of tarred twine. A sailor always finds a use.",
           "voice": "audio/voice/amos_304.mp3"
         },
@@ -4954,6 +4966,10 @@
         {
           "text": "The crank goes on the clockwork, and nowhere else.",
           "voice": "audio/voice/amos_402.mp3"
+        },
+        {
+          "text": "Nothing there to wind. The lens is what's stopped.",
+          "voice": "audio/voice/amos_406.mp3"
         },
         {
           "text": "The winding crank, cold from the tube and smelling of chain oil.",
