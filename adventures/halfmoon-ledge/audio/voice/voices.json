@@ -408,5 +408,9 @@
   "There's a schooner out past the ledge, steering for a light that isn't there.": "audio/voice/intro_3.mp3",
   "Page fourteen. And sealed inside it, a brass key. Haskell hid the key in the very rule that says where it's kept.": "audio/voice/key_found.mp3",
   "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key.": "audio/voice/win.mp3",
-  "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.": "audio/voice/win_narr.mp3"
+  "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.": "audio/voice/win_narr.mp3",
+  "An empty can's no use to anything but the oil butt.": "audio/voice/amos_404.mp3",
+  "Tie it there and I've only a knot to show for it.": "audio/voice/amos_405.mp3",
+  "Nothing there to wind. The lens is what's stopped.": "audio/voice/amos_406.mp3",
+  "No keyhole there. Haskell only ever locked the one thing.": "audio/voice/amos_407.mp3"
 }

@@ -143,7 +143,9 @@ export function deathTitlePx(stageScale: number, title: string): number {
 export function deathScorePx(stageScale: number): number { return Math.max(15, Math.min(22, Math.round(9.5 * (stageScale || 1)))); }
 
 const deathStyles = {
-  overlay: { ...overlay, backgroundColor: 'rgba(0, 0, 0, 0.88)' } as CSSProperties,
+  // 'safe center': on a short screen (a phone held sideways, the feedback box open) the card scrolls from its top
+  // instead of being cut off above and below
+  overlay: { ...overlay, backgroundColor: 'rgba(0, 0, 0, 0.88)', justifyContent: 'safe center', overflowY: 'auto', padding: '16px 0', boxSizing: 'border-box' } as CSSProperties,
   title: {
     fontSize: '3.5rem', fontFamily: '"Georgia", serif', letterSpacing: '6px', textTransform: 'uppercase', marginBottom: '16px', overflowWrap: 'anywhere', maxWidth: '92vw', textAlign: 'center',
     color: '#cc4444', textShadow: '0 0 30px rgba(204, 68, 68, 0.4)',
@@ -265,13 +267,71 @@ export interface EndScreenProps {
   onExit: () => void;
   /** The exit button's words (default "Main menu"). */
   exitLabel?: string;
+  /** The optional feedback under the buttons (telemetry.ts `feedback`): sent only on its Send click; absent when
+   *  telemetry is off (Do Not Track, the Privacy toggle, the dev server). */
+  onFeedback?: (f: { rating?: number; text?: string }) => void;
+}
+
+/**
+ * "Anything we should fix?" on an end card: a small link that opens a 1-5 rating and a plain text box (500
+ * characters). Nothing is sent until Send is clicked; the words are never shown back anywhere (telemetry.ts cleans
+ * and caps them). Keys typed here stay here: the game's keys ignore a textarea.
+ */
+export function FeedbackBox({ tone, onSend, onLayout }: { tone: 'win' | 'death'; onSend: (f: { rating?: number; text?: string }) => void; onLayout?: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [text, setText] = useState('');
+  const [sent, setSent] = useState(false);
+  const layout = useRef(onLayout);
+  layout.current = onLayout;
+  useEffect(() => { layout.current?.(); }, [open, sent]);
+  const win = tone === 'win';
+  const ink = win ? '#6a3e0c' : '#c8b890';
+  const line = win ? 'rgba(176, 124, 34, 0.6)' : 'rgba(192, 160, 48, 0.45)';
+  const small: CSSProperties = { fontFamily: '"Georgia", serif', fontSize: '14px', color: ink };
+  if (sent) return <div data-feedback-sent style={{ ...small, marginTop: 14, opacity: 0.85 }}>Thank you. It helps.</div>;
+  if (!open) {
+    return (
+      <button data-feedback-open type="button" onClick={() => setOpen(true)}
+        style={{ ...small, marginTop: 14, background: 'none', border: 'none', textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer', opacity: 0.8, padding: 4 }}>
+        Anything we should fix? (optional)
+      </button>
+    );
+  }
+  const send = () => { onSend({ ...(rating ? { rating } : {}), ...(text.trim() ? { text: text.slice(0, 500) } : {}) }); setSent(true); };
+  return (
+    <div data-feedback style={{ marginTop: 14, width: 'min(420px, 88vw)', display: 'grid', gap: 8, justifyItems: 'center' }}
+      onKeyDown={(e) => e.stopPropagation()}>
+      <div role="radiogroup" aria-label="How was it? 1 to 5" style={{ display: 'flex', gap: 4, alignItems: 'center', ...small }}>
+        <span style={{ marginRight: 6 }}>How was it?</span>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} of 5`} data-feedback-star={n}
+            onClick={() => setRating(rating === n ? 0 : n)}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '20px', lineHeight: 1, padding: '2px 3px', color: n <= rating ? (win ? '#c97a12' : '#e0b040') : line }}>
+            {n <= rating ? '★' : '☆'}
+          </button>
+        ))}
+      </div>
+      <textarea data-feedback-text value={text} maxLength={500} rows={3} aria-label="Anything we should fix? (optional)"
+        placeholder="Anything we should fix? (optional)" onChange={(e) => setText(e.target.value)}
+        style={{ ...small, width: '100%', boxSizing: 'border-box', resize: 'vertical', padding: '8px 10px', borderRadius: 6,
+          border: `1px solid ${line}`, background: win ? 'rgba(255, 250, 235, 0.9)' : 'rgba(20, 14, 8, 0.85)', color: win ? '#3b2410' : '#e8dcc0' }} />
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', ...small, fontSize: '12px', opacity: 0.85 }}>
+        <span>Anonymous. Please don't include personal details.</span>
+        <button data-feedback-send type="button" disabled={!rating && !text.trim()} onClick={send}
+          style={{ ...small, padding: '4px 14px', borderRadius: 6, cursor: 'pointer', border: `1px solid ${line}`, background: win ? '#fff4d6' : '#2a1a10', opacity: !rating && !text.trim() ? 0.5 : 1 }}>
+          Send
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export function EndScreen(props: EndScreenProps) {
   return props.result.won ? <WinScreen {...props} /> : <DeathScreen {...props} />;
 }
 
-function WinScreen({ result, adventureId, scoreLine, bonusLine, secrets, onRestart, onExit, exitLabel }: EndScreenProps) {
+function WinScreen({ result, adventureId, scoreLine, bonusLine, secrets, onRestart, onExit, exitLabel, onFeedback }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());
   const fit = result.imageFit ?? 'cover';
   const picMax = result.closing ? '31vh' : '44vh';
@@ -334,13 +394,14 @@ function WinScreen({ result, adventureId, scoreLine, bonusLine, secrets, onResta
           {onRestart && <button style={win.primary} onClick={onRestart} autoFocus>Play again</button>}
           <button style={win.secondary} onClick={onExit}>{exitLabel ?? 'Main menu'}</button>
         </div>
+        {onFeedback && <FeedbackBox tone="win" onSend={onFeedback} onLayout={fitCard} />}
       </div>
       {celebrate && <Confetti />}
     </div>
   );
 }
 
-function DeathScreen({ result, adventureId, scoreLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestore, onRestart, onExit, exitLabel }: EndScreenProps) {
+function DeathScreen({ result, adventureId, scoreLine, fullscreen, stageScale, checkpointLabel, onCheckpoint, onUndo, onRestore, onRestart, onExit, exitLabel, onFeedback }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());   // a joke death may opt in
   return (
     <div data-game-over="death" style={{ ...deathStyles.overlay, ...(result.image ? { background: '#000' } : {}) }}>
@@ -371,6 +432,7 @@ function DeathScreen({ result, adventureId, scoreLine, fullscreen, stageScale, c
         {onRestart && <button style={deathStyles.button} onClick={onRestart}>Restart</button>}
         <button style={deathStyles.button} onClick={onExit}>{exitLabel ?? 'Main menu'}</button>
       </div>
+      {onFeedback && <FeedbackBox tone="death" onSend={onFeedback} />}
       {celebrate && <Confetti />}
     </div>
   );

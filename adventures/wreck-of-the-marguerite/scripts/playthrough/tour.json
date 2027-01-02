@@ -263,10 +263,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
         "type": "hide_object",
         "object": "grouper"
       },
@@ -595,10 +591,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -1483,7 +1475,7 @@
     "clicks": true,
     "wait": 900,
     "expect": {
-      "line": "Move an island? I can barely move in these boots."
+      "line": "Move an island? I can barely move in this dress."
     }
   },
   {
@@ -3272,10 +3264,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
         "type": "hide_object",
         "object": "grouper"
       },
@@ -3532,7 +3520,7 @@
     }
   },
   {
-    "name": "promenade-boots-down",
+    "name": "promenade-air-in",
     "effects": [
       {
         "type": "set_flag",
@@ -3629,9 +3617,6 @@
     "clicks": true,
     "wait": 300,
     "expect": {
-      "visible": [
-        "boots_promenade"
-      ],
       "sprite_set": "float"
     }
   },
@@ -3716,10 +3701,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -3841,10 +3822,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -3991,10 +3968,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -4124,10 +4097,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -4276,10 +4245,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -4508,10 +4473,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -4873,10 +4834,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -5218,10 +5175,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -5593,10 +5546,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -6014,10 +5963,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -6432,10 +6377,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -6695,7 +6636,7 @@
     "clicks": true
   },
   {
-    "name": "phone-promenade-boots-down",
+    "name": "phone-promenade-air-in",
     "effects": [
       {
         "type": "set_flag",
@@ -6910,10 +6851,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -7242,10 +7179,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -7666,10 +7599,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -8100,10 +8029,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -8527,10 +8452,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -8962,10 +8883,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -9393,10 +9310,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -9818,10 +9731,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -10239,10 +10148,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -11275,10 +11180,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -11702,10 +11603,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -12119,10 +12016,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -12541,10 +12434,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -12895,10 +12784,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -13206,10 +13091,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -13423,10 +13304,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -13573,10 +13450,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -13753,10 +13626,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -13998,10 +13867,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -14312,10 +14177,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -14595,10 +14456,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -14866,10 +14723,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -15095,10 +14948,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
         "type": "hide_object",
         "object": "grouper"
       },
@@ -15316,10 +15165,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -15457,10 +15302,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -15602,10 +15443,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -15774,10 +15611,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
         "type": "hide_object",
         "object": "grouper"
       },
@@ -15944,10 +15777,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -16127,10 +15956,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -16314,10 +16139,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -16512,10 +16333,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
         "type": "hide_object",
         "object": "grouper"
       },
@@ -16703,10 +16520,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -16904,10 +16717,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -17142,10 +16951,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -17406,10 +17211,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -17680,10 +17481,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -17941,10 +17738,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -18213,10 +18006,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -18496,10 +18285,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -18791,10 +18576,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -19059,10 +18840,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
         "type": "hide_object",
         "object": "grouper"
       },
@@ -19303,10 +19080,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -19568,10 +19341,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -19824,10 +19593,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -20093,10 +19858,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -20357,10 +20118,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -20655,10 +20412,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -20935,10 +20688,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -21244,10 +20993,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -21543,10 +21288,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -21869,10 +21610,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -22217,10 +21954,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -22555,10 +22288,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -22897,10 +22626,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -23248,10 +22973,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -23648,10 +23369,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -24055,10 +23772,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -24478,10 +24191,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -24897,10 +24606,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -25292,10 +24997,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -25667,10 +25368,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -25939,10 +25636,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
         "type": "hide_object",
         "object": "grouper"
       },
@@ -26177,10 +25870,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -26405,10 +26094,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -26680,10 +26365,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -26967,10 +26648,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -27233,10 +26910,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -27505,10 +27178,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -27697,10 +27366,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -27944,10 +27609,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -28342,10 +28003,6 @@
         "object": "basket"
       },
       {
-        "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -28478,10 +28135,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -28632,10 +28285,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -28875,10 +28524,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -29306,10 +28951,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -29663,10 +29304,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -30036,10 +29673,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -30474,10 +30107,6 @@
       },
       {
         "type": "show_object",
-        "object": "boots_promenade"
-      },
-      {
-        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -30889,10 +30518,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -31317,10 +30942,6 @@
       {
         "type": "show_object",
         "object": "basket"
-      },
-      {
-        "type": "show_object",
-        "object": "boots_promenade"
       },
       {
         "type": "show_object",

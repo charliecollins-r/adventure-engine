@@ -16,7 +16,7 @@
 // (intro_game.png), and index.md with the captions' times. Exits 1 on a failure. The dev server must be running.
 const fs = require('fs');
 const path = require('path');
-const { parseArgs, adventureInfo } = require('./common.cjs');
+const { parseArgs, adventureInfo, harnessTag } = require('./common.cjs');
 
 const USAGE = 'usage: node tools/playthrough/intro.cjs <adventure-id> [out-dir] [--every s] [--viewport WxH] [--base http://localhost:5173]';
 const base = (f) => (f ? String(f).split('/').pop() : null);
@@ -72,7 +72,7 @@ async function main(argv) {
   const PLAY = `${BASE}/?play=${encodeURIComponent(id)}`;
   const waitFor = (p, fn, ms, arg) => p.waitForFunction(fn, arg, { timeout: ms }).then(() => true).catch(() => false);
   const { chromium } = require('playwright');
-  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const browser = harnessTag(await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), 'intro');
   const page = async () => {
     const p = await browser.newPage({ viewport: vp });
     p.on('pageerror', (e) => check(false, 'page error: ' + e.message));

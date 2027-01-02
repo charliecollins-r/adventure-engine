@@ -12,6 +12,7 @@
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
+const { harnessTag } = require('./common.cjs');
 
 const args = process.argv.slice(2);
 let base = process.env.PLAYTHROUGH_BASE || 'http://localhost:5173';
@@ -747,7 +748,7 @@ const sounding = (page) => page.evaluate(() => {
 /** Back from a game, the title theme plays again (it used to stay silent: the game's exit cut stopped it). */
 async function backFromGame(browser) {
   console.log('\nBack from a game: the title theme plays again');
-  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const b = harnessTag(await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), 'menu');
   try {
     const { ctx, page, errors } = await newPage(b, 1280, 800);
     const id = 'tilly-and-the-attic-door';
@@ -881,7 +882,7 @@ async function reader(browser) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = harnessTag(await chromium.launch(), 'menu');
   try {
     await desktop(browser);
     await footExtras(browser);

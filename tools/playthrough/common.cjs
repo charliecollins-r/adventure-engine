@@ -11,6 +11,7 @@ function parseArgs(argv, usage, numeric = {}) {
   let base = process.env.PLAYTHROUGH_BASE || 'http://localhost:5173';
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--base') base = argv[++i];
+    else if (argv[i] === '--telemetry') continue;   // harnessTag reads it
     else if (argv[i].startsWith('--') && argv[i].slice(2) in numeric) opts[argv[i].slice(2)] = Number(argv[++i]);
     else if (argv[i] === '-h' || argv[i] === '--help') { console.log(usage); process.exit(0); }
     else pos.push(argv[i]);
@@ -191,4 +192,32 @@ function itemsCover(page) {
   });
 }
 
-module.exports = { ROOT, parseArgs, adventureInfo, defaultFile, load, idle, busyReasons, overlaps, itemsCover };
+
+/**
+ * Telemetry tagging (client/src/telemetry.ts): every page this browser opens carries `telemetry=harness&tool=<tool>`,
+ * added to its address by an init script before the app reads it, so a run against the public site or the desktop app
+ * is counted as ours (source "harness"), never as a player. Against the dev server (localhost) nothing is added and
+ * nothing is sent, unless PLAYTHROUGH_TELEMETRY=1 or --telemetry asks to test the telemetry itself.
+ */
+function harnessTag(browser, tool) {
+  const optIn = process.env.PLAYTHROUGH_TELEMETRY === '1' || process.argv.includes('--telemetry');
+  const script = ({ tool, optIn }) => {
+    try {
+      const local = /^(localhost|127(\.\d+){3}|\[::1\]|0\.0\.0\.0)$/.test(location.hostname);
+      if (local && !optIn) return;
+      const u = new URL(location.href);
+      if (u.searchParams.get('telemetry') === 'off' || u.searchParams.has('telemetry')) return;
+      u.searchParams.set('telemetry', 'harness');
+      u.searchParams.set('tool', tool);
+      history.replaceState(history.state, '', u.toString());
+    } catch { /* about:blank and the like */ }
+  };
+  const arg = { tool: String(tool).replace(/[^a-z0-9_-]/gi, '').slice(0, 40), optIn };
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (...a) => { const ctx = await newContext(...a); await ctx.addInitScript(script, arg); return ctx; };
+  const newPage = browser.newPage.bind(browser);
+  browser.newPage = async (...a) => { const page = await newPage(...a); await page.context().addInitScript(script, arg); return page; };
+  return browser;
+}
+
+module.exports = { ROOT, harnessTag, parseArgs, adventureInfo, defaultFile, load, idle, busyReasons, overlaps, itemsCover };

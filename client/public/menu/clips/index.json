@@ -2568,7 +2568,7 @@
       "room": "Grandpa's Attic",
       "doc": "notable-effects",
       "snippet": {
-        "text": "{\n  \"type\": \"sequence\",\n  \"beats\": [\n    {\n      \"effects\": [\n        {\n          \"type\": \"show_closeup\",\n          \"image\": \"closeups/grandpas_drawing.webp\"\n        },\n        {\n          \"type\": \"message\",\n          \"text\": \"Grandpa's balloons, up close. Four colors in a row, floating ov…\"\n        }\n      ]\n    },\n    {\n      \"wait\": 0.6,\n  …",
+        "text": "{\n  \"type\": \"sequence\",\n  \"beats\": [\n    {\n      \"effects\": [\n        {\n          \"type\": \"show_closeup\",\n          \"image\": \"closeups/grandpas_drawing.webp\"\n        },\n        {\n          \"type\": \"message\",\n          \"text\": \"Grandpa's balloons, up close. Four colors in a row, floating ov…\",\n          \"voice\": \"audio/voice/drawing_up_close.mp3\"\n        }\n      ]\n    },\n    {\n  …",
         "note": false,
         "from": "Tilly and the Attic Door · Grandpa's Attic"
       },

@@ -11,6 +11,7 @@
  *   --drop drops the file on the Community page instead of using the file picker.
  */
 const { chromium } = require('playwright');
+const { harnessTag } = require('./playthrough/common.cjs');
 const fs = require('fs');
 const path = require('path');
 const { unzipSync } = require(path.join(__dirname, '../client/node_modules/fflate'));
@@ -23,7 +24,7 @@ const url = opt('--url', 'http://localhost:5173/');
 const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zip, '.zip')}-package.png`));
 
 (async () => {
-  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const b = harnessTag(await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), 'check-package');
   const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
   const problems = [];
   const fail = (m) => { problems.push(m); console.log('FAIL', m); };

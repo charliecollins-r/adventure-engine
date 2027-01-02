@@ -138,8 +138,8 @@ def no_drift():
 
 def floors():
     """Every walking room's floor proved against its mask (CLAUDE.md rule 16): the room's walk_area, and in the rooms
-    where she floats with her boots off, the floating floor (the view's walk_area) against <room>_float.png and the
-    boots-on floor (walk_area_variants) against <room>.png (and the band she rises to, <room>_float_rest.png); a stand spot up in the water is off the boots-on floor by
+    where she floats with air in her dress, the floating floor (the view's walk_area) against <room>_float.png and the
+    standing floor (walk_area_variants) against <room>.png (and the band she rises to, <room>_float_rest.png); a stand spot up in the water is off the boots-on floor by
     design (she floats to it), so only the mask's own edge counts there. Exit 1 listing every floor that fails."""
     s = json.load(open(JSON, encoding='utf-8'))
     masks = os.path.join(SCN, 'backgrounds', 'floor_masks')
@@ -160,10 +160,10 @@ def floors():
                     var = var.get('walk_area', var)
                     wa = {key: var[key] for key in ('floor', 'blocked') if key in var}
                     json.dump({room: wa}, open(side, 'w'))
-                    # rising as the boots come off (build_floors.FLOAT_CAP): the water above the room's rest height
+                    # rising as the air goes in (build_floors.FLOAT_CAP): the water above the room's rest height
                     rising = any(c.get('flag') == 'rising' for c in v['walk_area_variants'][k].get('when', []))
                     checks.append((f'{room} (rising)', os.path.join(masks, f'{room}_float_rest.png'), side) if rising
-                                  else (f'{room} (boots on)', os.path.join(masks, f'{room}.png'), side))
+                                  else (f'{room} (standing)', os.path.join(masks, f'{room}.png'), side))
             else:
                 checks.append((room, os.path.join(masks, f'{room}.png'), None))
                 # a floor up a ladder (the boiler room's ledge): its own mask, <room>_ledge.png; each floor's stand
@@ -186,7 +186,7 @@ def floors():
                 r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
                 floor_lines = [l for l in r.stdout.splitlines() if l.startswith('FLOOR')]
                 if side and r.returncode and floor_lines and all('is off the floor' in l for l in floor_lines):
-                    # the boots-on floor: stand spots up in the water (the porthole, the bunk, the air pocket) are
+                    # the standing floor: stand spots up in the water (the porthole, the bunk, the air pocket) are
                     # reached afloat, and the floating floor above was proved to hold them
                     continue
                 if r.returncode:
@@ -407,7 +407,7 @@ TOUR = [
            expect={'line': line})
       for n, o, v, it, line in (
           # round 8: the island and the wheelhouse in her own words too (batch v22)
-          ('launch-move-island', 'island', 'move', (), "Move an island? I can barely move in these boots."),
+          ('launch-move-island', 'island', 'move', (), "Move an island? I can barely move in this dress."),
           ('launch-move-wheelhouse', 'wheelhouse', 'move', (), "Teo built that wheelhouse round his kettle."),
           # first-room panel round 6: the gulls and the Corbetts' launch answer Move in their own words
           ('launch-move-corbetts', 'corbett_launch', 'move', (), "If I could shove the Corbetts' launch out to sea"),
@@ -463,10 +463,9 @@ TOUR = [
          wait=1500),
     # the promenade
     dict(name='promenade-net', at=('after', 'bow_to_promenade', 'move'), wait=1500, expect={'visible': ['ghost_net']}),
-    # polish round 2: her boots left standing on the deck where she unclips them (show_object at_hero), filmed as she
-    # lifts off them
-    dict(name='promenade-boots-down', at=('after', 'bow_to_promenade', 'move'), clicks=True, steps=[I('ida', 'hand')],
-         wait=300, film={'every': 0.5, 'max': 6}, expect={'visible': ['boots_promenade'], 'sprite_set': 'float'}),
+    # air in (Jan 2 2027: the boots stay on; the suit's air lifts her, filmed as she rises off the deck)
+    dict(name='promenade-air-in', at=('after', 'bow_to_promenade', 'move'), clicks=True, steps=[I('ida', 'hand')],
+         wait=300, film={'every': 0.5, 'max': 6}, expect={'sprite_set': 'float'}),
     dict(name='promenade-afloat', at=('after', 'ghost_net', 'use_item', 'knife'), extra=FLOAT, wait=1500,
          expect={'visible': ['net_cleared']}),
     dict(name='promenade-net-cut', clicks=True, at=('after', 'ida', 'hand'), steps=[I('ghost_net', 'use_item', 'knife')],
@@ -503,7 +502,7 @@ TOUR = [
          steps=[I('stern_hull', 'use_item', 'morse_card')], wait_for='widget', wait_for_ms=15000, wait=600),
     dict(name='phone-bow-basket-down', at=('after', 'descent_to_bow', 'move'), viewport='844x390',
          steps=[I('basket_line', 'hand')], wait=4000, expect={'clear_of': {'items': 0, 'hero': 0.1}}),
-    dict(name='phone-promenade-boots-down', at=('after', 'bow_to_promenade', 'move'), viewport='844x390', clicks=True,
+    dict(name='phone-promenade-air-in', at=('after', 'bow_to_promenade', 'move'), viewport='844x390', clicks=True,
          steps=[I('ida', 'hand')], wait=1500, expect={'clear_of': {'items': 0, 'hero': 0.1}}),
     dict(name='phone-cabin14-photo', at=('after', 'to_cabin14', 'move'), viewport='844x390',
          steps=[I('anton_photo', 'look')], wait=1500, expect={'clear_of': {'items': 0, 'hero': 0.1}}),
