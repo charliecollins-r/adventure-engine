@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Every sound but the voices: the recorded effects trimmed and mastered, the small ones made in
-code, footsteps by floor, and the recorded score cut into loops. Spends nothing: the takes are in audio/source/ (fetched
+code, and the recorded score cut into loops. Spends nothing: the takes are in audio/source/ (fetched
 once with tools/advkit/soundgen.py and musicgen.py from recorded_sfx.json and music.json).
 
-    python3 scripts/make_audio.py [sfx] [steps] [beds] [music]      (none named: all)
+    python3 scripts/make_audio.py [sfx] [beds] [music]      (none named: all)
 
 Loudness follows tools/advkit/audio.py TARGETS. The world has stopped, so outdoors has no birds, wind or water
 and no bed at all, only the music: one made of filtered noise was heard as static. The parlour, where time never stopped, has its fire.
@@ -28,7 +28,7 @@ subprocess.run = lambda *a, **k: _run(
 SR = sfx.SR
 WANT = set(sys.argv[1:])
 on = lambda k: not WANT or k in WANT
-for d in ('sfx', 'steps', 'beds', 'music'):
+for d in ('sfx', 'beds', 'music'):
     os.makedirs(f'audio/{d}', exist_ok=True)
 SPEC = {s['name']: s for s in json.load(open('scripts/recorded_sfx.json'))['sounds']}
 
@@ -282,15 +282,6 @@ def hearth(secs=46):
     return f'hearth: {len(y) / sr:.0f} s, self-correlation {audio.self_correlation(y, sr)[0]:.2f}'
 
 
-def step(a):
-    kind, i = a
-    surf = {'grass': 'leaf', 'leaf': 'leaf', 'earth': 'sand', 'gravel': 'gravel', 'boards': 'wood'}[kind]
-    x = seeded(f'{kind}_{i}', lambda: sfx.footstep(surf, variant=i + (20 if kind == 'leaf' else 0)))
-    if kind == 'grass':
-        x = sfx.band(np.asarray(x), 60, 3200)
-    sfx.save_short(sfx.norm(x), f'audio/steps/{kind}_{i}.mp3', lufs=-24)
-
-
 MUSIC = {'village': (96, 60), 'wood': (92, 60), 'fen': (100, 66), 'curse': (120, 44)}
 OUT = {'village': 'audio/source/music/village_loop.mp3'}  # only ever heard thinned, slowed or with the Tick in it
 
@@ -428,8 +419,6 @@ if __name__ == '__main__':
             sfx.save(sfx.chime((1568.0, 1975.5, 2349.3, 3136.0), gap=0.11), 'audio/secret.mp3', lufs=-19)
             sfx.save(sfx.chime((784.0, 987.8, 1174.7, 1568.0, 1975.5), gap=0.12), 'audio/win.mp3', lufs=-20)
             sfx.save(sfx.death_sting(), 'audio/death.mp3', lufs=-18)
-        if on('steps'):
-            list(ex.map(step, [(k, i) for k in ('grass', 'leaf', 'earth', 'gravel', 'boards') for i in range(1, 7)]))
         if on('beds'):
             print(hearth())
         if on('music'):

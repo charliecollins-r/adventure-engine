@@ -147,6 +147,7 @@ for i in S['items']:
     f = i.get('fallback')
     pool([f] if isinstance(f, (str, dict)) else f or [])
 for v in S['views']:
+    pool(v.get('fallbacks', {}))  # a room's own catch-alls (the wall, the fog, the nettles)
     for h in v.get('hints', []):
         add(h.get('text') or h.get('message'), 'Jory', 5)
         add(h.get('nudge'), 'Jory', 5)

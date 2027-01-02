@@ -1914,13 +1914,6 @@
    "p": 2
   },
   {
-   "take": "audio/voice/source/jory/jory_815.mp3",
-   "clip": "jory_815",
-   "text": "Clapping, very nearly. His hands are an inch apart.",
-   "voice_id": "TWc7ep5mednt9BzWOs2Q",
-   "p": 2
-  },
-  {
    "take": "audio/voice/source/jory/jory_816.mp3",
    "clip": "jory_816",
    "text": "I could push them together. It'd be cheating.",
@@ -8538,6 +8531,237 @@
    "text": "I've what I came for, and a door that's open.",
    "voice_id": "TWc7ep5mednt9BzWOs2Q",
    "p": 5
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1792.mp3",
+   "clip": "jory_1792",
+   "text": "Good plain stone. It's been here longer than the clock.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1793.mp3",
+   "clip": "jory_1793",
+   "text": "Dust, and the light it's hanging in.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1794.mp3",
+   "clip": "jory_1794",
+   "text": "Only wall. It's very good at it.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1795.mp3",
+   "clip": "jory_1795",
+   "text": "Cold stone. It doesn't mind me.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1796.mp3",
+   "clip": "jory_1796",
+   "text": "I pat the wall. It's a well-kept wall.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1797.mp3",
+   "clip": "jory_1797",
+   "text": "My voice goes up the tower, and doesn't come back down.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1798.mp3",
+   "clip": "jory_1798",
+   "text": "I say good evening to the wall, in case it's particular.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1799.mp3",
+   "clip": "jory_1799",
+   "text": "The wall's in no need of mending.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1800.mp3",
+   "clip": "jory_1800",
+   "text": "I'd want something to use it on, and that's a wall.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1801.mp3",
+   "clip": "jory_1801",
+   "text": "Boards and cobwebs. The cobwebs are better made.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1802.mp3",
+   "clip": "jory_1802",
+   "text": "Nothing there but two hundred years of pigeon.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1803.mp3",
+   "clip": "jory_1803",
+   "text": "I get a cobweb. I give it back.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1804.mp3",
+   "clip": "jory_1804",
+   "text": "A splinter, if I'm not careful.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1805.mp3",
+   "clip": "jory_1805",
+   "text": "I keep it low. There's a big bell up here, and I'd not like to start it.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1806.mp3",
+   "clip": "jory_1806",
+   "text": "One pigeon listens. It's not much of a crowd.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1807.mp3",
+   "clip": "jory_1807",
+   "text": "There's only rafters there.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1808.mp3",
+   "clip": "jory_1808",
+   "text": "Nothing up here wants that. She'd take it, mind, if it shone.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1809.mp3",
+   "clip": "jory_1809",
+   "text": "Fog, fence and nettles.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1810.mp3",
+   "clip": "jory_1810",
+   "text": "Only fog. I keep one eye on that door.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1811.mp3",
+   "clip": "jory_1811",
+   "text": "Nettles. I put the hand away again.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1812.mp3",
+   "clip": "jory_1812",
+   "text": "I keep my hands in. Things bite, in this garden.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1813.mp3",
+   "clip": "jory_1813",
+   "text": "I'd keep my voice down. That door's thinner than it looks.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1814.mp3",
+   "clip": "jory_1814",
+   "text": "The nettles don't answer. I'd worry if they did.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1815.mp3",
+   "clip": "jory_1815",
+   "text": "Not on the fog. It'd only take it off me.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1816.mp3",
+   "clip": "jory_1816",
+   "text": "There's nothing there but nettles, and they're sharp enough.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1817.mp3",
+   "clip": "jory_1817",
+   "text": "Purple wallpaper. She must have chosen it.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1818.mp3",
+   "clip": "jory_1818",
+   "text": "Only wall. I keep an eye on it anyway.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1819.mp3",
+   "clip": "jory_1819",
+   "text": "I'd sooner touch as little as I can in here.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1820.mp3",
+   "clip": "jory_1820",
+   "text": "I put my hands back in my pockets, where they're safe.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1821.mp3",
+   "clip": "jory_1821",
+   "text": "I'd whisper, but there's nobody I'd like to hear me.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1822.mp3",
+   "clip": "jory_1822",
+   "text": "Not in here. Walls have ears, and I'd believe it of these.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1823.mp3",
+   "clip": "jory_1823",
+   "text": "There's nothing there to use it on, and I'm glad.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
+  },
+  {
+   "take": "audio/voice/source/jory/jory_1824.mp3",
+   "clip": "jory_1824",
+   "text": "Not on the wallpaper. She'd know.",
+   "voice_id": "TWc7ep5mednt9BzWOs2Q",
+   "p": 4
   }
  ]
 }

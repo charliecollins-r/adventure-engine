@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from PIL import Image
 from parts.shared import *
+from advkit import footsteps as libsteps
 from parts import green, tower, loft, church, cross, bridge, garden, parlour, opening
 
 ARGS = argparse.ArgumentParser(description='adventure.json, from scripts/parts/')
@@ -25,27 +26,27 @@ ARGS.add_argument(
 ARGS = ARGS.parse_args()
 OUT = ARGS.out
 
+# Each room's floor from the shared footstep library (tools/sounds/footsteps, advkit.footsteps): recorded steps, copied
+# into audio/steps/ so the package carries its own.
 STEPSETS = {
     'green': 'grass',
-    'tower': 'boards',
-    'loft': 'boards',
+    'tower': 'wood_boards',
+    'loft': 'creaky_boards',
     'church': 'gravel',
-    'cross': 'leaf',
+    'cross': 'dirt',
     'bridge': 'gravel',
-    'garden': 'earth',
-    'parlour': 'boards',
+    'garden': 'dirt',
+    'parlour': 'wood_boards',
 }
 
 
-def steps(kind):
-    return [f'audio/steps/{kind}_{i}.mp3' for i in range(1, 7)]
+def steps(surface):
+    return libsteps.use_surface(SCN, surface, volume=0.35)
 
 
 def floor(view):
     a = floors.walk_area_from_mask(os.path.join(SCN, f'backgrounds/floor_masks/{view}.png'), inset=(10, 10))
-    k = STEPSETS[view]
-    if have(steps(k)[0]):
-        a['footsteps'] = {'sounds': steps(k), 'volume': 0.35}
+    a['footsteps'] = steps(STEPSETS[view])
     return a
 
 
@@ -59,8 +60,7 @@ character = {
     'lip_sync': 'always',
     'talk_facing': 'camera',
 }
-if have(steps('grass')[0]):
-    character['footsteps'] = {'sounds': steps('grass'), 'volume': 0.35}
+character['footsteps'] = steps('grass')
 
 
 # ── items ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -342,6 +342,29 @@ cornered = {
     'floor': [list(G(*p)[:2]) for p in ((334, 222), (346, 222), (346, 229), (334, 229))],
     **{k: v for k, v in garden_floor.items() if k == 'footsteps'},
 }  # her needle is up: he keeps to the step
+
+def voice_catch_alls(adventure):
+    """Every catch-all line with a take becomes {text, voice} (setting, views, objects and items' own fallbacks), and a
+    combination's line gets its `voice`; a line with {item}/{object} in it stays words only: its take couldn't say the
+    filled-in name."""
+
+    def pool(p):
+        if isinstance(p, dict):
+            return {k: pool(v) for k, v in p.items()}
+        if isinstance(p, list):
+            return [({'text': x, 'voice': VOICES[x]} if isinstance(x, str) and x in VOICES else x) for x in p]
+        return p
+
+    for node in [adventure['setting'], *adventure['views'], *adventure['objects']]:
+        if node.get('fallbacks'):
+            node['fallbacks'] = pool(node['fallbacks'])
+    for it in adventure['items']:
+        if it.get('fallback'):
+            it['fallback'] = pool(it['fallback'])
+    for c in adventure.get('combinations', []):
+        if isinstance(c.get('message'), str) and c['message'] in VOICES and not c.get('voice'):
+            c['voice'] = VOICES[c['message']]
+
 views = [
     view(
         'green',
@@ -1136,6 +1159,7 @@ if __name__ == '__main__':
         ]
     check_score(adventure)
     check_views(adventure)
+    voice_catch_alls(adventure)
     voicekit.attach(
         adventure,
         VOICES,

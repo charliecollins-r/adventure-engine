@@ -31,13 +31,15 @@ Then Jory sits up from under the cart (his wake pose) and turns to us: "Is it me
 | Id | Room | Job | Life | Steps | Ways out |
 | --- | --- | --- | --- | --- | --- |
 | `green` | The Fair Green (start, hub, anchor) | foothold, jokes, payoff | Honoria the goose, Parsnip the donkey, sparrows | grass | tower door (up), lych-gate (left), east road (right) |
-| `tower` | The Clock Tower | the quest, two warnings, the payoff deed | Tock swinging her legs, a mouse on the stopped gears | wood | door (down/left), ladder up |
-| `loft` | The Bell Loft | vista, a trade, a danger | Glint hopping, pigeons on the yoke | wood | ladder down |
+| `tower` | The Clock Tower | the quest, two warnings, the payoff deed | Tock swinging her legs, a mouse on the stopped gears | wooden boards | door (down/left), ladder up |
+| `loft` | The Bell Loft | vista, a trade, a danger | Glint hopping, pigeons on the yoke | creaky boards | ladder down |
 | `church` | The Churchyard | the clue room (witch-lore) | Absalom bobbing, crows, a hedgehog | gravel | lych-gate (right) |
-| `cross` | The Crossroads | danger, a lock, a joke | Grisle, rabbits, a squirrel | leaf | west road (left), bridge road (right), bramble shortcut (danger) |
-| `bridge` | The Troll Bridge | a lock, a trade, a danger, a vista | Mossback breathing, dragonflies | gravel, stone on the span | near bank (left), far bank (right, over the span) |
-| `garden` | The Witch's Garden | dangers, clues, the lure, the climax | frogs, green chimney smoke; later the witch counting | gravel | bridge (left), cottage door |
-| `parlour` | The Witch's Parlour | dangers, the goal | Sootkin's tail, the fire, the cauldron | wood | door (left) |
+| `cross` | The Crossroads | danger, a lock, a joke | Grisle, rabbits, a squirrel | dirt | west road (left), bridge road (right), bramble shortcut (danger) |
+| `bridge` | The Troll Bridge | a lock, a trade, a danger, a vista | Mossback breathing, dragonflies | gravel | near bank (left), far bank (right, over the span) |
+| `garden` | The Witch's Garden | dangers, clues, the lure, the climax | frogs, green chimney smoke; later the witch counting | dirt | bridge (left), cottage door |
+| `parlour` | The Witch's Parlour | dangers, the goal | Sootkin's tail, the fire, the cauldron | wooden boards | door (left) |
+
+The steps are recorded ones from the shared footstep library (`tools/sounds/footsteps`, `advkit.footsteps.use_surface`; `STEPSETS` in `scripts/build_adventure.py`), copied into `audio/steps/`: grass, wooden boards, creaky boards in the loft, gravel, the dirt of the crossroads and the witch's path (Jan 2 2027; the code-made steps are gone).
 
 Every room is entered from the side it was left by. The ladder is climbed on screen both ways. The span is walked on screen both ways.
 
@@ -260,3 +262,4 @@ The direct route finds none of them.
 - Rule: a mouth is placed by eye on each drawing, never guessed from its colours, and looked at on every pose; a talking sheet is one body with its mouth redrawn.
 - The owner, Dec 28: the fair green's background was "static". It was a bed made in code from filtered noise, and so were six others. All seven are gone; the stopped kingdom has its music and nothing under it.
 - Rule: a room's bed is a recorded take or nothing, never filtered noise, and somebody hears it on a small speaker before it goes in.
+- Voices, Jan 2 2027 (the owner's go, 20,000-credit cap): the last 680 lines recorded through the ElevenLabs API in the cast's voices, one generation each and none retried (647 that were waiting in `voice_takes.json`, then the rooms' own 33 catch-alls, which `voice_batch.py` now collects too), 39,144 + 1,502 characters for 17,860 credits. Every line is voiced, 2,049 of 2,049 by `voice.py --report`; catch-alls and combination lines with a take are attached as `{text, voice}` (`voice_catch_alls` in `build_adventure.py`).
