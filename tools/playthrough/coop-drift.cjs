@@ -16,7 +16,7 @@
 // seconds after each step (its clock stops, as when a player looks away), to show the guest's clock running on.
 const path = require('path');
 const { chromium } = require('playwright');
-const { parseArgs, adventureInfo, defaultFile } = require('./common.cjs');
+const { parseArgs, adventureInfo, defaultFile, harnessTag } = require('./common.cjs');
 
 const USAGE = 'usage: node tools/playthrough/coop-drift.cjs <adventure-id> [route.json] [--fast 1] [--patrols 1] [--skip N] [--from N] [--steps N] [--lag ms] [--grace s] [--hostaway s] [--base url]';
 const { pos, opts, base } = parseArgs(process.argv.slice(2), USAGE, { fast: 0, patrols: 0, skip: -1, from: 0, steps: 100000, lag: 0, grace: 4, hostaway: 0, seed: 1, every: 10 });
@@ -59,7 +59,7 @@ function probe() {
 const SHOWN = ['view', 'pos', 'hiding', 'objects', 'dialogue', 'closeup', 'over', 'items', 'flags'];
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = harnessTag(await chromium.launch(), 'coop-drift');
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const room = `d${Date.now().toString(36)}`;
   const q = [`play=${encodeURIComponent(id)}`, opts.patrols ? '' : 'noPatrols', opts.skip >= 0 ? `devSkip=${opts.skip}` : '', `room=${room}`, opts.lag ? `lag=${opts.lag}` : ''].filter(Boolean).join('&');

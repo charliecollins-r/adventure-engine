@@ -756,6 +756,15 @@ Report anything that differs with the step number and both machines' console out
   that unlocks the **Moonsilver** cursor set (built Dec 17 2026; below). Later cursor sets can be sold the same way,
   one DLC each. A purchase never changes what a player can do, see or reach in any adventure, alone or in co-op.
 
+- **Anonymous play telemetry, disclosed (Jan 2027).** The desktop app sends the same anonymous play events as the web
+  site (`client/src/telemetry.ts`; TECHNICAL_DEEP_DIVE → Telemetry) to PostHog (US), tagged `app: "desktop"`: no
+  accounts, no cookies, no Steam id or name, no stored identifier, nothing a builder or player typed except the end
+  card's optional feedback on its Send button, and a Workshop adventure is only ever `workshop` (no rooms, titles or
+  secrets). The CSP's `connect-src` allows `https://us.i.posthog.com` and nothing else. Players turn it off from the
+  menu's **Privacy** pill (the switch is kept in the app's own storage, `ae.telemetry`). **The store page must say so**:
+  a line in the description and Steamworks' data-collection disclosure, e.g. "Sends anonymous gameplay statistics (no
+  accounts or personal data); you can turn it off under Privacy in the menu."
+
 ### The Supporter Pack and cursor sets (built, Dec 17 2026)
 
 - **The catalog** is data: `client/src/cursorSets.ts` lists each set (id, name, the product that unlocks it, `null`
@@ -827,7 +836,7 @@ Milestones 1-3 need nothing from Steam and can start now; 4 needs only Spacewar.
 - The Steamworks settings, from a checklist the agent writes: Workshop enabled, tag categories and lists, the rich
   presence file, achievements, the Cloud quota, depots.
 - Two Steam accounts on two machines for the co-op tests (the owner and a friend).
-- The store page's art and words (the agent drafts; the owner chooses) and the AI disclosure.
+- The store page's art and words (the agent drafts; the owner chooses), the AI disclosure and the telemetry line (Part 5).
 - The first Workshop upload under the owner's account.
 - **The browse panel on our own App ID** (the code is ready; these are Steamworks steps once the App ID is approved):
   1. Put the App ID in `desktop/steam.cjs` → `APP_ID` (replacing 480);

@@ -19,6 +19,21 @@ The lines the first-room and independent panels wrote on Dec 28 2026 while the E
 In all, 1,105 credits against the roughly 500 estimated: the connector bills about a character per credit, not the 0.44 the API does.
 
 Files: `adventures/follow-the-water/scripts/` (`build_adventure.py`, `voice_takes.json`, `README.md`), `adventures/halfmoon-ledge/scripts/` (`build_adventure.py`, `voice_takes.json`, `README.md`), `adventures/tilly-and-the-attic-door/` (`scripts/build_adventure.py`, `voice_takes.json`, `runbook.json`, `RUNBOOK.md`), each game's `audio/voice/` and `adventure.json`, CLAUDE.md.
+---
+
+## Jan 2 2027: anonymous play telemetry, before the site is shared
+
+The owner: telemetry comes first, before the game is shared on Reddit, "so that we can get insight into actually who is engaging with our app ... how they're playing it, how deeply they're playing it, how long". Security and privacy come first, and the design was approved beforehand.
+
+- **`client/src/telemetry.ts`** (+ 26 tests), no SDK: whitelisted events batched to PostHog Cloud (US) `/batch/` every 10 s and by `sendBeacon` as the tab hides, as `text/plain` JSON (no preflight, `no-cors`, so it works from `app://game` too); a capped queue, a per-minute limit, no retries, and it stops after three failed sends. A random id per visit is held in memory only: no cookies, no stored id, and a reload is a new visit. `$process_person_profile: false`, `$geoip_disable: true`, no IP (the project discards them), a coarse screen class and the language subtag. Off under Do Not Track / GPC, `telemetry=off` and the new Privacy switch (`ae.telemetry`). The dev server and localhost send nothing unless `telemetry=dev`. `telemetry=owner` tags the owner's own play, and `telemetry=harness&tool=` tags our automation (the only thing that overrides DNT).
+- **Only our adventures are named**: a dropped package is `package` and a Workshop item `workshop`, and neither sends a room, title or secret (builders' text). No codes, chat, file names or titles are ever sent.
+- **Events**: the menu (visit, splash, doors, pills, Build tabs, guides, Workshop browse, file loaded, code tried); a game (`GameTracker` in AdventurePlayer: start and how, each room with the time since the last, hints, deaths with a slug of the card's title, undo, restore, checkpoint, secrets, score, win with time, score and secrets, quit to the menu / tab hidden 30 s+ / closed, skip intro).
+- **Feedback**: the death and win cards have an optional "Anything we should fix?" box (1-5 stars, 500 characters, cleaned by `cleanPackageText`, sent only on Send, never shown back).
+- **Privacy pill** on the menu (`MenuPrivacy`): what is counted, what isn't, who sees it, and the switch.
+- **Desktop**: the CSP's `connect-src` allows `https://us.i.posthog.com`, and docs/STEAM.md asks for the store page to disclose it.
+- **Harness runs tagged**: every Playwright tool goes through `harnessTag()` (tools/playthrough/common.cjs).
+- **`tools/telemetry-report.mjs`** (+ tests with a fake fetch): HogQL with keyset paging (PostHog refuses OFFSET with a personal key), the funnel, room times, endings, deaths, hints, wins against `play_time`, secrets and feedback; it ignores junk (unknown events, rooms, builds not on main, bad times, floods).
+- Checked in a browser with PostHog's requests intercepted: the events and their properties, nothing from localhost without the flag, nothing under DNT, `telemetry=off` or the switch, and the feedback box at four window sizes. Live ingestion was not checked from here (the container can't reach the ingestion host).
 
 ---
 

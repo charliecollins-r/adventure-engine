@@ -53,6 +53,7 @@ import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startin
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
 import { endBonusLine, secretToast, secretsTally } from '../scoreLines';
 import { SaveScreen } from './SaveScreen';
+import { GameTracker, telemetry } from '../telemetry';
 import { latestSave, listSaves, recordFinish, recordSecrets, saveFits, saveReady, savesOn, writeSave, type SaveEntry } from '../saves';
 import { EndScreen } from './EndScreen';
 import { CoopSession, SUGGEST_MS, type Suggestion } from '../coop/session';
@@ -467,6 +468,22 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const gateWaiting = coopGate === 'waiting';
   const [, setVersion] = useState(0);
   const bump = useCallback(() => setVersion((v) => v + 1), []);
+  // Anonymous play telemetry (telemetry.ts): this game's events. Started once at mount (StrictMode's second mount
+  // cancels the first unmount's quit), observed on every render, told of undo, restores, hints and leaving.
+  const trackRef = useRef<GameTracker | null>(null);
+  if (!trackRef.current) trackRef.current = new GameTracker(adventure, { coop: !!coopAtStart });
+  const track = trackRef.current;
+  useEffect(() => {
+    const t = trackRef.current!;
+    t.attach(startPw ? 'code' : startSv ? 'continue' : 'fresh');
+    const onHide = () => { if (document.visibilityState === 'hidden') t.quit('tab_hidden'); };
+    const onGone = () => t.quit('closed');
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', onGone);
+    return () => { document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', onGone); t.detach(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { trackRef.current?.observe(engineRef.current); });
+  const leaveGame = useCallback(() => { trackRef.current?.quit('menu'); onExit(); }, [onExit]);
 
   const devParams = useRef((() => {
     const params = new URLSearchParams(window.location.search);
@@ -1718,6 +1735,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const found = engine.takeFoundSecrets();
     if (!found.length) return;
     if (!dev.isDev) recordSecrets(adventure.metadata.id, found.map((x) => x.id));
+    for (const x of found) track.secret(x.id);
     const last = found[found.length - 1];
     setSecretShown({ key: Date.now(), text: secretToast(adventure.setting, last.title, last.points) });
     const named = last.sound ?? adventure.setting.sounds?.secret;
@@ -2646,6 +2664,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     walkRef.current = null;
     setPose(null);
     engine.restore(undoRef.current, { patrolGrace: 15 });   // a patrol that caught him is pushed back: the whole warning again, and time to act
+    trackRef.current?.undo();
     // back from a death with his back to us (the reach that killed him), he turns to the camera where he stands, as he
     // idles (Blackmarsh's first-room panel, round 2: Gus stood back to camera under the light after Undo)
     const at = engine.getCharacterPosition();
@@ -2748,6 +2767,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     engineRef.current.dispose();
     engineRef.current = restoredEngine(adventure, entry.snap);
     armTimingRef.current(engineRef.current);
+    trackRef.current?.restore();
     quietCodes.current = new Set(loadReachedCodes(adventure.metadata.id));
     setCodeToast(`Game restored · ${entry.room}`);
     bump();
@@ -2785,6 +2805,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const handleHint = useCallback(() => {
     if (momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current })) { skipTalk(true); return; }
     tutorialEvent('hint_used');
+    trackRef.current?.hint();
     const hint = engine.askHint();
     if (hint) {
       engine.showMessage(hint);
@@ -2966,6 +2987,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     walkRef.current = null;
     setPose(null);
     engine.restoreCheckpoint();
+    trackRef.current?.checkpoint();
     stopAllAudio({ oneShotsOnly: true });   // the death sting stops
     undoRef.current = null;
     setSelectedItem(null);
@@ -3048,6 +3070,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   /** "skip intro" (or Escape) on the opening cinematic: into a playable prologue as if the cinematic had ended (the
    *  prologue keeps its own skip button), else straight to the start (introSkipLands). */
   const skipIntro = useCallback(() => {
+    trackRef.current?.skipIntro();
     if (introSkipLands(!!(prologueActive && prologue)) === 'prologue') handleIntroComplete(true);
     else { openingSkipRef.current = startOpeningSkip(performance.now()); setOpeningSkipping(true); skipPrologue(); }
   }, [prologueActive, prologue, handleIntroComplete, skipPrologue]);
@@ -3570,6 +3593,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       engineRef.current.dispose();
       engineRef.current = e;
       armTiming(e);
+      trackRef.current?.reseed();
       prevViewRef.current = e.currentViewId;
       undoRef.current = null;
       setSelectedItem((sel) => (sel && e.getInventoryIds().includes(sel) ? sel : null));
@@ -3897,9 +3921,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         <PasswordScreen adventure={adventure.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)} length={codeLength(passwordList(adventure))}
           onTry={(code) => {
             const p = findPassword(adventure, code);
+            trackRef.current?.code(!!p);
             if (!p) return wrongCodeLine(code, adventure.metadata.title);
             setCodeScreenOpen(false);
             restartFrom(p);
+            trackRef.current?.start('code');
             return null;
           }} />
       )}
@@ -4006,8 +4032,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           onCheckpoint={coopGuest ? undefined : () => { handleCheckpoint(); coopResync(); }}
           onUndo={!coopGuest && adventure.setting.allow_undo !== false && undoRef.current && !engine.getCheckpoint()?.noUndo ? () => { handleUndo(); coopResync(); } : null}
           onRestore={!coopGuest && savesOn(adventure) && listSaves(adventure.metadata.id).length > 0 ? () => setSaveScreen('restore') : null}
-          onRestart={coopGuest ? null : () => { handleRestart(); coopResync(); }}
-          onExit={onExit}
+          onRestart={coopGuest ? null : () => { handleRestart(); trackRef.current?.start('fresh'); coopResync(); }}
+          onExit={leaveGame}
+          onFeedback={telemetry().enabled ? (f) => trackRef.current?.feedback(gameOverResult.won ? 'win' : 'death', f.rating, f.text) : undefined}
           exitLabel={exitLabel}
         />
       )}
@@ -4185,7 +4212,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           )}
           <button
             style={menuButton}
-            onClick={onExit}
+            onClick={leaveGame}
             onMouseEnter={(e) => {
               (e.target as HTMLElement).style.borderColor = '#6a5a30';
             }}

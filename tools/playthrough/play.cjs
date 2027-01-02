@@ -79,7 +79,7 @@
 // "maxWait" (ms, default 45000: the cap on that rest), "shot": false.
 const fs = require('fs');
 const path = require('path');
-const { parseArgs, adventureInfo, defaultFile, load, idle, busyReasons, overlaps, itemsCover } = require('./common.cjs');
+const { parseArgs, adventureInfo, defaultFile, load, idle, busyReasons, overlaps, itemsCover, harnessTag } = require('./common.cjs');
 
 /** Wait until the game has come to rest (common.idle: nothing timed still to run, no line waiting its turn, no
  *  lock_input line, walk, traverse or cinematic), keeping the line being said on screen for the shot. Logs what kept
@@ -513,7 +513,7 @@ async function main(argv) {
   fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
 
   const { chromium } = require('playwright');
-  const browser = await chromium.launch();
+  const browser = harnessTag(await chromium.launch(), 'play');
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));

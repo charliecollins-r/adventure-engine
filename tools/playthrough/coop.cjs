@@ -20,7 +20,7 @@
 // Exits 1 on a refused step, a drift that doesn't heal, a visual mismatch, or a route that doesn't end in a win on every screen.
 const path = require('path');
 const { chromium } = require('playwright');
-const { parseArgs, adventureInfo, defaultFile } = require('./common.cjs');
+const { parseArgs, adventureInfo, defaultFile, harnessTag } = require('./common.cjs');
 
 const USAGE = 'usage: node tools/playthrough/coop.cjs <adventure-id> [route.json] [--lag ms] [--guests N] [--mode driver|free] [--base url]';
 // --mode takes a word (parseArgs reads numbers only), so it is taken out first
@@ -86,7 +86,7 @@ function pickChoice(labels, want) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = harnessTag(await chromium.launch(), 'coop');
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });   // one context: tabs share BroadcastChannel
   const room = `t${Date.now().toString(36)}`;
   const lag = opts.lag ? `&lag=${opts.lag}` : '';

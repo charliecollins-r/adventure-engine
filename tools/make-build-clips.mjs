@@ -37,6 +37,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+const { harnessTag } = require('./playthrough/common.cjs');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'client/public/menu/clips');
 const BUDGET_MB = 12;
@@ -985,7 +986,7 @@ function encode(f, frames) {
 }
 
 const { chromium } = require('playwright');
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const browser = harnessTag(await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), 'build-clips');
 try {
   for (const f of todo) {
     const frames = await film(browser, f);
