@@ -24,7 +24,7 @@ import { openAdventureFile } from '../packageLoader';
 import { resolveAsset, unloadPackage } from '../engine/assetResolver';
 import { PasswordScreen, wrongCodeLine } from './PasswordScreen';
 import { findPassword, loadReachedCodes } from '../engine/passwords';
-import { CursorPanel, SupporterBanner, SUPPORTER_CSS } from './CursorPanel';
+import { CursorPanel, SupporterBanner, SUPPORTER_BANNER_ON, SUPPORTER_CSS } from './CursorPanel';
 import { preloadUiSounds, playUiSound, playUiHover, holdUiHover, chooseSound, UI_CONTROL, setUiSoundMuted } from '../uiSound';
 import { publicUrl } from '../publicUrl';
 import { fetchAdventureJson } from '../adventureJson';
@@ -376,9 +376,11 @@ const MENU_SHELL_CSS = `
 .ae-menu-bg { position: absolute; inset: -5%; background-size: cover; background-position: center; filter: saturate(1.15) brightness(0.5); transform: scale(1.08); pointer-events: none; animation: kq-bg-drift 48s ease-in-out infinite; }
 [data-lowfx] .ae-menu-bg { animation: none; }
 .ae-menu-shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 20%, rgba(8,6,4,0.15), rgba(8,6,4,0.86)); }
-.ae-menu-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: clamp(14px, 3vh, 36px) clamp(16px, 3.4vw, 64px) 0; }
-.ae-brand { flex: 1; display: flex; align-items: center; gap: 0.5em; font-size: clamp(20px, min(2vw, 3.6vh), 40px); line-height: 1.25; padding-bottom: 0.08em; text-shadow: 0 2px 16px rgba(0,0,0,0.5); }
-.ae-brand::after { content: ""; width: 2.6em; height: 1px; background: linear-gradient(90deg, rgba(242,200,107,0.6), transparent); }
+.ae-menu-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: clamp(14px, 3vh, 40px) clamp(16px, 3.4vw, 64px) 0; }
+/* the doors' heading reads as the Play page's "‹ Choose an adventure" (owner, Dec 30 2026: one family): the same face,
+   size (2.5em of the lobby's type scale), line height and shadow, with no chevron at the top level */
+.ae-brand { flex: 1 0 auto; margin: 0; font-size: calc(2.5 * clamp(13px, 0.72vw + 0.42vh, 24px)); line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
+@media (max-width: 760px), (max-height: 520px) { .ae-brand { font-size: calc(2 * clamp(13px, 0.72vw + 0.42vh, 24px)); } }
 .ae-menu-pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .ae-menu-pills .ae-pill { font-size: clamp(13px, min(0.95vw, 1.7vh), 17px); }
 [data-doors] { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2.6vw, 56px); perspective: 1600px;
@@ -419,14 +421,25 @@ const MENU_SHELL_CSS = `
 /* the lobby */
 .ae-lobby { font-size: clamp(13px, 0.72vw + 0.42vh, 24px); }
 .ae-lobby-frame { position: relative; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(12px, 2.3vh, 30px);
-  padding: clamp(14px, 3vh, 40px) clamp(16px, 3.4vw, 64px) clamp(16px, 3.4vh, 44px); overflow-y: auto; overflow-x: hidden; }
-.ae-lobby-top { display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; }
+  padding: clamp(14px, 3vh, 40px) clamp(16px, 3.4vw, 64px) clamp(16px, 3.4vh, 44px); overflow-y: auto; overflow-x: hidden; container-type: inline-size; }
+.ae-lobby-top { display: flex; align-items: center; column-gap: 1.2em; row-gap: 0.6em; flex-wrap: wrap; }
+.ae-lobby-top > [data-lobby-seats] { margin-left: auto; }
 .ae-lobby-top-mid { flex: 1 1 18em; min-width: 0; display: flex; justify-content: center; }
-.ae-lobby-top-mid:empty { flex: 1 1 0; }
-@media (max-width: 600px) { .ae-lobby-top-mid { order: 3; flex-basis: 100%; } .ae-lobby-top-mid:empty { display: none; } }
-.ae-lobby-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.9em; row-gap: 0.1em; }
-.ae-lobby-title { margin: 0; font-size: 2.5em; line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
-.ae-lobby-cards { position: relative; flex: 1 1 auto; min-height: 24em; max-height: 46em; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
+@media (max-width: 600px) { .ae-lobby-top-mid { order: 3; flex-basis: 100%; } .ae-lobby-top > [data-lobby-seats] { margin-left: 0; } }
+.ae-lobby-title { margin: 0; font-size: 2.5em; line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); min-width: 0; }
+/* the heading is the way back: the chevron leans left on hover and focus, the words warm to gold */
+.ae-lobby-back { all: unset; box-sizing: border-box; display: inline-flex; align-items: baseline; gap: 0.28em; cursor: pointer; border-radius: 0.22em;
+  padding: 0.02em 0.18em 0.06em 0.06em; margin-left: -0.06em; color: inherit; transition: color 0.2s ease; }
+.ae-lobby-chev { display: inline-block; color: #f2c86b; font-weight: 600; transform: translateY(-0.04em); transition: transform 0.2s ease, color 0.2s ease; }
+.ae-lobby-back:hover .ae-lobby-chev, .ae-lobby-back:focus-visible .ae-lobby-chev { transform: translate(-0.14em, -0.04em); color: #ffe3a0; }
+.ae-lobby-back:hover .ae-lobby-name, .ae-lobby-back:focus-visible .ae-lobby-name { color: #fff1c8; }
+.ae-lobby-name { transition: color 0.2s ease; overflow-wrap: anywhere; }
+.ae-lobby-back:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255,241,200,0.9); }
+@media (prefers-reduced-motion: reduce) { .ae-lobby-back, .ae-lobby-chev, .ae-lobby-name { transition: none; } }
+/* the row fills the page down to its foot (owner, Dec 30 2026: "the tiles need to expand to the bottom of the screen");
+   capped by the row's width (the frame is a size container) so a card never grows past about 2.8 times its width on a
+   squarish window, the row then centred in the height left */
+.ae-lobby-cards { position: relative; flex: 1 1 auto; min-height: 24em; max-height: max(46em, 60cqw); margin-block: auto; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
 /* the lit shelf the cards stand on: a warm pool of light along their feet and a thin gold edge */
 .ae-lobby-cards::after { content: ""; position: absolute; z-index: 0; left: -1em; right: -1em; bottom: -1.6em; height: 2.4em; pointer-events: none;
   background: radial-gradient(50% 100% at 50% 0, rgba(242,190,110,0.2), rgba(242,190,110,0) 70%), linear-gradient(90deg, transparent, rgba(242,200,107,0.28) 25%, rgba(242,200,107,0.28) 75%, transparent) top / 100% 1px no-repeat; }
@@ -458,11 +471,9 @@ const MENU_SHELL_CSS = `
 @media (prefers-reduced-motion: reduce) { .ae-carousel-slot { transition: none; } }
 .ae-lobby-bottom { flex: none; }
 .ae-lobby-bottom:empty { display: none; }
-.ae-load { display: flex; align-items: center; gap: 0.8em; width: 100%; box-sizing: border-box; text-align: left; border-radius: 999px; padding: 0.5em 1.3em 0.5em 0.55em; cursor: pointer;
-  font-family: inherit; font-size: 0.92em; color: #f6efe1; transition: border-color 0.2s ease, background-color 0.2s ease; }
-.ae-load b { font-weight: 600; }
-.ae-load:hover, .ae-load:focus-visible { border-color: rgba(242,200,107,0.6); outline: none; }
-.ae-load-icon { display: grid; place-items: center; width: 1.9em; height: 1.9em; flex: none; border-radius: 50%; border: 0.12em dashed rgba(242,200,107,0.7); color: #f2c86b; font-size: 1.1em; }
+/* with nothing under the row (playing alone: Load an adventure file is the Workshop tile's lower third), room for the
+   shelf's glow, the carousel's dots and a lifted card's shadow so the page stays one screen */
+.ae-lobby-frame:has(> .ae-lobby-bottom:empty) { padding-bottom: calc(clamp(16px, 3.4vh, 44px) + 1.2em); }
 @media (max-width: 760px), (max-height: 520px) {
   .ae-lobby-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(62%, 19em); grid-auto-rows: auto; min-height: min(30em, 64vh); max-height: none;
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: clamp(16px, 3.4vw, 64px);
@@ -470,7 +481,6 @@ const MENU_SHELL_CSS = `
   .ae-lobby-cards::-webkit-scrollbar { display: none; }
   .ae-lobby-cards > *, .ae-lobby-cards > [data-adventure-carousel] > * { scroll-snap-align: start; }
   .ae-lobby-title { font-size: 2em; }
-  .ae-load .ae-dim { display: none; }
   .ae-lobby-cards::after { display: none; }
 }
 /* a portrait phone: the dock stays at the foot while the page scrolls (a landscape phone is too short to give it up) */
@@ -1085,7 +1095,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   const noticeMeta = notice ? metas.find((m) => m.id === notice) : undefined;
   // Continue (the card, when there is a save: saves.ts): the newest save, no under-construction notice (played before)
   const continueGame = (id: string) => { if (loadingId) return; setNotice(null); enterFullscreen(); void handleCardClick(id, { continue: true }); };
-  // ‹ Menu, or Leave a lobby with friends in it: a Steam lobby (host or guest) is left, then back to the doors
+  // the heading's ‹ (back to the menu), or leaving a lobby with friends in it: a Steam lobby (host or guest) is left, then back to the doors
   const goBack = () => { if (lobby.role !== 'solo') lobby.onLeave(); setSection(null); };
   // a card in a lobby with friends: the host chooses (a guest's suggestion shows as their avatar), a guest suggests and
   // sees the host's pick; alone, a card is played as ever
@@ -1289,7 +1299,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       {/* The menu: the gallery painting, blurred, behind the name, the small glass pills and the two painted doors */}
       <div className="ae-menu-bg" aria-hidden="true" style={{ backgroundImage: bg(ART.splashBlur) }} /><div className="ae-menu-shade" aria-hidden="true" />
       <div className="ae-ui ae-menu-head" data-palette-in={doorsIn ? 'late' : undefined} inert={menuCovered} aria-hidden={menuCovered || undefined}>
-        <div className="ae-display ae-brand">Adventure Engine</div>
+        <h1 data-menu-title className="ae-display ae-brand">Adventure Engine</h1>
         <div data-menu-foot className="ae-menu-pills">
           <button data-menu-sound className="ae-pill" aria-pressed={!soundOff} onClick={() => setSoundOff((v) => !v)} title="The title music and the menu's sounds">{soundOff ? '♪ Sound off' : '♪ Sound on'}</button>
           <button data-menu-cursors className="ae-pill" aria-haspopup="dialog" onClick={() => setCursorsOpen(true)} title="Your pointer's look">Cursors</button>
@@ -1328,15 +1338,21 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
         <div data-menu-page="community" data-palette-in className="ae-ui ae-lobby" data-lobby-role={lobby.role} data-together={together ? '' : undefined} style={styles.page} {...dropHandlers}>
           <div className="ae-menu-bg" aria-hidden="true" style={{ backgroundImage: bg(ART.communityBlur) }} /><div className="ae-menu-shade" aria-hidden="true" />
           <div data-community className="ae-lobby-frame">
+            {/* one row (owner, Dec 29 2026: "put like a < in front of Choose an adventure and remove the < Menu button. then
+                put the online multiplayer on the same row as the heading"): the heading is the way back, the seats beside it */}
             <div className="ae-lobby-top">
-              <button data-menu-back className="ae-ghost" onClick={goBack}>{together ? 'Leave' : '‹ Menu'}</button>
-              {/* the Supporter Pack sits in this row, between Menu and the seats, to keep height for the cards (owner, Dec 18 2026) */}
-              <div className="ae-lobby-top-mid"><SupporterBanner onCursors={() => setCursorsOpen(true)} /></div>
-              <LobbySeats lobby={lobby} />
-            </div>
-            <div className="ae-lobby-head">
-              <h1 data-lobby-title className="ae-display ae-lobby-title">{lobby.role === 'guest' ? `${hostName}'s lobby` : 'Choose an adventure'}</h1>
+              <h1 data-lobby-title className="ae-display ae-lobby-title">
+                <button type="button" data-menu-back className="ae-lobby-back" onClick={goBack}
+                  aria-label={together ? 'Leave the lobby' : 'Back to menu'} title={together ? 'Leave the lobby' : 'Back to the menu'}>
+                  <span className="ae-lobby-chev" aria-hidden="true">‹</span>
+                  <span className="ae-lobby-name">{lobby.role === 'guest' ? `${hostName}'s lobby` : 'Choose an adventure'}</span>
+                </button>
+              </h1>
               {/* no maker line here: how the shipped adventures were made is told on the Build page (owner, Dec 20 2026) */}
+              {/* the Supporter Pack sits in this row, between the heading and the seats (owner, Dec 18 2026); hidden for early
+                  demos (SUPPORTER_BANNER_ON, owner, Dec 29 2026): the Cursors pill still shows its set */}
+              {SUPPORTER_BANNER_ON && <div className="ae-lobby-top-mid"><SupporterBanner onCursors={() => setCursorsOpen(true)} /></div>}
+              <LobbySeats lobby={lobby} />
             </div>
             <div data-adventure-grid className="ae-lobby-cards" data-carousel-on={ordered.length > 3 ? '' : undefined}
               style={{ ['--cols' as string]: Math.min(4, ordered.length + 1) } as CSSProperties}>
@@ -1358,7 +1374,8 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
               ))}
               </AdventureCarousel>
               <WorkshopCard short={together} mode={!workshop.present ? 'browser' : workshop.preview ? 'preview' : workshop.ready ? 'ready' : 'no-steam'}
-                count={workshop.items.length} thumbs={workshopThumbs} onBrowse={browseWorkshop} onOpenSteam={openWorkshopInSteam} />
+                count={workshop.items.length} thumbs={workshopThumbs} onBrowse={browseWorkshop} onOpenSteam={openWorkshopInSteam}
+                load={together ? undefined : { onPick: () => fileRef.current?.click(), busy: pkgBusy, dragging }} />
             </div>
             <div className="ae-lobby-bottom">
               {together ? (
@@ -1366,14 +1383,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
                   <LobbyDock lobby={lobby} pickTitle={metas.find((m) => m.id === lobby.pick)?.title ?? lobby.pickTitle} />
                   <LobbyChat lobby={lobby} />
                 </div>
-              ) : (
-                <div data-community-more>
-                  <button data-load-file className="ae-glass ae-load" onClick={() => fileRef.current?.click()}>
-                    <span className="ae-load-icon" aria-hidden="true">+</span>
-                    <span><b>{pkgBusy ? `Opening ${pkgBusy}…` : 'Load an adventure file'}</b><span className="ae-dim"> · someone sent you one? A .zip or an adventure.json, or drop it on this page</span></span>
-                  </button>
-                </div>
-              )}
+              ) : null}
             </div>
           </div>
           {dragging && (

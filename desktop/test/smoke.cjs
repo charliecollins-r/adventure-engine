@@ -7,8 +7,8 @@
  *     as data: URLs, subscribing only to a listed item); a good item is listed as ws-<item>, served with its
  *     id pinned and a sandboxing CSP, shows a card with a Workshop badge, and plays; an item holding a script is
  *     refused; files of other types are never served,
- *  5. the store (store.cjs, ADVENTURE_STEAM_FAKE_DLC standing in for Steam): the Supporter Pack's banner before and
- *     after buying, the Cursors panel, and the set worn in a game; with no stand-in and no Steam nothing is owned.
+ *  5. the store (store.cjs, ADVENTURE_STEAM_FAKE_DLC standing in for Steam): no Supporter Pack banner on the Play page
+ *     (SUPPORTER_BANNER_ON is off for early demos), the Cursors panel before and after buying, and the set worn in a game; with no stand-in and no Steam nothing is owned.
  * Run: npm run smoke   (exit 1 on a failure)
  */
 const { _electron: electron } = require('playwright');
@@ -239,8 +239,12 @@ async function toPlayPage(page) {
     const r = await page.evaluate(() => window.adventureSteam.storeOwned());
     check(r.ok && r.owned.length === 0 && r.forSale.includes('supporter-pack'), `the stand-in, not owned: on sale (${JSON.stringify(r)})`);
     await toPlayPage(page);
-    const banner = await page.waitForSelector('[data-supporter-banner="for-sale"]', { timeout: 10000 }).then(() => true, () => false);
-    check(banner, 'the Play page’s banner offers Get the Supporter Pack');
+    check(!(await page.$('[data-supporter-banner]')), 'no Supporter Pack banner on the Play page (off for early demos)');
+    await page.click('[data-menu-back]', { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    await page.click('[data-menu-cursors]', { timeout: 5000 }).catch(() => {});
+    const offer = await page.waitForSelector('[data-cursor-set="moonsilver"]', { timeout: 10000 }).then((e) => e.textContent(), () => '');
+    check(/Get the Supporter Pack/.test(offer), 'the Cursors panel offers Get the Supporter Pack');
     await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-supporter-for-sale.png') });
     check(await page.evaluate(() => window.adventureSteam.storeBuy('supporter-pack', 'overlay')) === true, 'Buy answers (the stand-in opens nothing)');
     await app.close();
@@ -249,11 +253,13 @@ async function toPlayPage(page) {
     const { app, page } = await launch(dir, '', { ADVENTURE_STEAM_FAKE_DLC: 'supporter-pack' });
     await page.waitForLoadState('load');
     await toPlayPage(page);
-    const owned = await page.waitForSelector('[data-supporter-banner="owned"]', { timeout: 10000 }).then(() => true, () => false);
-    check(owned, 'owned: the banner is a small thanks');
+    check(!(await page.$('[data-supporter-banner]')), 'owned: still no banner on the Play page');
+    await page.click('[data-menu-back]', { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    await page.click('[data-menu-cursors]', { timeout: 5000 }).catch(() => {});
+    const owned = await page.waitForSelector('[data-cursor-set="moonsilver"][data-owned]', { timeout: 10000 }).then(() => true, () => false);
+    check(owned, 'owned: the Cursors panel shows Moonsilver as yours');
     if (!owned) await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-supporter-owned-FAIL.png') });
-    await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-supporter-owned.png') });
-    await page.click('[data-supporter-cursors]', { timeout: 5000 }).catch(() => {});
     await page.click('[data-cursor-wear="moonsilver"]', { timeout: 5000 }).catch(() => {});
     check(await page.$eval('[data-cursor-set="moonsilver"]', (e) => e.hasAttribute('data-wearing')).catch(() => false), 'the Cursors panel puts Moonsilver on');
     await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-cursors-panel.png') });

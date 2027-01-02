@@ -404,7 +404,7 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
       <div data-card-cover className="ae-card-cover" onClick={coverClick} title={a.tagline || undefined}>
         <div data-card-art className="ae-card-art" style={{ backgroundImage: img ? `url("${img}")` : undefined, ...(a.coverFocus !== undefined ? { backgroundPosition: `50% ${a.coverFocus}%` } : null) }}>
           <CoverVideo a={a} live={(hover || focused || preview) && !open} />
-          {!img && <NoCover title={a.title} />}
+          {!img && <NoCover id={a.id} />}
         </div>
         <div className="ae-card-shade" />
         <div data-card-sheen aria-hidden="true" />
@@ -540,17 +540,24 @@ export function chipLine(a: AdventureInfo): string {
   return parts.length ? parts.join(' · ') : makerLine(a);
 }
 
-/** An adventure with no cover yet (no metadata.cover and no painted first room): an empty frame with its title,
- *  so a fresh adventure's card reads as "picture to come", not as a broken image. */
-function NoCover({ title }: { title: string }) {
-  return (
-    <div data-card-nocover style={s.noCover}>
-      <div style={s.noCoverFrame}>
-        <div style={s.noCoverTitle}>{title}</div>
-        <div style={s.noCoverHint}>Cover painting to come</div>
-      </div>
-    </div>
-  );
+/**
+ * Quiet backdrops for an adventure with no cover yet (owner, Dec 29 2026: the coming-soon Workshop pictures "all look
+ * too AI", so they wait for each game's own opening; "come up with some generic background for each"): muted, dark
+ * hues fitting a pixel-art shelf, one picked from the adventure's id so the same game always gets the same one.
+ */
+export const PLAIN_HUES = ['#2f6264', '#465f39', '#583e5a', '#694232', '#3b4b70', '#68562f', '#633549', '#2c5545'] as const;
+/** The backdrop hue for an id: a small string hash, stable across sessions. */
+export function plainHue(id: string): string {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return PLAIN_HUES[h % PLAIN_HUES.length];
+}
+
+/** An adventure with no cover yet (no metadata.cover and no painted first room): a plain backdrop in its own muted
+ *  hue, stepped in hard bands with a faint ordered dither (pure CSS, no picture), so a card without a picture reads as
+ *  quiet, not broken. The card's own title and tagline sit on it as on any cover. */
+function NoCover({ id }: { id: string }) {
+  return <div data-card-nocover className="ae-card-plain" aria-hidden="true" style={{ '--plain': plainHue(id) } as CSSProperties} />;
 }
 
 /** The card in miniature: the same cover, badge and title, with its kind and play time, for a line in a list. */
@@ -596,6 +603,11 @@ export const ADVENTURE_CARD_CSS = `
 @media (hover: none), (pointer: coarse) { .ae-card, .ae-card:hover, .ae-card[data-selected], .ae-card[data-selected]:hover { transform: none; } }
 .ae-card-cover { position: relative; flex: 1 1 auto; min-height: 9em; overflow: hidden; cursor: pointer; background: #14110b; }
 .ae-card-art { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.02); transition: transform 1.2s ease, filter 0.6s ease; }
+/* a card with no cover: its hue in hard bands (a darker sky, the hue, a darker ground), a 2x2 ordered dither over it */
+.ae-card-plain { position: absolute; inset: 0; background-color: var(--plain);
+  background-image: conic-gradient(rgba(255,255,255,0.045) 25%, transparent 0 50%, rgba(255,255,255,0.045) 0 75%, transparent 0),
+    linear-gradient(180deg, rgba(0,0,0,0.34) 0 34%, rgba(0,0,0,0.12) 34% 37%, transparent 37% 62%, rgba(0,0,0,0.2) 62% 65%, rgba(0,0,0,0.32) 65%);
+  background-size: 4px 4px, 100% 100%; image-rendering: pixelated; }
 .ae-card:hover .ae-card-art, .ae-card[data-card-live] .ae-card-art { filter: brightness(1.06) saturate(1.08); animation: kq-card-push 8s ease-in-out infinite; }
 .ae-card-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 38%, rgba(12,9,6,0.93) 100%); }
 [data-card-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; }
@@ -638,12 +650,6 @@ const s: Record<string, CSSProperties> = {
   small: { flex: 'none' },
   // the live loop sits exactly over the still (same box, same cover framing) and cross-fades with it
   video: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', pointerEvents: 'none', transition: 'opacity 0.45s ease', display: 'block' },
-  noCover: { position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', padding: '8%',
-    background: 'radial-gradient(ellipse at 50% 40%, #3a2d18 0%, #1a140b 60%, #0c0a07 100%)' },
-  noCoverFrame: { width: '100%', height: '100%', display: 'grid', alignContent: 'start', justifyItems: 'center', gap: '8px', padding: '12% 6%',
-    border: '1px dashed rgba(242,200,107,0.4)', borderRadius: '0.8em', textAlign: 'center' },
-  noCoverTitle: { fontFamily: DISPLAY, fontWeight: 600, fontSize: '1.3em', color: '#e8cf86', lineHeight: 1.2 },
-  noCoverHint: { fontSize: '0.75em', fontWeight: 600, color: DIM },
   badge: {
     fontFamily: UI, fontSize: '0.72em', fontWeight: 700, color: GOLD, background: 'rgba(10,8,6,0.72)', borderRadius: '999px', padding: '0.25em 0.75em',
     whiteSpace: 'nowrap', flexShrink: 0, boxShadow: '0 0 0 1px rgba(242,200,107,0.45)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
