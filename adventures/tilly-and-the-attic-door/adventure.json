@@ -16,7 +16,7 @@
       "style: painterly",
       "feature: poses",
       "theme: no deaths",
-      "style: voiced"
+      "style: fully voiced"
     ],
     "showcase": true,
     "version": "1.0",
@@ -35,8 +35,8 @@
         "label": "attic, one round door"
       },
       {
-        "n": "214",
-        "label": "lines voiced (of 218)"
+        "n": "218",
+        "label": "lines, every one voiced"
       },
       {
         "n": "3",
@@ -65,16 +65,6 @@
       "hud_words": true,
       "locale": "en-US",
       "pickups": true,
-      "accept": {
-        "unused-voice": {
-          "count": 2,
-          "why": "b5_biscuit_cat_yoyo.mp3 and b5_floor_crack_hand.mp3 kept until the reworded yo-yo and raisin lines are recorded (pending_lines_dec29.json)"
-        },
-        "reworded": {
-          "count": 1,
-          "why": "Grandpa's door hint reworded in round 8 (\"Check the lid, Tilly!\"): a caption until his retake (pending_lines_dec29.json), grandpa_look_up.mp3 kept until then"
-        }
-      },
       "clues": {
         "color_lock": "drawing_seen=true"
       },
@@ -1889,7 +1879,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "Grandpa's balloons, up close. Four colors in a row, floating over our little round door."
+                      "text": "Grandpa's balloons, up close. Four colors in a row, floating over our little round door.",
+                      "voice": "audio/voice/drawing_up_close.mp3"
                     }
                   ]
                 },
@@ -2406,7 +2397,8 @@
                             {
                               "type": "message",
                               "text": "Did you look inside my chest? Check the lid, Tilly!",
-                              "speaker": "Grandpa"
+                              "speaker": "Grandpa",
+                              "voice": "audio/voice/grandpa_check_lid.mp3"
                             }
                           ]
                         }
@@ -3169,7 +3161,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Biscuit doesn't even open her eyes. She knew that raisin was a bad idea."
+                      "text": "Biscuit doesn't even open her eyes. She knew that raisin was a bad idea.",
+                      "voice": "audio/voice/floor_crack_raisin_snub.mp3"
                     }
                   ]
                 }
@@ -3833,7 +3826,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Dangle, dangle... Biscuit yawns right at it. Too busy napping to play."
+              "text": "Dangle, dangle... Biscuit yawns right at it. Too busy napping to play.",
+              "voice": "audio/voice/biscuit_cat_yoyo_yawn.mp3"
             },
             {
               "type": "delay_then",

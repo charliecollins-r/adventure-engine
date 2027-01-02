@@ -4559,20 +4559,16 @@
       ],
       "fallback": [
         {
-          "text": "Sparks won't do anything there.",
-          "voice": "audio/voice/nell_000d258f.mp3"
-        },
-        {
           "text": "I'd only be wasting the flint.",
           "voice": "audio/voice/nell_0fa5af5c.mp3"
         },
         {
-          "text": "A spark needs something fine and dry to land on. That isn't it.",
-          "voice": "audio/voice/nell_883f288d.mp3"
+          "text": "I'd be lighting it for the pleasure of watching the spark go out.",
+          "voice": "audio/voice/nell_lighter_pool_watch.mp3"
         },
         {
-          "text": "Scratch, spark, and nothing. Not there.",
-          "voice": "audio/voice/nell_d70da2d2.mp3"
+          "text": "This lighter has a few hundred sparks left in it. I'm not throwing them at that.",
+          "voice": "audio/voice/nell_lighter_pool_count.mp3"
         }
       ]
     },
@@ -5584,6 +5580,17 @@
               "type": "message",
               "text": "Cold stones, and nothing in them yet. It wants tinder before it'll take a spark.",
               "voice": "audio/voice/nell_ce7f76d8.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Stones don't talk. Give them a fire and they'll crackle at me all night.",
+              "voice": "audio/voice/nell_talk_fire_ring.mp3"
             }
           ]
         },
@@ -6625,6 +6632,17 @@
           ]
         },
         {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sorry about your roof. I was in a hurry coming down.",
+              "voice": "audio/voice/nell_talk_canopy_hole.mp3"
+            }
+          ]
+        },
+        {
           "verb": "use_item",
           "item": "mirror",
           "when": [],
@@ -6742,6 +6760,18 @@
               "type": "message",
               "text": "The path's open. Mud doesn't need a machete, it needs boots.",
               "voice": "audio/voice/nell_ed35deb4.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "lighter",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "That path's all mud and running water. My lighter would lose that argument.",
+              "voice": "audio/voice/nell_lighter_creek_path.mp3"
             }
           ]
         }
@@ -6910,6 +6940,17 @@
                 "x": 416,
                 "y": 506
               }
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Whatever wore this trail is up there somewhere. I'd rather it didn't answer.",
+              "voice": "audio/voice/nell_talk_game_trail.mp3"
             }
           ]
         },
@@ -7720,6 +7761,18 @@
               "text": "Green leaves and wet vine. It would smoke at me and sulk.",
               "position": "top",
               "voice": "audio/voice/green_leaves_and_wet.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shift, please. No? Then something sharper will have to ask.",
+              "position": "top",
+              "voice": "audio/voice/nell_talk_fallen_tops.mp3"
             }
           ]
         }

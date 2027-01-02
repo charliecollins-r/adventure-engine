@@ -386,6 +386,12 @@ def exit_obj(id, name, desc, box, walk_to, then, when_blocked=None, first=None, 
     return obj(id, name, desc, *box, acts, walk_to=walk_to, color=NAV_COLOR, **({'exit_arrow': arrow} if arrow else {}))
 
 
+def with_talk(o, line):
+    """`o` with its own Talk line (first-room panel round 4: a way out answered Talk from the scenery pool)."""
+    o['interactions'].append(I('talk', SAY(line)))
+    return o
+
+
 def top_lines(o, **extra):
     """Every line this thing says at the top of the picture (message.position): the fallen tops lie at the foot of the
     crash room, where a bottom subtitle box would cover the thing being talked about (round 10, Polish Lead)."""
@@ -611,6 +617,8 @@ crash_objs = [
         # first-room panel (Dec 27 2026): the line above was the ring's only other Hand, unconditioned, so the bare
         # ring said "It's laid" with nothing in it; the bare ring has its own line now
         I('hand', SAY(RING_BARE_HAND)),
+        # first-room panel round 4 (Jan 2 2027, voiced): the ring's own Talk, not the scenery pool's "Hello? No. Nothing."
+        I('talk', SAY("Stones don't talk. Give them a fire and they'll crackle at me all night.")),
         U('tinder', [REM('tinder'), SS('fire_pit', 'laid'),
                      SAY("I heap the termite crumbs in the ring and lay splinters from the broken wing spar over them. "
                          "Spruce, dry inside.")], [pit_bare]),
@@ -692,13 +700,15 @@ crash_objs = [
         I('look', SAY("The hole I tore in the canopy. A slot of sky, no wider than the Cub. Nobody will see it from "
                       "the air unless they fly right over.")),
         I('hand', SAY("Out of reach, and staying that way.")),
+        I('talk', SAY("Sorry about your roof. I was in a hurry coming down.")),   # first-room panel round 4 (Jan 2 2027)
     ], look_range=False),
     exit_obj('to_creek', 'Path to the creek', 'A muddy path toward running water.', (0, 340, 100, 380),
              (286, 562, 'left'), [VIEW('creek', at=(650, 566))]),
     exit_obj('to_fig', 'Path to the fig', 'A path toward an enormous fig tree.', (830, 330, 130, 350),
              (674, 548, 'right'), FIG_IN),
-    exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (425, 180, 115, 220),
+    with_talk(exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (425, 180, 115, 220),
              (485, 493, 'up'), [VIEW('trail', at=(416, 506))]),
+              "Whatever wore this trail is up there somewhere. I'd rather it didn't answer."),   # first-room panel round 4
     # while the tops lie across it the way is only the strip at the frame's foot under them (the tops take the
     # clicks); once cut, the way out is the whole cleared lane, from where its painted daylight starts to the foot
     # (first-room panel, Dec 27 2026: a 36-unit strip after the cut). The open lane's box takes the floor's lane
@@ -737,6 +747,7 @@ crash_objs = [
                       SAY("Low strokes, away from my legs, the way Pruitt drilled it. The tangle comes apart, and "
                           "there's the lane, going on down into daylight.")]),
         U('lighter', SAY("Green leaves and wet vine. It would smoke at me and sulk.")),
+        I('talk', SAY("Shift, please. No? Then something sharper will have to ask.")),   # first-room panel round 4 (Jan 2 2027)
     # round 18: she stands in the lane's head, the tangle round her boots, so the low stroke lands in the tops
     # round 20: at the pile's back-left edge on the clearing's floor, its leaves in front of her shins, the low
     # strokes struck down into it from the waist
@@ -2741,9 +2752,11 @@ objects = [nell, *crash_objs, *creek_objs, *falls_objs, *fig_objs, *canopy_objs,
 ITEM_FALLBACK = {
     # first-room panel round 3 (the one line said on eight-plus tries in the crash): a pool of four, and own lines on
     # the tin, the big tree, the sky and the hummingbird (ITEM_LINES)
-    'lighter': ["Sparks won't do anything there.", "I'd only be wasting the flint.",
-                "A spark needs something fine and dry to land on. That isn't it.",
-                "Scratch, spark, and nothing. Not there."],
+    # first-room panel round 4 (Jan 2 2027, voiced): two lines that said the same thing replaced, and "Sparks won't do
+    # anything there." (heard on the creek path) gone, the path given its own line (ITEM_LINES)
+    'lighter': ["I'd only be wasting the flint.",
+                "I'd be lighting it for the pleasure of watching the spark go out.",
+                "This lighter has a few hundred sparks left in it. I'm not throwing them at that."],
     # first-room panel round 2 (the one line on four of eight tries in the crash): a pool of three
     'machete': ["Not everything needs chopping.", "Save the edge for something in my way.",
                 "Swinging at that would only dull the blade."],
@@ -4230,6 +4243,7 @@ ITEM_LINES = {
     ('fire_pit', 'machete'): "Stones don't need cutting. When the fire wants splinters, the spar has plenty.",
     ('to_trail', 'machete'): "Something's kept this trail open for me. No need to cut it.",
     ('to_creek', 'machete'): "The path's open. Mud doesn't need a machete, it needs boots.",
+    ('to_creek', 'lighter'): "That path's all mud and running water. My lighter would lose that argument.",
     ('to_fig', 'machete'): "The way to the fig is clear already. I'll keep the edge for what isn't.",
     ('waterfall', 'torch'): "Spray and a flame don't mix. I'd lose the torch over the lip.",
     ('waterfall', 'mirror'): "There's sun on the lip, but nobody down there to see it. The river's where the boats are.",
