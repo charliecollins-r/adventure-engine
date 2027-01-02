@@ -1,9 +1,10 @@
 {
- "phase": "Round 19 polish: 9.45; its fixes are built, being checked",
- "updated": "2026-12-29T13:20:30Z",
+ "phase": "Stopped on the owner's word: voiced throughout, no more panels",
+ "updated": "2027-01-02T17:00:00Z",
  "spend": {
   "gemini_usd": 5.092,
-  "elevenlabs_credits": 21059
+  "elevenlabs_credits": 38270,
+  "elevenlabs_note": "by our logs; the last batch (17,211) was billed twice on the account (34,422)"
  },
  "panels": [
   {
@@ -332,10 +333,8 @@
    }
   }
  ],
- "next": "Whole-game Polish Lead on the new build, then the full panel on the same commit",
- "blockers": [
-  "Voices: about 620 lines wait for the credits on Dec 29"
- ],
+ "next": "The owner decides; see HANDOFF.md",
+ "blockers": [],
  "caps": {
   "pictures_usd": 6.0,
   "elevenlabs_credits": 26100,
@@ -4726,5 +4725,19 @@
     "take": "audio/voice/source/jory/jory_1768.mp3"
    }
   ]
+ },
+ "checks": {
+  "mouse_route": "86 steps, 0 errors, win, 40 points",
+  "tour": "50 stops, 0 errors",
+  "opening": "30.7 s, all passed",
+  "route_check": "wins",
+  "restores": "39 autosaves, each can be finished from",
+  "strict_showcase": "every warning accepted, with node-canvas too",
+  "mouth_audit": "strict, passes",
+  "loudness": "0 sounds off the table",
+  "footsteps": "all eight rooms, 0 steps off a plant frame",
+  "items_tray": "0 errors, 20 notes",
+  "package": "44.9 MB of 46",
+  "proof": "not run on this build; last complete on b1d668ed"
  }
 }

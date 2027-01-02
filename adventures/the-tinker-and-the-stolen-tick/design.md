@@ -260,3 +260,5 @@ The direct route finds none of them.
 - Rule: a mouth is placed by eye on each drawing, never guessed from its colours, and looked at on every pose; a talking sheet is one body with its mouth redrawn.
 - The owner, Dec 28: the fair green's background was "static". It was a bed made in code from filtered noise, and so were six others. All seven are gone; the stopped kingdom has its music and nothing under it.
 - Rule: a room's bed is a recorded take or nothing, never filtered noise, and somebody hears it on a small speaker before it goes in.
+- Jan 2 2027, the owner: "polish is already enough. no more panel for this either. voice the rest". The last 647 lines recorded (17,211 credits by the log; the account was billed double, see `HANDOFF.md`), the catch-all pools, items' own lines and misses given their takes too (`said()` in `build_adventure.py`), and every footstep taken from the shared recorded library, a surface a room.
+- Rule: after a batch, compare every installed clip with its raw take by length of speech. One line had been playing only its first half for days: an old short cut with the same name was never installed again.

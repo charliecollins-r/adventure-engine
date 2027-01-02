@@ -7,6 +7,7 @@
 | `music/wood.mp3`, `fen.mp3`, `curse.mp3`, `fair.mp3` | ElevenLabs Music, one generation each from `scripts/music.json`, cut into loops by `scripts/make_audio.py`; raw takes in `source/music/` | ElevenLabs paid-plan commercial licence |
 | `music/village_stopped.mp3`, `churchyard.mp3`, `homeward.mp3`, `winding_down.mp3`, `seven_film.mp3` | Made in code from the recorded village, fair and finale takes: the tune with its beat taken out, the same slowed in a stone room, the same with a clock's beat laid over it, the fair's band running down to a stop, and the finale under seven strokes of the bell | as the takes they are made from |
 | `sfx/` (the names in `scripts/recorded_sfx.json`), the fire under `beds/parlour.mp3` | ElevenLabs sound generation, one generation a sound; raw takes in `source/sfx/` | ElevenLabs paid-plan commercial licence |
+| `steps/` | The platform's recorded footstep library (`tools/sounds/footsteps/`, ElevenLabs sound generation, one take a surface) | ElevenLabs paid-plan commercial licence |
 | `death.mp3` | The platform's death sting (`tools/sounds/death_sting.mp3`, ElevenLabs sound generation) | ElevenLabs paid-plan commercial licence |
 
-Made in code (`scripts/make_audio.py`, `tools/sfx.py`): the other effects, the chimes, every footstep, and the crackles over the parlour's fire.
+Made in code (`scripts/make_audio.py`, `tools/sfx.py`): the other effects, the chimes, and the crackles over the parlour's fire.

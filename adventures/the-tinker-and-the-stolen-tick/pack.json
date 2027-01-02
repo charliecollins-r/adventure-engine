@@ -1,8 +1,8 @@
 {
-  "_note": "Read by tools/pack-adventure.mjs on every pack (make.py pack or by hand). Raise the budget only with a reason. 42: 29.3 MB with 553 of about 980 lines voiced (Dec 28 2026), and about 26 KB a line for the rest.",
+  "_note": "Read by tools/pack-adventure.mjs on every pack (make.py pack or by hand). Raise the budget only with a reason. 46: 44.9 MB with every line voiced (Jan 2 2027; 29.3 MB with 553 lines on Dec 28 2026).",
   "args": [
     "--compact-audio",
     "--budget",
-    "42"
+    "46"
   ]
 }

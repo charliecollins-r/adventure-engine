@@ -14,7 +14,7 @@
 | `build_sprites.py` (with `walk_legs.py`) | `sprites/raw/`, `items/raw/` | every sprite with its sidecar, `sprites/jory.json`, `portraits/`, `items/` |
 | `build_props.py` | the rooms and raw sheets | the props, the sign and label close-ups, `backgrounds/loft_theft.webp` |
 | `build_floors.py` | | `backgrounds/floor_masks/<view>.png`, each proved against its traced floor |
-| `make_audio.py` | `recorded_sfx.json`, `music.json`, `audio/source/` | every effect, bed, footstep, chime and music loop, mastered |
+| `make_audio.py` | `recorded_sfx.json`, `music.json`, `audio/source/` | every effect, bed, chime and music loop, mastered |
 | `voice_batch.py` | `adventure.json`, `voice_tags.json` | `voice_takes.json`: each line's take, voice and tag, in the order to record |
 | `hear.py` | clips | what a listener model hears in each (words, age, faults): the check for takes nobody has heard. `casting.json` holds the auditions |
 | `mouths.py` | Jory's and the cast's sheets, `adventure.json` | every head shut and wide open at seven times its size, its mouth where the player draws it: look at it after any new pose |

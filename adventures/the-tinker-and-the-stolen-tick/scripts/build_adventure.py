@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from PIL import Image
 from parts.shared import *
+from advkit import footsteps
 from parts import green, tower, loft, church, cross, bridge, garden, parlour, opening
 
 ARGS = argparse.ArgumentParser(description='adventure.json, from scripts/parts/')
@@ -27,25 +28,23 @@ OUT = ARGS.out
 
 STEPSETS = {
     'green': 'grass',
-    'tower': 'boards',
-    'loft': 'boards',
+    'tower': 'wood_boards',
+    'loft': 'creaky_boards',
     'church': 'gravel',
-    'cross': 'leaf',
+    'cross': 'leaves',
     'bridge': 'gravel',
-    'garden': 'earth',
-    'parlour': 'boards',
-}
+    'garden': 'dirt',
+    'parlour': 'wood_boards',
+}  # the shared recorded library, tools/sounds/footsteps: each room's surface copied into audio/steps/
 
 
-def steps(kind):
-    return [f'audio/steps/{kind}_{i}.mp3' for i in range(1, 7)]
+def steps(view):
+    return footsteps.use_surface(SCN, STEPSETS[view], volume=0.35)
 
 
 def floor(view):
     a = floors.walk_area_from_mask(os.path.join(SCN, f'backgrounds/floor_masks/{view}.png'), inset=(10, 10))
-    k = STEPSETS[view]
-    if have(steps(k)[0]):
-        a['footsteps'] = {'sounds': steps(k), 'volume': 0.35}
+    a['footsteps'] = steps(view)
     return a
 
 
@@ -59,8 +58,7 @@ character = {
     'lip_sync': 'always',
     'talk_facing': 'camera',
 }
-if have(steps('grass')[0]):
-    character['footsteps'] = {'sounds': steps('grass'), 'volume': 0.35}
+character['footsteps'] = steps('green')
 
 
 # ── items ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1064,6 +1062,15 @@ def upto(note):
     return r[: next(i for i, s in enumerate(r) if s.get('do') == 'note' and s.get('text') == note)]
 
 
+def said(pool):
+    """A catch-all pool with each line's take beside it: a plain line with one becomes {text, voice}."""
+    if isinstance(pool, dict):
+        return {**pool, 'voice': VOICES[pool['text']]} if pool.get('text') in VOICES else {k: said(v) if k != 'react' else v for k, v in pool.items()}
+    if isinstance(pool, list):
+        return [said(x) for x in pool]
+    return {'text': pool, 'voice': VOICES[pool]} if pool in VOICES else pool
+
+
 if __name__ == '__main__':
     if not ARGS.no_passwords:
         adventure['setting']['passwords'] = [
@@ -1141,6 +1148,15 @@ if __name__ == '__main__':
         VOICES,
         keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('message', 'voice'), ('prompt', 'voice'), ('reason', 'voice')),
     )
+    for o in [adventure['setting'], *adventure['objects'], *adventure['views']]:
+        if 'fallbacks' in o:
+            o['fallbacks'] = said(o['fallbacks'])
+    for i in adventure['items']:
+        if 'fallback' in i:
+            i['fallback'] = said(i['fallback'])
+    for c in adventure['combinations']:
+        if c.get('message') in VOICES:
+            c.setdefault('voice', VOICES[c['message']])
     write_json(adventure, OUT)
     print(
         f"wrote {os.path.relpath(OUT)}: {len(views)} views, {len(objects)} objects, {len(items)} items; walk {PACE['walk_speed']} units/s at {PACE['frame_rate']} fps; sounds wanted: {len(USED_SFX)}"
