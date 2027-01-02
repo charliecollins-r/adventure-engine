@@ -15,7 +15,7 @@
 // the new frame is drawn on the same animation tick). Exit 1 on a step off a plant frame, no steps at all, or a page error.
 const fs = require('fs');
 const path = require('path');
-const { ROOT, adventureInfo, load, idle } = require('./common.cjs');
+const { ROOT, adventureInfo, load, idle, harnessTag } = require('./common.cjs');
 
 const USAGE = 'usage: node tools/playthrough/footsteps.cjs <adventure-id> [view] [out-dir] [--from x,y] [--to x,y] [--crossings N] [--settle ms] [--viewport WxH] [--base url]';
 
@@ -82,7 +82,7 @@ function floorRows(area) {
   const stepFiles = steps.sounds.map((s) => path.basename(s));
 
   const { chromium } = require('playwright');
-  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const browser = harnessTag(await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), 'footsteps');
   const page = await browser.newPage({ viewport: o.viewport });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));

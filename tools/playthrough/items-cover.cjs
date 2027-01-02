@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { ROOT, itemsCover } = require('./common.cjs');
+const { ROOT, itemsCover, harnessTag } = require('./common.cjs');
 
 const USAGE = 'usage: node tools/playthrough/items-cover.cjs [<adventure-id>... | all] [--sizes WxH,...] [--items n,...] [--out dir] [--base url]';
 const SIZES = ['1016x900', '1280x720', '1366x768', '1920x1080', '844x390', '900x1000'];
@@ -29,7 +29,7 @@ async function main(argv) {
   const list = (Array.isArray(manifest) ? manifest : manifest.adventures).map((x) => (typeof x === 'string' ? x : x.id));
   const games = !ids.length || ids.includes('all') ? list : ids;
   fs.mkdirSync(opt.out, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = harnessTag(await chromium.launch(), 'items-cover');
   let errors = 0, notes = 0;
   for (const id of games) {
     for (const size of opt.sizes) {

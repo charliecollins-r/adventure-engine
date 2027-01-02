@@ -66,6 +66,15 @@ python3 adventures/tilly-and-the-attic-door/scripts/make.py check --strict
 cd client && npm run build
 ```
 
+### Telemetry while you work
+
+The site sends anonymous play events (TECHNICAL_DEEP_DIVE → Telemetry), but the dev server and any localhost page send
+nothing unless the address has `?telemetry=dev` (then they are tagged `source: "dev"`). The browser checks in
+`tools/playthrough/` and the other Playwright tools tag their pages `telemetry=harness&tool=<name>`
+(`harnessTag()` in `tools/playthrough/common.cjs`), so a run against the public site is kept apart from players;
+against localhost they still send nothing unless you pass `--telemetry` or set `PLAYTHROUGH_TELEMETRY=1`. To play the
+public site without counting as a player, open it once with `?telemetry=owner`, or switch it off under Privacy.
+
 ## The web build (GitHub Pages)
 
 Every push to `main` deploys the playable site to GitHub Pages, https://adventureengine.charliecollins.me/ ([`.github/workflows/pages.yml`](.github/workflows/pages.yml); it can also be run by hand from the Actions tab). One-time setup, by the repository's owner: Settings → Pages → Build and deployment → Source: **GitHub Actions**, and Custom domain `adventureengine.charliecollins.me` (its DNS: a `CNAME` record to `charliecollins-r.github.io`), then Enforce HTTPS. Pages is free for a public repository (no bill; a site over the 1 GB limit or 100 GB a month of traffic is throttled, never charged). Pull requests don't deploy; `ci.yml` checks them as before. The workflow:

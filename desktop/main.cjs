@@ -142,7 +142,8 @@ function resolve(urlPath) {
 
 /**
  * The page may load only what app://game serves, plus blob: and data: URLs it makes itself (a dropped adventure
- * package's files are blob: URLs; fflate unzips in a blob: worker). Inline <style> is allowed (React components
+ * package's files are blob: URLs; fflate unzips in a blob: worker), and it may POST to PostHog's ingestion host, the
+ * anonymous play telemetry (client/src/telemetry.ts, docs/STEAM.md → Telemetry). Inline <style> is allowed (React components
  * carry their keyframes); inline and remote scripts are not.
  */
 const SELF = "'self' app://game";
@@ -153,7 +154,8 @@ const CSP = [
   `img-src ${SELF} data: blob:`,
   `media-src ${SELF} data: blob:`,
   `font-src ${SELF} data: blob:`,
-  `connect-src ${SELF} data: blob:`,
+  // the anonymous play telemetry's one endpoint (client/src/telemetry.ts; off with the Privacy toggle)
+  `connect-src ${SELF} data: blob: https://us.i.posthog.com`,
   `worker-src ${SELF} blob:`,
   `manifest-src ${SELF}`,
   "object-src 'none'",

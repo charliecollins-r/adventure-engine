@@ -12,6 +12,7 @@ import { adventureFolder } from './engine/assetResolver';
 import { cleanPackage, cleanPackageText, PACKAGE_TEXT } from './untrustedText';
 import { publicUrl } from './publicUrl';
 import { isWorkshopId } from './workshop';
+import { markServed } from './telemetry';
 
 /** A plain relative path inside the package, as desktop/workshop.cjs's SAFE_REF: no `..`, no leading slash, plain characters. */
 const SAFE_REF = /^(?!.*\.\.)(?![\\/])[A-Za-z0-9_\-./ ]{1,200}$/;
@@ -51,7 +52,7 @@ export async function fetchAdventureJson(id: string, fetchImpl: typeof fetch = f
   const r = await fetchImpl(adventureJsonUrl(id));
   if (r.ok === false) throw new Error(`adventure.json: ${r.status}`);
   const data = await r.json();
-  if (!isWorkshopId(id)) return data as Adventure;
+  if (!isWorkshopId(id)) { if (data && typeof data === 'object') markServed(data); return data as Adventure; }
   const s = workshopAdventure(data, id);
   if (!s) throw new Error('not an adventure');
   return s;

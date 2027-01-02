@@ -26,6 +26,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { harnessTag } = require('./common.cjs');
 
 const argv = process.argv.slice(2);
 if (argv.includes('-h') || argv.includes('--help')) { console.log('usage: node tools/playthrough/workshop-browse.cjs [--base url]'); process.exit(0); }
@@ -132,7 +133,7 @@ function fakeBridge({ pics, hostile, subscribed = [] }) {
 (async () => {
   const pics = covers();
   if (!pics.length) throw new Error('no covers found');
-  const browser = await chromium.launch();
+  const browser = harnessTag(await chromium.launch(), 'workshop-browse');
   let ok = true;
   const errors = [];
   const step = async (name, fn) => {

@@ -8,6 +8,22 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Jan 2 2027: anonymous play telemetry, before the site is shared
+
+The owner: telemetry comes first, before the game is shared on Reddit, "so that we can get insight into actually who is engaging with our app ... how they're playing it, how deeply they're playing it, how long". Security and privacy come first, and the design was approved beforehand.
+
+- **`client/src/telemetry.ts`** (+ 26 tests), no SDK: whitelisted events batched to PostHog Cloud (US) `/batch/` every 10 s and by `sendBeacon` as the tab hides, as `text/plain` JSON (no preflight, `no-cors`, so it works from `app://game` too); a capped queue, a per-minute limit, no retries, and it stops after three failed sends. A random id per visit is held in memory only: no cookies, no stored id, and a reload is a new visit. `$process_person_profile: false`, `$geoip_disable: true`, no IP (the project discards them), a coarse screen class and the language subtag. Off under Do Not Track / GPC, `telemetry=off` and the new Privacy switch (`ae.telemetry`). The dev server and localhost send nothing unless `telemetry=dev`. `telemetry=owner` tags the owner's own play, and `telemetry=harness&tool=` tags our automation (the only thing that overrides DNT).
+- **Only our adventures are named**: a dropped package is `package` and a Workshop item `workshop`, and neither sends a room, title or secret (builders' text). No codes, chat, file names or titles are ever sent.
+- **Events**: the menu (visit, splash, doors, pills, Build tabs, guides, Workshop browse, file loaded, code tried); a game (`GameTracker` in AdventurePlayer: start and how, each room with the time since the last, hints, deaths with a slug of the card's title, undo, restore, checkpoint, secrets, score, win with time, score and secrets, quit to the menu / tab hidden 30 s+ / closed, skip intro).
+- **Feedback**: the death and win cards have an optional "Anything we should fix?" box (1-5 stars, 500 characters, cleaned by `cleanPackageText`, sent only on Send, never shown back).
+- **Privacy pill** on the menu (`MenuPrivacy`): what is counted, what isn't, who sees it, and the switch.
+- **Desktop**: the CSP's `connect-src` allows `https://us.i.posthog.com`, and docs/STEAM.md asks for the store page to disclose it.
+- **Harness runs tagged**: every Playwright tool goes through `harnessTag()` (tools/playthrough/common.cjs).
+- **`tools/telemetry-report.mjs`** (+ tests with a fake fetch): HogQL with keyset paging (PostHog refuses OFFSET with a personal key), the funnel, room times, endings, deaths, hints, wins against `play_time`, secrets and feedback; it ignores junk (unknown events, rooms, builds not on main, bad times, floods).
+- Checked in a browser with PostHog's requests intercepted: the events and their properties, nothing from localhost without the flag, nothing under DNT, `telemetry=off` or the switch, and the feedback box at four window sizes. Live ingestion was not checked from here (the container can't reach the ingestion host).
+
+---
+
 ## Dec 30 2026: the Play page's row reaches the foot of the screen
 
 The owner: "the tiles need to expand to the bottom of the screen on the choose an adventure menu right? its just an empty space lol". Once the heading and the seats shared one row, the cards stopped at a 46em cap and left about 140 px of dark space under them at 1440x900 (and 1920x1080). The cap is gone: `.ae-lobby-cards` grows to the frame's foot, with the frame's padding plus 1.2em left under it for the carousel's dots and the shelf's glow when nothing is under the row, and the lobby's dock and chat still beneath it with friends in. The covers are 686x1384, so the taller cards show more of each painting's top and foot with a little more cropped at the sides; nothing is stretched. On a squarish window the row is capped at 60cqw of its own width (the frame is a size container), so a card stays under about 2.8 times its width, and is centred in the height left. At 1440x900 the cards now run to y=852 (they ended at 748), the dots at 864; 1280x720 and 1024x600 already filled and are unchanged; phones scroll as before. `AdventureLoader.tsx`; `tools/playthrough/menu.cjs` passes (one screen, no scroll).

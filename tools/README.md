@@ -30,6 +30,23 @@ node tools/pack-adventure.mjs adventures/my-adventure                         # 
   <img src="../docs/images/editor-floor.webp" width="760" alt="The visual editor: hotspots, sprites and the Floor tab over Follow the Water's spring pool, the hero previewed under the mouse" />
 </p>
 
+## What players did: `telemetry-report.mjs`
+
+```bash
+node tools/telemetry-report.mjs                       # the last 7 days of real players
+node tools/telemetry-report.mjs --since 48h --source all --adventure halfmoon-ledge
+node tools/telemetry-report.mjs --json                # the same as data
+```
+
+Reads the anonymous play events (TECHNICAL_DEEP_DIVE → Telemetry) from PostHog's HogQL API and prints visits, starts,
+each adventure's room funnel in order of first reach with the median and p75 time in each room, where unfinished
+sessions ended, deaths by title, hints by room, wins and the median minutes to win beside the card's `play_time`,
+secrets found, ratings and the feedback (untrusted player text, printed escaped). Anything not from our client is
+left out and counted: unknown events, rooms that aren't in that adventure.json, impossible times, builds that aren't a
+commit on main, and visits sending more than 60 events a minute. `--source` is `player` (default), `harness`, `owner`,
+`dev` or `all`. It needs a read-only PostHog personal key: the network proxy adds it in the project's cloud sessions;
+elsewhere set `POSTHOG_API_KEY` (never printed). Tests: `tools/test/telemetry-report.test.mjs`.
+
 ## Check and prove an adventure
 
 ### `validate-adventure.mjs`

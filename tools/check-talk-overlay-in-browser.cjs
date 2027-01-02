@@ -11,6 +11,7 @@
  * Usage: node tools/check-talk-overlay-in-browser.cjs <package.zip> [--shot out.png] [--url http://localhost:5173/]
  */
 const { chromium } = require('playwright');
+const { harnessTag } = require('./playthrough/common.cjs');
 const path = require('path');
 
 const args = process.argv.slice(2);
@@ -21,7 +22,7 @@ const url = opt('--url', 'http://localhost:5173/');
 const shot = opt('--shot', path.join(require('os').tmpdir(), `${path.basename(zip, '.zip')}-talk-overlay.png`));
 
 (async () => {
-  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const b = harnessTag(await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), 'check-talk-overlay');
   const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
   const problems = [];
   const fail = (m) => { problems.push(m); console.log('FAIL', m); };

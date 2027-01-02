@@ -19,7 +19,7 @@
 // playthrough-out/<id>/room-fade). Needs the dev server. Exit 1 on a flicker or a room change that never happened.
 const fs = require('fs');
 const path = require('path');
-const { ROOT, load } = require('./common.cjs');
+const { ROOT, load, harnessTag } = require('./common.cjs');
 
 const USAGE = 'usage: node tools/playthrough/room-fade.cjs <adventure-id> <view>:<exit>[:<verb>][,...] [out-dir] [--base url] [--settle ms] [--after ms] [--keep]';
 
@@ -87,7 +87,7 @@ async function main() {
   const out = outArg || path.join(ROOT, 'playthrough-out', id, 'room-fade');
   const { chromium } = require('playwright');
   const { loadImage, createCanvas } = require('canvas');
-  const browser = await chromium.launch();
+  const browser = harnessTag(await chromium.launch(), 'room-fade');
   let failed = 0;
   const hops = hopsArg.split(',').map((h) => h.split(':'));
   for (let n = 0; n < hops.length; n++) {
