@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Jan 2 2027: one session talks to the owner and spends
+
+Two sessions recorded the Tinker's 647 remaining lines at the same time: the Tinker session on a yes typed in its own window, and the coordinating session on the owner's word there. ElevenLabs billed both, about 17,000 credits wasted. New rule in CLAUDE.md (User Preferences): the owner is never asked to answer in another session; only the coordinating session records or generates, after checking that nothing else is.
+
+---
+
 ## Jan 2 2027: the Tinker voiced in full, footsteps from the library
 
 - **Why:** the owner's go in the coordinating session: voice The Tinker and the Stolen Tick in full (about 17,500 credits, a hard cap of 20,000) and move its footsteps to the shared library.
